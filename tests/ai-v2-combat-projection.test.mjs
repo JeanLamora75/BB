@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {cell} from '../dist/index.js';
 import {Drive} from '../dist/match/drive.js';
 import {projectCombat} from '../dist/ai/v2/combat-projection.js';
-const team=side=>({id:'t'+side,name:'Fixture',rerollCost:50,players:Array.from({length:3},(_,i)=>({id:String(i),profile:{role:'Fixture',ma:6,st:3,ag:3,av:8,cost:50,skills:[]}}))});
+const team=(side,av=8)=>({id:'t'+side,name:'Fixture',rerollCost:50,players:Array.from({length:3},(_,i)=>({id:String(i),profile:{role:'Fixture',ma:6,st:3,ag:3,av,cost:50,skills:[]}}))});
 const placements=(ids,positions)=>ids.map((id,i)=>({id,cell:cell(...positions[i])}));
-const drive=(mobile=false)=>new Drive({teams:[team(0),team(1)],first:0,seed:1,weather:'nice',setup:[placements([0,1,2],[[12,6],[12,7],[12,8]]),placements([16,17,18],[[13,6],[13,7],[13,8]])],kickoffPlacement:[placements([0,1,2],[[mobile?5:6,7],[3,9],[3,11]]),placements([16,17,18],[[7,7],[14,6],[14,8]])],ballCell:cell(20,7),rerolls:[0,0]});
+const drive=(mobile=false,av=8)=>new Drive({teams:[team(0,av),team(1,av)],first:0,seed:1,weather:'nice',setup:[placements([0,1,2],[[12,6],[12,7],[12,8]]),placements([16,17,18],[[13,6],[13,7],[13,8]])],kickoffPlacement:[placements([0,1,2],[[mobile?5:6,7],[3,9],[3,11]]),placements([16,17,18],[[7,7],[14,6],[14,8]])],ballCell:cell(20,7),rerolls:[0,0]});
 const macro=(kind,mobile=false)=>({kind,player:0,target:16,path:{player:0,destination:cell(6,7),steps:mobile?[{kind:'step',to:cell(6,7)}]:[],spent:mobile?1:0,success:1,hasBall:false},movementCost:mobile?1:0,movementSuccess:1,destination:null,searchTruncated:false,terminalCost:kind==='blitz'?1:0,resource:kind==='blitz'?'blitz':null});
 const limits={replays:30000,drawsPerReplay:12,frontier:30000};
 test('one die block preserves all mass and source state',()=>{
- const d=drive(),before=JSON.stringify(d.replayView()),events=JSON.stringify(d.events());
+ // Synthetic high-armour fixture bounds the exhaustive double-knockdown tree.
+ const d=drive(false,11),before=JSON.stringify(d.replayView()),events=JSON.stringify(d.events());
  const r=projectCombat(d,macro('block'),limits);
  assert.equal(r.complete,true);
  assert.ok(Math.abs(r.completedMass-1)<1e-9);
@@ -18,6 +19,14 @@ test('one die block preserves all mass and source state',()=>{
  assert.ok(r.outcomes.some(o=>o.result.changes.some(c=>c.player===16&&c.from!==c.to)));
  assert.ok(r.outcomes.some(o=>o.result.changes.some(c=>c.after==='injured'||c.after==='ko')));
  assert.equal(JSON.stringify(d.replayView()),before);assert.equal(JSON.stringify(d.events()),events);
+});
+test('bounded ordinary-armour block accounts for every omitted branch',()=>{
+ const d=drive(),before=JSON.stringify(d.replayView());
+ const r=projectCombat(d,macro('block'),{replays:128,drawsPerReplay:12,frontier:128});
+ assert.ok(r.outcomes.length>0);assert.ok(r.omittedMass>0);assert.equal(r.complete,false);
+ assert.ok(Math.abs(r.completedMass+r.omittedMass-1)<1e-9);
+ assert.ok(Math.abs(r.omittedMass-r.pendingMass-r.frontierOmittedMass-r.drawOmittedMass)<1e-9);
+ assert.equal(JSON.stringify(d.replayView()),before);
 });
 test('mobile blitz consumes resource on fork only',()=>{
  const d=drive(true),r=projectCombat(d,macro('blitz',true),limits);
@@ -68,6 +77,7 @@ for(const kind of ['block','blitz'])test(`funded projected ${kind} contains dete
   try{
    const execution=executeMacro(fork,action,structuredClone(match),{...experimentalCombatPolicy,continuationLedger:ledger,pushLedger:ledger});
    rng.assertConsumed();
+   if(kind==='blitz')assert.ok(fork.tacticalView().used.includes('blitz'));
    if(fork.turnover&&!fork.closed&&fork.scorer===null&&!fork.activation&&!fork.tacticalView().blocked)fork.endTurn();
    direct={execution,view:fork.tacticalView(),events:fork.events(),rerolls:[...fork.rerolls],bribes:[...fork.bribes]};
    break;
@@ -75,7 +85,6 @@ for(const kind of ['block','blitz'])test(`funded projected ${kind} contains dete
   finally{ledger.close();}
  }
  assert.ok(direct);
- if(kind==='blitz')assert.ok(direct.view.used.includes('blitz'));
  assert.ok(projected.outcomes.some(({result:o})=>{
   const {match:_,...view}=o.view;
   return JSON.stringify([o.execution,view,o.events,o.rerolls,o.bribes])===JSON.stringify([direct.execution,direct.view,direct.events,direct.rerolls,direct.bribes]);

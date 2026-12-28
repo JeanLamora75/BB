@@ -638,3 +638,7 @@ CI 52380116466 : 1011 réussis, 15 échecs, 2 ignorés ; les deux tests macro-po
 
 ### Q2.3 — disponibilité des candidats de secours
 Réserve de checks pour admission des destinations avant scan ; réserve explicite de classement fallback ; recherche de secours autorisée à utiliser le solde paths/candidates/checks de son activation après restitution des projections, sans dépasser le budget du tour. Aucun end-turn automatique. Le changement de répartition concerne V2X et les appels avec ledger ; résolution defer non démontrée. Pas de test local ni benchmark. Qualification CI à suivre.
+
+
+### Q2.4 — qualification des projections de combat
+Fixture exhaustive synthétique AV11 pour borner les branches double chute (armure et blessure indépendantes) ; ajout d'un contrôle de masse omise sur AV8 sous budget borné. Assertion consommation blitz avant endTurn, qui efface les ressources du tour, sans modifier la comparaison exacte après transition. Aucun changement réglementaire ou moteur ; hypothèse de saturation de l'ancien test à confirmer par CI. Pas de test local ni benchmark.
