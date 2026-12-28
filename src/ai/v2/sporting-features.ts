@@ -17,7 +17,7 @@ export function sportingFeatures(view:TacticalView,snapshot:Snapshot|null=null){
   const standing=field.filter(p=>p.status==='standing');
   const reach=snapshot?(side===view.side?snapshot.own:snapshot.threat.reach):null;
   return Object.freeze({side,goal,score:match?.score[side]??null,turnsPlayed:match?.turns[side]??null,
-   turnsRemaining:match?.turnsPerHalf===undefined?null:Math.max(0,match.turnsPerHalf-match.turns[side]),
+   turnsRemaining:match?.turnsPerHalf===undefined?null:Math.max(0,match.turnsPerHalf-match.turns[side]+(side===view.side&&!view.turnover&&!view.closed&&view.scorer===null?1:0)),
    onField:field.length,standing:standing.length,prone:field.filter(p=>p.status==='prone').length,stunned:field.filter(p=>p.status==='stunned').length,
    eligibleNow:side===view.side?field.filter(p=>eligible(view,p)).length:null,
    teamRerollAvailable:side===view.side?view.teamRerollAvailable:null,
