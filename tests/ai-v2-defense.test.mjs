@@ -62,3 +62,19 @@ test('V2 blitz reserves movement for block and respects consumed action',()=>{
  assert.ok(decision.path.spent<v.players[1].player.profile.ma);
  assert.notEqual(chooseDefense({...v,used:['blitz']},new SearchBudget(1000)).kind,'blitz');
 });
+
+import { canAffectLocalDefense } from '../dist/ai/v2/defense.js';
+test('V2 local defense excludes only geometrically unreachable actors',()=>{
+ const relevant=new Set([cell(4,7)]);
+ const p={cell:cell(16,7),player:{profile:{ma:6}}};
+ assert.equal(canAffectLocalDefense(p,relevant),true);
+ assert.equal(canAffectLocalDefense({...p,cell:cell(17,7)},relevant),false);
+ assert.equal(canAffectLocalDefense({...p,cell:cell(4,7)},relevant),true);
+});
+test('V2 remote defender does not consume local path budget',()=>{
+ const v={...view(5),blocked:false,turnover:false,activation:null,used:[],weather:'nice'};
+ v.players.push({id:0,side:0,cell:cell(24,7),status:'standing',activated:false,player:{profile:{ma:4,ag:3,st:3,skills:[]}}});
+ const budget=new SearchBudget(250);
+ assert.deepEqual(chooseDefense(v,budget),{kind:'end',reason:'no-useful-action'});
+ assert.equal(budget.used,0);
+});
