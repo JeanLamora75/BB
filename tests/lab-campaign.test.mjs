@@ -67,4 +67,6 @@ test('V2X campaign rejects absent or invalid counters instead of reporting zero'
  const r={id:c.id,status:'success',score:[0,0],turns:[8,8],expanded:0,turnovers:[0,0],touchdowns:[0,0],frames:1,fingerprint:'x',manifestHash:'y'};
  assert.throws(()=>summarizeCampaign(p,[r]),/Diagnostics V2X/);
  assert.throws(()=>summarizeCampaign(p,[{...r,v2xCombatBudgetRefusals:[-1,0],v2xTurns:[8,0]}]),/Diagnostics V2X/);
+ const wrongSide=1-c.candidateSide,counts=[0,0];counts[wrongSide]=1;
+ assert.throws(()=>summarizeCampaign(p,[{...r,v2xCombatBudgetRefusals:counts,v2xTurns:[0,0]}]),/Diagnostics V2X/);
 });
