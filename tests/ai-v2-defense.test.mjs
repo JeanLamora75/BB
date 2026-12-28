@@ -139,3 +139,18 @@ test('V2 covers a pass line without requiring receiver contact',()=>{
  assert.deepEqual(candidates(v.players.map(p=>p.id===0?{...p,cell:d.path.destination}:p)),[0]);
  assert.ok(budget.used<=3000);
 });
+
+import {defensiveLaneWeight,tacticalDefenseOrder} from '../dist/ai/v2/defense.js';
+import {readFileSync} from 'node:fs';
+const defensiveCatalog=JSON.parse(readFileSync(new URL('../data/references/tactics.json',import.meta.url),'utf8')).tactics;
+const withDefense=(id)=>({...view(16),v2Tactic:defensiveCatalog.find(t=>t.id===id)});
+test('V2 defensive catalogue differentiates width, depth and intention',()=>{
+ const wall=withDefense('def_wall'),boat=withDefense('def_boat'),deep=withDefense('def_deep');
+ assert.ok(defensiveLaneWeight(wall,cell(8,1),8,16)>defensiveLaneWeight(wall,cell(8,7),8,16));
+ assert.ok(defensiveLaneWeight(boat,cell(8,1),8,16)<defensiveLaneWeight(boat,cell(8,7),8,16));
+ assert.ok(defensiveLaneWeight(deep,cell(8,7),8,16)>defensiveLaneWeight(wall,cell(8,7),8,16));
+ assert.equal(defensiveLaneWeight(wall,cell(8,1),8,16),defensiveLaneWeight({...wall,attackX:0},cell(17,13),8,16));
+ assert.deepEqual(['def_wall','def_boat','def_anchor','def_chevron','def_deep'].map(id=>tacticalDefenseOrder(withDefense(id))),['screen','pressure','receiver','screen','screen']);
+ assert.equal(tacticalDefenseOrder(withDefense('off_axial')),null);
+ assert.equal(defensiveLaneWeight(view(16),cell(8,7),8,16),2);
+});
