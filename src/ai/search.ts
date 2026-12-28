@@ -1,7 +1,7 @@
 import {coords} from '../index.js';
 import type {Drive} from '../match/drive.js';
 import {AI_CONFIG,SearchBudget,eligible,findPaths,type TacticalView,type MatchContext} from './paths.js';
-import {candidates,playTurn,immediateScoringCarrier,type Decision,type TurnResult,type CoordinationDiagnostic} from './policy-a.js';
+import {candidates,playTurn,immediateScoringCarrier,immediateQuota,immediateCandidates,type Decision,type TurnResult,type CoordinationDiagnostic} from './policy-a.js';
 import {evaluatePath} from './evaluation.js';
 export type Level=keyof typeof AI_CONFIG;
 export type ScoringDiagnostic={inRange:boolean;found:boolean;selected:boolean;bestSuccess:number|null};
@@ -34,12 +34,9 @@ export function search(level:Level,v:TacticalView,budget:SearchBudget,auditCarri
  if(level==='A'){
  // R05.4 experiment: retain a bounded reserve for later activations.
  const carrier=immediateScoringCarrier(v);
- const remainingPlayers=v.players.filter(p=>eligible(v,p)).length;
- const divisor=Math.max(1,Math.min(4,remainingPlayers));
- const ordinary=Math.ceil(budget.remaining/divisor);
- const quota=carrier!==null?Math.max(ordinary,Math.ceil(budget.remaining/2)):ordinary;
+ const quota=immediateQuota(v,budget);
  const coordination:CoordinationDiagnostic|undefined=auditCarrier?{attempted:false,reason:'ordinary-policy',routes:0,supports:0,checked:0,rejected:{},selected:false}:undefined;
- const choices=localCandidates(v,budget,quota,coordination),decision=choices[0]!;
+ const choices=immediateCandidates(v,budget,coordination),decision=choices[0]!;
  const scores=choices.filter((d):d is Extract<Decision,{kind:'move'}>=>d.kind==='move'&&d.path.player===carrier&&d.path.hasBall&&coords(d.path.destination)[0]===v.attackX);
  const scoring:ScoringDiagnostic={inRange:carrier!==null,found:scores.length>0,selected:scores.includes(decision as Extract<Decision,{kind:'move'}>),bestSuccess:scores.length?Math.max(...scores.map(d=>d.path.success)):null};
  const loose=v.ball.kind==='loose'&&!v.bonus?v.ball.cell:null;

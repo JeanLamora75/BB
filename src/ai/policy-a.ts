@@ -175,7 +175,7 @@ export function candidates(v:TacticalView,budget:SearchBudget,coordination?:Coor
   }
  };
  const prioritizeCarrier=Boolean(v.match?.tactic&&!v.bonus&&held!==undefined&&held.side===v.side&&eligible(v,held));
- if(!prioritizeCarrier&&!v.bonus&&held&&held.side===v.side&&eligible(v,held)&&held.status==='standing')transfers(v,held);
+ if(!v.bonus&&held&&held.side===v.side&&eligible(v,held)&&held.status==='standing')transfers(v,held);
  for(let i=0;i<units.length&&budget.remaining;i++){
   const p=units[i]!;
   if(p.status==='standing')for(const q of v.players){if(q.side===p.side||q.status!=='standing'||q.cell===null||!neighbors(p.cell!).includes(q.cell))continue;if(!budget.take())break;const value=expectedBlock(v,p.id,q.id);options.push({kind:'block',player:p.id,target:q.id,value});}
@@ -188,7 +188,6 @@ export function candidates(v:TacticalView,budget:SearchBudget,coordination?:Coor
    }
   }
   // Evaluate direct transfers before movement can exhaust the last eligible player's budget.
-  if(!OFFENSE_EXPERIMENT.carrierQuota&&prioritizeCarrier&&p.id===held?.id&&held.status==='standing')transfers(v,held);
   const ordinaryShare=Math.max(1,Math.floor(budget.remaining/(units.length-i)));
   const carrierPriority=prioritizeCarrier&&p.id===held?.id;
   const share=Math.min(budget.remaining,carrierPriority||p.id===priorityRecoverer?Math.max(ordinaryShare,Math.floor(budget.remaining/(carrierPriority&&OFFENSE_EXPERIMENT.carrierQuota?2:3))):p.id===priorityBlitzer?Math.max(ordinaryShare,Math.floor(budget.remaining/4)):ordinaryShare);
@@ -207,7 +206,6 @@ export function candidates(v:TacticalView,budget:SearchBudget,coordination?:Coor
    if(!unique.has(key))unique.set(key,path);
   }
 
-  if(OFFENSE_EXPERIMENT.carrierQuota&&carrierPriority&&held?.status==='standing')transfers(v,held);
   if(v.match?.tactic&&!v.bonus&&!v.used.includes('pass')&&p.id===held?.id){
    const paths=[...unique.values()].filter(path=>path.hasBall&&path.destination!==p.cell&&coords(path.destination)[0]!==v.attackX).sort((a,b)=>evaluatePath(v,b).total-evaluatePath(v,a).total).slice(0,2);
    for(const path of paths){
@@ -327,7 +325,17 @@ export function recoveryPreparation(v:TacticalView,preparation:Decision,recovery
  if(recovery.path.steps.some(step=>step.kind!=='stand'&&step.to===preparation.path.destination))return false;
  return neighbors(preparation.path.destination).includes(target);
 }
-export function chooseA(v:TacticalView,budget:SearchBudget):Decision{return candidates(v,budget)[0]!;}
+export function immediateQuota(v:TacticalView,budget:SearchBudget):number{
+ const ordinary=Math.ceil(budget.remaining/Math.max(1,Math.min(4,v.players.filter(p=>eligible(v,p)).length)));
+ return immediateScoringCarrier(v)!==null?Math.max(ordinary,Math.ceil(budget.remaining/2)):ordinary;
+}
+export function immediateCandidates(v:TacticalView,budget:SearchBudget,coordination?:CoordinationDiagnostic):Decision[]{
+ const local=new SearchBudget(immediateQuota(v,budget));
+ const choices=candidates(v,local,coordination);
+ for(let i=0;i<local.used;i++)budget.take();
+ return choices;
+}
+export function chooseA(v:TacticalView,budget:SearchBudget):Decision{return immediateCandidates(v,budget)[0]!;}
 export function settleDice(d:Drive,match?:MatchContext,actionValue=0):void{
  for(let i=0;d.pending&&i<2048;i++){
   d.resolveFailure(chooseRetry(d,match,actionValue));

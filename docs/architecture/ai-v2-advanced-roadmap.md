@@ -642,3 +642,7 @@ Réserve de checks pour admission des destinations avant scan ; réserve explici
 
 ### Q2.4 — qualification des projections de combat
 Fixture exhaustive synthétique AV11 pour borner les branches double chute (armure et blessure indépendantes) ; ajout d'un contrôle de masse omise sur AV8 sous budget borné. Assertion consommation blitz avant endTurn, qui efface les ressources du tour, sans modifier la comparaison exacte après transition. Aucun changement réglementaire ou moteur ; hypothèse de saturation de l'ancien test à confirmer par CI. Pas de test local ni benchmark.
+
+
+### Q2.5 — cohérence IA historique
+Évaluation unique des transferts directs avant recherche ordinaire de déplacements ; quota A partagé entre chooseA et search A, réserve historique conservée. Tests existants de réception après activation et équivalence A maintenus. Modification ciblée V1, aucune règle LRB6 modifiée. Impact sportif et CI à confirmer ; aucun benchmark ni test local.
