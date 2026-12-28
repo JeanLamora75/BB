@@ -42,6 +42,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
   const neutralMatch: MatchContext | undefined = match ? (({tactic: _tactic, ...rest}) => rest)(match) : undefined;
   let prepared=false;
   let followUp:'breach'|'receiver'|undefined;
+  let preferredBreach:{attacker:number;target:number}|undefined;
   const result=(ended:boolean,reason:OffensiveTurnResult['reason']):OffensiveTurnResult =>
     ({ended,reason,used:budget.used-start,decisions,...(tactic?{strategyId:tactic.strategyId}:{}),
       ...(reason==='budget-exhausted'?{searchStop:budget.remaining===0?'global-exhausted' as const:'search-truncated' as const}:reason==='no-useful-action'?{searchStop:'no-useful-action' as const}:{})});
@@ -59,10 +60,12 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     const situation=analyzeContext(context);
     const enemy=situation.possession==='enemy';
     const searchAttempts:{limit:number;used:number;outcome:string;cache?:{misses:number;hits:number;savedExpansions:number}}[]=[];
+    const plannedBreach=preferredBreach;
+    preferredBreach=undefined;
     const search=(limit:number)=>{
       const local=new SearchBudget(limit);
       const cache=new DecisionPathCache();
-      const selected=enemy?chooseDefense(context,local,!prepared):chooseOffense(context,local,!prepared,cache);
+      const selected=enemy?chooseDefense(context,local,!prepared):chooseOffense(context,local,!prepared,cache,plannedBreach);
       for(let n=0;n<local.used;n++)budget.take();
       searchAttempts.push({limit,used:local.used,outcome:selected.kind==='end'?selected.reason:'action-found',...(!enemy?{cache:{misses:cache.misses,hits:cache.hits,savedExpansions:cache.savedExpansions}}:{})});
       return selected;
@@ -87,7 +90,10 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     if(decision.kind==='move'&&(decision.intention==='PROTECT_BALL'||decision.intention==='CLEAR_CORRIDOR'||decision.intention==='PREPARE_RECEIVER'||decision.intention==='SUPPORT_BLOCK'||decision.intention==='PREPARE_BREACH'))prepared=true;
     const execution=decision.kind==='block'?executeDefensiveBlock(d,decision,match):decision.kind==='pass'||decision.kind==='handoff'?executeTransfer(d,decision,match):executeOffensiveMove(d,decision,match);
     decisions[decisions.length-1]={decision,budgetBefore,budgetAfter,searchAttempts,execution};
-    if(execution.reason==='completed'&&decision.intention==='PREPARE_BREACH')followUp='breach';
+    if(execution.reason==='completed'&&decision.kind==='move'&&decision.intention==='PREPARE_BREACH'){
+      followUp='breach';
+      if('breachTarget' in decision&&decision.breachTarget!==undefined&&decision.supportFor!==undefined)preferredBreach={attacker:decision.supportFor,target:decision.breachTarget};
+    }
     if(execution.reason==='completed'&&decision.intention==='PREPARE_RECEIVER')followUp='receiver';
     if(execution.reason==='score'||execution.reason==='phase-change') return result(true,execution.reason);
     if(execution.reason==='blocked') return result(false,'blocked');
