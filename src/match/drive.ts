@@ -1,3 +1,4 @@
+import type {TurnClock} from './rules.js';
 import type {ScriptedProjectionRng} from './projection-rng.js';
 import {Board,cell,coords,neighbors,instantiate,Journal,Rng,SKILLS,type Team,type Side,type Player} from '../index.js';
 import {blockPlan,rollBlock,chooseBlock,blockOutcome,type BlockPlan,type BlockFace} from './block.js';
@@ -23,7 +24,7 @@ const other=(s:Side):Side=>s===0?1:0;
 // Isolated normal-turn fixture. Kickoff, injury and ball-bounce resolution
 // must be connected before this can be used for a complete match.
 const projectionFork=Symbol('drive-projection-fork');
-type ProjectionForkOptions={readonly token:typeof projectionFork;readonly source:Drive;readonly seed:number;readonly rng?:Rng};
+type ProjectionForkOptions={readonly token:typeof projectionFork;readonly source:Drive;readonly seed:number;readonly rng?:Rng;readonly clock?:TurnClock};
 
 export class Drive {
   #observe:DriveOptions['observe'];
@@ -65,7 +66,7 @@ export class Drive {
   constructor(o:DriveOptions|ProjectionForkOptions){
     if('token' in o&&o.token===projectionFork){
       const d=o.source;
-      this.#observe=undefined;this.#onTurnEnd=undefined;this.#onBonusEnd=undefined;
+      this.#observe=undefined;this.#onTurnEnd=o.clock?(scorer=>{o.clock!.finish(scorer??undefined);return o.clock!.active;}):undefined;this.#onBonusEnd=undefined;
       this.#side=d.#side;this.#weather=d.#weather;this.#reversed=d.#reversed;
       this.#reviewSuccessfulRolls=d.#reviewSuccessfulRolls;this.#rng=o.rng??Rng.fromSeed(o.seed,0);
       this.#ball={...d.#ball};this.#used=new Set(d.#used);this.#scorer=d.#scorer;
@@ -103,10 +104,10 @@ export class Drive {
   }
   // Only settled normal-turn boundaries are supported. No live RNG state,
   // journal history or external orchestration callbacks enter the fork.
-  forkForProjection(seed:number,rng?:ScriptedProjectionRng):Drive{
+  forkForProjection(seed:number,rng?:ScriptedProjectionRng,clock?:TurnClock):Drive{
     if(!Number.isSafeInteger(seed)||seed<0||seed>0xffffffff)throw new RangeError('Invalid projection seed');
     if(this.#closed||this.#scorer!==null||this.#active||this.#pending||this.#blockPending||this.#blitzContinuation||this.#foulPending!==null||this.#passing||this.#unresolvedBall!==null||this.#transferSide!==null||this.#passCompletion!==null||this.#leapRemaining!==0||this.#trajectory||this.landingActive||this.bonusActive||this.#ball.kind==='airborne'||this.#ball.kind==='touchback')throw new Error('Projection requires a settled normal-turn boundary');
-    return new Drive({token:projectionFork,source:this,seed,rng});
+    return new Drive({token:projectionFork,source:this,seed,rng,clock});
   }
   #applyKickoff(e:KickEffect):void{
     this.#log.append('kickoff-effect',{kind:e.kind});
