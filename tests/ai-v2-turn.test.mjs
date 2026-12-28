@@ -18,6 +18,7 @@ test('V2 real Drive ends an ordinary turn on exhausted budget',()=>{
   const r=playOffensiveTurn(d,new SearchBudget(0));
   assert.equal(r.reason,'budget-exhausted');assert.equal(r.ended,true);
   assert.equal(r.searchStop,'global-exhausted');assert.equal(r.decisions[0].searchAttempts[0].outcome,'budget-exhausted');
+  assert.deepEqual(r.participation,{eligible:2,activated:0,rate:0,interrupted:false});
   assert.equal(r.used,0);assert.notEqual(d.side,side);d.assertConsistent();
 });
 test('V2 real Drive attempts nearby recovery within budget',()=>{
