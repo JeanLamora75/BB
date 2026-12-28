@@ -572,3 +572,5 @@ V2.38.9.7f revue statique : anticipation-evaluation weightedInterval([],bounds) 
 V2.38.9.7f suite : 950e8b46 ajoute deux tests unitaires dans tests/ai-v2-combat-parity-budget.test.mjs : invariant réserve initiale sur 32 couples budget/replays et intervalle intégral sans issue. Tests préparés non exécutés ; pas de parité intégrée état/RNG, ni validation export. Lot ouvert. Aucun build/benchmark/web.
 
 V2.38.9.7f suite : 91fff165 ajoute tests intégrés admission match block/blitz sous-financés, zéro replay/tirage, masse intégrale, source intacte, limite négative rejetée. Fixtures existantes réutilisées. Tests non exécutés ; parité état/RNG réelle et exports restent ouverts. Aucun build/benchmark/web.
+
+V2.38.9.7f suite : f8d6d212 prépare test de présence d'une issue de blocage déterministe exécutée directement sur fork scripté dans projection financée, comparaison exécution/vue/événements/ressources, contrôle restitution réserves. Ce n'est pas une preuve exhaustive de parité ni une exécution live ; blitz et exports restent ouverts. Test non exécuté, aucun build/benchmark/web.
