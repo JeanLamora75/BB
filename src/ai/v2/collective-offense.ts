@@ -16,6 +16,7 @@ export function generateCollectiveOffense(view:TacticalView,entries:readonly Des
  const origin=p.cell;
  const add=(kind:OffensiveCandidate['kind'],first:DestinationEntry,tasks:CollectiveTask[],gain:number)=>{
   const id=JSON.stringify([kind,tasks.map(t=>[t.actor,t.destination,t.actionKind,t.target])]);
+  if(ledger&&!ledger.take('candidates'))return;
   const plan=createCollectivePlan({id,side:view.side,half:view.match!.half,turn:view.match!.turns[view.side],objective:kind==='mobile-protection'?'protect':'transfer',primary:holder,tasks});
   out.push(Object.freeze({plan,first,kind,geometricGain:gain,conditional:true}));
  };
