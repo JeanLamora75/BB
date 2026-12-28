@@ -37,7 +37,8 @@ export function createAnticipationRegenerator(limits:RegenerationLimits,enrich?:
   const ball=view.ball,anchor=ball.kind==='held'?view.players.find(p=>p.id===ball.player)?.cell??null:ball.kind==='loose'?ball.cell:null;
   const snapshot=snapshots.snapshot(view,budget,anchor);
   paths+=budget.used;
-  const destinations=buildDestinationPool(view,snapshot,limits.destinations,limits.ledger);
+  const destinationScope=limits.ledger?.child({candidates:Math.floor(limits.ledger.remaining('candidates')/3),checks:Math.floor(limits.ledger.remaining('checks')/3)});
+  const destinations=(()=>{try{return buildDestinationPool(view,snapshot,limits.destinations,destinationScope);}finally{destinationScope?.close();}})();
   const macros=buildMacroPool(view,destinations,limits.macros,bribes,limits.macros,limits.ledger);
   const combat=macros.actions.filter((a):a is CombatMacro=>(a.kind==='block'||a.kind==='blitz')&&'plan' in a);
   const transfers=macros.actions.filter((a):a is TransferMacro=>(a.kind==='pass'||a.kind==='handoff')&&'receiverZones' in a);
