@@ -42,7 +42,7 @@ export function createAnticipationRegenerator(limits:RegenerationLimits,enrich?:
   const combat=macros.actions.filter((a):a is CombatMacro=>(a.kind==='block'||a.kind==='blitz')&&'plan' in a);
   const transfers=macros.actions.filter((a):a is TransferMacro=>(a.kind==='pass'||a.kind==='handoff')&&'receiverZones' in a);
   const extra=enrich?.(view,macros.actions,destinations.entries,combat,transfers,snapshot);
-  const collective=buildCollectiveDecision(view,destinations.entries,combat,macros.actions,mergeAnticipationPlans(plans,extra?.plans??[]),limits.collective);
+  const collective=buildCollectiveDecision(view,destinations.entries,combat,macros.actions,mergeAnticipationPlans(plans,extra?.plans??[]),limits.collective,limits.ledger);
   const direct=collective.decision.direct;
   // Coordination is a candidate ordering hint, never a restriction on direct actions.
   const ordered=[...direct.filter(a=>a.kind==='end-turn'),...collective.decision.scoring,...(extra?.preferred.filter(a=>direct.includes(a))??[]),...collective.decision.coordinated.filter(c=>c.reservation.status==='clear'||c.reservation.status==='preempt').map(c=>c.action),...direct];
