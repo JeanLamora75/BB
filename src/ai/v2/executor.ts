@@ -45,9 +45,10 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
   if(!actor || !eligible(initial,actor) || !path.steps.length) return result('invalidated');
   const ball=initial.ball;
   const blitz=decision.kind==='blitz';
-  const defensive=blitz||'gain' in decision;
-  if(blitz&&(initial.used.includes('blitz')||decision.path.spent>=actor.player.profile.ma||ball.kind!=='held'||ball.player!==decision.target))return result('invalidated');
-  const support=decision.intention==='PROTECT_BALL'||decision.intention==='CLEAR_CORRIDOR'||decision.intention==='PREPARE_RECEIVER';
+  const breach=decision.intention==='OPEN_BREACH';
+  const defensive=!breach&&(blitz||'gain' in decision);
+  if(blitz&&(initial.used.includes('blitz')||decision.path.spent>=actor.player.profile.ma||ball.kind!=='held'||(!breach&&ball.player!==decision.target)))return result('invalidated');
+  const support=breach||decision.intention==='PROTECT_BALL'||decision.intention==='CLEAR_CORRIDOR'||decision.intention==='PREPARE_RECEIVER';
   if(support ? !(ball.kind==='held'&&ball.player!==path.player&&initial.players.some(p=>p.id===ball.player&&p.side===side)) : defensive ? !(ball.kind==='held' && initial.players.some(p=>p.id===ball.player&&p.side!==side)) : ball.kind!=='loose' && !(ball.kind==='held' && ball.player===path.player)) return result('invalidated');
   // Validate the first step before consuming an activation.
   if(!validStep(d,path,path.steps[0]!)) return result('invalidated');
@@ -74,7 +75,7 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
   }
   if(decision.kind==='blitz'&&!invalidated&&steps===path.steps.length&&!d.turnover&&!d.closed&&d.scorer===null&&d.side===side&&!d.tacticalView().blocked){
     const v=d.tacticalView(),a=v.players.find(p=>p.id===path.player)!,b=v.players.find(p=>p.id===decision.target);
-    if(b&&a.cell!==null&&b.cell!==null&&b.status==='standing'&&neighbors(a.cell).includes(b.cell)&&v.ball.kind==='held'&&v.ball.player===b.id&&d.player(a.id).spent<a.player.profile.ma){
+    if(b&&a.cell!==null&&b.cell!==null&&b.status==='standing'&&b.side!==side&&neighbors(a.cell).includes(b.cell)&&v.ball.kind==='held'&&(breach?v.players.some(p=>p.id===(v.ball as {player:number}).player&&p.side===side&&p.id!==a.id):v.ball.player===b.id)&&d.player(a.id).spent<a.player.profile.ma){
       d.startBlock(b.id);settleMovement(d,decision.intention,match);
       if(d.blockPending)resolveCarrierBlock(d,v,a,b,match);
       steps++;
@@ -89,13 +90,13 @@ export function executeOffensiveMove(d: Drive, decision: Extract<OffensiveDecisi
   return result(invalidated || steps!==path.steps.length+(blitz?1:0) ? 'invalidated' : 'completed');
 }
 
-export function executeDefensiveBlock(d:Drive,decision:Extract<DefensiveDecision,{kind:'block'}>,match?:MatchContext):ExecutionResult {
+export function executeDefensiveBlock(d:Drive,decision:Extract<OffensiveDecision|DefensiveDecision,{kind:'block'}>,match?:MatchContext):ExecutionResult {
  const v=d.tacticalView(),side=d.side;
  const result=(reason:ExecutionResult['reason'],steps=0):ExecutionResult=>({reason,steps});
  if(v.blocked||v.turnover||v.activation||v.bonus)return result('blocked');
  const a=v.players.find(p=>p.id===decision.player),b=v.players.find(p=>p.id===decision.target);
  if(!a||!b||!eligible(v,a)||a.status!=='standing'||b.status!=='standing'||b.side===side||b.cell===null||
-   !neighbors(a.cell!).includes(b.cell)||v.ball.kind!=='held'||v.ball.player!==b.id)return result('invalidated');
+   !neighbors(a.cell!).includes(b.cell)||v.ball.kind!=='held'||(decision.intention==='OPEN_BREACH'?!v.players.some(p=>p.id===(v.ball as {player:number}).player&&p.side===side&&p.id!==a.id):v.ball.player!==b.id))return result('invalidated');
  d.begin(a.id,'block');d.startBlock(b.id);
  resolveCarrierBlock(d,v,a,b,match);
  if(d.scorer!==null)return result('score',1);
