@@ -57,7 +57,7 @@ export function decideDefense(source:Drive,match:MatchContext,limits:DefensiveLi
  };
  const snapshots=new SnapshotCache(32,limits.regeneration.ledger);
  const tree=buildRegeneratedAnticipation(source,match,{...limits.tree,width},limits.regeneration,enrich,active,snapshots,policy);
- const evaluation=evaluateAnticipation(tree.root,match,tree.reference,limits.evaluation,snapshots);
+ const evaluation=evaluateAnticipation(tree.root,match,tree.reference,limits.evaluation,snapshots,limits.regeneration.ledger);
  const diagnostics=anticipationDiagnostics(tree.root,evaluation.root,evaluation.bounds);
  const choice=diagnostics.comparison.choice;
  return Object.freeze({status:choice.action?'selected' as const:'defer' as const,action:choice.action,choice,context,phase,width,tree,evaluation,diagnostics,enrichment:Object.freeze({states,skipped,offensiveBranches}),requiresReplan:true});
