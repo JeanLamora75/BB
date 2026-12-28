@@ -198,3 +198,24 @@ test('V2 path cache reuses complete results only within compatible budgets',()=>
  const large=new SearchBudget(200);assert.deepEqual(cache.search(v,1,large,true),{...first,expanded:0});
  assert.equal(large.used,0);assert.equal(cache.hits,1);
 });
+
+test('V2 revalidates a prepared corridor on the current board',()=>{
+ const v=view(10);
+ v.players[0].player.profile.ma=1;
+ const target=cell(11,8);
+ const select=(board,limit=250)=>chooseOffense(board,new SearchBudget(limit),false,new DecisionPathCache(),undefined,undefined,target);
+ const d=select(v);
+ assert.equal(d.intention,'ADVANCE_BALL');assert.equal(d.path.destination,target);assert.equal(d.path.success,1);
+ const obstructed={...v,players:[...v.players,{...player(target),id:2,activated:true}]};
+ const alternative=select(obstructed);
+ assert.equal(alternative.intention,'ADVANCE_BALL');assert.notEqual(alternative.path.destination,target);
+ assert.equal(select(v,0).reason,'budget-exhausted');
+});
+test('V2 prepared objectives never override an identified touchdown',()=>{
+ const v=view(24);
+ for(const limit of [250,500,1000]){
+  const budget=new SearchBudget(limit);
+  const d=chooseOffense(v,budget,false,new DecisionPathCache(),{attacker:99,target:98},97,cell(24,8));
+  assert.equal(d.intention,'SCORE');assert.equal(d.path.success,1);assert.ok(budget.used<=limit);
+ }
+});
