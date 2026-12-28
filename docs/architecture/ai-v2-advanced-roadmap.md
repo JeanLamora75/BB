@@ -634,3 +634,7 @@ CI 52376443159 : compilation réussie ; suite générale 1009/1028 réussis, 17 
 
 ### Q2.2 — maintenance des contrats de tests
 CI 52380116466 : 1011 réussis, 15 échecs, 2 ignorés ; les deux tests macro-pool sont rétablis, defer persiste. Mise à jour des assertions cache (tous compteurs nuls), fixture bonusEligible explicite, convention sportive existante incluant le tour actif non terminé avec assertion supplémentaire après turnover. Aucun changement de règle ni de moteur dans ce lot. Résultats à confirmer ; defer et autres anomalies restent ouverts. Aucun test local ni benchmark.
+
+
+### Q2.3 — disponibilité des candidats de secours
+Réserve de checks pour admission des destinations avant scan ; réserve explicite de classement fallback ; recherche de secours autorisée à utiliser le solde paths/candidates/checks de son activation après restitution des projections, sans dépasser le budget du tour. Aucun end-turn automatique. Le changement de répartition concerne V2X et les appels avec ledger ; résolution defer non démontrée. Pas de test local ni benchmark. Qualification CI à suivre.

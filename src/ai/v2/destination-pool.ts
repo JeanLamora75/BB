@@ -40,7 +40,10 @@ export function diversifyDestinations(input:readonly DestinationCandidate[],limi
 }
 
 export function buildDestinationPool(view:TacticalView,snapshot:Snapshot,limit=128,ledger?:ComputationBudget){
- const raw=generateDestinations(view,snapshot,ledger),selection=diversifyDestinations(raw.candidates,Math.min(limit,ledger?.remaining('candidates')??limit,ledger?.remaining('checks')??limit));
+ // Keep admission checks available even when scanning truncates.
+ const admission=ledger?.child({checks:Math.min(limit,ledger.remaining('candidates'),Math.ceil(ledger.remaining('checks')/2))});
+ const raw=(()=>{try{return generateDestinations(view,snapshot,ledger);}finally{admission?.close();}})();
+ const selection=diversifyDestinations(raw.candidates,Math.min(limit,ledger?.remaining('candidates')??limit,ledger?.remaining('checks')??limit));
  if(ledger&&!ledger.takeAll({candidates:selection.selected.length,checks:selection.selected.length}))throw new Error('Destination admission failed');
  const set={...raw,candidates:selection.selected,truncated:raw.truncated||selection.omitted>0};
  const carrier=new Map(classifyCarrierDestinations(view,set,snapshot).map(c=>[c.candidate,c]));

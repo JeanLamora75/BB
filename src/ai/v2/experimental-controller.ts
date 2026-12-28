@@ -49,7 +49,7 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
   const uncertainEnd=detail.action?.kind==='end-turn'&&'choice' in detail&&!detail.choice.certifiedWithinModel;
   // Return unused projection and reserved fallback capacity before the final bounded search.
   fallback?.close();continuation?.close();push?.close();
-  const recovery=(!detail.action||uncertainEnd)&&ledger?ledger.child(requested):null;
+  const recovery=(!detail.action||uncertainEnd)&&ledger?ledger.child({...requested,paths:ledger.remaining('paths'),candidates:ledger.remaining('candidates'),checks:ledger.remaining('checks')}):null;
   const alternative=(()=>{try{return recovery?tacticalFallback(view,recovery,d.bribes):null;}finally{recovery?.close();}})();
   const action=alternative??detail.action;
   const observed='rootObservation' in detail&&detail.rootObservation?observeOffense(memory,detail.rootObservation):memory;
