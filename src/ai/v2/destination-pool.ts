@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import type {TacticalView} from '../paths.js';
 import {generateDestinations,type DestinationCandidate} from './destinations.js';
 import {classifyCarrierDestinations} from './carrier-destinations.js';
@@ -38,8 +39,9 @@ export function diversifyDestinations(input:readonly DestinationCandidate[],limi
  return Object.freeze({selected:Object.freeze(selected),unique:unique.size,duplicates:input.length-unique.size,omitted:unique.size-selected.length,actorsAvailable:actors.size,actorsSelected:new Set(selected.map(c=>c.player)).size});
 }
 
-export function buildDestinationPool(view:TacticalView,snapshot:Snapshot,limit=128){
- const raw=generateDestinations(view,snapshot),selection=diversifyDestinations(raw.candidates,limit);
+export function buildDestinationPool(view:TacticalView,snapshot:Snapshot,limit=128,ledger?:ComputationBudget){
+ const raw=generateDestinations(view,snapshot),selection=diversifyDestinations(raw.candidates,Math.min(limit,ledger?.remaining('candidates')??limit,ledger?.remaining('checks')??limit));
+ if(ledger&&!ledger.takeAll({candidates:selection.selected.length,checks:selection.selected.length}))throw new Error('Destination admission failed');
  const set={...raw,candidates:selection.selected,truncated:raw.truncated||selection.omitted>0};
  const carrier=new Map(classifyCarrierDestinations(view,set,snapshot).map(c=>[c.candidate,c]));
  const receiver=new Map(classifyReceiverDestinations(view,set,snapshot).map(c=>[c.candidate,c]));
