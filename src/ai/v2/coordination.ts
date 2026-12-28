@@ -64,6 +64,7 @@ export function choosePostProgressSupport(view:TacticalView,budget:SearchBudget,
 // Clear an allied obstruction immediately ahead of the carrier. Verify a
 // strictly better certain carrier route on the projected board.
 export function chooseCorridor(view:TacticalView,carrierId:number,baseline:number,budget:SearchBudget):{path:Path;destination:number}|null {
+ if(view.blocked||view.turnover||view.activation||view.bonus||view.ball.kind!=='held'||view.ball.player!==carrierId)return null;
  const carrier=view.players.find(p=>p.id===carrierId);
  if(!carrier||carrier.cell===null||!eligible(view,carrier)||carrier.status!=='standing')return null;
  const distance=(at:number)=>Math.abs(coords(at)[0]-view.attackX);
