@@ -117,7 +117,7 @@ export function chooseReposition(view:TacticalView,budget:SearchBudget):Extract<
     const direction=(view.attackX===25?1:-1)*(own?1:-1);
     const position=(x:number,y:number)=>{
      const depth=(x-ax)*direction;
-     return 2*Math.max(0,4-Math.abs(depth-2))+Math.max(0,3-Math.abs(y-ay))-(own&&y===ay?3:0);
+     return -2*Math.abs(depth-2)-Math.abs(y-ay)-(own&&y===ay?3:0);
     };
     const contact=zones(view,enemy,to);
     const gain=position(tx,ty)-position(px,py)+Math.min(2,contact);
