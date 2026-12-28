@@ -71,12 +71,12 @@ test('V2 local defense excludes only geometrically unreachable actors',()=>{
  assert.equal(canAffectLocalDefense({...p,cell:cell(17,7)},relevant),false);
  assert.equal(canAffectLocalDefense({...p,cell:cell(4,7)},relevant),true);
 });
-test('V2 remote defender does not consume local path budget',()=>{
+test('V2 remote defender consumes only map evaluation when outside all targets',()=>{
  const v={...view(5),blocked:false,turnover:false,activation:null,used:[],weather:'nice'};
  v.players.push({id:0,side:0,cell:cell(24,7),status:'standing',activated:false,player:{profile:{ma:4,ag:3,st:3,skills:[]}}});
  const budget=new SearchBudget(250);
  assert.deepEqual(chooseDefense(v,budget),{kind:'end',reason:'no-useful-action'});
- assert.equal(budget.used,0);
+ assert.equal(budget.used,1);
 });
 
 import {analyzeGlobalThreat} from '../dist/ai/v2/defense.js';
@@ -95,4 +95,12 @@ test('V2 global threat map identifies advanced receivers and distant coverage sy
 });
 test('V2 global threat map requires enemy possession',()=>{
  assert.equal(analyzeGlobalThreat({...view(12),ball:{kind:'loose',cell:cell(12,7)}}),null);
+});
+
+test('V2 can build a screen beyond immediate carrier contact',()=>{
+ const v={...view(12),blocked:false,turnover:false,activation:null,used:['blitz'],weather:'nice'};
+ v.players.push({id:0,side:0,cell:cell(2,7),status:'standing',activated:false,player:{profile:{ma:2,ag:3,st:3,skills:[]}}});
+ const budget=new SearchBudget(1000),d=chooseDefense(v,budget);
+ assert.equal(d.kind,'move');assert.equal(d.intention,'BUILD_SCREEN');assert.equal(d.path.success,1);assert.ok(d.gain>0);assert.ok(budget.used<=1000);
+ assert.deepEqual(chooseDefense(v,new SearchBudget(1000)),d);
 });
