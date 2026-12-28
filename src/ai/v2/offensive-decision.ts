@@ -1,3 +1,4 @@
+import {SnapshotCache} from './snapshot-cache.js';
 import type {Drive} from '../../match/drive.js';
 import type {MatchContext} from '../paths.js';
 import {macroContext,type MacroAction} from './macro-actions.js';
@@ -47,8 +48,9 @@ export function decideOffense(source:Drive,match:MatchContext,driveId:string,mem
   const plans=[...protection.intents.map(i=>i.plan),...opening.prepared.map(i=>i.plan),...prepared.map(i=>i.plan)];
   return {preferred,plans,incomplete:progress.diagnostics.searchTruncated||progress.diagnostics.rejected>0||protection.diagnostics.truncated||opening.diagnostics.omitted>0||opening.diagnostics.preparedOmitted>0||flanks.diagnostics.truncated||transfer.diagnostics.omitted>0||transfer.diagnostics.rejected>0||transfer.diagnostics.searchTruncated||receiver.omitted>0};
  };
- const tree=buildRegeneratedAnticipation(source,match,{...limits.tree,width},limits.regeneration,enrich,active);
- const evaluation=evaluateAnticipation(tree.root,match,tree.reference,limits.evaluation);
+ const snapshots=new SnapshotCache();
+ const tree=buildRegeneratedAnticipation(source,match,{...limits.tree,width},limits.regeneration,enrich,active,snapshots);
+ const evaluation=evaluateAnticipation(tree.root,match,tree.reference,limits.evaluation,snapshots);
  const diagnostics=anticipationDiagnostics(tree.root,evaluation.root,evaluation.bounds);
  const choice=diagnostics.comparison.choice;
  // Never convert an unresolved search into an automatic end turn.
