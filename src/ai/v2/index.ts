@@ -28,7 +28,7 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
   const side=d.side, bonus=d.bonusActive, start=budget.used;
   const decisions: OffensiveTrace[]=[];
   const tactic=match?.tactic;
-  const neutralMatch=match?{...match,tactic:undefined}:undefined;
+  const neutralMatch: MatchContext | undefined = match ? (({tactic: _tactic, ...rest}) => rest)(match) : undefined;
   let prepared=false;
   const result=(ended:boolean,reason:OffensiveTurnResult['reason']):OffensiveTurnResult =>
     ({ended,reason,used:budget.used-start,decisions,...(tactic?{strategyId:tactic.strategyId}:{}),
