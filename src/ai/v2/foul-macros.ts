@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {coords,neighbors} from '../../index.js';
 import {eligible,zones,type Path,type TacticalView} from '../paths.js';
 import {macroContext,validMacroPath,type DestinationEntry,type TerminalMacro,type CollectiveResource} from './macro-actions.js';
@@ -9,20 +10,23 @@ export function macroResources(view:TacticalView,bribes?:readonly [number,number
  return Object.freeze({blitz:available('blitz'),pass:available('pass'),handoff:available('handoff'),foul:available('foul'),teamReroll:normal&&view.teamRerollAvailable,bribes:bribes?.[view.side]??null});
 }
 export type FoulMacro=Extract<TerminalMacro,{kind:'foul'}>&Readonly<{offensive:readonly number[];defensive:readonly number[];armor:number;armorBreakWithoutReroll:number;detectionWithoutBribe:number;targetStatus:'prone'|'stunned';bribes:number|null}>;
-export function generateFoulMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,bribes?:readonly [number,number],limit=Number.MAX_SAFE_INTEGER){
+export function generateFoulMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,bribes?:readonly [number,number],limit=Number.MAX_SAFE_INTEGER,ledger?:ComputationBudget){
  const actions:FoulMacro[]=[],context=macroContext(view),resources=macroResources(view,bribes);
  if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Invalid generation limit');
- let rejected=0,omitted=0;
+ let rejected=0,omitted=0,exhausted=false;
+ const check=()=>{if(!ledger||ledger.take('checks'))return true;exhausted=true;return false;};
  const counts:Record<string,number>={};
- const admit=(kind:string)=>{if((counts[kind]??0)>=limit){omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
+ const admit=(kind:string)=>{if((counts[kind]??0)>=limit){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
  if(resources.foul){
   const enemy=view.side===0?1:0;
   const add=(path:Path,entry:DestinationEntry|null)=>{
+   if(!check())return;
    if(!validMacroPath(view,path,true)){rejected++;return;}
    if(path.hasBall&&coords(path.destination)[0]===view.attackX)return;
    const projected:TacticalView={...view,players:view.players.map(p=>p.id===path.player?{...p,cell:path.destination,status:'standing' as const}:p)};
    const assists=(side:0|1,at:number,exclude:number)=>Object.freeze(projected.players.filter(p=>p.side===side&&p.id!==exclude&&p.status==='standing'&&p.cell!==null&&neighbors(at).includes(p.cell)&&zones(projected,side===0?1:0,p.cell)===0).map(p=>p.id).sort((a,b)=>a-b));
    for(const target of projected.players){
+    if(!check())break;
     if(target.side!==enemy||target.cell===null||(target.status!=='prone'&&target.status!=='stunned')||!neighbors(path.destination).includes(target.cell))continue;
     if(!admit('foul'))continue;
     const offensive=assists(view.side,target.cell,path.player),defensive=assists(enemy,path.destination,target.id),armor=target.player.profile.av;
@@ -42,5 +46,5 @@ export function generateFoulMacros(view:TacticalView,pool:ReturnType<typeof buil
    add(path,entry);
   }
  }
- return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,resources,rejected,generationOmitted:omitted,generationTruncated:omitted>0,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated})});
+ return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({context,resources,rejected,generationOmitted:omitted,generationTruncated:omitted>0||exhausted,searchTruncated:pool.diagnostics.searchTruncated,selectionTruncated:pool.diagnostics.selectionTruncated})});
 }
