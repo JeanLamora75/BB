@@ -506,3 +506,6 @@ Commit 18dae7e : fallback valorise porteur p>=.9 réduisant zones avec recul <=2
 
 ### V2.38.9.4c — Relances et continuation
 9c08803 : relance bloc négatif seulement si gain attendu sur distribution des dés dépasse coût heuristique 4, réduit dernier tour, majoré dernière relance ; espérance sans géométrie future, non calibrée. 66549c9 : continuation blitz protecteur rapprochant porteur allié à distance <=2 hors zones adverses, seuil .9 existant. Limites : protection géométrique, pas de projection des assistances, classement progression/escape égal, coût non comparable aux autres relances. Revue types et tests .4d ; parité .7. Aucun build/test/benchmark/web.
+
+### V2.38.9.4d — Revue combat et tests
+1c7a3e3 : meilleur choix de repousse/poursuite attaquant par index de dé, puis min/max selon camp choisissant le dé ; corrige confusion des deux décisions. 230a5e8 : bonus poursuite adjacente porteur allié, géométrie initiale seulement. 381f34a : trois tests unitaires préparés choix adverse, égalité sans poursuite, coût relance. Premier passage .4 terminé, non qualifié ; tests intégrés chaîne/public/continuation, protection après repousse, calibration, parité budgets .7 et compilation .10 restent. Prochaine .5 phases spéciales après accord. Aucun build/test/benchmark/web.
