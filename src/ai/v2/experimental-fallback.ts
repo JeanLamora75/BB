@@ -12,16 +12,19 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
  const anchor=holder?.cell??(ball.kind==='loose'?ball.cell:null);
  const budget=new SearchBudget(scope.remaining('paths'));
  const snapshot=(()=>{try{return new TacticalSnapshotSession(view,budget,scope).snapshot(anchor);}finally{if(!scope.take('paths',budget.used))throw new Error('Fallback path allowance exceeded');}})();
- const limit=Math.min(32,Math.floor(scope.remaining('candidates')/2));
+ const limit=Math.min(32,scope.remaining('candidates'),scope.remaining('checks'));
  if(!limit)return null;
  // Count retained destinations and macros, not upstream scans.
  const destinationScope=scope?.child({candidates:Math.floor(scope.remaining('candidates')/3),checks:Math.floor(scope.remaining('checks')/3)});
   const destinations=(()=>{try{return buildDestinationPool(view,snapshot,limit,destinationScope);}finally{destinationScope?.close();}})();
- const pool=buildMacroPool(view,destinations,limit,bribes,limit,scope);
+ const generation=scope.child({candidates:scope.remaining('candidates'),checks:Math.floor(scope.remaining('checks')*2/3)});
+ const pool=(()=>{try{return buildMacroPool(view,destinations,limit,bribes,limit,generation);}finally{generation.close();}})();
  const active=pool.actions.filter(a=>a.kind!=='end-turn');
 
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
- const ranked=active.flatMap(a=>{
+ // Score high-priority candidates first if ranking itself is truncated.
+ const priority=(a:typeof active[number])=>a.kind==='move'&&a.outcomes.includes('touchdown')?0:a.kind==='move'&&a.outcomes.includes('recover')?1:('target' in a&&holder&&holder.side!==view.side&&a.target===holder.id)?2:a.path.hasBall?3:4;
+ const ranked=[...active].sort((a,b)=>priority(a)-priority(b)||b.path.success-a.path.success).flatMap(a=>{
   const entry=a.destination,actor=view.players.find(p=>p.id===a.player);
   if(!actor||actor.cell===null)return [];
   const p=a.path.success;
@@ -35,6 +38,7 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
    if(entry?.defense?.roles.some(r=>r==='pressure-carrier'||r==='mark-receiver'||r==='screen'))value=Math.max(value,10*p);
    if(ball.kind==='loose'&&anchor!==null&&distance(a.path.destination,anchor)<distance(actor.cell,anchor))value=Math.max(value,9*p);
    if(a.outcomes.includes('stand'))value=Math.max(value,5*p);
+   if(!a.path.hasBall&&holder?.cell!=null&&holder.side===view.side&&distance(a.path.destination,holder.cell)<distance(actor.cell,holder.cell)&&distance(a.path.destination,holder.cell)<=2&&entry?.candidate.enemyZones===0)value=Math.max(value,7*p);
   }
   else if((a.kind==='block'||a.kind==='blitz')&&'plan' in a&&'terminalGfiSuccessWithoutReroll' in a){
    const target=view.players.find(t=>t.id===a.target);
