@@ -83,3 +83,19 @@ for(const kind of ['block','blitz'])test(`funded projected ${kind} contains dete
  assert.ok(Object.values(projectionLedger.snapshot().reserved).every(n=>n===0));
  projectionLedger.close();
 });
+
+test('funded blitz projection exercises a selected post-impact continuation',()=>{
+ const d=drive(true),cap={paths:64,checks:512,candidates:512};
+ const ledger=new ComputationBudget(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,(cap[k]??0)*limits.replays])));
+ const events=[];
+ const policy={...experimentalCombatPolicy,combatCap:cap,continuationLedger:ledger,pushLedger:ledger,
+  continuation:c=>c.paths.find(p=>p.path.success>=0.9)?.path??null,
+  observe:e=>events.push(e)};
+ try{
+  const r=projectMatchAction(d,macro('blitz',true),limits,match,policy);
+  assert.equal(r.admission,'admitted');
+  assert.ok(events.includes('continuation-selected'));
+  assert.ok(r.outcomes.some(o=>o.result.execution.reason==='completed'&&o.result.view.used.includes('blitz')));
+  assert.ok(Object.values(ledger.snapshot().reserved).every(n=>n===0));
+ }finally{ledger.close();}
+});
