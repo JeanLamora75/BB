@@ -11,6 +11,23 @@ export const experimentalCombatPolicy:CombatPolicy=Object.freeze<CombatPolicy>({
   const cost=RESOURCE_COSTS.reroll*(c.context.lastTurn?0.5:1)*(c.context.resources.rerollStock===1?1.5:1);
   return (c.successOnRetry??0)*benefit>cost?'team':'decline';
  },
+ block:c=>{
+  const distribution=c.retry.block;
+  if(!distribution||!c.choices.length)return null;
+  const critical=c.retry.objectives.includes('attack-carrier');
+  const score=(choice:typeof c.choices[number])=>{
+   const outcome=distribution.outcomes[c.faces[choice.index]!];
+   if(!outcome)return -100;
+   return (outcome.turnover?-20:0)+(outcome.defenderDown?(critical?12:5):0)+(outcome.push?1:0);
+  };
+  const attacker=distribution.attackerChooses;
+  const ranked=[...c.choices].sort((a,b)=>(attacker?1:-1)*(score(b)-score(a))||Number(a.follow)-Number(b.follow)||a.index-b.index);
+  const best=ranked[0]!;
+  // Never infer that a truncated set contains the opponent's worst legal choice.
+  if(c.truncated)return null;
+  if(attacker&&score(best)<0&&c.retry.options.includes('team'))return 'reroll';
+  return best;
+ },
  bribe:c=>c.available&&c.success*(c.carrier?1:RESOURCE_COSTS.attrition)>RESOURCE_COSTS.bribe*(c.context.lastTurn?0.5:1),
  continuation:c=>{
   const rank=(roles:readonly string[])=>roles.includes('touchdown')?4:roles.includes('recover')?3:roles.includes('progress')?2:roles.includes('escape-pressure')?1:0;
