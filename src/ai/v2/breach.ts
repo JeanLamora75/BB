@@ -52,7 +52,7 @@ export type BreachAttack =
 
 // Compare a conditional knockdown projection against actual known progress.
 // Keep the fallen defender on its square; real pushes are resolved by Drive.
-export function chooseBreachAttack(view:TacticalView,budget:SearchBudget,baseline:number,minimum:number,maximum:number,cache=new DecisionPathCache()):BreachAttack|undefined{
+export function chooseBreachAttack(view:TacticalView,budget:SearchBudget,baseline:number,minimum:number,maximum:number,cache=new DecisionPathCache(),preferred?:{attacker:number;target:number}):BreachAttack|undefined{
  if(view.ball.kind!=='held')return;
  const id=view.ball.player,carrier=view.players.find(p=>p.id===id);
  if(!carrier||carrier.cell===null)return;
@@ -86,10 +86,10 @@ export function chooseBreachAttack(view:TacticalView,budget:SearchBudget,baselin
   const target=view.players.find(p=>p.id===t.target)!;
   for(const actor of actors){
    if(budget.remaining<4)break;
-   if(actor.status==='standing'&&neighbors(actor.cell!).includes(t.cell))evaluate(actor,target);
+   if((!preferred||(actor.id===preferred.attacker&&target.id===preferred.target))&&actor.status==='standing'&&neighbors(actor.cell!).includes(t.cell))evaluate(actor,target);
   }
  }
- if(best||view.used.includes('blitz'))return best;
+ if(best||preferred||view.used.includes('blitz'))return best;
  for(const actor of actors){
   if(budget.remaining<8)break;
   const search=new SearchBudget(Math.floor(budget.remaining/3));
