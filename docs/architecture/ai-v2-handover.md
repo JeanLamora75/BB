@@ -275,3 +275,7 @@ Fixture Drive utilise instantiate pour effectifs (5a301081f3c21e6e42d920625bae88
 ### V2.17.6c — Validation partielle
 
 Compilation réussie, 72/73 tests réussis (6042 ms), seul échec fixture Drive au touchback : #resumeAfterLanding appelle #onBonusEnd absent. Correction fixture uniquement : onBonusEnd:()=>0 (66abc7b4861df92b2c52285cb7af2eac785c62e2). Aucun changement moteur. Tous les tests de sélection collective et non-régression V1 passent. Relancer uniquement tests V2 après synchronisation, compilation déjà réussie et aucun TS modifié. Benchmark suspendu jusqu'à validation complète.
+
+### V2.17.6c — Validation technique réussie
+
+Retour utilisateur : 73/73 tests réussis, aucun échec ni skip, 5923,3401 ms après correction fixture. Compilation précédente réussie, aucun TS modifié depuis. Validation technique acquise pour ce lot, pas de validation sportive ni promotion V2. Prochaine étape : benchmark comparatif par budget, même protocole V2.16, analyser TD, 0-0, activations, intentions collectives et temps. Conserver V1 et LRB6.
