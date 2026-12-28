@@ -473,3 +473,6 @@ Macro pool : parts roulantes candidats/checks par mouvement, combat, transfert s
 
 ### V2.38.9.2c — Protection des quotas en amont
 Destination pool limité au tiers inférieur des candidats/checks disponibles, restitution finally, régénération et fallback (df05b71,9ff9f9f). Quotas candidats internes bloc/blitz et passe/handoff moitié supérieure/inférieure lorsque deux types disponibles (bd9205a,82b519e), filtrage cibles pertinentes avant checks composites. Limites : quota impair 1 favorise bloc/passe, quotas inutilisés internes non réattribués, checks peuvent encore épuiser avant blitz mobile, scans filtres non débités, petits budgets peuvent ne produire aucune destination. Repli terminal .3, adaptation et tests .2d. Aucun test/build/benchmark/web.
+
+### V2.38.9.2d — Planchers adaptatifs
+Planchers provisoires plafonnés au solde par dimension : paths24,candidates8,checks24,states2,nodes2,replays2,draws2,cacheEntries1 (5cb017f), raccord tour c815212, test 796b608. Risque explicite : peut réduire la réserve des acteurs suivants ; ne garantit ni décision viable ni participation. Restent redistribution quotas internes et urgence sportive réelle, calibration et validation. .2 non qualifiée. Aucun test/build/benchmark/web.
