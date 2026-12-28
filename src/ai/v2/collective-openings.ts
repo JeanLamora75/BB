@@ -17,6 +17,7 @@ export function generateCollectiveOpenings(view:TacticalView,entries:readonly De
   const tasks:CollectiveTask[]=[{id:'prepare',actor:c.player,role:attacker===null?'opener':'block-support',dependsOn:[],conditions:[{kind:'ball-held',player:holder}],destination:c.at,resource:null,actionKind:'move'}];
   if(attacker!==null)tasks.push({id:'open',actor:attacker,role:'opener',dependsOn:['prepare'],conditions:[{kind:'ball-held',player:holder},{kind:'actor-at',player:target!,cell:laneCell}],destination:null,resource:blitz?'blitz':null,actionKind:blitz?'blitz':'block',target:target!});
   tasks.push({id:'advance',actor:holder,role:'carrier',dependsOn:[attacker===null?'prepare':'open'],conditions:[{kind:'ball-held',player:holder},{kind:'cell-free',cell:laneCell}],destination:laneCell,resource:null,actionKind:'move'});
+  if(ledger&&!ledger.take('candidates'))return;
   const plan=createCollectivePlan({id:['opening',c.player,c.at,attacker,target,laneCell,blitz].join(':'),side:view.side,half:view.match!.half,turn:view.match!.turns[view.side],objective:'open-lane',primary:holder,tasks});
   out.push(Object.freeze({plan,preparation:entry,obstacle:target,laneCell,diceGain:gain,conditional:true}));
  };
