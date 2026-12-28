@@ -47,6 +47,7 @@ export function defensiveRecovery(view:TacticalView,actions:readonly MacroAction
    if(!validMacroPath(projected,s.path))continue;
    const before=assessSupport(projected,a.player,a.path.destination),after=assessSupport(moved(projected,s),a.player,a.path.destination);
    if(after.exposedApproaches>=before.exposedApproaches)continue;
+   if(ledger&&!ledger.take('candidates')){truncated=true;continue;}
    const plan=createCollectivePlan({id:JSON.stringify(['pickup-cover',a.player,a.path.destination,s.player,s.path.destination]),side:view.side,half:view.match.half,turn:view.match.turns[view.side],objective:'recover',primary:a.player,tasks:[
     {id:'pickup',actor:a.player,role:'recovery',dependsOn:[],conditions:[{kind:'ball-loose'}],destination:a.path.destination,resource:null,actionKind:'move'},
     {id:'cover',actor:s.player,role:'protector',dependsOn:['pickup'],conditions:[{kind:'ball-held',player:a.player}],destination:s.path.destination,resource:null,actionKind:'move'}
@@ -65,6 +66,7 @@ export function defensiveRecovery(view:TacticalView,actions:readonly MacroAction
    for(const p of view.players){
     if(!take())return finish();
     if(p.id===a.player||p.cell===null||!eligible(view,p)||distance(p.cell,anchor)>p.player.profile.ma+(p.player.profile.skills.includes(SKILLS.Sprint)?3:2)+2)continue;
+    if(ledger&&!ledger.take('candidates')){truncated=true;continue;}
     const plan=createCollectivePlan({id:JSON.stringify(['recovery-after-combat',a.kind,a.player,a.path.destination,p.id,holder.id]),side:view.side,half:view.match.half,turn:view.match.turns[view.side],objective:'recover',primary:a.player,tasks:[
      {id:'attack',actor:a.player,role:'pressure',dependsOn:[],conditions:[{kind:'ball-held',player:holder.id}],destination:a.path.destination,resource:a.resource,actionKind:a.kind,target:holder.id},
      {id:'recover',actor:p.id,role:'recovery',dependsOn:['attack'],conditions:[{kind:'ball-loose'}],destination:null,resource:null,actionKind:'move'}
