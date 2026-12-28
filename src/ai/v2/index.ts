@@ -1,5 +1,5 @@
 import type { Drive } from '../../match/drive.js';
-import { SearchBudget, type MatchContext } from '../paths.js';
+import { SearchBudget, eligible, type MatchContext } from '../paths.js';
 import { chooseOffense, type OffensiveDecision } from './offense.js';
 import { chooseDefense, type DefensiveDecision } from './defense.js';
 import { analyzeContext } from './context.js';
@@ -10,6 +10,7 @@ export type OffensiveTrace = Readonly<{
   budgetBefore: number;
   budgetAfter: number;
   execution: ExecutionResult | null;
+  searchAttempts?: readonly {limit:number;used:number}[];
 }>;
 export type OffensiveTurnResult = Readonly<{
   ended: boolean;
@@ -38,17 +39,33 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext)
     if(view.bonus){d.endTurn();return result(true,'bonus-deferred');}
     const budgetBefore=budget.remaining;
     const context=match?{...view,match}:view;
-    const decision=analyzeContext(context).possession==='enemy'?chooseDefense(context,budget,!prepared):chooseOffense(context,budget,!prepared);
+    const enemy=analyzeContext(context).possession==='enemy';
+    const searchAttempts:{limit:number;used:number}[]=[];
+    const search=(limit:number)=>{
+      const local=new SearchBudget(limit);
+      const selected=enemy?chooseDefense(context,local,!prepared):chooseOffense(context,local,!prepared);
+      for(let n=0;n<local.used;n++)budget.take();
+      searchAttempts.push({limit,used:local.used});
+      return selected;
+    };
+    // Keep half the remaining turn budget for subsequent activations.
+    // If the bounded search finds no action because it was truncated,
+    // retry once with the remaining budget rather than end prematurely.
+    const available=view.players.filter(p=>eligible(context,p)).length;
+    const limit=available>1?Math.ceil(budget.remaining/2):budget.remaining;
+    let decision=search(limit);
+    if(decision.kind==='end'&&decision.reason==='budget-exhausted'&&budget.remaining>0)
+      decision=search(budget.remaining);
     const budgetAfter=budget.remaining;
     if(decision.kind==='end'){
-      decisions.push({decision,budgetBefore,budgetAfter,execution:null});
+      decisions.push({decision,budgetBefore,budgetAfter,searchAttempts,execution:null});
       if(decision.reason==='blocked'||decision.reason==='unsupported-context') return result(false,decision.reason);
       d.endTurn();return result(true,decision.reason);
     }
-    decisions.push({decision,budgetBefore,budgetAfter,execution:null});
+    decisions.push({decision,budgetBefore,budgetAfter,searchAttempts,execution:null});
     if(decision.kind==='move'&&(decision.intention==='PROTECT_BALL'||decision.intention==='SUPPORT_BLOCK'))prepared=true;
     const execution=decision.kind==='block'?executeDefensiveBlock(d,decision,match):decision.kind==='pass'||decision.kind==='handoff'?executeTransfer(d,decision,match):executeOffensiveMove(d,decision,match);
-    decisions[decisions.length-1]={decision,budgetBefore,budgetAfter,execution};
+    decisions[decisions.length-1]={decision,budgetBefore,budgetAfter,searchAttempts,execution};
     if(execution.reason==='score'||execution.reason==='phase-change') return result(true,execution.reason);
     if(execution.reason==='blocked') return result(false,'blocked');
     if(execution.reason==='turnover'){
