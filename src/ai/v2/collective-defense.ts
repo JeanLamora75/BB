@@ -28,6 +28,7 @@ export function generateCollectiveDefense(view:TacticalView,entries:readonly Des
  const valid=entries.filter(e=>validMacroPath(view,e.candidate.path)&&e.candidate.player===e.candidate.path.player&&e.candidate.at===e.candidate.path.destination);
  const add=(kind:DefensivePlan['kind'],first:DefensivePlan['first'],tasks:CollectiveTask[],gain:number)=>{
   const id=JSON.stringify([kind,tasks.map(t=>[t.actor,t.destination,t.actionKind,t.target])]);
+  if(ledger&&!ledger.take('candidates'))return;
   const plan=createCollectivePlan({id,side:view.side,half:view.match!.half,turn:view.match!.turns[view.side],objective:kind==='pressure-cover'?'prevent-score':'recover',primary:tasks[0]!.actor,tasks});
   out.push(Object.freeze({plan,kind,first,conditional:true,gain}));
  };
