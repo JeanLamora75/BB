@@ -9,14 +9,15 @@ import {settleMovement,validStep,resolveCarrierBlock} from './executor.js';
 const distance=(a:number,b:number)=>Math.max(Math.abs(coords(a)[0]-coords(b)[0]),Math.abs(coords(a)[1]-coords(b)[1]));
 export function playExperimentalBonus(d:Drive,budget:SearchBudget){
  const side=d.side;
- let actions=0;
+ let actions=0,blitzes=0,combatChecks=0;
+ let reason:'budget'|'limit'|'no-target'|'no-action'|'turnover'|'transition'='transition';
  while(d.bonusActive&&d.side===side&&!d.closed&&d.scorer===null){
   const v=d.tacticalView();
   if(v.blocked||v.activation)throw new Error('V2X bonus: unresolved phase');
-  if(v.turnover||actions>=11||!budget.remaining){d.endTurn();break;}
+  if(v.turnover||actions>=11||!budget.remaining){reason=v.turnover?'turnover':actions>=11?'limit':'budget';d.endTurn();break;}
   const ball=v.ball;
   const target=ball.kind==='loose'||ball.kind==='airborne'?ball.cell:null;
-  if(target===null){d.endTurn();break;}
+  if(target===null){reason='no-target';d.endTurn();break;}
   const enemy=side===0?1:0;
   const actors=v.players.filter(p=>eligible(v,p)&&p.status==='standing').sort((a,b)=>distance(a.cell!,target)-distance(b.cell!,target)||a.id-b.id);
   let best:Path|null=null,value=0,attack:number|null=null;
@@ -31,7 +32,7 @@ export function playExperimentalBonus(d:Drive,budget:SearchBudget){
     if(!v.used.includes('blitz')&&path.spent<p.player.profile.ma){
      for(const q of v.players){
       if(q.side!==enemy||q.status!=='standing'||q.cell===null||distance(q.cell,target)>2||!neighbors(path.destination).includes(q.cell)||checks<=0)continue;
-      checks--;
+      checks--;combatChecks++;
       const board=blockPlayers(v).map(b=>b.id===p.id?{...b,cell:path.destination}:b);
       const plan=blockPlan(board,p.id,q.id);
       const odds=blockDistribution(plan,p.player.profile.skills,q.player.profile.skills,side);
@@ -47,7 +48,7 @@ export function playExperimentalBonus(d:Drive,budget:SearchBudget){
     if(score>value){best=path;value=score;attack=null;}
    }
   }
-  if(!best){d.endTurn();break;}
+  if(!best){reason='no-action';d.endTurn();break;}
   if(!validStep(d,best,best.steps[0]!))throw new Error('V2X bonus: invalid first step');
   d.begin(best.player,attack===null?'move':'blitz');
   for(const step of best.steps){
@@ -59,13 +60,13 @@ export function playExperimentalBonus(d:Drive,budget:SearchBudget){
    const current=d.tacticalView();
    const a=current.players.find(p=>p.id===best!.player),b=current.players.find(p=>p.id===attack);
    if(a?.cell===best.destination&&b?.cell!=null&&b.status==='standing'&&neighbors(a.cell).includes(b.cell)){
-    d.startBlock(b.id);settleMovement(d,'BONUS_COVERAGE');
+    blitzes++;d.startBlock(b.id);settleMovement(d,'BONUS_COVERAGE');
     if(d.blockPending)resolveCarrierBlock(d,d.tacticalView(),a,b,undefined,'BONUS_COVERAGE');
    }
   }
-  if(d.activation&&!d.tacticalView().blocked&&!d.turnover)d.finishAction();
+  if(d.bonusActive&&d.side===side&&d.activation&&!d.tacticalView().blocked&&!d.turnover)d.finishAction();
   actions++;
   d.assertConsistent();
  }
- return {actions,used:budget.used};
+ return {actions,blitzes,combatChecks,used:budget.used,reason,bonusEnded:!d.bonusActive,landingActive:d.landingActive};
 }
