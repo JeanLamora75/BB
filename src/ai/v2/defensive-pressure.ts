@@ -1,3 +1,4 @@
+import type {ComputationBudget} from './computation-budget.js';
 import {zones,type TacticalView} from '../paths.js';
 import {movementCheck} from '../../match/rules.js';
 import {SKILLS} from '../../index.js';
@@ -7,7 +8,7 @@ import {carrierBlockOdds} from './defense.js';
 import type {CombatMacro} from './combat-macros.js';
 import {createCollectivePlan,type PlanProgress} from './collective-plan.js';
 
-export function defensivePressure(view:TacticalView,actions:readonly MacroAction[],combat:readonly CombatMacro[],limits={checks:4096,intents:64}){
+export function defensivePressure(view:TacticalView,actions:readonly MacroAction[],combat:readonly CombatMacro[],limits={checks:4096,intents:64},ledger?:ComputationBudget){
  for(const n of Object.values(limits))if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid pressure budget');
  type Intent=Readonly<{kind:'pressure'|'block'|'blitz'|'supported-block'|'supported-blitz';first:MoveMacro|CombatMacro;attack:CombatMacro|null;plan:PlanProgress|null;pressureGain:number;safeKnockdown:number|null;turnover:number|null;lostLanes:readonly number[]|null;lostReceivers:readonly number[]|null;lostPasses:readonly number[]|null;conditional:true}>;
  const candidates:Intent[]=[];let checks=0,truncated=false;
@@ -21,7 +22,7 @@ export function defensivePressure(view:TacticalView,actions:readonly MacroAction
  const id=view.ball.player,holder=view.players.find(p=>p.id===id&&p.side!==view.side&&p.status==='standing');
  if(!holder||holder.cell===null)return finish();
  const cell=holder.cell;
- const take=()=>{if(checks>=limits.checks){truncated=true;return false;}checks++;return true;};
+ const take=()=>{if(checks>=limits.checks||ledger&&!ledger.take('checks')){truncated=true;return false;}checks++;return true;};
  const moved=(v:TacticalView,a:MoveMacro|CombatMacro):TacticalView=>({...v,players:v.players.map(p=>p.id===a.player?{...p,cell:a.path.destination,status:'standing' as const}:p)});
  const moves=actions.filter((a):a is MoveMacro=>a.kind==='move'&&a.player===a.path.player&&!a.path.hasBall&&validMacroPath(view,a.path));
  const losses=(a:MoveMacro|CombatMacro)=>({lostLanes:a.destination?.defense?.lostLanes??null,lostReceivers:a.destination?.defense?.lostReceivers??null,lostPasses:a.destination?.defense?.lostPasses??null});
