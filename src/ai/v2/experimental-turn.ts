@@ -66,7 +66,7 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    const step=(()=>{try{return experimentalStep(d,current,state,limits,scope);}finally{scope.close();}})();
    if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
    if('executionEvents' in step&&step.executionEvents)addPolicyCounts(executionEvents,step.executionEvents);
-   if(step.detail&&'diagnostics' in step.detail)combatBudgetRefusals+=step.detail.diagnostics.tree.combatBudgetRefusals;
+   if(step.detail&&'diagnostics' in step.detail)combatBudgetRefusals+=step.detail.diagnostics?.tree.combatBudgetRefusals??0;
    state=step.state;
    if(!step.action||!step.execution){reason=step.status;break;}
    actions++;
