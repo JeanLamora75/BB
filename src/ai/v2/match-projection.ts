@@ -5,7 +5,7 @@ import {macroContext,validMacroPath,type MacroAction} from './macro-actions.js';
 import {executeMacro,terminalValid} from './macro-executor.js';
 import {exploreProjection,type ProjectionLimits} from './projection-search.js';
 
-export function projectMatchAction(source:Drive,action:MacroAction,limits:ProjectionLimits,match:MatchContext){
+function projectMatchActionInternal(source:Drive,action:MacroAction,limits:ProjectionLimits,match:MatchContext,capture?: (fork:Drive,match:MatchContext)=>ProjectedContinuation){
  const initial=source.tacticalView(),context=macroContext(initial);
  if(action.kind==='end-turn'){
   if(context!=='normal'&&context!=='turnover')throw new Error('Invalid projected end turn');
@@ -21,6 +21,29 @@ export function projectMatchAction(source:Drive,action:MacroAction,limits:Projec
   const view=fork.tacticalView();
   const matchContext:MatchContext={...original,half:clock.half,turns:clock.turns,score:clock.score};
   const settled=execution.reason!=='blocked'&&execution.reason!=='invalidated'&&view.activation===null&&(!view.blocked||view.scorer!==null||view.closed);
-  return Object.freeze({execution:Object.freeze({...execution}),view:{...view,match:matchContext},matchContext,settled,phase:clock.phase,active:clock.active,matchTerminal:clock.phase==='finished',scoreIncludesDriveTouchdown:true,rerolls:Object.freeze([...fork.rerolls]),bribes:Object.freeze([...fork.bribes]),events:fork.events()});
+  const continuation= capture&&settled&&clock.phase==='turn'&&clock.active===initial.side&&view.side===initial.side&&clock.half===original.half&&clock.turns[initial.side]===original.turns[initial.side]&&action.kind!=='end-turn'&&!view.turnover&&macroContext(view)==='normal'?capture(fork,matchContext):null;
+  return Object.freeze({continuation,execution:Object.freeze({...execution}),view:{...view,match:matchContext},matchContext,settled,phase:clock.phase,active:clock.active,matchTerminal:clock.phase==='finished',scoreIncludesDriveTouchdown:true,rerolls:Object.freeze([...fork.rerolls]),bribes:Object.freeze([...fork.bribes]),events:fork.events()});
  },limits,factory);
+}
+
+/** Opaque continuation: no mutable Drive or scripted RNG escapes. */
+export type ProjectedContinuation=Readonly<{
+ context:()=>MatchContext;
+ view:()=>ReturnType<Drive['tacticalView']>;
+ project:(action:MacroAction,limits:ProjectionLimits)=>ReturnType<typeof projectMatchActionInternal>;
+}>;
+function captureContinuation(fork:Drive,match:MatchContext):ProjectedContinuation{
+ const snapshot=fork.forkForProjection(0);
+ const context=structuredClone(match);
+ return Object.freeze({
+  context:()=>structuredClone(context),
+  view:()=>structuredClone(snapshot.tacticalView()),
+  project:(action:MacroAction,limits:ProjectionLimits)=>projectMatchActionInternal(snapshot,action,limits,context,captureContinuation)
+ });
+}
+export function projectMatchAction(source:Drive,action:MacroAction,limits:ProjectionLimits,match:MatchContext){
+ return projectMatchActionInternal(source,action,limits,match);
+}
+export function projectContinuableAction(source:Drive,action:MacroAction,limits:ProjectionLimits,match:MatchContext){
+ return projectMatchActionInternal(source,action,limits,match,captureContinuation);
 }
