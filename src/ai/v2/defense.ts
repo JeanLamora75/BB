@@ -188,7 +188,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
    const after=covered(projected,l.cell);
    // Weight squares nearer the defended end zone, without fixed formation.
    if(before&&!after&&l.distance<=threat.distance/2)return -Infinity;
-   gain+=(Number(after)-Number(before))*defensiveLaneWeight(view,l.cell,l.distance,threat.distance);
+   gain+=(Number(after)-Number(before))*(urgent?(l.distance<=threat.distance/2?2:1):defensiveLaneWeight(view,l.cell,l.distance,threat.distance));
   }
   return gain;
  };
@@ -244,7 +244,8 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
    if(depthGain===-Infinity)continue;
    const rg=receiverGain(projected);
    if(!rg)continue;
-   if(path.success===1&&contact>=0&&rg.mark>=0&&rg.pass>=0&&rg.mark+rg.pass>0&&(!receiverMove||rg.mark+rg.pass>receiverMove.gain))receiverMove={kind:'move',intention:rg.mark>0?'MARK_RECEIVER':'COVER_PASS',path,gain:rg.mark+rg.pass};
+   const receiverValue=rg.mark*(!urgent&&tactic?0.5+tactic.parameters.marking/100:1)+rg.pass;
+   if(path.success===1&&contact>=0&&rg.mark>=0&&rg.pass>=0&&receiverValue>0&&(!receiverMove||receiverValue>receiverMove.gain))receiverMove={kind:'move',intention:rg.mark>0?'MARK_RECEIVER':'COVER_PASS',path,gain:receiverValue};
    if(path.success===1&&depthGain>0&&contact>=0&&(!screen||depthGain>screen.gain))screen={kind:'move',intention:'BUILD_SCREEN',path,gain:depthGain};
    if(allowSupport&&path.success===1&&contact>=0&&budget.remaining>=8&&carrier.status==='standing'&&neighbors(path.destination).includes(threat.carrierCell)){
     for(const attacker of attackers){
@@ -258,7 +259,7 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
      if(!preparation||gain>preparation.gain)preparation={kind:'move',intention:'SUPPORT_BLOCK',path,gain,supportFor:attacker.id};
     }
    }
-   const gain=delta*3+(adjacent===0?2:1)*contact*(tactic?0.5+tactic.parameters.pressure/100:1);
+   const gain=delta*3+(adjacent===0?2:1)*contact*(!urgent&&tactic?0.5+tactic.parameters.pressure/100:1);
    if(gain<=0)continue;
    const intention=threat.urgency==='immediate'?'PREVENT_SCORE':delta>0?'CONTAIN_ADVANCE':'PRESSURE_CARRIER';
    if(path.success===1&&(!certainLocal||gain>certainLocal.gain))certainLocal={kind:'move',intention,path,gain};
