@@ -5,7 +5,7 @@ export function retryPolicyV2(c:RetryContextV2):'decline'|'skill'|'team'{
  if(!c.failed)return 'decline';
  if(c.skill)return 'skill';
  if(!c.team||c.stock<=0||c.check==='interception')return 'decline';
- const value=(c.intention==='SCORE'?120:c.intention==='RECOVER_BALL'?85:c.intention==='ATTACK_CARRIER'?65:c.intention==='ADVANCE_BALL'?55:15)+(c.ballAction?30:0)+Math.min(30,c.unactivated*4);
+ const value=(c.intention==='SCORE'?120:c.intention==='RECOVER_BALL'?85:c.intention==='ATTACK_CARRIER'?65:(c.intention==='ADVANCE_BALL'||c.intention==='OPEN_BREACH')?55:15)+(c.ballAction?30:0)+Math.min(30,c.unactivated*4);
  const cost=c.remaining<=1?0:Math.min(65,20*c.remaining/c.stock)+(c.leading?8:c.trailing?-8:0);
  return c.chance>0&&c.chance*value>=cost?'team':'decline';
 }
