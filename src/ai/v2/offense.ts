@@ -1,14 +1,14 @@
 import { recoveryPriority } from './player-fit.js';
 import { coords } from '../../index.js';
 import { eligible, findPaths, SearchBudget, zones, type Path, type TacticalView } from '../paths.js';
-import { chooseTransfer, type TransferDecision } from './transfer.js';
+import { chooseTransfer, chooseReceiverPreparation, type TransferDecision } from './transfer.js';
 import { chooseSupport, choosePostProgressSupport, chooseCorridor } from './coordination.js';
 import { strategicPolicy } from './strategy.js';
 import { analyzeContext, scoringHorizon } from './context.js';
 
 export type OffensiveDecision =
   | TransferDecision
-  | { kind: 'move'; intention: 'SCORE' | 'RECOVER_BALL' | 'ADVANCE_BALL' | 'PROTECT_BALL' | 'CLEAR_CORRIDOR'; path: Path; horizon: number | null; exposure: number; supportFor?:number }
+  | { kind: 'move'; intention: 'SCORE' | 'RECOVER_BALL' | 'ADVANCE_BALL' | 'PROTECT_BALL' | 'CLEAR_CORRIDOR' | 'PREPARE_RECEIVER'; path: Path; horizon: number | null; exposure: number; supportFor?:number }
   | { kind: 'end'; reason: 'blocked' | 'unsupported-context' | 'budget-exhausted' | 'no-useful-action' };
 
 type Candidate = Extract<OffensiveDecision, {kind:'move'}>;
@@ -84,6 +84,12 @@ export function chooseOffense(view: TacticalView, budget: SearchBudget, allowSup
     const corridor=chooseCorridor(view,carrier.id,baseline,local);
     for(let n=0;n<local.used;n++)budget.take();
     if(corridor)return {kind:'move',intention:'CLEAR_CORRIDOR',path:corridor.path,horizon:null,exposure:zones(view,enemy,corridor.destination),supportFor:corridor.destination};
+  }
+  if(allowSupport&&strategy.allowPreparation&&context.possession==='own'&&!best&&budget.remaining>=8){
+    const local=new SearchBudget(Math.floor(budget.remaining/2));
+    const preparation=chooseReceiverPreparation(view,local);
+    for(let n=0;n<local.used;n++)budget.take();
+    if(preparation)return {kind:'move',intention:'PREPARE_RECEIVER',path:preparation.path,horizon:null,exposure:zones(view,enemy,preparation.path.destination),supportFor:preparation.path.destination};
   }
   // Never postpone a scoring attempt or recovery for a support move.
   // Reserve at least half the remaining budget for the carrier's next search.
