@@ -554,3 +554,7 @@ Audit experimental-controller/combat-policy : mêmes callbacks mais budgets dist
 
 ### V2.38.9.7e — Qualification budgétaire et agrégation
 66117e6 : bloc/blitz projeté avec plafond commun mais allocation inférieure ou plafond nécessaire nul marqué combatBudgetQualified=false et settled=false, sans continuation ; résultat réglementaire conservé, incertitude transmise via settled. 4669dc7 : compteurs politiques projection/exécution agrégés par tour. 4aab1db : trois tests unitaires préparés sur qualification. Limites critiques : exécution des projections sous-financées non évitée, risque de rendre la plupart des combats non évaluables avec preset actuel, égalité des plafonds ne prouve pas parité des choix, comparaison intégrée à état/RNG identiques non réalisée. Suite .7f revoir admission et répartition avant clôture, tests intégrés. Aucun test/build/benchmark/web.
+
+
+### V2.38.9.7f — Admission préalable (lot partiel)
+968d30dc : refus des projections block/blitz sous-financées avant exploreProjection, sans fork ni replay ni tirage ; résultat incomplet, masse en attente 1, aucune issue. Les autres actions et les politiques sans plafond commun conservent leur chemin existant. Limites : refus non distingué explicitement d'une exploration non commencée, allocation inchangée, risque de refus systématique sous preset actuel, validation des limites de projection contournée sur ce chemin, propagation au décideur et tests de parité non vérifiés. Lot .7f ouvert ; ne pas passer à .8. Aucun test/build/benchmark/web exécuté.
