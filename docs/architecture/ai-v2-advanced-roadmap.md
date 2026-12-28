@@ -548,3 +548,6 @@ Audit experimental-controller/combat-policy : mêmes callbacks mais budgets dist
 
 ### V2.38.9.7c — Instrumentation des politiques
  a2fe8be : événements bloc tronqué/repli/sélection/relance et continuation budget/indisponible/refus/sélection. 5594e9a : compteurs séparés projection/exécution au niveau experimentalStep, observateur sans influence sur choix. Compteurs projection incluent replays interrompus et actions alternatives, non comparables directement à une action réelle ; ne prouvent pas divergence à état identique. Agrégation tour/export et dimensionnement quotas restent à faire .7d ; aucun test/build/benchmark/web.
+
+### V2.38.9.7d — Plafonds communs combat
+5534ded/f7cfc9c/866a1f1 : plafond commun calculé avant décision, solde divisé par (max replays par action + 1), plafonds 64 paths/512 checks/512 candidats, réserve réelle et limite supérieure des scopes de replay. Diagnostic combatCap. Attention : les réserves projection restent plus petites (1/8 du solde), donc plafond commun ne signifie pas allocation identique ; quotas nuls toujours possibles, aucune garantie de réduction des divergences. Ne pas qualifier cette étape comme correction complète de la parité. Suite .7e : admission explicite des projections selon quota, comparaison à état identique et tests, agrégation diagnostics. Aucun test/build/benchmark/web.
