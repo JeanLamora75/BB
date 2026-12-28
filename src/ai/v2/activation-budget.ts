@@ -15,3 +15,18 @@ export function viableActivationAllowance(parent:ComputationBudget,eligibleActor
  const minimum:Partial<ComputationCounts>={paths:24,candidates:8,checks:24,states:2,nodes:2,replays:2,draws:2,cacheEntries:1};
  return Object.freeze(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,Math.min(parent.remaining(k),Math.max(share[k],minimum[k]??0))]))) as ComputationCounts;
 }
+
+import {coords,SKILLS} from '../../index.js';
+import {eligible,type TacticalView} from '../paths.js';
+// Geometric urgency only: an opportunity or threat, not a certified route.
+export function sportingUrgency(view:TacticalView):boolean{
+ const ball=view.ball;
+ if(ball.kind!=='held')return false;
+ const p=view.players.find(p=>p.id===ball.player);
+ if(!p||p.cell===null||p.status!=='standing')return false;
+ const own=p.side===view.side;
+ if(own&&!eligible(view,p))return false;
+ const goal=own?view.attackX:25-view.attackX;
+ const profile=p.player.profile;
+ return Math.abs(coords(p.cell)[0]-goal)<=profile.ma+(profile.skills.includes(SKILLS.Sprint)?3:2);
+}
