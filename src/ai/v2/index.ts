@@ -170,3 +170,6 @@ export function playTurnV2(d: Drive, budget: SearchBudget, match?: MatchContext,
 
 // Compatibility with the initial experimental entry point.
 export const playOffensiveTurn=playTurnV2;
+
+// Explicit opt-in; historical playTurnV2 remains unchanged.
+export {experimentalDecision,experimentalStep,type ExperimentalLimits,type ExperimentalState} from './experimental-controller.js';
