@@ -79,7 +79,7 @@ export function analyzeGlobalThreat(view:TacticalView){
 export type DefensiveDecision =
  | {kind:'block';intention:'ATTACK_CARRIER';player:number;target:number;success:number;turnover:number}
  | {kind:'blitz';intention:'ATTACK_CARRIER';path:Path;target:number;success:number;turnover:number}
- | {kind:'move';intention:'PRESSURE_CARRIER'|'CONTAIN_ADVANCE'|'PREVENT_SCORE'|'SUPPORT_BLOCK';path:Path;gain:number;supportFor?:number}
+ | {kind:'move';intention:'PRESSURE_CARRIER'|'CONTAIN_ADVANCE'|'PREVENT_SCORE'|'SUPPORT_BLOCK'|'BUILD_SCREEN';path:Path;gain:number;supportFor?:number}
  | {kind:'end';reason:'blocked'|'unsupported-context'|'budget-exhausted'|'no-useful-action'};
 
 export function carrierBlockOdds(view:TacticalView,p:TacticalView['players'][number],carrier:TacticalView['players'][number]):{success:number;turnover:number}{
@@ -132,11 +132,26 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
  const base=coverage(view),adjacent=threat.adjacentDefenders.length;
  const attackers=units.filter(p=>p.status==='standing'&&neighbors(p.cell!).includes(threat.carrierCell));
  const baselineOdds=new Map<number,ReturnType<typeof carrierBlockOdds>>();
- const relevant=new Set([...neighbors(threat.carrierCell),...threat.forwardCells,...threat.forwardCells.flatMap(c=>neighbors(c))]);
+ // Charge a bounded map evaluation and retain local policy if no quota remains.
+ const map=budget.remaining>=8&&budget.take()?analyzeGlobalThreat(view):null;
+ const lanes=map?.lanes.filter(l=>!l.occupiedByOpponent)??[];
+ const covered=(v:TacticalView,at:number)=>zones(v,v.side,at)>0||v.players.some(p=>p.side===v.side&&p.cell===at);
+ const screenGain=(projected:TacticalView)=>{
+  let gain=0;
+  for(const l of lanes){
+   const before=l.coverage>0||l.occupiedByDefender;
+   const after=covered(projected,l.cell);
+   // Weight squares nearer the defended end zone, without fixed formation.
+   gain+=(Number(after)-Number(before))*(l.distance<=threat.distance/2?2:1);
+  }
+  return gain;
+ };
+ const relevant=new Set([...neighbors(threat.carrierCell),...threat.forwardCells,...threat.forwardCells.flatMap(c=>neighbors(c)),...lanes.flatMap(l=>[l.cell,...neighbors(l.cell)])]);
  const movers=units.filter(p=>canAffectLocalDefense(p,relevant));
  let bestBlitz:Extract<DefensiveDecision,{kind:'blitz'}>|undefined;
  let preparation:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  let best:Extract<DefensiveDecision,{kind:'move'}>|undefined;
+ let screen:Extract<DefensiveDecision,{kind:'move'}>|undefined;
  for(let i=0;i<movers.length;i++){
   const p=movers[i]!;
   if(budget.remaining<2){truncated=true;break;}
@@ -160,6 +175,8 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
    const delta=coverage(projected)-base;
    const contact=Number(neighbors(path.destination).includes(threat.carrierCell))-Number(p.status==='standing'&&neighbors(p.cell!).includes(threat.carrierCell));
    if(delta<0||contact<0&&delta===0)continue;
+   const depthGain=screenGain(projected);
+   if(path.success===1&&depthGain>0&&contact>=0&&(!screen||depthGain>screen.gain))screen={kind:'move',intention:'BUILD_SCREEN',path,gain:depthGain};
    if(allowSupport&&path.success===1&&contact>=0&&budget.remaining>=8&&carrier.status==='standing'&&neighbors(path.destination).includes(threat.carrierCell)){
     for(const attacker of attackers){
      if(attacker.id===p.id)continue;
@@ -179,5 +196,5 @@ export function chooseDefense(view:TacticalView,budget:SearchBudget,allowSupport
     best={kind:'move',intention,path,gain};
   }
  }
- return bestBlitz??(budget.remaining>=8?preparation:undefined)??best??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
+ return bestBlitz??(budget.remaining>=8?preparation:undefined)??best??screen??{kind:'end',reason:truncated||!budget.remaining?'budget-exhausted':'no-useful-action'};
 }
