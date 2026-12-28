@@ -419,3 +419,7 @@ coordination.ts 4b37b5f7 : mode rebuild optionnel chooseSupport activé uniqueme
 ### V2.25.1 — Mémoire de stagnation
 
 stagnation.ts 9d8d9f94 : observation pure distance longitudinale porteur propre, une fois par tour ordinaire, compteur consécutif sans amélioration vs observation précédente, reset progression/absence possession/changement mi-temps ou côté/discontinuité tours, bonus ignoré. Niveaux normal 0, warning 1, persistent 2, critical >=3. Tests 5e339bea écrits non exécutés. Non connecté au match/contrôleur : prochain V2.25.2 intégrer mémoire par équipe et cycle drive, reset perte possession même entre observations si événements disponibles, exposer diagnostics. Limites : observations début tour à confirmer lors intégration, ne détecte pas perte/reprise entre observations seule, pas de changement comportement à ce stade. Aucun test PC ni recherche externe.
+
+### V2.25.2 — Intégration mémoire au match
+
+src/ai/match.ts a0eccea7 : tableau local par équipe, reset setup/half-time, observation début tour ordinaire V2, reset équipe sans possession constatée à chaque début tour y compris adversaire V1 en match mixte. Bonus ignoré. Diagnostics V2 champs optionnels stagnation et stagnationLevel. Aucun changement de décision ni moteur réglementaire, aucun traitement supplémentaire en V1/V1 hors reset tableau local. Limite : perte/reprise entre deux observations non détectée, pas de test intégration ajouté ni exécuté. Prochain V2.25.3 transmettre mémoire au contrôleur et adapter priorités. Aucun test PC ni recherche externe.
