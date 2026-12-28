@@ -650,3 +650,7 @@ Fixture exhaustive synthétique AV11 pour borner les branches double chute (armu
 
 ### Q2.6 — diagnostics tactiques observés
 Touchdown réglementaire établit closestToGoal=0 même si la dernière frame est fermée ; test R4 compare les marqueurs réels et le total des touchdowns au score, sans imposer le joueur 23 ni un déplacement du marqueur (réception possible). Contrôles indépendants des mouvements uniques conservés. Aucun changement IA ou LRB6. CI à confirmer, aucun test local.
+
+
+### Q2.7a — référentiels
+Tests historiques adaptés aux 24 blessures (18 historiques inchangées sur leurs champs d'origine, 6 légères de 2h, sévérité et durée en matchs contrôlées) et accès normal/double des profils nains contrôlés séparément. Aucune donnée métier modifiée. Les trois anomalies application restent ouvertes : politique referrer, composition, bannière bureau (design actuel sans bannière). CI à confirmer.

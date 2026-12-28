@@ -5,7 +5,7 @@ import {loadSharedReferences,validateSharedReferences,renderEngineReferences,che
 import {SKILLS,TEAMS} from '../dist/index.js';
 const data=await loadSharedReferences();
 test('validated shared references and deterministic generated engine',async()=>{
- assert.deepEqual(Object.values(data).map(c=>Object.values(c).find(Array.isArray).length),[4,9,11,16,18]);
+ assert.deepEqual(Object.values(data).map(c=>Object.values(c).find(Array.isArray).length),[4,9,11,16,24]);
  assert.deepEqual(SKILLS,{Block:0,Dodge:1,SureHands:2,Pass:3,Catch:4,Sprint:5,Leap:6,Tackle:7,ThickSkull:8,Dauntless:9,Frenzy:10});
  assert.equal(await readFile(new URL('../src/shared-references.generated.ts',import.meta.url),'utf8'),renderEngineReferences(data));
  await checkInitialTranslations(data);
@@ -30,11 +30,22 @@ test('historical teams and player profiles are unchanged',()=>{
 
 test('historical injuries preserve all business fields and unset recovery duration',()=>{
  const expected={"badly_hurt":{"missNextMatch":false,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"broken_ribs":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"groin_strain":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"gouged_eye":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"broken_jaw":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"fractured_arm":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"fractured_leg":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"smashed_hand":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"pinched_nerve":{"missNextMatch":true,"niggle":false,"modifier":null,"terminal":false,"availability":"future"},"damaged_back":{"missNextMatch":true,"niggle":true,"modifier":null,"terminal":false,"availability":"future"},"smashed_knee":{"missNextMatch":true,"niggle":true,"modifier":null,"terminal":false,"availability":"future"},"smashed_hip":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"ma","delta":-1},"terminal":false,"availability":"future"},"smashed_ankle":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"ma","delta":-1},"terminal":false,"availability":"future"},"serious_concussion":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"av","delta":-1},"terminal":false,"availability":"future"},"fractured_skull":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"av","delta":-1},"terminal":false,"availability":"future"},"broken_neck":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"ag","delta":-1},"terminal":false,"availability":"future"},"smashed_collar_bone":{"missNextMatch":true,"niggle":false,"modifier":{"stat":"st","delta":-1},"terminal":false,"availability":"future"},"dead":{"missNextMatch":false,"niggle":false,"modifier":null,"terminal":true,"availability":"future"}};
- assert.deepEqual(Object.fromEntries(data.injuries.injuries.map(({id,durationHours,...v})=>[id,v])),expected);
- assert.ok(data.injuries.injuries.every(i=>i.durationHours===null));
+ assert.deepEqual(Object.fromEntries(data.injuries.injuries.filter(i=>i.id in expected).map(({id,durationHours,durationMatches,severity,...v})=>[id,v])),expected);
+ for(const i of data.injuries.injuries.filter(i=>i.id in expected)){
+  assert.equal(i.durationHours,null);
+  assert.equal(i.durationMatches,i.missNextMatch?1:null);
+  assert.equal(i.severity,i.terminal?'fatal':i.niggle||i.modifier?'severe':'moderate');
+ }
+ const light=data.injuries.injuries.filter(i=>!(i.id in expected));
+ assert.deepEqual(light.map(i=>i.id),['bruise','muscle_cramp','muscle_strain','minor_sprain','muscle_contracture','minor_cut']);
+ for(const {id,...i} of light)assert.deepEqual(i,{durationHours:2,missNextMatch:false,niggle:false,modifier:null,terminal:false,availability:'future',severity:'light',durationMatches:null});
  for(const change of [d=>d.injuries.injuries.pop(),d=>d.injuries.injuries[0].durationHours=-1,d=>d.injuries.injuries[0].niggle=0,d=>d.injuries.injuries[0].modifier={stat:'unknown',delta:-1}]){const copy=structuredClone(data);change(copy);assert.throws(()=>validateSharedReferences(copy));}
 });
 
 test('dwarf LRB6 profiles and skills',()=>{
- assert.deepEqual(data.player_profiles.profiles.filter(p=>p.race==='dwarf'),[{"id":"dwarf_blocker","race":"dwarf","position":"blocker","ma":4,"st":3,"ag":2,"av":9,"cost":70000,"skills":["Block","Tackle","ThickSkull"]},{"id":"dwarf_runner","race":"dwarf","position":"runner","ma":6,"st":3,"ag":3,"av":8,"cost":80000,"skills":["SureHands","ThickSkull"]},{"id":"dwarf_blitzer","race":"dwarf","position":"blitzer","ma":5,"st":3,"ag":3,"av":9,"cost":80000,"skills":["Block","ThickSkull"]},{"id":"dwarf_troll_slayer","race":"dwarf","position":"troll-slayer","ma":5,"st":3,"ag":2,"av":8,"cost":90000,"skills":["Block","Dauntless","Frenzy","ThickSkull"]}]);
+ for(const p of data.player_profiles.profiles.filter(p=>p.race==='dwarf')){
+  assert.deepEqual(p.normalAccess,p.id==='dwarf_runner'?['G','P']:['G','S']);
+  assert.deepEqual(p.doubleAccess,p.id==='dwarf_runner'?['A','S']:['A','P']);
+ }
+ assert.deepEqual(data.player_profiles.profiles.filter(p=>p.race==='dwarf').map(({normalAccess,doubleAccess,...p})=>p),[{"id":"dwarf_blocker","race":"dwarf","position":"blocker","ma":4,"st":3,"ag":2,"av":9,"cost":70000,"skills":["Block","Tackle","ThickSkull"]},{"id":"dwarf_runner","race":"dwarf","position":"runner","ma":6,"st":3,"ag":3,"av":8,"cost":80000,"skills":["SureHands","ThickSkull"]},{"id":"dwarf_blitzer","race":"dwarf","position":"blitzer","ma":5,"st":3,"ag":3,"av":9,"cost":80000,"skills":["Block","ThickSkull"]},{"id":"dwarf_troll_slayer","race":"dwarf","position":"troll-slayer","ma":5,"st":3,"ag":2,"av":8,"cost":90000,"skills":["Block","Dauntless","Frenzy","ThickSkull"]}]);
 });
