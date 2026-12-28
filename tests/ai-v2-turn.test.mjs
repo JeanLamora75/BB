@@ -27,3 +27,18 @@ test('V2 real Drive attempts nearby recovery within budget',()=>{
   assert.ok(r.used<=250);assert.equal(r.used,budget.used);
   assert.equal(d.activation,null);d.assertConsistent();
 });
+
+test('V2 reserves budget between decisions and accounts for every search attempt',()=>{
+  const d=fixture(),budget=new SearchBudget(250);
+  const r=playOffensiveTurn(d,budget,{half:1,turns:[1,0],score:[0,0],turnsPerHalf:8});
+  assert.equal(r.decisions[0].searchAttempts[0].limit,125);
+  let total=0;
+  for(const trace of r.decisions){
+    const attempts=trace.searchAttempts;
+    assert.ok(attempts.length>=1&&attempts.length<=2);
+    let remaining=trace.budgetBefore;
+    for(const a of attempts){assert.ok(a.limit<=remaining&&a.used<=a.limit);remaining-=a.used;total+=a.used;}
+    assert.equal(remaining,trace.budgetAfter);
+  }
+  assert.equal(total,r.used);assert.equal(total,budget.used);assert.ok(total<=250);
+});
