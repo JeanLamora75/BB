@@ -491,3 +491,6 @@ Commit 8df984a : génération macros limitée aux deux tiers inférieurs des che
 
 ### V2.38.9.3c — Sorties de pression
 Commit 18dae7e : fallback valorise porteur p>=.9 réduisant zones avec recul <=2, soutien améliorant dés sans perte protection, combat obstacle debout devant porteur à distance<=2, transfert vers receveur non activé démarqué sans interception avec gain >=-1 si origine sous pression. Coefficients heuristiques provisoires, pas de preuve de brèche ni de sécurité future, zones origine transfert issues géométrie initiale, aucun changement LRB6/V1. Tests ciblés et revue .3d restent. Aucun build/test/benchmark/web.
+
+### V2.38.9.3d — Revue ciblée du repli
+51686dd : gain transfert depuis case de lâcher réelle, conservation maximum score soutien, progression ordinaire porteur seuil .9, relevage porteur seul non valorisé par bonus générique. dc5a991 : extraction score sortie pression ; f0c517b : deux tests unitaires préparés (latéral/recul, risque/recul excessif/pression inchangée). Tests intégrés cage, soutien, transfert, fin de tour restent à préparer ; seuil .9 peut exclure progression nécessaire en urgence, à calibrer. Fin certifiée selon modèle conservée, fin incertaine sans alternative reste possible. .3 non qualifiée, poursuivre .3e scénarios intégrés. Aucun build/test/benchmark/web.
