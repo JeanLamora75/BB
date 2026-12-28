@@ -44,7 +44,7 @@ export function classifySupportDestinations(view:TacticalView,set:DestinationSet
   if(clearedForwardCell!==null)roles.push('clear-carrier-lane');
   if(newMarks.length)roles.push('mark-obstacle');
   if(overloadGain>0)roles.push('local-overload');
-  if(!roles.length)continue;
+  if(!roles.length&&!changes.length&&protectionGain===0&&!lostMarks.length&&overloadGain===0)continue;
   out.push(Object.freeze({candidate,roles:Object.freeze(roles),blockChanges:Object.freeze(changes),protectionGain,clearedForwardCell,newMarks:Object.freeze(newMarks),lostMarks:Object.freeze(lostMarks),overloadGain}));
  }
  return Object.freeze(out);
