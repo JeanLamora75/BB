@@ -6,6 +6,10 @@ import {buildDestinationPool} from './destination-pool.js';
 import {buildMacroPool} from './macro-pool.js';
 import {macroContext,type MacroAction} from './macro-actions.js';
 import type {ComputationBudget} from './computation-budget.js';
+export function fallbackPressureRelief(success:number,progress:number,originZones:number,destinationZones:number,protectors:number):number{
+ const relief=originZones-destinationZones;
+ return success>=0.9&&relief>0&&progress>=-2?success*(10+4*relief+Math.min(3,protectors)):0;
+}
 export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribes?:readonly [number,number]){
  if(macroContext(view)!=='normal'||!scope.take('states'))return null;
  const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
@@ -36,8 +40,7 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
   else if(a.kind==='move'&&p>=0.9){
    if(a.path.hasBall&&entry?.carrier){
     const c=entry.carrier;
-    const relief=c.originZones-c.destinationZones;
-    if(relief>0&&entry.candidate.progress>=-2)value=Math.max(value,p*(10+4*relief+Math.min(3,c.nearbyProtectors.length)));
+    value=Math.max(value,fallbackPressureRelief(p,entry.candidate.progress,c.originZones,c.destinationZones,c.nearbyProtectors.length));
    }
    if(!a.path.hasBall&&entry?.support){
     const improvement=Math.max(0,...entry.support.blockChanges.map(b=>b.after-b.before));
