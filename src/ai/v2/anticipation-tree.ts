@@ -24,9 +24,9 @@ export function selectAnticipationActions(input:readonly MacroAction[],width:num
  const family=(a:MacroAction)=>a.kind==='move'?(a.outcomes.includes('touchdown')?'touchdown':a.outcomes.includes('recover')?'recover':a.destination?.candidate.progress===undefined?'move':a.destination.candidate.progress>0?'advance':a.destination.candidate.progress<0?'retreat':'lateral'):a.kind;
  while(remaining.length&&selected.length-(end?1:0)<width){
   let i=remaining.findIndex(a=>family(a)==='touchdown');
-  if(i<0)i=remaining.findIndex(a=>a.kind!=='end-turn'&&!actors.has(a.player)&&!families.has(family(a)));
+  if(i<0)i=remaining.findIndex(a=>!actors.has(a.player)&&!families.has(family(a)));
   if(i<0)i=remaining.findIndex(a=>!families.has(family(a)));
-  if(i<0)i=remaining.findIndex(a=>a.kind!=='end-turn'&&!actors.has(a.player));
+  if(i<0)i=remaining.findIndex(a=>!actors.has(a.player));
   if(i<0)i=0;
   const a=remaining.splice(i,1)[0]!;selected.push(a);families.add(family(a));actors.add(a.player);
  }
