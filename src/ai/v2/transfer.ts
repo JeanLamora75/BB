@@ -1,12 +1,12 @@
 import {offensivePassPreference,offensiveLanePreference} from './offensive-tactics.js';
 import {assessRedistribution} from './redistribution.js';
-import {receiverReach} from './player-fit.js';
+import {receiverReach,tacticalFit} from './player-fit.js';
 import {coords,neighbors,SKILLS} from '../../index.js';
 import {catchThreshold} from '../../match/ball.js';
 import {historicalPassRange,passThreshold,interceptionCandidates,HISTORICAL_PASS_CHART} from '../../match/pass.js';
 import {DecisionPathCache} from './path-cache.js';
 import {eligible,zones,type TacticalView,type Path,SearchBudget} from '../paths.js';
-export type TransferDecision=({kind:'pass'}|{kind:'handoff'})&{intention:'ADVANCE_BALL';player:number;target:number;success:number;advance:number;projectedGain?:number};
+export type TransferDecision=({kind:'pass'}|{kind:'handoff'})&{intention:'ADVANCE_BALL';player:number;target:number;success:number;advance:number;projectedGain?:number;flankGain?:number};
 const chance=(n:number,retry:boolean)=>{const p=Math.max(0,Math.min(1,(7-n)/6));return retry?1-(1-p)**2:p;};
 export function chooseTransfer(v:TacticalView,budget:SearchBudget,direct?:Path,preferredReceiver?:number,allowRedistribution=false):TransferDecision|null{
  if(v.blocked||v.turnover||v.activation||v.bonus||v.ball.kind!=='held')return null;
@@ -14,7 +14,7 @@ export function chooseTransfer(v:TacticalView,budget:SearchBudget,direct?:Path,p
  if(!a||!eligible(v,a)||a.status!=='standing'||a.cell===null)return null;
  const from=a.cell,enemy=v.side===0?1:0,dist=(c:number)=>Math.abs(coords(c)[0]-v.attackX);
  let best:TransferDecision|null=null,bestValue=-Infinity;
- for(const b of v.players.filter(p=>p.id!==id&&(preferredReceiver===undefined||p.id===preferredReceiver)&&p.side===v.side&&p.status==='standing'&&p.cell!==null).sort((a,b)=>a.id-b.id)){
+ for(const b of v.players.filter(p=>p.id!==id&&(preferredReceiver===undefined||p.id===preferredReceiver)&&p.side===v.side&&p.status==='standing'&&p.cell!==null).sort((a,b)=>(allowRedistribution?tacticalFit(b).mobility-tacticalFit(a).mobility:0)||a.id-b.id)){
   if(!budget.take())break;
   const to=b.cell!,advance=dist(from)-dist(to);
   const alternative=advance<1||Boolean(direct&&dist(to)>=dist(direct.destination));
@@ -31,7 +31,7 @@ export function chooseTransfer(v:TacticalView,budget:SearchBudget,direct?:Path,p
    if(!reliable.length||budget.remaining<4)continue;
    const opportunity=assessRedistribution(v,b.id,budget);
    if(!opportunity||opportunity.projectedGain<=Math.max(0,direct?dist(from)-dist(direct.destination):0))continue;
-   for(const o of reliable){const value=opportunity.projectedGain*o.success+(o.kind==='pass'?offensivePassPreference(v)-1:0)+offensiveLanePreference(v,to);if(value>bestValue){best={...o,projectedGain:opportunity.projectedGain};bestValue=value;}}
+   for(const o of reliable){const mobileRole=opportunity.role==='blitzer'||opportunity.role==='runner'||opportunity.role==='receiver';const value=(opportunity.projectedGain+2*opportunity.flankGain+(mobileRole&&opportunity.flankGain>0?0.5:0))*o.success+(o.kind==='pass'?offensivePassPreference(v)-1:0)+offensiveLanePreference(v,to);if(value>bestValue){best={...o,projectedGain:opportunity.projectedGain,flankGain:opportunity.flankGain};bestValue=value;}}
    continue;
   }
   for(const o of options){const value=(o.advance+0.5*receiverReach(v,b))*o.success*(o.kind==='pass'?offensivePassPreference(v):1)+offensiveLanePreference(v,to);if(o.success>=0.75&&(!direct||o.success>=direct.success)&&value>bestValue){best=o;bestValue=value;}}
