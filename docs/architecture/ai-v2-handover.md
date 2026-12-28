@@ -375,3 +375,7 @@ complementary.ts f359f569 : bloqueur hors contact et proximité protégée, dép
 ### V2.22.4 — Positionnement des blitzeurs
 
 complementary.ts ec873694 : blitzer/wardancer/troll-slayer, déplacement sûr une case hors contact/proximité protégée, attaque cible relative profondeur 4 et décalage latéral 3, défense réduit distance porteur et écart à portée MA, préférence latérale 2 ; gain positif pondéré aptitude mobilité/10. Portée géométrique uniquement, ne garantit ni chemin de blitz ni blocage, aucun changement des décisions principales de blitz. Tests symétrie attaque/défense 4983abd4 écrits non exécutés. Coefficients provisoires. Prochain V2.22.5 lanceurs et autres joueurs. Aucun test PC ni recherche externe.
+
+### V2.22.5 — Lanceurs, coureurs et soutien
+
+complementary.ts 05e7e37d : possession propre lanceur cible profondeur -3, coureur +3, décalage latéral 2, portée passe historique sans intercepteur et météo compatible ; défense distance cible 3 pour récupération future. Soutien (trois-quarts/inconnus) gain rapprochement + nouvelles cases couvertes dans rayon 4 du ballon sans duplication zones alliées. Gardes mouvement certain une case inchangées. Tests symétrie lanceur/coureur 6ced84d6 écrits non exécutés ; couverture soutien et défense à tester. Pas de transfert arrière effectif (V2.26), ni garantie de récupération ou de couverture. V2.22 implémentation initiale terminée, validation différée. Prochain V2.23 combat et supériorité numérique, priorité des blocages et utilité tactique. Aucun test PC ni recherche externe.
