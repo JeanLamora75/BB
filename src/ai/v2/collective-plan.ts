@@ -88,6 +88,6 @@ export function abandonCollectivePlan(progress:PlanProgress,reason:string):PlanP
 // Caller supplies observed task success, not merely a successful dice roll.
 export function recordCollectiveTask(progress:PlanProgress,id:string,action:MacroAction,success:boolean):PlanProgress{
  const spec=progress.plan.tasks.find(t=>t.id===id),current=progress.tasks.find(t=>t.id===id);
- if(progress.state!=='active'||!spec||current?.state!=='ready'||action.kind==='end-turn'||action.player!==spec.actor||action.resource!==spec.resource||spec.actionKind!==undefined&&action.kind!==spec.actionKind||spec.target!==undefined&&(!('target' in action)||action.target!==spec.target)||spec.destination!==null&&action.path.destination!==spec.destination)throw new Error('Action does not match ready task');
+ if(progress.state!=='active'||!spec||current?.state!=='ready'||action.kind==='end-turn'||action.player!==spec.actor||spec.role==='recovery'&&!action.path.hasBall||action.resource!==spec.resource||spec.actionKind!==undefined&&action.kind!==spec.actionKind||spec.target!==undefined&&(!('target' in action)||action.target!==spec.target)||spec.destination!==null&&action.path.destination!==spec.destination)throw new Error('Action does not match ready task');
  return finalize(progress,progress.tasks.map(t=>t.id===id?Object.freeze({...t,state:success?'completed' as const:'failed' as const,reason:success?null:'objective-not-achieved'}):t));
 }
