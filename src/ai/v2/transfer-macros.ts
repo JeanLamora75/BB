@@ -14,7 +14,10 @@ export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof 
  const check=()=>{if(!ledger||ledger.take('checks'))return true;exhausted=true;return false;};
  const counts:Record<string,number>={};
  const initial=ledger?.remaining('candidates')??Number.MAX_SAFE_INTEGER;
- const balanced=passAvailable&&handoffAvailable;
+ const ball=view.ball;
+ const origins=[...(ball.kind==='held'?view.players.filter(p=>p.id===ball.player&&eligible(view,p)&&p.status==='standing'&&p.cell!==null).map(p=>p.cell!):[]),...pool.entries.filter(e=>e.candidate.path.hasBall).map(e=>e.candidate.path.destination)];
+ const handoffPossible=handoffAvailable&&origins.some(at=>view.players.some(p=>p.side===view.side&&p.status==='standing'&&p.cell!==null&&neighbors(at).includes(p.cell)&&!(ball.kind==='held'&&p.id===ball.player)));
+ const balanced=passAvailable&&handoffPossible;
  const quota=(kind:string)=>balanced&&ledger?(kind==='pass'?Math.ceil(initial/2):Math.floor(initial/2)):initial;
  const admit=(kind:string)=>{if((counts[kind]??0)>=Math.min(limit,quota(kind))){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
  if(context==='normal'&&(passAvailable||handoffAvailable)){
