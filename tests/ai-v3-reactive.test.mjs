@@ -19,3 +19,10 @@ test('V3 uses available skill retry before collective retry',()=>{
  assert.equal(policy.retry(d),'skill');
  assert.equal(policy.retry({...d,pending:{roll:4,required:3}}),'decline');
 });
+
+test('V3 uses a bribe only when ejection is pending and stock is available',()=>{
+ const d={foulPending:0,bribes:[1,0],player:()=>({side:0})};
+ assert.equal(policy.bribe(d),true);
+ assert.equal(policy.bribe({...d,bribes:[0,1]}),false);
+ assert.equal(policy.bribe({...d,foulPending:null}),false);
+});
