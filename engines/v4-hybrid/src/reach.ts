@@ -45,7 +45,7 @@ export function reconstructReachPath(node:ReachNode):readonly Position[]{
 }
 
 /** Cost-layered approximation of Drefsante propagation with Leap availability. */
-export function calculateReachAlternatives(match:MatchState,player:Player,options:{spent?:number;blizzard?:boolean;leapUsed?:boolean}={}){
+export function calculateReachAlternatives(match:MatchState,player:Player,options:{spent?:number;blizzard?:boolean;leapUsed?:boolean;excludedDestinations?:readonly Position[]}={}){
  const grid=prepareReachGrid(match,player,options.blizzard);
  const spent=options.spent??0,limit=player.ma+(player.skills.includes("Sprint")?3:2);
  if(!Number.isInteger(spent)||spent<0||spent>limit)throw new Error("invalid movement spent");
@@ -53,10 +53,14 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  type Entry={node:ReachNode;facts:NativeStoredPath};
  const stored=new Map<number,Entry[]>();
  const originKey=grid.index(origin.position);
+ const excluded=new Set((options.excludedDestinations??[]).map(position=>{
+  if(!onPitch(match,position))throw new Error("invalid excluded reach destination");
+  return grid.index(position);
+ }));
  const layers=new Map<number,Map<string,ReachNode>>();
  const offer=(node:ReachNode,position:Position,cost:number,edge:"move"|"leap",p:number)=>{
   const key=grid.index(position),steps=node.steps+cost;
-  if(steps>limit-spent||key===originKey||p<=0)return;
+  if(steps>limit-spent||key===originKey||excluded.has(key)||p<=0)return;
   for(let n:ReachNode|null=node;n;n=n.previous)if(grid.index(n.position)===key)return;
   const containsLeap=!!node.containsLeap||edge==="leap";
   const probability=node.probability*p;
