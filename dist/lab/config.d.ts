@@ -49,6 +49,7 @@ export declare function labManifest(input: unknown): {
         offense: import("../ai/v2/offensive-decision.js").OffensiveLimits;
         defense: import("../ai/v2/defensive-decision.js").DefensiveLimits;
         budget?: import("../ai/v2/computation-budget.js").ComputationCounts;
+        individualBudgetPercent?: number;
         fallback?: Partial<import("../ai/v2/computation-budget.js").ComputationCounts>;
     }> | null)[];
     schema: "bb-lab-manifest-v1";

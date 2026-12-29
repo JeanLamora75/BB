@@ -10,5 +10,5 @@ export declare class DecisionPathCache {
     get misses(): number;
     get hits(): number;
     get savedExpansions(): number;
-    search(view: TacticalView, id: number, budget: SearchBudget, conservative?: boolean, orientation?: 'objective' | 'local'): PathResult;
+    search(view: TacticalView, id: number, budget: SearchBudget, conservative?: boolean, orientation?: 'objective' | 'local' | 'support', targets?: readonly number[]): PathResult;
 }

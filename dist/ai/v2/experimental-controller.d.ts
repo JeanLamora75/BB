@@ -1,3 +1,4 @@
+import type { IndividualBudgetPool } from './individual-budget.js';
 import { ComputationBudget, type ComputationCounts } from './computation-budget.js';
 import type { Drive } from '../../match/drive.js';
 import { type MatchContext } from '../paths.js';
@@ -10,6 +11,7 @@ export type ExperimentalLimits = Readonly<{
     offense: OffensiveLimits;
     defense: DefensiveLimits;
     budget?: ComputationCounts;
+    individualBudgetPercent?: number;
     fallback?: Partial<ComputationCounts>;
 }>;
 export type ExperimentalState = Readonly<{
@@ -26,7 +28,7 @@ export declare function experimentalDecision(d: Drive, match: MatchContext, stat
     paths: number;
     checks: number;
     candidates: number;
-}): {
+}, wallets?: IndividualBudgetPool): {
     status: "selected";
     action: MacroAction;
     state: Readonly<{
@@ -52,7 +54,7 @@ export declare function experimentalDecision(d: Drive, match: MatchContext, stat
     budget?: never;
 } | {
     status: "selected" | "defer";
-    action: MacroAction | null;
+    action: import("./macro-actions.js").MoveMacro | null;
     state: Readonly<{
         memory: Readonly<{
             intent?: import("./offensive-context.js").OffensiveIntent;
@@ -706,7 +708,7 @@ export declare function experimentalDecision(d: Drive, match: MatchContext, stat
         closed: boolean;
     }> | null;
 };
-export declare function experimentalStep(d: Drive, match: MatchContext, state: ExperimentalState, limits: ExperimentalLimits, parent?: ComputationBudget): {
+export declare function experimentalStep(d: Drive, match: MatchContext, state: ExperimentalState, limits: ExperimentalLimits, parent?: ComputationBudget, wallets?: IndividualBudgetPool): {
     execution: null;
     status: "unsupported";
     action: null;
@@ -722,7 +724,7 @@ export declare function experimentalStep(d: Drive, match: MatchContext, state: E
 } | {
     execution: null;
     status: "selected" | "defer";
-    action: MacroAction | null;
+    action: import("./macro-actions.js").MoveMacro | null;
     state: Readonly<{
         memory: Readonly<{
             intent?: import("./offensive-context.js").OffensiveIntent;
@@ -1498,7 +1500,7 @@ export declare function experimentalStep(d: Drive, match: MatchContext, state: E
         closed: boolean;
     }> | null;
     status: "selected" | "defer";
-    action: MacroAction | null;
+    action: import("./macro-actions.js").MoveMacro | null;
     state: Readonly<{
         memory: Readonly<{
             intent?: import("./offensive-context.js").OffensiveIntent;

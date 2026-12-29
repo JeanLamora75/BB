@@ -34,7 +34,7 @@ export function activationCandidates(v) {
 }
 // Conditional-success paths. Skill rerolls are conservatively allocated to the first eligible check; no team rerolls assumed.
 // Other players remain fixed; paths stop on a scoring square. Search never consumes match RNG.
-export function findPaths(v, id, budget, conservative = false, orientation = 'objective') {
+export function findPaths(v, id, budget, conservative = false, orientation = 'objective', targets = []) {
     const p = v.players.find(q => q.id === id);
     const before = budget.used;
     if (!p || !eligible(v, p) || v.activation?.action === 'block')
@@ -56,10 +56,19 @@ export function findPaths(v, id, budget, conservative = false, orientation = 'ob
             // Anchor the second phase at the pickup square: no discontinuity at recovery.
             return v.match?.tactic ? goalDistance(n.at) - goalDistance(v.ball.cell) : 0;
         }
+        if (orientation === 'support' && !start.ball && targets.length)
+            return Math.min(...targets.map(t => distance(n.at, t)));
+        if (orientation === 'support' && !start.ball && v.ball.kind === 'held') {
+            const holder = v.players.find(q => q.id === (v.ball.kind === 'held' ? v.ball.player : -1));
+            if (holder?.cell != null) {
+                const d = distance(n.at, holder.cell);
+                return holder.side === p.side ? Math.max(0, d - 2) : Math.max(0, d - 1);
+            }
+        }
         return start.ball ? goalDistance(n.at) : 0;
     };
     // Give reliable carrier detours more opportunity within the existing search budget.
-    const tacticalObjective = Boolean(v.match?.tactic && !v.bonus && orientation === 'objective');
+    const tacticalObjective = Boolean(v.match?.tactic && !v.bonus && orientation !== 'local');
     // Apply the same reliability weight throughout a recovery search, avoiding
     // a sudden penalty increase at the pickup transition.
     const ownPossession = v.ball.kind === 'held' && v.players.some(q => q.id === (v.ball.kind === 'held' ? v.ball.player : -1) && q.side === v.side);

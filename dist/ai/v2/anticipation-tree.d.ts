@@ -46,6 +46,7 @@ export type TreeLimits = Readonly<{
     width?: number;
     continuations?: number;
     adaptive?: boolean;
+    minContinuationProbability?: number;
 }>;
 export type CandidateBatch = Readonly<{
     actions: readonly MacroAction[];

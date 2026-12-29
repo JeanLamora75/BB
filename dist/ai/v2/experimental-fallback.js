@@ -1,6 +1,8 @@
+import { assignTacticalMissions } from './tactical-missions.js';
 import { blockDistribution } from './combat-odds.js';
 import { coords } from '../../index.js';
-import { eligible, findPaths, zones, SearchBudget } from '../paths.js';
+import { eligible, zones, SearchBudget } from '../paths.js';
+import { DecisionPathCache } from './path-cache.js';
 import { TacticalSnapshotSession } from './tactical-snapshot.js';
 import { buildDestinationPool } from './destination-pool.js';
 import { buildMacroPool } from './macro-pool.js';
@@ -52,44 +54,82 @@ export function tacticalFallback(view, scope, bribes) {
 }
 // Independent legal movement generation: no destination admission or macro-family
 // quota can hide a useful path. Never invent a path or force end-turn.
-export function directFallbackMovement(view, scope) {
+export function directFallbackMovement(view, scope, wallets) {
     const ball = view.ball, holder = ball.kind === 'held' ? view.players.find(p => p.id === ball.player) : undefined;
     const anchor = holder?.cell ?? (ball.kind === 'loose' ? ball.cell : null);
     const distance = (a, b) => { const [x, y] = coords(a), [u, v] = coords(b); return Math.max(Math.abs(x - u), Math.abs(y - v)); };
     const actors = view.players.filter(p => eligible(view, p)).sort((a, b) => (anchor === null ? 0 : distance(a.cell, anchor) - distance(b.cell, anchor)) || a.id - b.id);
+    const enemy = view.side === 0 ? 1 : 0;
+    // Preserve fallback checks for path ranking and legal validation.
+    const missionScope = scope.child({ checks: Math.floor(scope.remaining('checks') / 8) });
+    const missions = (() => { try {
+        return assignTacticalMissions(view, missionScope);
+    }
+    finally {
+        missionScope.close();
+    } })();
+    const targetsFor = (id) => missions.get(id) ?? [];
+    const cache = new DecisionPathCache(scope);
     let best = null, value = 0;
-    for (let i = 0; i < actors.length; i++) {
-        const actor = actors[i], origin = actor.cell;
-        const local = new SearchBudget(Math.ceil(scope.remaining('paths') / (actors.length - i)));
-        const result = findPaths(view, actor.id, local, false, 'objective');
-        if (!scope.take('paths', local.used))
-            throw new Error('Direct fallback path allowance exceeded');
-        for (const path of result.paths) {
-            if (!scope.take('checks'))
-                return best;
-            if (!validMacroPath(view, path))
-                continue;
-            const td = path.hasBall && coords(path.destination)[0] === view.attackX;
-            const recover = ball.kind === 'loose' && path.hasBall;
-            const stand = path.steps.some(s => s.kind === 'stand');
-            const progress = Math.abs(coords(origin)[0] - view.attackX) - Math.abs(coords(path.destination)[0] - view.attackX);
-            const enemy = view.side === 0 ? 1 : 0;
-            const safe = path.success >= .9 && zones(view, enemy, path.destination) === 0;
-            const approach = anchor === null ? 0 : distance(origin, anchor) - distance(path.destination, anchor);
-            const score = td ? 100 * path.success : recover ? 80 * path.success : path.hasBall && path.success >= .9 && progress > 0 ? 30 + progress : safe && approach > 0 ? 3 + approach : safe && stand ? 2 : 0;
-            if (score <= value)
-                continue;
-            if (!scope.take('candidates'))
-                return best;
-            const outcomes = [];
-            if (stand)
-                outcomes.push('stand');
-            if (recover)
-                outcomes.push('recover');
-            if (td)
-                outcomes.push('touchdown');
-            best = Object.freeze({ kind: 'move', player: actor.id, path, movementCost: path.spent, movementSuccess: path.success, destination: null, searchTruncated: result.exhausted, terminalCost: 0, resource: null, outcomes: Object.freeze(outcomes) });
-            value = score;
+    for (let pass = 0; pass < (wallets ? 2 : 1); pass++) {
+        if (pass === 1 && best !== null)
+            break;
+        for (let i = 0; i < actors.length; i++) {
+            const actor = actors[i], origin = actor.cell;
+            const remaining = actors.length - i;
+            const individual = wallets && pass === 0 ? wallets.individual(actor.id, { paths: Number.MAX_SAFE_INTEGER, checks: Number.MAX_SAFE_INTEGER, candidates: Number.MAX_SAFE_INTEGER }) : scope.child({ paths: Math.ceil(scope.remaining('paths') / remaining), checks: Math.ceil(scope.remaining('checks') / remaining), candidates: Math.ceil(scope.remaining('candidates') / remaining) });
+            try {
+                const local = new SearchBudget(individual.remaining('paths'));
+                const targets = targetsFor(actor.id);
+                const result = cache.search(view, actor.id, local, false, 'support', targets);
+                if (!individual.take('paths', local.used))
+                    throw new Error('Direct fallback path allowance exceeded');
+                // Cheap scoring first, retain only the strongest candidate per tactical role.
+                const shortlist = new Map();
+                for (const path of result.paths) {
+                    if (individual.remaining('checks') <= 1 || !individual.take('checks'))
+                        break;
+                    const td = path.hasBall && coords(path.destination)[0] === view.attackX;
+                    const recover = ball.kind === 'loose' && path.hasBall;
+                    const stand = path.steps.some(s => s.kind === 'stand');
+                    const progress = Math.abs(coords(origin)[0] - view.attackX) - Math.abs(coords(path.destination)[0] - view.attackX);
+                    const safe = path.success >= .9 && zones(view, enemy, path.destination) === 0;
+                    const missionSafe = path.success >= .9 && (safe || holder?.side !== view.side && targets.includes(path.destination) && zones(view, enemy, path.destination) <= 1);
+                    const approach = anchor === null ? 0 : distance(origin, anchor) - distance(path.destination, anchor);
+                    const relief = zones(view, enemy, origin) - zones(view, enemy, path.destination);
+                    const missionGain = targets.length ? Math.min(...targets.map(t => distance(origin, t))) - Math.min(...targets.map(t => distance(path.destination, t))) : 0;
+                    const score = td ? 100 * path.success : recover ? 80 * path.success : path.hasBall && path.success >= .9 && progress > 0 ? 30 + progress : path.hasBall ? fallbackPressureRelief(path.success, progress, zones(view, enemy, origin), zones(view, enemy, path.destination), 0) : missionSafe && missionGain > 0 ? 5 + missionGain : safe && approach > 0 ? 3 + approach + (holder?.side === view.side && anchor !== null && distance(path.destination, anchor) <= 2 ? 4 : 0) : safe && relief > 0 ? 2 + relief : safe && stand ? 2 : 0;
+                    if (score <= 0)
+                        continue;
+                    const outcomes = [];
+                    if (stand)
+                        outcomes.push('stand');
+                    if (recover)
+                        outcomes.push('recover');
+                    if (td)
+                        outcomes.push('touchdown');
+                    const role = td ? 'touchdown' : recover ? 'recover' : path.hasBall ? 'carrier' : missionGain > 0 ? 'mission' : relief > 0 ? 'relief' : stand ? 'stand' : 'support';
+                    const prior = shortlist.get(role);
+                    if (!prior || score > prior.score || score === prior.score && (path.success > prior.path.success || path.success === prior.path.success && path.spent < prior.path.spent))
+                        shortlist.set(role, { path, score, outcomes });
+                }
+                for (const { path, score, outcomes } of [...shortlist.values()].sort((a, b) => b.score - a.score || b.path.success - a.path.success || a.path.spent - b.path.spent)) {
+                    if (score <= value)
+                        break;
+                    if (!individual.take('checks'))
+                        break;
+                    if (!validMacroPath(view, path))
+                        continue;
+                    if (!individual.take('candidates'))
+                        break;
+                    best = Object.freeze({ kind: 'move', player: actor.id, path, movementCost: path.spent, movementSuccess: path.success, destination: null, searchTruncated: result.exhausted, terminalCost: 0, resource: null, outcomes: Object.freeze(outcomes) });
+                    value = score;
+                    break;
+                }
+            }
+            finally {
+                individual.close();
+            }
         }
     }
     return best;

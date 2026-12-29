@@ -13,14 +13,14 @@ export class DecisionPathCache {
     get misses() { return this.missCount; }
     get hits() { return this.hitCount; }
     get savedExpansions() { return this.savedCount; }
-    search(view, id, budget, conservative = false, orientation = 'objective') {
+    search(view, id, budget, conservative = false, orientation = 'objective', targets = []) {
         const limit = budget.remaining;
         let board = this.entries.get(view);
         if (!board) {
             board = new Map();
             this.entries.set(view, board);
         }
-        const key = JSON.stringify([id, conservative, orientation]);
+        const key = JSON.stringify([id, conservative, orientation, targets]);
         let results = board.get(key);
         if (!results) {
             results = new Map();
@@ -33,7 +33,7 @@ export class DecisionPathCache {
             return { ...cached, expanded: 0 };
         }
         this.missCount++;
-        const result = findPaths(view, id, budget, conservative, orientation);
+        const result = findPaths(view, id, budget, conservative, orientation, targets);
         if (!this.ledger || this.ledger.take('cacheEntries'))
             results.set(limit, result);
         return result;

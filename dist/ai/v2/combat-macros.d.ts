@@ -10,7 +10,7 @@ export type CombatMacro = Extract<TerminalMacro, {
     terminalGfi: number | null;
     terminalGfiSuccessWithoutReroll: number;
 }>;
-export declare function generateCombatMacros(view: TacticalView, pool: ReturnType<typeof buildDestinationPool>, limit?: number, ledger?: ComputationBudget): Readonly<{
+export declare function generateCombatMacros(view: TacticalView, pool: ReturnType<typeof buildDestinationPool>, limit?: number, ledger?: ComputationBudget, actorId?: number): Readonly<{
     actions: readonly CombatMacro[];
     diagnostics: Readonly<{
         context: import("./macro-actions.js").MacroContext;

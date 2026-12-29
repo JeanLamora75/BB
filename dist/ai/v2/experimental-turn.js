@@ -1,5 +1,7 @@
+import { coords } from '../../index.js';
 import { eligible } from '../paths.js';
-import { protectedActivationAllowance, sportingUrgency } from './activation-budget.js';
+import { activationAllowance, sportingUrgency } from './activation-budget.js';
+import { IndividualBudgetPool } from './individual-budget.js';
 import { ComputationBudget } from './computation-budget.js';
 import { experimentalStep } from './experimental-controller.js';
 import { macroContext } from './macro-actions.js';
@@ -56,6 +58,7 @@ export function playExperimentalTurn(d, context, initial, limits, maxActions = 3
     let state = initial, actions = 0, reason = 'action-limit', combatBudgetRefusals = 0;
     const projectionEvents = {}, executionEvents = {};
     const first = { ...d.tacticalView(), match };
+    const wallets = new IndividualBudgetPool(ledger, first.players.filter(p => eligible(first, p)).map(p => p.id), limits.budget, limits.individualBudgetPercent ?? 60);
     let observation = macroContext(first) === 'normal' ? startTurnObservation(first) : null;
     const sameTurn = (m) => d.side === side && m.half === half && m.turns[side] === turn;
     try {
@@ -70,26 +73,28 @@ export function playExperimentalTurn(d, context, initial, limits, maxActions = 3
                 reason = phase;
                 break;
             }
-            const eligibleActors = before.players.filter(p => eligible(before, p)).length;
+            const ids = before.players.filter(p => eligible(before, p)).map(p => p.id);
+            wallets.retain(ids);
+            const eligibleActors = ids.length;
             const urgent = phase === 'normal' && actions === 0 && (sportingUrgency(before) || current.turnsPerHalf !== undefined && current.turns[side] >= current.turnsPerHalf);
-            const allowance = protectedActivationAllowance(ledger, eligibleActors, urgent);
+            const allowance = activationAllowance(ledger, eligibleActors, urgent);
             const scope = ledger.child(allowance);
             let step = (() => { try {
-                return experimentalStep(d, current, state, limits, scope);
+                return experimentalStep(d, current, state, limits, scope, wallets);
             }
             finally {
                 scope.close();
             } })();
             // A rolling activation share is not a hard turn limit. Retry once with the
-            // remaining turn balance only if the first decision did not execute anything.
-            if (step.status === 'defer' && !step.action && !step.execution && ledger.remaining('states') > 0 && ledger.remaining('checks') > 0 && ledger.remaining('candidates') > 0) {
+            // remaining turn balance for direct movement only if nothing executed.
+            if (step.status === 'defer' && !step.action && !step.execution && ledger.remaining('states') > 0) {
                 if ('projectionEvents' in step && step.projectionEvents)
                     addPolicyCounts(projectionEvents, step.projectionEvents);
                 if (step.detail && 'diagnostics' in step.detail)
                     combatBudgetRefusals += step.detail.diagnostics?.tree.combatBudgetRefusals ?? 0;
-                const retry = ledger.child(protectedActivationAllowance(ledger, eligibleActors, urgent, true));
+                const retry = ledger.child({ states: 1, cacheEntries: ledger.remaining('cacheEntries'), paths: ledger.remaining('paths'), checks: ledger.remaining('checks'), candidates: ledger.remaining('candidates') });
                 try {
-                    step = experimentalStep(d, current, step.state, limits, retry);
+                    step = experimentalStep(d, current, step.state, limits, retry, wallets);
                 }
                 finally {
                     retry.close();
@@ -112,7 +117,7 @@ export function playExperimentalTurn(d, context, initial, limits, maxActions = 3
             if (action.kind !== 'end-turn' && observation) {
                 // Count actual activation even on the final turnover/score, before marking interruption.
                 const actor = after.players.find(p => p.id === action.player);
-                const useful = step.execution.reason === 'completed' && (action.kind !== 'move' || action.outcomes.length > 0 || !!action.destination?.support?.roles.length || !!action.destination?.defense?.roles.length || action.path.hasBall && ((action.destination?.candidate.progress ?? 0) > 0));
+                const useful = step.execution.reason === 'completed' && (action.kind !== 'move' || action.outcomes.length > 0 || !!action.destination?.support?.roles.length || !!action.destination?.defense?.roles.length || action.path.hasBall && Math.abs(coords(action.path.destination)[0] - before.attackX) < Math.abs(coords(before.players.find(p => p.id === action.player).cell)[0] - before.attackX));
                 if (actor?.activated && observation.eligibleActors.includes(actor.id) && !observation.activatedActors.includes(actor.id)) {
                     observation = Object.freeze({ ...observation, activatedActors: Object.freeze([...observation.activatedActors, actor.id]), usefulActors: Object.freeze(useful ? [...observation.usefulActors, actor.id] : [...observation.usefulActors]) });
                 }
@@ -150,6 +155,7 @@ export function playExperimentalTurn(d, context, initial, limits, maxActions = 3
         }
     }
     finally {
+        wallets.close();
         ledger.close();
     }
     return Object.freeze({ state, actions, reason, combatBudgetRefusals, projectionEvents: Object.freeze(projectionEvents), executionEvents: Object.freeze(executionEvents), participation: observation ? participation(observation) : null, budget: ledger.snapshot(), remainingEligible: d.tacticalView().players.filter(p => eligible(d.tacticalView(), p)).length });

@@ -1,6 +1,6 @@
 import { COMPUTATION_KINDS, ComputationBudget } from './computation-budget.js';
 import { reserveDecision, chargeDecision, forfeitUnreportedDecision } from './experimental-budget.js';
-import { tacticalFallback } from './experimental-fallback.js';
+import { directFallbackMovement, tacticalFallback } from './experimental-fallback.js';
 import { experimentalCombatPolicy } from './experimental-combat-policy.js';
 import { eligible } from '../paths.js';
 import { macroContext } from './macro-actions.js';
@@ -12,7 +12,7 @@ export function combatReplayAllowance(ledger, replays) {
     const divisor = Math.max(1, replays);
     return { paths: Math.min(64, Math.floor(ledger.remaining('paths') / (2 * divisor + 1))), checks: Math.min(512, Math.floor(ledger.remaining('checks') / (2 * divisor + 1))), candidates: Math.min(512, Math.floor(ledger.remaining('candidates') / (2 * divisor + 1))) };
 }
-export function experimentalDecision(d, match, state, limits, parent, combatCap) {
+export function experimentalDecision(d, match, state, limits, parent, combatCap, wallets) {
     const view = { ...d.tacticalView(), match };
     const context = macroContext(view);
     if (context === 'turnover')
@@ -28,7 +28,7 @@ export function experimentalDecision(d, match, state, limits, parent, combatCap)
     // With only one state left, spend it on real-board recovery, not a tree
     // whose leaves cannot be evaluated. Preserve defer if no useful action exists.
     if (ledger && ledger.remaining('states') <= 1) {
-        const action = tacticalFallback(view, ledger, d.bribes);
+        const action = ledger.remaining('states') === 1 && ledger.take('states') ? directFallbackMovement(view, ledger, wallets) : null;
         return { status: action ? 'selected' : 'defer', action, state: next, detail: null, fallbackUsed: action !== null, projectionEvents: Object.freeze({}), budget: ledger.snapshot() };
     }
     const replayCount = Math.max(1, limits.offense.tree.perAction.replays, limits.defense.tree.perAction.replays);
@@ -83,13 +83,13 @@ export function experimentalDecision(d, match, state, limits, parent, combatCap)
 }
 // One real action only; no automatic end-turn on defer or exception.
 // Caller must refresh match context and replan after execution.
-export function experimentalStep(d, match, state, limits, parent) {
+export function experimentalStep(d, match, state, limits, parent, wallets) {
     // Reserve actual execution before hypothetical branches can consume the turn budget.
     const ledger = parent ?? (limits.budget ? new ComputationBudget(limits.budget) : undefined);
     const combatCap = ledger ? combatReplayAllowance(ledger, Math.max(limits.offense.tree.perAction.replays, limits.defense.tree.perAction.replays)) : undefined;
     const executionScope = ledger && combatCap ? ledger.child(combatCap) : undefined;
     try {
-        const decision = experimentalDecision(d, match, state, limits, ledger, combatCap);
+        const decision = experimentalDecision(d, match, state, limits, ledger, combatCap, wallets);
         if (!decision.action)
             return { ...decision, execution: null };
         const executionEvents = {};

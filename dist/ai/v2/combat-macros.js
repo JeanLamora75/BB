@@ -4,7 +4,7 @@ import { movementCheck } from '../../match/rules.js';
 import { blockPlayers } from '../block-evaluation.js';
 import { eligible } from '../paths.js';
 import { macroContext, validMacroPath } from './macro-actions.js';
-export function generateCombatMacros(view, pool, limit = Number.MAX_SAFE_INTEGER, ledger) {
+export function generateCombatMacros(view, pool, limit = Number.MAX_SAFE_INTEGER, ledger, actorId) {
     const actions = [];
     const context = macroContext(view);
     if (!Number.isSafeInteger(limit) || limit < 0)
@@ -31,6 +31,10 @@ export function generateCombatMacros(view, pool, limit = Number.MAX_SAFE_INTEGER
         const board = blockPlayers(view);
         const enemies = board.filter(p => p.side !== view.side && p.standing && p.cell !== null);
         const add = (path, entry, kind) => {
+            if (actorId !== undefined && path.player !== actorId)
+                return;
+            if (!enemies.some(t => neighbors(path.destination).includes(t.cell)))
+                return;
             if (!check())
                 return;
             if (!validMacroPath(view, path, true)) {

@@ -56,6 +56,9 @@ export function buildAnticipationTree(source, match, actions, nextActions, limit
     for (const n of [limits.depth, limits.nodes, limits.replays, limits.draws ?? 0, limits.perAction.replays, limits.perAction.drawsPerReplay, limits.perAction.frontier, limits.width ?? 8, limits.continuations ?? 8])
         if (!Number.isSafeInteger(n) || n < 0)
             throw new RangeError('Invalid anticipation limit');
+    const threshold = limits.minContinuationProbability ?? 0;
+    if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1)
+        throw new RangeError('Invalid continuation probability');
     if (limits.depth > 3)
         throw new RangeError('Experimental depth exceeds three');
     let nodes = 0, replays = 0, draws = 0, continuationsSkipped = 0, mergedOutcomes = 0, combatBudgetRefusals = 0;
@@ -100,7 +103,7 @@ export function buildAnticipationTree(source, match, actions, nextActions, limit
             const merged = mergeTerminalOutcomes(p.outcomes);
             mergedOutcomes += p.outcomes.length - merged.length;
             const ranked = merged.sort((a, b) => severity(b.result, reference) - severity(a.result, reference) || b.probability - a.probability);
-            const expandable = ranked.filter(o => o.result.settled && o.result.continuation).slice(0, limits.continuations ?? 8);
+            const expandable = ranked.filter(o => o.result.settled && o.result.continuation && o.probability >= threshold).slice(0, limits.continuations ?? 8);
             let remainingBranches = expandable.length;
             for (const o of ranked) {
                 const m = mass * o.probability, d = depth + 1, r = o.result;
@@ -109,7 +112,7 @@ export function buildAnticipationTree(source, match, actions, nextActions, limit
                     node = leaf('unresolved', m, d, r);
                 else if (!r.continuation)
                     node = leaf('terminal', m, d, r);
-                else if (d >= limits.depth)
+                else if (d >= limits.depth || o.probability < threshold)
                     node = leaf('horizon', m, d, r);
                 else if (!expandable.includes(o)) {
                     continuationsSkipped++;

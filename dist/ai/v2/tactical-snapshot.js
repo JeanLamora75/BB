@@ -25,14 +25,14 @@ export class TacticalSnapshotSession {
     base;
     corridors = new Map();
     hits = 0;
-    constructor(view, budget, ledger) {
+    constructor(view, budget, ledger, missions) {
         this.view = view;
         this.ledger = ledger;
         this.cache = new DecisionPathCache(ledger);
         const before = budget.used, allowance = budget.remaining;
         const geometry = buildTacticalMap(view), projected = projectOpponent(view);
         const ownBudget = new SearchBudget(projected ? Math.ceil(allowance / 2) : allowance);
-        const own = buildReachMap(view, ownBudget, this.cache);
+        const own = buildReachMap(view, ownBudget, this.cache, missions);
         for (let i = 0; i < ownBudget.used; i++)
             budget.take();
         const threat = buildThreatMap(view, budget, this.cache, projected);

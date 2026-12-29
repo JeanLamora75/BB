@@ -8,7 +8,7 @@ export declare class TacticalSnapshotSession {
     private readonly base;
     private readonly corridors;
     private hits;
-    constructor(view: TacticalView, budget: SearchBudget, ledger?: ComputationBudget | undefined);
+    constructor(view: TacticalView, budget: SearchBudget, ledger?: ComputationBudget | undefined, missions?: ReadonlyMap<number, readonly number[]>);
     snapshot(anchor: number | null): Readonly<{
         corridor: Readonly<{
             anchor: number | null;

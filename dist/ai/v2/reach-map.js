@@ -3,7 +3,7 @@ import { eligible, SearchBudget } from '../paths.js';
 import { DecisionPathCache } from './path-cache.js';
 // Current side only. Fixed-board conditional movement estimates, not an
 // exhaustive legality proof. No team rerolls or opponent-turn projection.
-export function buildReachMap(view, budget, cache = new DecisionPathCache()) {
+export function buildReachMap(view, budget, cache = new DecisionPathCache(), missions) {
     const before = budget.used;
     const units = view.players.filter(p => p.side === view.side && p.cell !== null).sort((a, b) => a.id - b.id);
     const canMove = (p) => eligible(view, p) && view.activation?.action !== 'block' && !(p.status === 'prone' && (p.player.profile.ma < 3 || (view.activation?.id === p.id && p.spent !== 0)));
@@ -16,7 +16,8 @@ export function buildReachMap(view, budget, cache = new DecisionPathCache()) {
         const local = new SearchBudget(active ? Math.floor(budget.remaining / remaining) : 0);
         if (active)
             remaining--;
-        const result = active ? cache.search(view, p.id, local, false, 'local') : { paths: [], expanded: 0, exhausted: false };
+        const targets = missions?.get(p.id);
+        const result = active ? (targets?.length ? cache.search(view, p.id, local, false, 'support', targets) : cache.search(view, p.id, local, false, 'local')) : { paths: [], expanded: 0, exhausted: false };
         for (let i = 0; i < local.used; i++)
             budget.take();
         const byCell = new Map();

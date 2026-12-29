@@ -16,4 +16,4 @@ export type ReachMap = Readonly<{
     expanded: number;
     truncated: boolean;
 }>;
-export declare function buildReachMap(view: TacticalView, budget: SearchBudget, cache?: DecisionPathCache): ReachMap;
+export declare function buildReachMap(view: TacticalView, budget: SearchBudget, cache?: DecisionPathCache, missions?: ReadonlyMap<number, readonly number[]>): ReachMap;

@@ -21,7 +21,7 @@ export type FoulMacro = Extract<TerminalMacro, {
     targetStatus: 'prone' | 'stunned';
     bribes: number | null;
 }>;
-export declare function generateFoulMacros(view: TacticalView, pool: ReturnType<typeof buildDestinationPool>, bribes?: readonly [number, number], limit?: number, ledger?: ComputationBudget): Readonly<{
+export declare function generateFoulMacros(view: TacticalView, pool: ReturnType<typeof buildDestinationPool>, bribes?: readonly [number, number], limit?: number, ledger?: ComputationBudget, actorId?: number): Readonly<{
     actions: readonly FoulMacro[];
     diagnostics: Readonly<{
         context: import("./macro-actions.js").MacroContext;

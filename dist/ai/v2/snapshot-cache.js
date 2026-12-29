@@ -13,10 +13,10 @@ export class SnapshotCache {
         if (!Number.isSafeInteger(capacity) || capacity < 0)
             throw new RangeError('Invalid cache capacity');
     }
-    snapshot(view, budget, anchor) {
+    snapshot(view, budget, anchor, missions) {
         // Exact serialized tactical inputs, not a regulatory-state equivalence key.
         // Allowance is part of the key even for complete results.
-        const key = JSON.stringify([view, budget.remaining, anchor]);
+        const key = JSON.stringify([view, budget.remaining, anchor, missions ? [...missions.entries()].sort((a, b) => a[0] - b[0]) : null]);
         const hit = this.entries.get(key);
         if (hit) {
             this.hits++;
@@ -26,7 +26,7 @@ export class SnapshotCache {
             return hit;
         }
         this.misses++;
-        const result = new TacticalSnapshotSession(view, budget, this.ledger).snapshot(anchor);
+        const result = new TacticalSnapshotSession(view, budget, this.ledger, missions).snapshot(anchor);
         if (this.capacity > 0 && !result.own.truncated && !result.threat.truncated && (!this.ledger || this.ledger.take('cacheEntries'))) {
             if (this.entries.size >= this.capacity) {
                 this.entries.delete(this.entries.keys().next().value);

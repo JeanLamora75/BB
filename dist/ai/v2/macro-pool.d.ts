@@ -1,5 +1,5 @@
 import type { ComputationBudget } from './computation-budget.js';
-import type { TacticalView } from '../paths.js';
+import { type TacticalView } from '../paths.js';
 import { type MacroAction } from './macro-actions.js';
 import { type CombatMacro } from './combat-macros.js';
 import { type TransferMacro } from './transfer-macros.js';

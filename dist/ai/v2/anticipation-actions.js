@@ -1,3 +1,4 @@
+import { assignTacticalMissions } from './tactical-missions.js';
 import { SearchBudget } from '../paths.js';
 import { SnapshotCache } from './snapshot-cache.js';
 import { buildDestinationPool } from './destination-pool.js';
@@ -29,7 +30,15 @@ export function createAnticipationRegenerator(limits, enrich, snapshots = new Sn
         states++;
         const budget = new SearchBudget(Math.min(limits.perStatePaths, limits.pathExpansions - paths));
         const ball = view.ball, anchor = ball.kind === 'held' ? view.players.find(p => p.id === ball.player)?.cell ?? null : ball.kind === 'loose' ? ball.cell : null;
-        const snapshot = snapshots.snapshot(view, budget, anchor);
+        // Keep the majority of checks available for action generation and validation.
+        const missionScope = limits.orientMissions ? limits.ledger?.child({ checks: Math.floor(limits.ledger.remaining('checks') / 8) }) : undefined;
+        const missions = (() => { try {
+            return limits.orientMissions ? assignTacticalMissions(view, missionScope) : undefined;
+        }
+        finally {
+            missionScope?.close();
+        } })();
+        const snapshot = snapshots.snapshot(view, budget, anchor, missions);
         paths += budget.used;
         const destinationScope = limits.ledger?.child({ candidates: Math.floor(limits.ledger.remaining('candidates') / 3), checks: Math.floor(limits.ledger.remaining('checks') / 3) });
         const destinations = (() => { try {

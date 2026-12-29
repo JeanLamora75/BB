@@ -13,6 +13,7 @@ import { type TreeLimits } from './anticipation-tree.js';
 import { type PlanProgress } from './collective-plan.js';
 export type RegenerationLimits = Readonly<{
     ledger?: ComputationBudget;
+    orientMissions?: boolean;
     pathExpansions: number;
     perStatePaths: number;
     states: number;

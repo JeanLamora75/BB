@@ -6,7 +6,7 @@ export function macroResources(view, bribes) {
     const available = (resource) => normal && !view.used.includes(resource);
     return Object.freeze({ blitz: available('blitz'), pass: available('pass'), handoff: available('handoff'), foul: available('foul'), teamReroll: normal && view.teamRerollAvailable, bribes: bribes?.[view.side] ?? null });
 }
-export function generateFoulMacros(view, pool, bribes, limit = Number.MAX_SAFE_INTEGER, ledger) {
+export function generateFoulMacros(view, pool, bribes, limit = Number.MAX_SAFE_INTEGER, ledger, actorId) {
     const actions = [], context = macroContext(view), resources = macroResources(view, bribes);
     if (!Number.isSafeInteger(limit) || limit < 0)
         throw new RangeError('Invalid generation limit');
@@ -24,7 +24,13 @@ export function generateFoulMacros(view, pool, bribes, limit = Number.MAX_SAFE_I
     } counts[kind] = (counts[kind] ?? 0) + 1; return true; };
     if (resources.foul) {
         const enemy = view.side === 0 ? 1 : 0;
+        const targets = view.players.filter(p => p.side === enemy && p.cell !== null && (p.status === 'prone' || p.status === 'stunned'));
         const add = (path, entry) => {
+            if (actorId !== undefined && path.player !== actorId)
+                return;
+            const adjacent = targets.filter(t => neighbors(path.destination).includes(t.cell));
+            if (!adjacent.length)
+                return;
             if (!check())
                 return;
             if (!validMacroPath(view, path, true)) {
@@ -35,7 +41,7 @@ export function generateFoulMacros(view, pool, bribes, limit = Number.MAX_SAFE_I
                 return;
             const projected = { ...view, players: view.players.map(p => p.id === path.player ? { ...p, cell: path.destination, status: 'standing' } : p) };
             const assists = (side, at, exclude) => Object.freeze(projected.players.filter(p => p.side === side && p.id !== exclude && p.status === 'standing' && p.cell !== null && neighbors(at).includes(p.cell) && zones(projected, side === 0 ? 1 : 0, p.cell) === 0).map(p => p.id).sort((a, b) => a - b));
-            for (const target of projected.players) {
+            for (const target of adjacent) {
                 if (!check())
                     break;
                 if (target.side !== enemy || target.cell === null || (target.status !== 'prone' && target.status !== 'stunned') || !neighbors(path.destination).includes(target.cell))

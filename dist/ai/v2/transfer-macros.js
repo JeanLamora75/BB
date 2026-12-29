@@ -2,7 +2,7 @@ import { coords, neighbors } from '../../index.js';
 import { historicalPassRange, HISTORICAL_PASS_CHART, interceptionCandidates, passThreshold } from '../../match/pass.js';
 import { eligible, zones } from '../paths.js';
 import { macroContext, validMacroPath } from './macro-actions.js';
-export function generateTransferMacros(view, pool, limit = Number.MAX_SAFE_INTEGER, ledger) {
+export function generateTransferMacros(view, pool, limit = Number.MAX_SAFE_INTEGER, ledger, actorId) {
     const actions = [];
     const context = macroContext(view), passAvailable = !view.used.includes('pass'), handoffAvailable = !view.used.includes('handoff');
     if (!Number.isSafeInteger(limit) || limit < 0)
@@ -30,9 +30,11 @@ export function generateTransferMacros(view, pool, limit = Number.MAX_SAFE_INTEG
     if (context === 'normal' && (passAvailable || handoffAvailable)) {
         const enemy = view.side === 0 ? 1 : 0;
         const add = (path, entry) => {
-            if (!check())
+            if (actorId !== undefined && path.player !== actorId)
                 return;
             if (!path.hasBall)
+                return;
+            if (!check())
                 return;
             if (!validMacroPath(view, path, true)) {
                 rejected++;

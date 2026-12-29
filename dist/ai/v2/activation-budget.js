@@ -41,3 +41,26 @@ export function protectedActivationAllowance(parent, eligibleActors, urgent = fa
     const recovery = retry ? activationAllowance(parent, eligibleActors, true) : share;
     return Object.freeze({ ...share, ...Object.fromEntries(COMPUTATION_KINDS.map(k => [k, Math.max(share[k], recovery[k])])), states: Math.min(retry ? 1 : share.states, available - future) });
 }
+// Reserve a minimum movement search for each future activation when affordable.
+export function directRecoveryAllowance(parent, eligibleActors) {
+    const future = Math.max(0, eligibleActors - 1);
+    const available = (k, minimum) => {
+        const balance = parent.remaining(k);
+        return Math.max(Math.ceil(balance / Math.max(1, eligibleActors)), balance - future * minimum);
+    };
+    return { states: 1, paths: available('paths', 12), checks: available('checks', 12), candidates: available('candidates', 1) };
+}
+// Fixed initial-turn entitlement, independent of previous consumption.
+export function individualEntitlement(initial, actors, percent = 60) {
+    if (!Number.isSafeInteger(actors) || actors < 1 || !Number.isSafeInteger(percent) || percent < 0 || percent > 100)
+        throw new RangeError('Invalid hybrid allocation');
+    return Object.freeze(Object.fromEntries(COMPUTATION_KINDS.map(k => [k, Math.floor(initial[k] * percent / 100 / actors)])));
+}
+export function hybridActivationAllowance(parent, entitlement, actors, urgent = false, retry = false) {
+    const share = protectedActivationAllowance(parent, actors, urgent, retry);
+    return Object.freeze(Object.fromEntries(COMPUTATION_KINDS.map(k => {
+        const balance = parent.remaining(k), future = Math.max(0, actors - 1) * entitlement[k];
+        const cap = Math.max(0, balance - future);
+        return [k, Math.min(cap, retry ? (k === 'states' ? 1 : k === 'paths' || k === 'checks' || k === 'candidates' ? cap : 0) : Math.max(entitlement[k], share[k]))];
+    })));
+}

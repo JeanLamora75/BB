@@ -11,7 +11,7 @@ export declare class SnapshotCache {
     private saved;
     private evictions;
     constructor(capacity?: number, ledger?: ComputationBudget | undefined);
-    snapshot(view: TacticalView, budget: SearchBudget, anchor: number | null): Snapshot;
+    snapshot(view: TacticalView, budget: SearchBudget, anchor: number | null, missions?: ReadonlyMap<number, readonly number[]>): Snapshot;
     clear(): void;
     usage(): Readonly<{
         hits: number;

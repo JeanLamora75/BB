@@ -13,7 +13,7 @@ export type TransferMacro = Extract<TerminalMacro, {
     receiverActivated: boolean;
     recoveredBall: boolean;
 }>;
-export declare function generateTransferMacros(view: TacticalView, pool: ReturnType<typeof buildDestinationPool>, limit?: number, ledger?: ComputationBudget): Readonly<{
+export declare function generateTransferMacros(view: TacticalView, pool: ReturnType<typeof buildDestinationPool>, limit?: number, ledger?: ComputationBudget, actorId?: number): Readonly<{
     actions: readonly TransferMacro[];
     diagnostics: Readonly<{
         context: import("./macro-actions.js").MacroContext;
