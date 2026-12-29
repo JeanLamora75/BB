@@ -67,7 +67,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   let leapDestination:number|null=null;
   for(let n:ReachNode|null=node;n?.previous;n=n.previous){
    const square=grid.index(n.position);
-   squares.push(square);
+   squares.push(grid.index(n.previous.position));
    if(n.edge==="leap")leapDestination=square;
   }
   return nativePathIdentityKey({squares,leapDestination});
