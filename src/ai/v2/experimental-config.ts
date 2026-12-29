@@ -2,7 +2,7 @@ import type {ExperimentalLimits} from './experimental-controller.js';
 export const EXPERIMENTAL_PRESET='v2x-38.9.10';
 export function experimentalLimits(paths:number):ExperimentalLimits{
  if(!Number.isSafeInteger(paths)||paths<1)throw new RangeError('Invalid experimental budget');
- const regeneration={pathExpansions:Math.floor(paths/4),perStatePaths:128,states:8,destinations:32,macros:48,collective:{plans:16,entries:32,combat:32,pairs:256,coordinated:16}};
+ const regeneration={orientMissions:true,pathExpansions:Math.floor(paths/4),perStatePaths:128,states:8,destinations:32,macros:48,collective:{plans:16,entries:32,combat:32,pairs:256,coordinated:16}};
  const tree={depth:2,nodes:32,replays:64,perAction:{replays:8,drawsPerReplay:16,frontier:32},width:4,continuations:4,adaptive:true,minContinuationProbability:0.05};
  const evaluation={states:8,pathExpansions:Math.floor(paths/4),perStatePaths:128};
  const common={tree,regeneration,evaluation,normalWidth:4,enrichmentStates:8};
