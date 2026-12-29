@@ -42,7 +42,7 @@ test("Drefsante adjacent opponent oracle: full native map",()=>{
   if(!a||a.cost!==e.cost||Math.abs(a.probability-e.probability)>1e-12)
    differences.push(JSON.stringify({expected:e,actual:a??null}));
  }
- const ids=new Set(expected.map(e=>e.caseId));
+ const ids=new Set<number>(expected.map(e=>e.caseId));
  for(const a of actual)if(!ids.has(a.caseId))differences.push("unexpected "+JSON.stringify(a));
  assert.equal(expected.length,80);
  assert.deepEqual(differences,[]);
