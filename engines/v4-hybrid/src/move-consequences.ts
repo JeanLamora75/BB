@@ -27,7 +27,8 @@ export function resolveMoveConsequences(m: MoveTransition, rain = false): Conseq
     let match: MatchState = { ...turn.match,
       players: turn.match.players.map(q => q.id === p.id ? {
         ...q, posture: injury === "stunned" ? "stunned" : "prone",
-        position: removed ? null : q.position
+        position: removed ? null : q.position,
+        ...(removed ? { availability: removed.reason } : {})
       } : q),
       ball: hadBall ? { kind: "loose", position: at } : turn.match.ball };
     if (hadBall) {
@@ -44,5 +45,5 @@ export function resolveMoveConsequences(m: MoveTransition, rain = false): Conseq
   assertState(turn.match);
   return { turn, seed, turnover, injury, removed, ballEvents, scoreCheck };
 }
-// Caller must persist removal reason and reroll context, and consume turnover
+// Caller must persist reroll context, and consume turnover
 // or scoreCheck before selecting another activation. Drive lifecycle is pending.
