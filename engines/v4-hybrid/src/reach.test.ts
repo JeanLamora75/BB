@@ -41,15 +41,17 @@ test("Reach stops expanding paths at loose ball and scoring destinations",()=>{
 });
 
 import {calculateReachAlternatives} from "./reach.js";
-test("native ordinary policy retains short path and rejects longer alternative",()=>{
+test("native insertion retains shorter paths alongside improved longer paths",()=>{
  const actor:Player={...p,ma:6};
  const enemy:Player={...p,id:"e",side:1,position:{x:6,y:8}};
  const match:MatchState={...m,players:[actor,enemy]};
  const before=JSON.stringify(match);
  const r=calculateReachAlternatives(match,actor);
  const paths=r.alternatives.get(key(7,8))!;
- assert.equal(paths.length,1);
+ assert.equal(paths.length,3);
  assert.equal(paths[0]!.steps,2);
+ assert.equal(r.bestPaths.get(key(7,8))!.steps,4);
+ assert.equal(r.bestPaths.get(key(7,8)),paths[paths.length-1]);
 
  for(let i=1;i<paths.length;i++){
   assert.ok(paths[i]!.steps>paths[i-1]!.steps);
@@ -111,7 +113,7 @@ test("Reach cache computes only the requested player and rejects unknown actors"
 });
 
 import {describeReachAlternatives} from "./reach.js";
-test("native ordinary policy and LUGL remain distinct on a marked destination",()=>{
+test("native insertion retains shorter alternatives alongside LUGL best on a marked destination",()=>{
  const actor:Player={...p,ma:6};
  const enemy:Player={...p,id:"e",side:1,position:{x:6,y:8}};
  const match:MatchState={...m,players:[actor,enemy]};
@@ -119,10 +121,11 @@ test("native ordinary policy and LUGL remain distinct on a marked destination",(
  const lugl=calculateReach(match,actor);
  const k=key(7,8);
  const selected=describeReachAlternatives(native.alternatives.get(k)!)!;
- assert.equal(selected.best.steps,2);
- assert.equal(selected.alternatives.length,0);
- assert.ok(lugl.destinations.get(k)!.probability>selected.best.probability);
- assert.ok(lugl.destinations.get(k)!.steps>selected.best.steps);
+ assert.equal(selected.best.steps,4);
+ assert.equal(selected.alternatives.length,2);
+ assert.equal(native.bestPaths.get(k),selected.best);
+ assert.ok(Math.abs(lugl.destinations.get(k)!.probability-selected.best.probability)<1e-12);
+ assert.ok(selected.alternatives.some(n=>n.steps===2&&n.probability<selected.best.probability));
 });
 test("native ordinary Reach is deterministic and cached separately",()=>{
  const cache=new ReachCache();
