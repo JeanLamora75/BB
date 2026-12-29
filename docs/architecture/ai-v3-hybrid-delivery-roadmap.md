@@ -136,3 +136,6 @@ Commit b91c53a1 : énumération des chaînes de poussées légales sans quota, p
 
 ## Journal V3.09.3
 Commit 1fe964ee : choix intercepteur maximisant probabilité réglementaire interceptionThreshold(AG,zones,météo), relance Catch intégrée, égalité ID stable. Pas de relance collective adverse (Drive l'interdit). Commit 03807377 : trois tests ciblés interception/compétence/priorité relance individuelle, total 28 tests écrits. Relances contextuelles autres jets et tests blocage/poussée encore à faire. Prochain lot : vérifier CI groupée puis compléter politiques réactives. Pas de changement LRB6, pas de quota, pas de recherche externe. Dernière baseline verte 25/25, nouveaux lots non qualifiés.
+
+## Journal V3.09.4–5
+TS18047 pending mutable corrigé e29595fb; CI source 52525532302 verte, 28 tests. CI globale, CLEAN-05 et références en échec, causes de ces dernières non réauditées. Commit 9b054d68 : pot-de-vin disponible utilisé en cas d'expulsion en attente pour éviter turnover, résolution probabiliste par Drive; choix provisoire sans arbitrage intertemporel. Test 615d1331, total 29 écrits. Prochain lot : relances collectives contextuelles, tests blocage/poussée, puis intégration match. Aucun quota, aucune modification LRB6, distribution non qualifiée.
