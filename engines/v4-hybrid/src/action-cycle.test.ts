@@ -100,3 +100,39 @@ test("cycle persists consumed team reroll and closes activation on subsequent fa
  assert.equal(c.skills,null);
  assert.notEqual(c.state.turn.match.players[0]!.posture,"standing");
 });
+
+function combatCycle(kind:"block"|"blitz",faces:number[]):ActionCycle{
+ const a:Player={id:"a",side:0,position:{x:5,y:7},posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false};
+ const d:Player={...a,id:"d",side:1,position:{x:6,y:7}};
+ const m:MatchState={...initial,players:[a,d],ball:{kind:"carried",playerId:"d"}};
+ let seed=1;
+ for(;seed<100000;seed++){
+  let s=seed;
+  if(faces.every(f=>{const r=rollD6(s);s=r.seed;return r.value===f;}))break;
+ }
+ assert.ok(seed<100000);
+ const c=executeCycleAction({state:{kind:"turn",turn:beginTurn(m),seed},skills:null},{kind:"activate",playerId:"a",activation:kind},config);
+ if(c.state.kind!=="turn"||!c.state.turn.activation)throw new Error("expected activation");
+ return kind==="block"?c:{...c,state:{...c.state,turn:{...c.state.turn,activation:{...c.state.turn.activation,movementSpent:6}}}};
+}
+const combatOptions={surf:false,follow:()=>false,rushFacts:moveOptions.facts()};
+test("normal block closes activation in autonomous cycle",()=>{
+ const c=executeCycleAction(combatCycle("block",[6]),{kind:"block",defenderId:"d",options:combatOptions},config);
+ if(c.state.kind!=="turn")throw new Error("expected turn");
+ assert.equal(c.state.turn.match.activeSide,0);
+ assert.equal(c.state.turn.activation,null);
+ assert.equal(c.state.turn.match.players[0]!.used,true);
+ assert.equal(c.skills,null);
+ assert.notEqual(c.state.turn.match.players[1]!.posture,"standing");
+});
+test("rush blitz retains activation and consumes movement and blitz resource",()=>{
+ const c=executeCycleAction(combatCycle("blitz",[6,6]),{kind:"rushBlock",defenderId:"d",options:combatOptions},config);
+ if(c.state.kind!=="turn")throw new Error("expected turn");
+ assert.equal(c.state.turn.match.activeSide,0);
+ assert.equal(c.state.turn.activation?.movementSpent,7);
+ assert.equal(c.state.turn.activation?.blockSpent,true);
+ assert.equal(c.state.turn.resources.blitz,false);
+ assert.ok(c.skills);
+ assert.notEqual(c.state.turn.match.players[1]!.posture,"standing");
+ assert.throws(()=>executeCycleAction(c,{kind:"rushBlock",defenderId:"d",options:combatOptions},config));
+});
