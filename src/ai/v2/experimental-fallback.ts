@@ -40,11 +40,14 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
  let best:MoveMacro|null=null,value=0;
  for(let i=0;i<actors.length;i++){
   const actor=actors[i]!,origin=actor.cell!;
-  const local=new SearchBudget(Math.ceil(scope.remaining('paths')/(actors.length-i)));
+  const remaining=actors.length-i;
+  const individual=scope.child({paths:Math.ceil(scope.remaining('paths')/remaining),checks:Math.ceil(scope.remaining('checks')/remaining),candidates:Math.ceil(scope.remaining('candidates')/remaining)});
+  try{
+  const local=new SearchBudget(individual.remaining('paths'));
   const result=findPaths(view,actor.id,local,false,'objective');
-  if(!scope.take('paths',local.used))throw new Error('Direct fallback path allowance exceeded');
+  if(!individual.take('paths',local.used))throw new Error('Direct fallback path allowance exceeded');
   for(const path of result.paths){
-   if(!scope.take('checks'))return best;
+   if(!individual.take('checks'))break;
    if(!validMacroPath(view,path))continue;
    const td=path.hasBall&&coords(path.destination)[0]===view.attackX;
    const recover=ball.kind==='loose'&&path.hasBall;
@@ -56,12 +59,13 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
    const relief=zones(view,enemy,origin)-zones(view,enemy,path.destination);
    const score=td?100*path.success:recover?80*path.success:path.hasBall&&path.success>=.9&&progress>0?30+progress:path.hasBall?fallbackPressureRelief(path.success,progress,zones(view,enemy,origin),zones(view,enemy,path.destination),0):safe&&approach>0?3+approach:safe&&relief>0?2+relief:safe&&stand?2:0;
    if(score<=value)continue;
-   if(!scope.take('candidates'))return best;
+   if(!individual.take('candidates'))break;
    const outcomes:('stand'|'recover'|'touchdown')[]=[];
    if(stand)outcomes.push('stand');if(recover)outcomes.push('recover');if(td)outcomes.push('touchdown');
    best=Object.freeze({kind:'move',player:actor.id,path,movementCost:path.spent,movementSuccess:path.success,destination:null,searchTruncated:result.exhausted,terminalCost:0,resource:null,outcomes:Object.freeze(outcomes)});
    value=score;
   }
+  }finally{individual.close();}
  }
  return best;
 }

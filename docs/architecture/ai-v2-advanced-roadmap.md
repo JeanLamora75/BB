@@ -718,3 +718,7 @@ Le cache refuse les admissions sans interrompre le calcul ; aucune modification 
 
 ### Q4.2 — allocation hybride, étape 1
 Sur validation utilisateur, entitlement fixe calculé au début du tour sur 60 % du budget initial, configurable via individualBudgetPercent. Les scopes décision et retry sont plafonnés pour préserver les droits des acteurs futurs, toutes dimensions comptables. Arrondis inférieurs, reliquat mutualisé. Test de conservation sous consommation maximale. Limite explicite : réserve par nombre d'acteurs, pas encore examen individuel nominatif ni comparaison garantie de chaque joueur ; ce raccordement constitue l'étape suivante. Aucun changement LRB6, aucune relance CI manuelle, qualification et distribution en attente.
+
+
+### Q4.2 — allocation hybride, étape 2
+Le repli direct isole désormais chemins, vérifications et candidats dans un scope par acteur, restitué après examen. Une saturation locale ne termine plus la boucle des acteurs. La meilleure action reste comparée globalement. Limite : partage roulant dans le repli, pas encore portefeuille nominatif persistant ni garantie d'examen des familles combat/transfert. Qualification en attente, aucun test supprimé.
