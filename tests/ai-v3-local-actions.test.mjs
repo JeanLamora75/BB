@@ -12,7 +12,7 @@ test('V3 local coverage independent of paths and states',()=>{
  assert.ok(r.actions.some(a=>a.kind==='block'&&a.actor===0&&a.target===1&&a.plan.dice===2));
  assert.ok(r.actions.some(a=>a.kind==='block'&&a.actor===9&&a.target===10));
  assert.ok(r.actions.some(a=>a.kind==='stand'&&a.actor===3));
- assert.ok(!r.actions.some(a=>a.actor===5||a.target===6||a.actor===4));
+ assert.ok(!r.actions.some(a=>a.actor===5||(a.kind==='block'||a.kind==='blitz')&&a.target===6||a.actor===4));
  assert.equal(JSON.stringify(v),before);
  assert.deepEqual(generateLocalActions({...v,players:[...v.players].reverse()}),r);
 });
@@ -26,4 +26,14 @@ test('V3 local resources and phase boundaries',()=>{
   const result=generateLocalActions(view(patch));
   assert.equal(result.diagnostics.phase,phase);assert.equal(result.actions.length,0);
  }
+});
+
+test('V3 local transfers and fouls respect collective resources',()=>{
+ const v=view({players:[unit(0,0,142),unit(2,0,143,'standing',true),unit(3,1,141,'prone')]});
+ const r=generateLocalActions(v);
+ for(const kind of ['pass','handoff','foul'])assert.ok(r.actions.some(a=>a.kind===kind&&a.actor===0));
+ const used=generateLocalActions({...v,used:['pass','handoff','foul']});
+ assert.ok(!used.actions.some(a=>['pass','handoff','foul'].includes(a.kind)));
+ const loose=generateLocalActions({...v,ball:{kind:'loose',cell:142}});
+ assert.ok(!loose.actions.some(a=>a.kind==='pass'||a.kind==='handoff'));
 });
