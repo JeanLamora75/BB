@@ -85,3 +85,10 @@ test("insertion preserves Leap at near-equal cost in either discovery order",()=
  assert.deepEqual(insertNativePath(ordinary,[leap]),{accepted:true,paths:[{...leap,acceptable:false,best:false},{...ordinary,acceptable:true,best:true}]});
  assert.deepEqual(insertNativePath(leap,[ordinary]),{accepted:false,paths:[ordinary]});
 });
+
+test("near-equal longer Leap-saving path is acceptable without replacing best",()=>{
+ // Utilities.evaluateNeighbour offsets 175–220 and 680.
+ const old=stored(3,.8,true),c=candidate(4,.799995);
+ assert.deepEqual(insertNativePath(c,[old]),{accepted:true,paths:[old,{...c,acceptable:true,best:false}]});
+ assert.deepEqual(insertNativePath(candidate(4,.799995,true),[old]),{accepted:false,paths:[old]});
+});
