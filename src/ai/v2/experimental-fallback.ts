@@ -74,9 +74,10 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
   const targets=targetsFor(actor.id);
   const result=findPaths(view,actor.id,local,false,'support',targets);
   if(!individual.take('paths',local.used))throw new Error('Direct fallback path allowance exceeded');
+  // Cheap scoring first, retain only the strongest candidate per tactical role.
+  const shortlist=new Map<string,{path:typeof result.paths[number];score:number;outcomes:('stand'|'recover'|'touchdown')[]}>();
   for(const path of result.paths){
    if(!individual.take('checks'))break;
-   if(!validMacroPath(view,path))continue;
    const td=path.hasBall&&coords(path.destination)[0]===view.attackX;
    const recover=ball.kind==='loose'&&path.hasBall;
    const stand=path.steps.some(s=>s.kind==='stand');
@@ -87,12 +88,20 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
    const relief=zones(view,enemy,origin)-zones(view,enemy,path.destination);
    const missionGain=targets.length?Math.min(...targets.map(t=>distance(origin,t)))-Math.min(...targets.map(t=>distance(path.destination,t))):0;
    const score=td?100*path.success:recover?80*path.success:path.hasBall&&path.success>=.9&&progress>0?30+progress:path.hasBall?fallbackPressureRelief(path.success,progress,zones(view,enemy,origin),zones(view,enemy,path.destination),0):missionSafe&&missionGain>0?5+missionGain:safe&&approach>0?3+approach+(holder?.side===view.side&&anchor!==null&&distance(path.destination,anchor)<=2?4:0):safe&&relief>0?2+relief:safe&&stand?2:0;
-   if(score<=value)continue;
-   if(!individual.take('candidates'))break;
+   if(score<=0)continue;
    const outcomes:('stand'|'recover'|'touchdown')[]=[];
    if(stand)outcomes.push('stand');if(recover)outcomes.push('recover');if(td)outcomes.push('touchdown');
+   const role=td?'touchdown':recover?'recover':path.hasBall?'carrier':missionGain>0?'mission':relief>0?'relief':stand?'stand':'support';
+   const prior=shortlist.get(role);
+   if(!prior||score>prior.score||score===prior.score&&(path.success>prior.path.success||path.success===prior.path.success&&path.spent<prior.path.spent))shortlist.set(role,{path,score,outcomes});
+  }
+  for(const {path,score,outcomes} of [...shortlist.values()].sort((a,b)=>b.score-a.score||b.path.success-a.path.success||a.path.spent-b.path.spent)){
+   if(score<=value)break;
+   if(!individual.take('checks'))break;
+   if(!validMacroPath(view,path))continue;
+   if(!individual.take('candidates'))break;
    best=Object.freeze({kind:'move',player:actor.id,path,movementCost:path.spent,movementSuccess:path.success,destination:null,searchTruncated:result.exhausted,terminalCost:0,resource:null,outcomes:Object.freeze(outcomes)});
-   value=score;
+   value=score;break;
   }
   }finally{individual.close();}
  }

@@ -758,3 +758,7 @@ Priorité à la réduction des recherches plutôt qu'aux seuls ajustements de bu
 
 ### Q4.2 — missions complémentaires de repli
 Attribution déterministe de cibles primaires distinctes avant expansion : jusqu'à quatre protecteurs à rayon deux, autres joueurs vers profondeur offensive trois à quatre cases, défenseurs vers cases adjacentes au porteur adverse. Une case primaire ne peut être attribuée deux fois dans la même décision ; recalcul sur plateau réel. Marquage adverse accepté seulement avec probabilité >=.9 et au plus une zone adverse. Heuristique géométrique : pas de cage certifiée, pas de receveur ou passe explicitement évalués, pas de réservation réglementaire des cases ; alternatives de mouvement restent possibles. Aucun test local exécuté.
+
+
+### Q4.2 — présélection LUGL du repli
+Scoring géométrique borné par checks, conservation du meilleur chemin par rôle (TD, récupération, porteur, mission, dégagement, relevé, soutien), tri puis validation structurelle et admission du meilleur candidat améliorant la sélection globale. Les checks de validation restent débités. Réduit les validations et admissions répétées, pas les expansions de chemins elles-mêmes. Limite : un seul chemin par rôle, si invalide pas de deuxième chemin du même rôle ; uniquement mouvements de repli, macro-actions complètes et anticipation sélective à traiter. Aucun test local exécuté.
