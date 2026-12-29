@@ -70,6 +70,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  let pending=new Map<string,ReachNode>();
  const seen=new Set<string>();
  const nativeExcluded=new Set<number>();
+ const reinspect=new Map<number,Position>();
  const probabilitySteps=new WeakMap<ReachNode,NativeMovementProbabilityStep[]>();
  const dodgeAttempted=new WeakSet<ReachNode>();
  if(options.dodgeAttempted)dodgeAttempted.add(origin);
@@ -135,11 +136,12 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  }
  // Destination-ordered passes. Newly generated candidates enter the next pass.
  let continuePasses=true;
- while(continuePasses&&pending.size){
+ while(continuePasses&&(pending.size||reinspect.size)){
   const current=pending;
   pending=new Map();
   const byDestination=new Map<number,ReachNode[]>();
-  const pass=beginNativeWorklistPass([],grid.index);
+  const pass=beginNativeWorklistPass([...reinspect.values()],grid.index);
+  reinspect.clear();
   for(const node of current.values()){
    const key=grid.index(node.position),nodes=byDestination.get(key)??[];
    nodes.push(node);byDestination.set(key,nodes);pass.addDestination(node.position);
@@ -154,12 +156,17 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
     if(node.previous?.previous&&nativeExcluded.has(key))continue;
     const result=insertNativePath(facts,entries.map(e=>e.facts));
     if(result.accepted)pass.markChanged();
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+     if(!dx&&!dy)continue;
+     const q={x:position.x+dx,y:position.y+dy};
+     if(onPitch(match,q)&&!excluded.has(grid.index(q)))reinspect.set(grid.index(q),q);
+    }
     stored.set(key,result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f})));
     if(node.previous?.previous&&excludesNativeSource(facts,referenceProbability,
      nativeMinMovement(origin.position,node.position,q=>grid.occupied[grid.index(q)]!==0)))
      nativeExcluded.add(grid.index(node.previous.position));
    }
-   for(const node of nodes)if(stored.get(key)?.some(e=>e.node===node&&e.facts.acceptable))expand(node);
+   for(const entry of stored.get(key)??[])if(entry.facts.acceptable)expand(entry.node);
   }
   continuePasses=pass.finish(excluded,origin.position,q=>grid.occupied[grid.index(q)]!==0).continuePasses;
  }
