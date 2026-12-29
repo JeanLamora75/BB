@@ -94,10 +94,17 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   }
   return nativePathIdentityKey({squares,leapDestination});
  };
+ const scheduleNeighbours=(position:Position)=>{
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+     if(!dx&&!dy)continue;
+     const q={x:position.x+dx,y:position.y+dy};
+     if(onPitch(match,q)&&!excluded.has(grid.index(q)))reinspect.set(grid.index(q),q);
+    }
+ };
  const offer=(node:ReachNode,position:Position,cost:number,edge:"move"|"leap",p:number)=>{
   const key=grid.index(position),steps=node.steps+cost;
   if(steps>limit-spent||key===originKey||excluded.has(key)||nativeExcluded.has(key)||p<=0)return;
-  for(let n:ReachNode|null=node;n;n=n.previous)if(grid.index(n.position)===key)return;
+  for(let n:ReachNode|null=node;n;n=n.previous)if(grid.index(n.position)===key){scheduleNeighbours(position);return;}
   const containsLeap=!!node.containsLeap||edge==="leap";
   const stepFacts=nativeStep(node,position,edge);
   const stepsForProbability=[...(probabilitySteps.get(node)??[]),stepFacts];
@@ -108,6 +115,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   if(dodgeAttempted.has(node)||stepFacts.attemptsDodge)dodgeAttempted.add(candidate);
   const k=JSON.stringify([key,identity(candidate)]);
   if(!seen.has(k)){seen.add(k);pending.set(k,candidate);}
+  else scheduleNeighbours(position);
  };
  const expand=(node:ReachNode)=>{
   if(node.steps>0&&grid.terminal(node.position))return;
@@ -152,15 +160,12 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
    for(const node of nodes){
     const entries=stored.get(key)??[];
     const facts={sizeWithLeap:node.steps,probability:node.probability,containsLeap:!!node.containsLeap};
-    if(entries.some(e=>identity(e.node)===identity(node)))continue;
     if(node.previous?.previous&&nativeExcluded.has(key))continue;
+    scheduleNeighbours(position);
+    if(entries.some(e=>identity(e.node)===identity(node)))continue;
     const result=insertNativePath(facts,entries.map(e=>e.facts));
     if(result.accepted)pass.markChanged();
-    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-     if(!dx&&!dy)continue;
-     const q={x:position.x+dx,y:position.y+dy};
-     if(onPitch(match,q)&&!excluded.has(grid.index(q)))reinspect.set(grid.index(q),q);
-    }
+
     // Native evaluateNeighbour stores rejected identities too (offsets 744–750).
     const retained=result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f}));
     if(!result.accepted)retained.push({node,facts:{...facts,acceptable:false,best:false}});
