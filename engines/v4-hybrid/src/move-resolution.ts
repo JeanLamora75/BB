@@ -105,3 +105,15 @@ export function projectMoveChecks(checks:readonly MoveCheck[],initial:ProjectedM
  }
  return branches;
 }
+
+export function projectMoveChecksDrefsante(
+ t:TurnState,checks:readonly MoveCheck[],
+ initial:Omit<ProjectedMoveState,"teamRerolls"|"teamRerollUsed">,
+ facts:(check:MoveCheck,state:ProjectedMoveState)=>OrdinaryRerollFacts
+){
+ const branches=projectMoveChecks(checks,{
+  ...initial,teamRerolls:t.match.rerolls[t.match.activeSide],
+  teamRerollUsed:!canUseTeamReroll(t)
+ },(check,state)=>wantsOrdinaryTeamReroll(t,facts(check,state)));
+ return branches.map(b=>({...b,turn:b.state.teamRerolls<t.match.rerolls[t.match.activeSide]?consumeTeamReroll(t):t}));
+}
