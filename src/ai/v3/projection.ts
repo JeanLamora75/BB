@@ -22,7 +22,7 @@ export function projectReferenceActivation(source:Drive,action:Activation,match:
   const settled=execution.reason!=='blocked'&&execution.reason!=='invalidated'&&view.activation===null&&(!view.blocked||view.scorer!==null||view.closed);
   const continuation=capture&&settled&&clock.phase==='turn'&&!view.closed&&view.scorer===null&&!view.blocked&&!view.turnover&&!view.bonus?captureReferenceContinuation(fork,matchContext,policy):null;
   return {continuation,execution,view:{...view,match:matchContext},matchContext,settled,phase:clock.phase,active:clock.active,matchTerminal:clock.phase==='finished',scoreIncludesDriveTouchdown:true,rerolls:[...fork.rerolls],bribes:[...fork.bribes]};
- },{replays:unlimited,drawsPerReplay:unlimited,frontier:unlimited},factory);
+ },{replays:unlimited,drawsPerReplay:unlimited,frontier:unlimited},factory,!policy&&!capture?o=>JSON.stringify([o.execution,o.view,o.matchContext,o.settled,o.phase,o.active,o.matchTerminal,o.rerolls,o.bribes]):undefined);
 }
 
 export type ReferenceContinuation=Readonly<{
