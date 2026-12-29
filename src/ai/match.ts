@@ -15,7 +15,9 @@ import {playExperimentalBonus} from './v2/experimental-bonus.js';
 import {playExperimentalTurn} from './v2/experimental-turn.js';
 import {experimentalLimits} from './v2/experimental-config.js';
 import type {ExperimentalState} from './v2/experimental-controller.js';
-export type AiVersion='V1'|'V2'|'V2X';
+import {playReferenceBonus} from './v3/bonus.js';
+import {playReferenceDecision} from './v3/controller.js';
+export type AiVersion='V1'|'V2'|'V2X'|'V3';
 export type MatchAiOptions=Readonly<{versions:readonly [AiVersion,AiVersion];v2Budget?:number;v2Budgets?:readonly [number,number]}>;
 export type V2MatchTurnDiagnostic=OffensiveTurnResult & {readonly half:number;readonly step:number;readonly side:Side;readonly bonus:boolean;readonly turnCounters:readonly number[];readonly stagnation?:StagnationMemory|null;readonly stagnationLevel?:ReturnType<typeof stagnationLevel>};
 const other=(s:Side):Side=>s===0?1:0;
@@ -54,7 +56,7 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
  if(v2Budgets!==undefined&&(v2Budget!==undefined||v2Budgets.length!==2||v2Budgets.some(n=>!Number.isSafeInteger(n)||n<1)))throw Error('Budgets V2 invalides');
  if(v2Budget!==undefined&&(!Number.isSafeInteger(v2Budget)||v2Budget<1))throw Error('Budget V2 invalide');
  const versions=aiOptions?.versions??(['V1','V1'] as const);
- if(versions.length!==2||versions.some(v=>v!=='V1'&&v!=='V2'&&v!=='V2X'))throw new Error('Versions IA invalides');
+ if(versions.length!==2||versions.some(v=>v!=='V1'&&v!=='V2'&&v!=='V2X'&&v!=='V3'))throw new Error('Versions IA invalides');
  const v2xDiagnostics:V2XTurnDiagnostic[]=[];
  const v2xBonusDiagnostics:V2XBonusDiagnostic[]=[];
  const v2Diagnostics:V2MatchTurnDiagnostic[]=[];
@@ -108,7 +110,21 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
    for(const side of [0,1] as const)if(owner!==side)stagnation[side]=null;
    if(versions[d.side]==='V2')stagnation[d.side]=observeStagnation(stagnation[d.side],{...view,match:matchContext});
   }
-  if(versions[d.side]==='V2X'&&d.bonusActive){
+  if(versions[d.side]==='V3'){
+    if(d.bonusActive){
+     const result=playReferenceBonus(d,matchContext);expanded+=result.expanded;
+     if(d.bonusActive)throw new Error('V3 bonus non résolu');
+     continue;
+    }
+    const side=d.side;
+    while(!d.closed&&d.scorer===null&&d.side===side){
+     const result=playReferenceDecision(d,{half:s.half,turns:s.turns,score:s.score,turnsPerHalf});
+     if(result.status!=='executed')throw new Error('V3 decision failed: '+result.status);
+     if(result.action.kind==='end-turn'||result.execution.reason==='phase-change'||result.execution.reason==='score')break;
+    }
+    continue;
+   }
+   if(versions[d.side]==='V2X'&&d.bonusActive){
    const bonusSide=d.side,bonusHalf=s.half,turnsBefore=[...s.turns];
    const result=playExperimentalBonus(d,new SearchBudget(v2Budgets?.[d.side]??v2Budget??AI_CONFIG[levels[d.side]].budget));
    v2xBonusDiagnostics.push({...result,side:bonusSide,half:bonusHalf,step:steps,turnsBefore,turnsAfter:[...s.turns]});
