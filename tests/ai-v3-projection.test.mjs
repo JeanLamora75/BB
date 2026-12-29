@@ -42,3 +42,17 @@ test('V3 aggregation preserves probability, expected value and replay coverage',
  assert.ok(Math.abs(a.value-b.value)<1e-9);
  assert.equal(JSON.stringify(d.replayView()),before);
 });
+
+import {streamReferenceValue} from '../dist/ai/v3/evaluation.js';
+test('V3 streaming preserves expected value and replay coverage',()=>{
+ const d=drive(),to=cell(11,7),before=JSON.stringify(d.replayView());
+ const match={half:1,turnsPerHalf:8,turns:[1,0],score:[0,0]};
+ const action={kind:'move',actor:1,destination:to,steps:[{kind:'step',to}],spent:1,success:2/3,hasBall:false};
+ const retained=projectReferenceActivation(d,action,match);
+ const expected=expectedReferenceValue(retained,0),streamed=streamReferenceValue(d,action,match);
+ assert.equal(streamed.complete,true);assert.equal(expected.complete,true);
+ assert.equal(streamed.replays,retained.replays);
+ assert.ok(Math.abs(streamed.knownMass-expected.knownMass)<1e-9);
+ assert.ok(Math.abs(streamed.value-expected.value)<1e-9);
+ assert.equal(JSON.stringify(d.replayView()),before);
+});
