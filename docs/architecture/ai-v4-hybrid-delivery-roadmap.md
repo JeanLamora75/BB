@@ -215,3 +215,10 @@ Archive fournie Drefsante_AI-0.8(5).zip, bloodbowl-0.8.jar, javap -c -p be.drefs
 - Invalidation des préfixes testée isolément; déclencheur natif non identifié, non raccordée.
 - CI générale #2092 en cours au moment de la consultation.
 - A2.9.11 : distinguer déduplication exacte des séquences et présélection par coût/destination/Leap; qualifier l'ordre de propagation. Ne pas assimiler cette CI à une équivalence native ni à une qualification tactique. A3 reste à ouvrir.
+
+
+### A2.9.11 — Identité et présélection
+- Identité par ensemble de cases et destination Leap; raccordement aux doublons stockés et aux couches. Présélection probabiliste par destination/coût/Leap supprimée (1c5ee32).
+- CI V4 #115, run 52622583044 : 123/123, 0 échec, 0 ignoré, 1286.165152 ms. Comparaison avec 929.025577 ms sur 119 tests : non assimilable à un benchmark Reach.
+- CI générale #2098 : distribution et historical en échec; smoke, node, morphology, portable-windows réussis. Causalité non établie.
+- A2.9.12 : qualifier la représentation native des cases, l'ordre de propagation et les gardes restantes par lecture ciblée du bytecode déjà disponible. Pas de plafond arbitraire. A2 non clôturé.
