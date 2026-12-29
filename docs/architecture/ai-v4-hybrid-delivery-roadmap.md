@@ -97,3 +97,14 @@ GO utilisateur reçu. Socle autonome TypeScript créé : state.ts (72291405), st
 ### A1.8–A1.22 — Premier jalon technique
 
 Socle autonome : résolution des jets et relances, déplacement, blessures, rebonds, tours, TD, statuts hors terrain, préparation des drives, placement et engagement simplifiés LUGL BB2016. Sources game.rs et audits existants. Scénario déterministe intégré (3a546954). CI dédiée b6d17e18, run 52574255977 : compilation stricte réussie, 16 tests réussis, 0 échec, 112.557238 ms de tests. Qualification partielle seulement, aucun match complet. CI générale BB run 52574256034 en échec sur distribution et historical, causalité non établie. Restent notamment blocages, blitz, passes, transmissions, fautes, compétences, réactions, cycle complet des drives et événements. Prochain lot : blocages natifs LUGL, puis réactions Drefsante. Aucun passage A2/B autorisé par ce jalon.
+
+
+### A1.27 — Implementation checkpoint (2026-12-29)
+
+Status: partial implementation, qualification pending. Do not mark A1 complete.
+- A1.27.1: shared dice selection for projection and sampling, explicit Drefsante policy; tests added (fb1088c, 9028347).
+- A1.27.2: turn-scoped team reroll consumption and sampled block retry; tests added (d00a25b, 2056f4f, f931614). Remaining: ordinary checks, exact reroll projection.
+- A1.27.3: optional follow callback, Drefsante context adapter and physical tests (9b24f65, 1d8a148, 02973ea). Remaining: qualify state predicates against reference semantics, supply genuine Reach-dependent predicates; legacy default follow remains.
+- A1.27.4: block action composition, shared blitz movement state and action boundaries (0f941e4, 366d12f, 77e1616, db5afbf, 05bdbc4, f583ed6). Remaining: rush-assisted blitz blocks, full movement resolution, scheduler and drive integration, regulatory qualification.
+- A1.27.5: CI run 52582839525 for f583ed6 observed in progress; no passing result claimed. Fix failures before advancing.
+- No BB runtime integration. A11 and explicit authorization remain mandatory before phase B.
