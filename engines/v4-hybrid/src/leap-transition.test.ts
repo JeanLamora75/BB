@@ -1,0 +1,49 @@
+import {test} from "node:test";
+import {strict as assert} from "node:assert";
+import {beginTurn,beginActivation} from "./activation.js";
+import {projectReachEdges} from "./reach-path-projection.js";
+import {executeMoveStep,projectMoveStep} from "./movement.js";
+import type {MatchState,Player} from "./state.js";
+const p:Player={id:"p",side:0,position:{x:5,y:7},posture:"standing",ma:6,st:3,ag:3,av:8,skills:["Leap"],used:false};
+const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],players:[p],ball:{kind:"offPitch"}};
+const initial={dodge:false,sureFeet:false,sureHands:false};
+const options={leap:true,facts:()=>({onBall:false,nextBall:false,context:"ordinary" as const,throwTeamMate:false})};
+const destination={x:7,y:7};
+const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-10);
+test("typed path projects leap followed by ordinary movement",()=>{
+ const t=beginActivation(beginTurn(m),p.id,"move");
+ const leap={destination,kind:"leap" as const,movementCost:2};
+ const move={destination:{x:8,y:7},kind:"move" as const,movementCost:1};
+ const resources={...initial,teamRerolls:0,teamRerollUsed:true};
+ const r=projectReachEdges(t,[leap,move],resources,{useTeam:()=>false});
+ close(r.successProbability,.5);
+ assert.deepEqual(r.checks.map(c=>c.kind),["leap"]);
+ assert.throws(()=>projectReachEdges(t,[leap,{...leap,destination:{x:9,y:7}}],resources,{useTeam:()=>false}),/illegal leap/);
+});
+test("physical Leap projection preserves success and failure mass",()=>{
+ const t=beginActivation(beginTurn(m),p.id,"move");
+ const r=projectMoveStep(t,destination,initial,options);
+ close(r.branches.reduce((s,b)=>s+b.probability,0)+r.unresolvedProbability,1);
+ close(r.branches.filter(b=>b.failure===null).reduce((s,b)=>s+b.probability,0),.5);
+ for(const b of r.branches){
+  const actor=b.turn.match.players.find(q=>q.id===p.id)!;
+  if(b.failure===null){
+   assert.deepEqual(actor.position,destination);
+   assert.equal(b.turn.activation!.movementSpent,2);
+   assert.equal(b.turn.activation!.leapUsed,true);
+  }else{
+   assert.notEqual(actor.posture,"standing");
+   assert.equal(b.turn.activation,null);
+  }
+ }
+});
+test("sampled Leap transitions agree with projected physical support",()=>{
+ const t=beginActivation(beginTurn(m),p.id,"move");
+ const before=JSON.stringify(t);
+ const r=projectMoveStep(t,destination,initial,options);
+ for(let seed=1;seed<=32;seed++){
+  const sampled=executeMoveStep(t,destination,{...initial,seed},options);
+  assert.ok(r.branches.some(b=>b.failure===sampled.rolls.failure&&JSON.stringify(b.turn)===JSON.stringify(sampled.turn)));
+ }
+ assert.equal(JSON.stringify(t),before);
+});
