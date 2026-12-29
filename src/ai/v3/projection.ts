@@ -28,13 +28,13 @@ export function projectReferenceActivation(source:Drive,action:Activation,match:
 export type ReferenceContinuation=Readonly<{
  context:()=>MatchContext;
  view:()=>ReturnType<Drive['tacticalView']>;
- project:(action:Activation)=>ReturnType<typeof projectReferenceActivation>;
+ project:(action:Activation,consume?:(result:ProjectedOutcome,probability:number)=>void)=>ReturnType<typeof projectReferenceActivation>;
 }>;
 function captureReferenceContinuation(fork:Drive,match:MatchContext,policy?:ReactivePolicy):ReferenceContinuation{
  const snapshot=fork.forkForProjection(0),context=structuredClone(match);
  return Object.freeze({
   context:()=>structuredClone(context),
   view:()=>structuredClone(snapshot.tacticalView()),
-  project:(action:Activation)=>projectReferenceActivation(snapshot,action,context,policy,false)
+  project:(action:Activation,consume?:(result:ProjectedOutcome,probability:number)=>void)=>projectReferenceActivation(snapshot,action,context,policy,false,consume)
  });
 }
