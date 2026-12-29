@@ -70,3 +70,42 @@ test("Reach alternatives discard longer equally safe paths on empty pitch",()=>{
  assert.equal(r.alternatives.get(key(7,7))![0]!.probability,1);
  assert.equal(r.alternatives.has(key(5,7)),false);
 });
+
+import {ReachCache} from "./reach-cache.js";
+test("Reach cache reuses compatible maps and separates policies and options",()=>{
+ const cache=new ReachCache();
+ const a=cache.lugl(m,p.id);
+ assert.equal(cache.lugl(m,p.id,{spent:0,blizzard:false}),a);
+ const d=cache.drefsante(m,p.id);
+ assert.equal(cache.drefsante(m,p.id),d);
+ assert.notEqual(a,d);
+ const wet=cache.lugl(m,p.id,{blizzard:true});
+ assert.notEqual(wet,a);
+ assert.ok(wet.destinations.get(key(8,7))!.probability<a.destinations.get(key(8,7))!.probability);
+ const spent=cache.lugl(m,p.id,{spent:1});
+ assert.notEqual(spent,a);
+ assert.equal(spent.destinations.has(key(9,7)),false);
+});
+test("Reach cache isolates changed board snapshots and explicit invalidation",()=>{
+ const cache=new ReachCache();
+ const a=cache.lugl(m,p.id);
+ const enemy:Player={...p,id:"e",side:1,position:{x:6,y:7}};
+ const next:MatchState={...m,players:[p,enemy]};
+ const b=cache.lugl(next,p.id);
+ assert.notEqual(a,b);
+ assert.equal(a.destinations.has(key(6,7)),true);
+ assert.equal(b.destinations.has(key(6,7)),false);
+ cache.invalidate(m);
+ assert.notEqual(cache.lugl(m,p.id),a);
+ assert.equal(cache.lugl(next,p.id),b);
+ cache.clear();
+ assert.notEqual(cache.lugl(next,p.id),b);
+});
+test("Reach cache computes only the requested player and rejects unknown actors",()=>{
+ const reserve:Player={...p,id:"reserve",position:null,availability:"reserve"};
+ const match:MatchState={...m,players:[p,reserve]};
+ const cache=new ReachCache();
+ assert.ok(cache.lugl(match,p.id).destinations.size>0);
+ assert.throws(()=>cache.lugl(match,reserve.id),/standing reach actor/);
+ assert.throws(()=>cache.drefsante(match,"missing"),/unknown reach player/);
+});
