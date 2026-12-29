@@ -24,3 +24,11 @@ for(const [sizeWithLeap,probability,containsLeap,accepted,acceptable,best] of or
   assert.equal(result.paths[0]!.best,best);
  });
 }
+
+import {nativeIsBetterThan} from "./drefsante-better-path.js";
+const betterOracle=[[2,.798,false],[2,.7995,true],[2,.8,true],[2,.80001,true],[3,.798,false],[3,.7995,false],[3,.8,false],[3,.80001,true],[4,.798,false],[4,.7995,false],[4,.8,false],[4,.80001,true]] as const;
+for(const [sizeWithLeap,probability,expected] of betterOracle){
+ test(`Drefsante Parcours.isBetterThan oracle: ${sizeWithLeap}/${probability}`,()=>{
+  assert.equal(nativeIsBetterThan({sizeWithLeap,probability,containsLeap:false},{sizeWithLeap:3,probability:.8,containsLeap:true}),expected);
+ });
+}
