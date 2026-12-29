@@ -3,8 +3,9 @@ import {blockDice,type BlockEffect} from "./block.js";
 import {planPush} from "./push.js";
 import {resolveBounce,resolveThrowIn} from "./ball-resolution.js";
 import {resolveInjury,twoD6,classifyInjury} from "./injury.js";
+import {tackleZones} from "./move-checks.js";
 import {chooseFollow,type FollowContext} from "./reactions.js";
-export type FollowDecision = (context:{match:MatchState;attacker:Player;defender:Player;destination:Position;effect:BlockEffect})=>boolean;
+export type FollowDecision = (context:{before:MatchState;match:MatchState;attacker:Player;defender:Player;destination:Position;effect:BlockEffect})=>boolean;
 export function drefsanteFollow(buildContext:(context:Parameters<FollowDecision>[0])=>FollowContext):FollowDecision {
   return context=>chooseFollow(buildContext(context));
 }
@@ -34,7 +35,7 @@ export function applyBlock(s:MatchState,attackerId:string,defenderId:string,effe
         if(looseAt(step.to))bounce(step.to);
       }
     }
-    if(steps.length&&!effect.attackerDown&&player(attackerId).posture==="standing"&&!match.players.some(p=>p.position?.x===def.position!.x&&p.position.y===def.position!.y)&&follow({match,attacker:player(attackerId),defender:player(defenderId),destination:def.position!,effect})){
+    if(steps.length&&!effect.attackerDown&&player(attackerId).posture==="standing"&&!match.players.some(p=>p.position?.x===def.position!.x&&p.position.y===def.position!.y)&&follow({before:s,match,attacker:player(attackerId),defender:player(defenderId),destination:def.position!,effect})){
       patch(attackerId,{position:def.position});events.push("followUp");
       if(looseAt(def.position!))bounce(def.position!);
     }
@@ -53,3 +54,26 @@ export function applyBlock(s:MatchState,attackerId:string,defenderId:string,effe
   assertState(match);return {match,seed,turnover,events};
 }
 // Default follow preserves existing callers; Drefsante callers must supply real context predicates.
+
+export function followStateFacts(c:Parameters<FollowDecision>[0]){
+  const {before,match,attacker,defender,destination,effect}=c;
+  const from=attacker.position!;
+  const carrier=before.ball.kind==="carried"?before.ball.playerId:null;
+  const border=(p:Position)=>p.x===0||p.y===0||p.x===match.width-1||p.y===match.height-1;
+  return {
+    fromBorder:border(from),toBorder:border(destination),
+    defenderCarrier:carrier===defender.id,attackerCarrier:carrier===attacker.id,
+    fromZones:tackleZones(match,attacker.side,from),
+    toZones:tackleZones(match,attacker.side,destination),
+    teamHasBall:carrier!==null&&before.players.some(p=>p.id===carrier&&p.side===attacker.side),
+    sameTeam:attacker.side===defender.side,
+    attackerStrength:attacker.st,defenderStrength:defender.st,
+    attackerBlock:attacker.skills.includes("Block"),attackerDodge:attacker.skills.includes("Dodge"),
+    pilingOn:attacker.skills.includes("Piling On"),
+    defenderWillBeProne:effect.defenderDown
+  };
+}
+export type FollowRemainingContext=Omit<FollowContext,keyof ReturnType<typeof followStateFacts>>;
+export function drefsanteFollowFromState(remaining:(c:Parameters<FollowDecision>[0])=>FollowRemainingContext):FollowDecision{
+  return c=>chooseFollow({...remaining(c),...followStateFacts(c)});
+}
