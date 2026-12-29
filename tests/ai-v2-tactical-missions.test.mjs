@@ -43,3 +43,10 @@ test('preference ordered search saves checks on open defensive targets',()=>{
  assert.deepEqual(assignTacticalMissions(defensive,minimal),expected);
  minimal.close();
 });
+
+test('standing player receives first pressure mission before equally close prone player',()=>{
+ const defensive={...view,players:[player(1,180,1),{...player(2,181),status:'prone'},player(3,179)]};
+ const missions=assignTacticalMissions(defensive);
+ assert.equal([...missions.keys()][0],3);
+ assert.ok(missions.has(2));
+});
