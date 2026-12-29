@@ -253,3 +253,11 @@ Bytecode local Utilities, vérifié directement.
 - Comparaison indicative avec #115 (1286.165152 ms, 123 tests), baisse 19.7 %, non attribuable avec certitude au filtre sans benchmark isolé.
 - CI générale #2105 en cours lors de la consultation.
 - A2.9.13 : vérifier le comparateur de distance, les transitions de terminaison et les exclusions dynamiques dans le bytecode local avant transposition de la liste de travail. A2 non clôturé.
+
+
+### A2.9.13.1 — Vérification locale des passes
+- Utilities.calculatePossibleMoves 744–745 initialise le booléen à faux; 770–771 le remet à vrai au début de chaque passe; 1271–1273 boucle si faux.
+- evaluateNeighbour 637–643 et 664–677 : exemples de remise à faux lors de l'acceptation. 697–743 : exclusion de la case source si écart de probabilité <=1e-5, coût égal au minimum calculé et absence de Leap.
+- Correction A2.9.12.2 : 744–750 stocke le parcours; 751–756 ajoute les voisins même sur certaines branches de rejet (saut vers 751). Ne pas limiter cette inscription aux seuls parcours acceptés.
+- sortSquareByDistanceToReference 37–61 : distance calculée par getMinMovementToGoToCase(false, origine, destination, true), et non par distance géométrique supposée. 80–96 : Collections.sort avec Utilities$1, puis LinkedHashSet.
+- Prochaine étape : lire Utilities$1 et getMinMovementToGoToCase pour transposer le tri exact; aucune modification de propagation dans ce commit.
