@@ -15,7 +15,8 @@ export const referenceReactivePolicy:ReactivePolicy={
  block(d){
   let pending=d.blockPending;if(!pending)throw new Error('Missing block');
   const v=d.tacticalView();
-  const a=v.players.find(p=>p.id===d.activation?.id),b=v.players.find(p=>p.id===pending.target);
+  const targetId=pending.target;
+  const a=v.players.find(p=>p.id===d.activation?.id),b=v.players.find(p=>p.id===targetId);
   if(!a||!b||a.cell===null||b.cell===null)throw new Error('Missing combat actors');
   const outcomesFor=(faces:NonNullable<Drive['blockPending']>['faces'])=>faces.map(f=>blockOutcome(f,a.player.profile.skills,b.player.profile.skills));
   let outcomes=outcomesFor(pending.faces);
