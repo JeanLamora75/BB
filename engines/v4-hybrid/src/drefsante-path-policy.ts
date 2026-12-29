@@ -24,11 +24,18 @@ export function potentiallyBestPath(candidate:NativePathFacts,existing:readonly 
 }
 
 /** Utilities.evaluateNeighbour, bytecode offsets 264–517.
- * Comparison subset after native early guards; not an insertion policy.
+ * Includes near-equal guard at offsets 141–261; caller must check acceptability.
+ * Not a complete insertion policy.
  */
 export const DREFSANTE_BEST_TOLERANCE=0.00001;
 export function compareNativeBest(candidate:NativePathFacts,current:NativePathFacts){
  const near=Math.abs(candidate.probability-current.probability)<DREFSANTE_BEST_TOLERANCE;
+ if(near&&candidate.sizeWithLeap>=current.sizeWithLeap){
+  // evaluateNeighbour offsets 141–261: only a Leap-saving candidate
+  // can replace at equal cost, subject to the acceptability predicate.
+  const replace=candidate.sizeWithLeap===current.sizeWithLeap&&current.containsLeap&&!candidate.containsLeap;
+  return {replace,discardCurrent:replace};
+ }
  if(near&&candidate.sizeWithLeap<current.sizeWithLeap)
   return {replace:true,discardCurrent:current.containsLeap||!candidate.containsLeap};
  if(near&&candidate.sizeWithLeap===current.sizeWithLeap&&current.containsLeap&&!candidate.containsLeap)
