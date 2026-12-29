@@ -207,3 +207,11 @@ Archive fournie Drefsante_AI-0.8(5).zip, bloodbowl-0.8.jar, javap -c -p be.drefs
 - Le second argument Parcours n'est pas lu par cette méthode. Les flags best stockés ne sont pas explicitement effacés.
 - Aucun appel à removeParcoursStartingBy trouvé dans le désassemblage Utilities consulté. Ne pas déclencher artificiellement cette politique lors de chaque remplacement de meilleur chemin.
 - Fonction isolée et quatre tests disponibles; raccordement suspendu jusqu'à identification d'un appelant réel. Poursuivre les gardes de propagation indépendamment.
+
+
+### A2.9.10 — Qualification exclusions et cache
+- CI V4 #110, run 52620963474, commit 4bffaa2 : 119/119, 0 échec, 0 ignoré, 929.025577 ms.
+- Exclusions explicites des destinations ordinaires et Leap, normalisation des ensembles dans la clé du cache Drefsante, tests de non-contamination LUGL.
+- Invalidation des préfixes testée isolément; déclencheur natif non identifié, non raccordée.
+- CI générale #2092 en cours au moment de la consultation.
+- A2.9.11 : distinguer déduplication exacte des séquences et présélection par coût/destination/Leap; qualifier l'ordre de propagation. Ne pas assimiler cette CI à une équivalence native ni à une qualification tactique. A3 reste à ouvrir.
