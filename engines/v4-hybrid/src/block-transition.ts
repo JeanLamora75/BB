@@ -3,7 +3,12 @@ import {blockDice,type BlockEffect} from "./block.js";
 import {planPush} from "./push.js";
 import {resolveBounce,resolveThrowIn} from "./ball-resolution.js";
 import {resolveInjury,twoD6,classifyInjury} from "./injury.js";
-export function applyBlock(s:MatchState,attackerId:string,defenderId:string,effect:BlockEffect,seed:number,rain=false){
+import {chooseFollow,type FollowContext} from "./reactions.js";
+export type FollowDecision = (context:{match:MatchState;attacker:Player;defender:Player;destination:Position;effect:BlockEffect})=>boolean;
+export function drefsanteFollow(buildContext:(context:Parameters<FollowDecision>[0])=>FollowContext):FollowDecision {
+  return context=>chooseFollow(buildContext(context));
+}
+export function applyBlock(s:MatchState,attackerId:string,defenderId:string,effect:BlockEffect,seed:number,rain=false,follow:FollowDecision=()=>true){
   let match=s,turnover=false;const events:string[]=[];
   const player=(id:string)=>{const p=match.players.find(p=>p.id===id);if(!p)throw new Error("unknown player");return p;};
   const patch=(id:string,changes:Partial<Player>)=>{match={...match,players:match.players.map(p=>p.id===id?{...p,...changes}:p)};};
@@ -29,7 +34,7 @@ export function applyBlock(s:MatchState,attackerId:string,defenderId:string,effe
         if(looseAt(step.to))bounce(step.to);
       }
     }
-    if(steps.length&&player(attackerId).posture==="standing"&&!match.players.some(p=>p.position?.x===def.position!.x&&p.position.y===def.position!.y)){
+    if(steps.length&&!effect.attackerDown&&player(attackerId).posture==="standing"&&!match.players.some(p=>p.position?.x===def.position!.x&&p.position.y===def.position!.y)&&follow({match,attacker:player(attackerId),defender:player(defenderId),destination:def.position!,effect})){
       patch(attackerId,{position:def.position});events.push("followUp");
       if(looseAt(def.position!))bounce(def.position!);
     }
@@ -47,4 +52,4 @@ export function applyBlock(s:MatchState,attackerId:string,defenderId:string,effe
   if(effect.attackerDown)knockDown(attackerId);
   assertState(match);return {match,seed,turnover,events};
 }
-// Ordinary block consequences; Optional follow-up and reroll decisions remain separate.
+// Default follow preserves existing callers; Drefsante callers must supply real context predicates.
