@@ -15,6 +15,7 @@ import {playExperimentalBonus} from './v2/experimental-bonus.js';
 import {playExperimentalTurn} from './v2/experimental-turn.js';
 import {experimentalLimits} from './v2/experimental-config.js';
 import type {ExperimentalState} from './v2/experimental-controller.js';
+import {playReferenceBonus} from './v3/bonus.js';
 import {playReferenceDecision} from './v3/controller.js';
 export type AiVersion='V1'|'V2'|'V2X'|'V3';
 export type MatchAiOptions=Readonly<{versions:readonly [AiVersion,AiVersion];v2Budget?:number;v2Budgets?:readonly [number,number]}>;
@@ -110,7 +111,11 @@ export function simulateMatch(teams:readonly [Team,Team],levels:readonly [Level,
    if(versions[d.side]==='V2')stagnation[d.side]=observeStagnation(stagnation[d.side],{...view,match:matchContext});
   }
   if(versions[d.side]==='V3'){
-    if(d.bonusActive)throw new Error('V3 bonus phase not yet supported');
+    if(d.bonusActive){
+     const result=playReferenceBonus(d,matchContext);expanded+=result.expanded;
+     if(d.bonusActive)throw new Error('V3 bonus non résolu');
+     continue;
+    }
     const side=d.side;
     while(!d.closed&&d.scorer===null&&d.side===side){
      const result=playReferenceDecision(d,{half:s.half,turns:s.turns,score:s.score,turnsPerHalf});
