@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { resolveMoveChecks, resolveMoveChecksDrefsante, type MoveRollState } from "./move-resolution.js";
+import { resolveMoveChecks, resolveMoveChecksDrefsante, projectMoveChecks, type MoveRollState } from "./move-resolution.js";
 import type { MoveCheck } from "./move-checks.js";
 import { rollD6 } from "./state.js";
 const check: MoveCheck = { kind: "dodge", check: { target: 4, modifier: 0 } };
@@ -71,4 +71,35 @@ test("Drefsante adapter preserves skill priority and late-turn stock policy",()=
  assert.deepEqual(result.turn.match.rerolls,[1,2]);
  const unavailable=consumeTeamReroll(late);
  assert.equal(resolveMoveChecksDrefsante(unavailable,[check],{...rolls,dodge:false},()=>facts).events.length,1);
+});
+
+const {seed:unusedSeed,...projected}=initial;
+const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-12, `${a} != ${b}`);
+test("exact ordinary projection preserves skill priority and terminal failure",()=>{
+ const b=projectMoveChecks([check],projected,()=>{throw new Error("unexpected team retry");});
+ near(b.reduce((s,x)=>s+x.probability,0),1);
+ near(b.filter(x=>x.failure===null).reduce((s,x)=>s+x.probability,0),.75);
+ near(b.filter(x=>x.failure==="dodge").reduce((s,x)=>s+x.probability,0),.25);
+ assert.ok(b.every(x=>x.state.teamRerolls===2));
+ assert.equal(projected.dodge,true);
+});
+test("two checks share a single team reroll and conserve exact mass",()=>{
+ const s={...projected,dodge:false};
+ const b=projectMoveChecks([check,check],s,()=>true);
+ near(b.reduce((a,x)=>a+x.probability,0),1);
+ near(b.filter(x=>x.failure===null).reduce((a,x)=>a+x.probability,0),.5);
+ assert.ok(b.every(x=>x.state.teamRerolls>=1));
+ const no=projectMoveChecks([check,check],{...s,teamRerollUsed:true},()=>{throw new Error("unavailable");});
+ near(no.filter(x=>x.failure===null).reduce((a,x)=>a+x.probability,0),.25);
+});
+test("sampled sequences belong to exact projected branches",()=>{
+ const checks:MoveCheck[]=[{kind:"rush",check:{target:2,modifier:0}},check,{kind:"pickup",check:{target:3,modifier:0}},check];
+ const policy=()=>true;
+ const b=projectMoveChecks(checks,projected,policy);
+ near(b.reduce((a,x)=>a+x.probability,0),1);
+ for(let seed=1;seed<=512;seed++){
+  const r=resolveMoveChecks(checks,{...projected,seed},policy);
+  const {seed:nextSeed,...state}=r.state;
+  assert.ok(b.some(x=>x.failure===r.failure&&JSON.stringify(x.state)===JSON.stringify(state)));
+ }
 });
