@@ -1,0 +1,43 @@
+import { assertState, type MatchState } from "./state.js";
+
+export type ActivationKind = "move" | "block" | "blitz" | "pass" | "handoff" | "foul";
+export type TurnResources = Readonly<{
+  blitz: boolean; pass: boolean; handoff: boolean; foul: boolean;
+}>;
+export type Activation = Readonly<{
+  playerId: string; kind: ActivationKind; movementSpent: number;
+}>;
+export type TurnState = Readonly<{
+  match: MatchState; resources: TurnResources; activation: Activation | null;
+}>;
+export function beginTurn(match: MatchState): TurnState {
+  assertState(match);
+  if (match.turns[match.activeSide] >= 8) throw new Error("no remaining turn");
+  const turns: [number, number] = [...match.turns];
+  turns[match.activeSide]++;
+  return { match: { ...match, turns, players: match.players.map(p =>
+    p.side === match.activeSide ? { ...p, used: false } : p) },
+    resources: { blitz: true, pass: true, handoff: true, foul: true }, activation: null };
+}
+export function beginActivation(t: TurnState, playerId: string, kind: ActivationKind): TurnState {
+  if (t.activation) throw new Error("activation already in progress");
+  const p = t.match.players.find(p => p.id === playerId);
+  if (!p || p.side !== t.match.activeSide || p.used || p.position === null || p.posture === "stunned")
+    throw new Error("ineligible player");
+  if (kind === "block" && p.posture !== "standing")
+    throw new Error("prone block requires a dedicated skill transition");
+  let resources = t.resources;
+  if (kind !== "move" && kind !== "block") {
+    if (!resources[kind]) throw new Error("team action already used");
+    resources = { ...resources, [kind]: false };
+  }
+  return { ...t, resources, activation: { playerId, kind, movementSpent: 0 } };
+}
+export function finishActivation(t: TurnState): TurnState {
+  if (!t.activation) throw new Error("no active player");
+  const id = t.activation.playerId;
+  return { ...t, activation: null, match: { ...t.match,
+    players: t.match.players.map(p => p.id === id ? { ...p, used: true } : p) } };
+}
+// This module only models the activation lifecycle. Action legality, turnover,
+// stunned recovery, skill exceptions and half transitions require rule modules.
