@@ -28,7 +28,8 @@ export function assignReferenceMissions(v:TacticalView,maps:ReadonlyMap<number,R
   if(pickup)assign('pickup',pickup);
  }
  if(c.possession==='own'||c.possession==='loose'){
-  const [x,y]=coords(anchor);
+  const protectionAnchor=out.find(m=>m.role==='carrier'||m.role==='pickup')?.destination??anchor;
+  const [x,y]=coords(protectionAnchor);
   for(const [dx,dy] of [[-1,-1],[-1,1],[1,-1],[1,1]] as const){
    const a=x+dx,b=y+dy;if(a<0||a>=26||b<0||b>=15)continue;
    const at=cell(a,b),occupant=occupancy(v,at);
