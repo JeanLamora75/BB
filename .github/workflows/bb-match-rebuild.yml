@@ -47,3 +47,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'build: regenerate verified match distribution'
           git push origin HEAD:main
+
+# Q4.4 requalification after destination fallback ordering correction.
