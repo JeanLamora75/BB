@@ -128,3 +128,17 @@ export function reconstructReachEdges(node:ReachNode){
  }
  return edges.reverse();
 }
+
+/** Drefsante PathsToGoToASquare.getShortestPath (offsets 0–78).
+ * Input contains only retained acceptable paths. Equal costs keep first entry;
+ * Java HashSet iteration order is not reproduced.
+ */
+export function shortestAcceptableReachPath(nodes:readonly ReachNode[]):ReachNode|undefined{
+ let shortest:ReachNode|undefined;
+ for(const node of nodes)if(!shortest||node.steps<shortest.steps)shortest=node;
+ return shortest;
+}
+/** Drefsante PathsToGoToASquare.getPathOfSize (offsets 0–57). */
+export function acceptableReachPathOfCost(nodes:readonly ReachNode[],cost:number):ReachNode|undefined{
+ return nodes.find(node=>node.steps===cost);
+}
