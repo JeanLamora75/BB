@@ -1,3 +1,5 @@
+import {excludesNativeSource} from "./drefsante-exclusion-policy.js";
+import {nativeMinMovement} from "./drefsante-distance.js";
 import {beginNativeWorklistPass} from "./drefsante-worklist.js";
 import {redundantLeapExtension} from "./drefsante-leap-policy.js";
 import {nativePathIdentityKey} from "./drefsante-path-identity.js";
@@ -103,7 +105,11 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   }
  };
  expand(origin);
- for(const node of pending.values())if(node.edge==="move"&&node.probability>0.99)nativeExcluded.add(grid.index(node.position));
+ let referenceProbability=0;
+ for(const node of pending.values())if(node.edge==="move"){
+  referenceProbability=Math.max(referenceProbability,node.probability);
+  if(node.probability>0.99)nativeExcluded.add(grid.index(node.position));
+ }
  // Destination-ordered passes. Newly generated candidates enter the next pass.
  while(pending.size){
   const current=pending;
@@ -121,8 +127,12 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
     const entries=stored.get(key)??[];
     const facts={sizeWithLeap:node.steps,probability:node.probability,containsLeap:!!node.containsLeap};
     if(entries.some(e=>identity(e.node)===identity(node)))continue;
+    if(node.previous?.previous&&nativeExcluded.has(key))continue;
     const result=insertNativePath(facts,entries.map(e=>e.facts));
     stored.set(key,result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f})));
+    if(node.previous?.previous&&excludesNativeSource(facts,referenceProbability,
+     nativeMinMovement(origin.position,node.position,q=>grid.occupied[grid.index(q)]!==0)))
+     nativeExcluded.add(grid.index(node.previous.position));
    }
    for(const node of nodes)if(stored.get(key)?.some(e=>e.node===node&&e.facts.acceptable))expand(node);
   }
