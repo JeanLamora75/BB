@@ -1,0 +1,35 @@
+import {onPitch,type MatchState,type Position,type Player} from "./state.js";
+import {prepareReachGrid} from "./reach-grid.js";
+export type ReachNode=Readonly<{position:Position;steps:number;probability:number;previous:ReachNode|null}>;
+export const REACH_IMPROVEMENT=0.000001;
+export function calculateReach(match:MatchState,player:Player,options:{spent?:number;blizzard?:boolean}={}){
+ const grid=prepareReachGrid(match,player,options.blizzard);
+ const spent=options.spent??0;
+ const limit=player.ma+(player.skills.includes("Sprint")?3:2);
+ if(!Number.isInteger(spent)||spent<0||spent>limit)throw new Error("invalid movement spent");
+ const origin:ReachNode={position:{...player.position!},steps:0,probability:1,previous:null};
+ const best=new Map<number,ReachNode>([[grid.index(origin.position),origin]]);
+ let frontier=[origin];
+ for(let step=0;step<limit-spent&&frontier.length;step++){
+  const layer=new Map<number,ReachNode>();
+  for(const node of frontier){
+   if(node.steps>0&&grid.terminal(node.position))continue;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if(!dx&&!dy)continue;
+    const position={x:node.position.x+dx,y:node.position.y+dy};
+    if(!onPitch(match,position))continue;
+    const key=grid.index(position);
+    const probability=node.probability*grid.stepProbability(node.position,position,spent+step);
+    if(probability<=0||probability<=(best.get(key)?.probability??0)+REACH_IMPROVEMENT)continue;
+    if(probability<=(layer.get(key)?.probability??0))continue;
+    layer.set(key,{position,steps:step+1,probability,previous:node});
+   }
+  }
+  frontier=[...layer.values()];
+  for(const [key,node] of layer)best.set(key,node);
+ }
+ best.delete(grid.index(origin.position));
+ return {origin,destinations:best};
+}
+// Ordinary standing movement only. No jump, skill retries, pickup probability,
+// or Drefsante shorter alternatives yet. No arbitrary search budget.
