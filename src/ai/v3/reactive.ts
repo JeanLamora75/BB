@@ -1,5 +1,6 @@
 import {blockOutcome} from '../../match/block.js';
-import {legalPushSquares} from '../../match/push.js';
+import {legalPushSquares,planPush} from '../../match/push.js';
+import {distance,squareThreat} from './context.js';
 import type {Drive} from '../../match/drive.js';
 import type {ReactivePolicy} from './execution.js';
 
@@ -24,26 +25,49 @@ export const referenceReactivePolicy:ReactivePolicy={
    d.rerollBlock();pending=d.blockPending!;outcomes=outcomesFor(pending.faces);index=0;
    for(let i=1;i<outcomes.length;i++)if(pending.plan.chooser===v.side?rank(outcomes[i]!)>rank(outcomes[index]!):rank(outcomes[i]!)<rank(outcomes[index]!))index=i;
   }
-  const choices:number[]=[];
+  let choices:number[]=[],follow=false;
   if(outcomes[index]!.push){
    const players=v.players.flatMap(p=>p.cell===null?[]:[{id:p.id,side:p.side,cell:p.cell,standing:p.status==='standing'}]);
-   const visited=new Set<number>();
-   const chain=(from:number,id:number):boolean=>{
-    if(visited.has(id)||id===a.id)return false;
-    const target=players.find(p=>p.id===id);if(!target)return false;
+   const carrier=v.ball.kind==='held'?v.ball.player:null,loose=v.ball.kind==='loose'?v.ball.cell:null;
+   const visited=new Set<number>(),chainChoices:number[]=[];
+   let best=-Infinity;
+   const consider=()=>{
+    for(const pursuit of outcomes[index]!.attackerDown?[false]:[false,true]){
+     const plan=planPush(players,a.id,b.id,chainChoices,pursuit,loose,carrier);
+     const moves=[...plan.steps,...(plan.follow?[plan.follow]:[])];
+     const board=v.players.map(p=>{
+      const move=moves.find(m=>m.id===p.id);
+      return {...p,cell:move?move.to:p.cell,status:move?.to===null?'reserve' as const:p.id===b.id&&outcomes[index]!.defenderDown||p.id===a.id&&outcomes[index]!.attackerDown?'prone' as const:p.status};
+     });
+     const next={...v,players:board};
+     let score=0;
+     for(const m of plan.steps)if(m.to===null){const p=players.find(p=>p.id===m.id)!;score+=(p.side===v.side?-1:1)*(m.id===carrier?4:1);}
+     const holder=board.find(p=>p.id===carrier),before=v.players.find(p=>p.id===carrier);
+     if(holder&&before&&holder.cell!==null&&before.cell!==null){
+      const safety={contact:0,normal:1,'one-gfi':2,extended:3,outside:4};
+      score+=(holder.side===v.side?1:-1)*.25*(safety[squareThreat(next,holder.cell,holder.side)]-safety[squareThreat(v,before.cell,before.side)]);
+      if(holder.side!==v.side&&!outcomes[index]!.attackerDown){const actor=board.find(p=>p.id===a.id)!;if(actor.cell!==null)score+=.1*(distance(a.cell!,holder.cell)-distance(actor.cell,holder.cell));}
+     }
+     if(score>best){best=score;choices=[...chainChoices];follow=pursuit;}
+    }
+   };
+   const chain=(from:number,id:number):void=>{
+    if(visited.has(id)||id===a.id)return;
+    const target=players.find(p=>p.id===id);if(!target)return;
     visited.add(id);
     const options=legalPushSquares(from,target.cell,players);
     for(let i=0;i<options.length;i++){
-     const dest=options[i]!.cell;choices.push(i);
+     const dest=options[i]!.cell;chainChoices.push(i);
      const next=dest===null?undefined:players.find(p=>p.cell===dest);
-     if(!next||chain(target.cell,next.id))return true;
-     choices.pop();
+     if(!next)consider();else chain(target.cell,next.id);
+     chainChoices.pop();
     }
-    visited.delete(id);return false;
+    visited.delete(id);
    };
-   if(!chain(a.cell,b.id))throw new Error('No legal push chain');
+   chain(a.cell,b.id);
+   if(!Number.isFinite(best))throw new Error('No legal push chain');
   }
-  d.resolveBlock(pending.plan.chooser,index,choices,false);
+  d.resolveBlock(pending.plan.chooser,index,choices,follow);
  },
  interception(d){return [...d.interceptionOptions].sort((a,b)=>a-b)[0]??null;},
  bribe(){return false;}
