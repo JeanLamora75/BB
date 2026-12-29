@@ -6,6 +6,7 @@ export function beginNativeWorklistPass(current:readonly Position[],index:(p:Pos
  let changed=false;
  return {
   current:[...current],
+  addDestination(destination:Position){next.set(index(destination),destination);},
   addNeighbours(neighbours:readonly Position[]){
    for(const p of neighbours)next.set(index(p),p);
   },
