@@ -54,10 +54,36 @@ export function sampleBlockWithReroll(t:TurnState,attackerId:string,defenderId:s
   const policy:BlockPolicy={kind:"drefsante",surf};
   const first=sampleBlock(t.match,att,def,seed,policy);
   const selected=selectBlockFace(first.faces,att,def,first.dice.attackerChooses,policy);
-  const defenderCarrier=t.match.ball.kind==="carried"&&t.match.ball.playerId===def.id;
-  const wants=blockReroll({face:faceNames[selected-1]!,defenderCarrier,sameTeam:att.side===def.side,surf,attackerSkills:att.skills,defenderSkills:def.skills});
+  const wants=wantsBlockReroll(t.match,att,def,selected,surf);
   if(!wants||!canUseTeamReroll(t))return {turn:t,result:first,first,rerolled:false};
   const turn=consumeTeamReroll(t);
   const result=sampleBlock(turn.match,att,def,first.seed,policy);
   return {turn,result,first,rerolled:true};
+}
+
+function wantsBlockReroll(s:MatchState,att:Player,def:Player,selected:number,surf:boolean):boolean{
+  return blockReroll({face:faceNames[selected-1]!,defenderCarrier:s.ball.kind==="carried"&&s.ball.playerId===def.id,sameTeam:att.side===def.side,surf,attackerSkills:att.skills,defenderSkills:def.skills});
+}
+export function blockDistributionWithReroll(t:TurnState,att:Player,def:Player,surf:boolean,ap=att.position){
+  const policy:BlockPolicy={kind:"drefsante",surf};
+  const dice=blockDice(t.match,att,def,ap),total=6**dice.count;
+  const available=canUseTeamReroll(t);
+  const counts=new Map<string,{effect:BlockEffect;rerolled:boolean;count:number}>();
+  const add=(effect:BlockEffect,rerolled:boolean,count:number)=>{
+    const key=JSON.stringify({effect,rerolled}),old=counts.get(key);
+    counts.set(key,{effect,rerolled,count:(old?.count??0)+count});
+  };
+  let retries=0;
+  for(let n=0;n<total;n++){
+    const faces=Array.from({length:dice.count},(_,i)=>Math.floor(n/6**i)%6+1);
+    const selected=selectBlockFace(faces,att,def,dice.attackerChooses,policy);
+    if(available&&wantsBlockReroll(t.match,att,def,selected,surf))retries++;
+    else add(blockEffect(selected,att,def),false,total);
+  }
+  if(retries)for(let n=0;n<total;n++){
+    const faces=Array.from({length:dice.count},(_,i)=>Math.floor(n/6**i)%6+1);
+    const selected=selectBlockFace(faces,att,def,dice.attackerChooses,policy);
+    add(blockEffect(selected,att,def),true,retries);
+  }
+  return [...counts.values()].map(({effect,rerolled,count})=>({effect,rerolled,probability:count/(total*total),turn:rerolled?consumeTeamReroll(t):t}));
 }
