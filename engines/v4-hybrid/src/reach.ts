@@ -1,3 +1,7 @@
+import {distance} from "./move-checks.js";
+import {assessNativeTackleOrLeap} from "./drefsante-tackle-probability.js";
+import {nativeMovementProbabilityChecks,type NativeMovementProbabilityStep} from "./drefsante-probability-checks.js";
+import {nativePathProbability} from "./drefsante-path-probability.js";
 import {excludesNativeSource} from "./drefsante-exclusion-policy.js";
 import {nativeMinMovement} from "./drefsante-distance.js";
 import {beginNativeWorklistPass} from "./drefsante-worklist.js";
@@ -65,6 +69,14 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  let pending=new Map<string,ReachNode>();
  const seen=new Set<string>();
  const nativeExcluded=new Set<number>();
+ const probabilitySteps=new WeakMap<ReachNode,NativeMovementProbabilityStep[]>();
+ const nativeStep=(node:ReachNode,position:Position,cost:number,edge:"move"|"leap"):NativeMovementProbabilityStep=>{
+  const opponents=match.players.filter(p=>p.side!==player.side&&p.posture==="standing"&&p.position&&distance(p.position,node.position)===1)
+   .map(p=>({strength:p.st,skills:p.skills,adjacentToDestination:distance(p.position!,position)===1}));
+  const facts=assessNativeTackleOrLeap(player,grid.zones[grid.index(node.position)]!,grid.zones[grid.index(position)]!,opponents,edge==="leap",false);
+  const rushes=Math.max(0,spent+node.steps+cost-player.ma)-Math.max(0,spent+node.steps-player.ma);
+  return {...facts,leap:edge==="leap",skipAgility:edge==="move"&&!grid.zones[grid.index(node.position)],gfi:rushes?grid.rush**rushes:undefined};
+ };
  const identity=(node:ReachNode)=>{
   const squares:number[]=[];
   let leapDestination:number|null=null;
@@ -80,8 +92,11 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   if(steps>limit-spent||key===originKey||excluded.has(key)||nativeExcluded.has(key)||p<=0)return;
   for(let n:ReachNode|null=node;n;n=n.previous)if(grid.index(n.position)===key)return;
   const containsLeap=!!node.containsLeap||edge==="leap";
-  const probability=node.probability*p;
+  const stepsForProbability=[...(probabilitySteps.get(node)??[]),nativeStep(node,position,cost,edge)];
+  const checks=nativeMovementProbabilityChecks(stepsForProbability,{dodge:player.skills.includes("Dodge"),sureFeet:player.skills.includes("Sure Feet")});
+  const probability=nativePathProbability(checks,player.skills.includes("Pro")).probability;
   const candidate:ReachNode={position,steps,probability,previous:node,edge,containsLeap};
+  probabilitySteps.set(candidate,stepsForProbability);
   const k=JSON.stringify([key,identity(candidate)]);
   if(!seen.has(k)){seen.add(k);pending.set(k,candidate);}
  };
