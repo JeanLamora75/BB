@@ -222,3 +222,15 @@ Archive fournie Drefsante_AI-0.8(5).zip, bloodbowl-0.8.jar, javap -c -p be.drefs
 - CI V4 #115, run 52622583044 : 123/123, 0 échec, 0 ignoré, 1286.165152 ms. Comparaison avec 929.025577 ms sur 119 tests : non assimilable à un benchmark Reach.
 - CI générale #2098 : distribution et historical en échec; smoke, node, morphology, portable-windows réussis. Causalité non établie.
 - A2.9.12 : qualifier la représentation native des cases, l'ordre de propagation et les gardes restantes par lecture ciblée du bytecode déjà disponible. Pas de plafond arbitraire. A2 non clôturé.
+
+
+### A2.9.12.1 — Ordonnancement natif
+Lecture locale ciblée du bytecode Utilities.calculatePossibleMoves (Drefsante 0.8).
+- 26–140 : ensemble des cases occupées des deux équipes; 143–166 : budget et sortie si nul.
+- 167–211 : Leap disponible hors QUICK_SNAP, compétence non utilisée, budget >=2; filtre de portée.
+- 235–249 : LinkedHashSet des destinations à inspecter; 260–423 : initialisation voisins ordinaires, stockage du meilleur parcours; 360–383 : ajout de la destination aux exclusions si probabilité strictement >0.99; 408–413 : addNewCaseToInspect.
+- 426–675 : initialisation Leap après voisins ordinaires.
+- 678–732 : parcours origine si joueur non terminé.
+- 770–853 : copie HashSet de la liste de travail, itération des destinations et parcours acceptables de coût inférieur au budget.
+- 856–954 : extension ordinaire; 957–1032 : extension Leap si non consommé et budget suffisant.
+- Divergence V4 : couches par coût et origine non publiée. Avant raccordement du seuil 0.99, vérifier ses autres usages et les conditions de réinscription dans la liste de travail; ne pas l'appliquer comme plafond global. Prochaine étape : fin de boucle 1034–1271 et addNewCaseToInspect.
