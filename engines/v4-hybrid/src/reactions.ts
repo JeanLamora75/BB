@@ -12,3 +12,23 @@ export function blockReroll(c:{face:BlockFace;defenderCarrier:boolean;sameTeam:b
  return f==="attackerDown"||(f==="bothDown"&&!a("Block")&&!a("Wrestle"));
 }
 // These are preferences, not permission to spend an unavailable reroll.
+
+// DialogAI.getBestPrioritiesAttacker @0–451 and askWhichDice @0–96.
+export function blockPriorities(c:{sameTeam:boolean;surf:boolean;attackerSkills:readonly string[];defenderSkills:readonly string[]}):BlockFace[]{
+ const a=c.attackerSkills,d=c.defenderSkills,b=a.includes("Block"),db=d.includes("Block"),dodge=d.includes("Dodge")&&!a.includes("Tackle");
+ if(c.sameTeam)return ["push",...(dodge?["stumbles" as const]:[]),...(b?["bothDown" as const]:[]),...(!dodge?["stumbles" as const]:[]),"defenderDown","attackerDown",...(!b?["bothDown" as const]:[])];
+ const p:BlockFace[]=["defenderDown"];
+ if(b){
+  if(c.surf)p.push("push");
+  if(!db){
+   if(c.surf&&!dodge)p.push("stumbles","bothDown");else p.push("bothDown","stumbles");
+   if(!c.surf)p.push("push");
+  }else{p.push("stumbles");if(!c.surf)p.push("push");p.push("bothDown");}
+ }else{if(c.surf&&dodge)p.push("push","stumbles");else p.push("stumbles","push");p.push("bothDown");}
+ p.push("attackerDown");return p;
+}
+export function chooseBlockFace(faces:readonly BlockFace[],c:Parameters<typeof blockPriorities>[0],chooserIsAttackerTeam:boolean):number{
+ const p=blockPriorities(c);if(!chooserIsAttackerTeam)p.reverse();
+ for(const f of p){const i=faces.indexOf(f);if(i>=0)return i;}
+ throw new Error("no valid block die");
+}
