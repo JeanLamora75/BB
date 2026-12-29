@@ -1,7 +1,7 @@
 import type {Drive} from '../../match/drive.js';
 import type {MatchContext} from '../paths.js';
 import {buildReferenceDecision} from './decision.js';
-import {evaluateReferenceDecision,expectedReferenceValue,outcomeValue} from './evaluation.js';
+import {evaluateReferenceDecision,outcomeValue} from './evaluation.js';
 import {projectReferenceActivation,type ReferenceContinuation} from './projection.js';
 import type {ReactivePolicy} from './execution.js';
 
@@ -20,8 +20,12 @@ function continuationValue(c:ReferenceContinuation,perspective:Drive['side']){
  if(!decision.actions.length||decision.diagnostics.coverage==='incomplete')return null;
  let best=view.side===perspective?-Infinity:Infinity;
  for(const candidate of decision.actions){
-  const value=expectedReferenceValue(c.project(candidate.action),perspective).value;
-  if(value===null)return null;
+  let value=0,knownMass=0;
+  const projection=c.project(candidate.action,(outcome,probability)=>{
+   const score=outcomeValue(outcome,perspective);
+   if(score!==null){value+=score*probability;knownMass+=probability;}
+  });
+  if(!projection.complete||Math.abs(knownMass-1)>=1e-9)return null;
   best=view.side===perspective?Math.max(best,value):Math.min(best,value);
  }
  return Number.isFinite(best)?best:null;
