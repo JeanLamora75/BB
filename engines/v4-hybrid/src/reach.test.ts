@@ -41,16 +41,16 @@ test("Reach stops expanding paths at loose ball and scoring destinations",()=>{
 });
 
 import {calculateReachAlternatives} from "./reach.js";
-test("Reach alternatives retain short risky and longer safe paths",()=>{
+test("native ordinary policy retains short path and rejects longer alternative",()=>{
  const actor:Player={...p,ma:6};
  const enemy:Player={...p,id:"e",side:1,position:{x:6,y:8}};
  const match:MatchState={...m,players:[actor,enemy]};
  const before=JSON.stringify(match);
  const r=calculateReachAlternatives(match,actor);
  const paths=r.alternatives.get(key(7,8))!;
- assert.ok(paths.length>=2);
+ assert.equal(paths.length,1);
  assert.equal(paths[0]!.steps,2);
- assert.ok(paths[paths.length-1]!.probability>paths[0]!.probability);
+
  for(let i=1;i<paths.length;i++){
   assert.ok(paths[i]!.steps>paths[i-1]!.steps);
   assert.ok(paths[i]!.probability>paths[i-1]!.probability);
@@ -108,4 +108,32 @@ test("Reach cache computes only the requested player and rejects unknown actors"
  assert.ok(cache.lugl(match,p.id).destinations.size>0);
  assert.throws(()=>cache.lugl(match,reserve.id),/standing reach actor/);
  assert.throws(()=>cache.drefsante(match,"missing"),/unknown reach player/);
+});
+
+import {describeReachAlternatives} from "./reach.js";
+test("native ordinary policy and LUGL remain distinct on a marked destination",()=>{
+ const actor:Player={...p,ma:6};
+ const enemy:Player={...p,id:"e",side:1,position:{x:6,y:8}};
+ const match:MatchState={...m,players:[actor,enemy]};
+ const native=calculateReachAlternatives(match,actor);
+ const lugl=calculateReach(match,actor);
+ const k=key(7,8);
+ const selected=describeReachAlternatives(native.alternatives.get(k)!)!;
+ assert.equal(selected.best.steps,2);
+ assert.equal(selected.alternatives.length,0);
+ assert.ok(lugl.destinations.get(k)!.probability>selected.best.probability);
+ assert.ok(lugl.destinations.get(k)!.steps>selected.best.steps);
+});
+test("native ordinary Reach is deterministic and cached separately",()=>{
+ const cache=new ReachCache();
+ const first=cache.drefsante(m,p.id);
+ const second=calculateReachAlternatives(m,p);
+ assert.deepEqual(first,second);
+ assert.equal(cache.drefsante(m,p.id),first);
+ assert.equal(describeReachAlternatives([]),undefined);
+ for(const nodes of first.alternatives.values()){
+  const selected=describeReachAlternatives(nodes)!;
+  assert.equal(selected.best,nodes[0]);
+  assert.equal(selected.alternatives.length,0);
+ }
 });
