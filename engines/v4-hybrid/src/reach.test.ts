@@ -225,3 +225,28 @@ test("Drefsante retained paths have distinct native identities per destination",
  }
  assert.ok(leapPaths>0);
 });
+
+import {redundantLeapExtension} from "./drefsante-leap-policy.js";
+import {prepareReachGrid} from "./reach-grid.js";
+import {onPitch} from "./state.js";
+test("Drefsante retained Leap extensions are not redundant under the native guard",()=>{
+ const actor:Player={...p,ma:6,skills:["Leap"]};
+ const enemy:Player={...p,id:"e",side:1,position:{x:6,y:7}};
+ const match:MatchState={...m,players:[actor,enemy]};
+ const grid=prepareReachGrid(match,actor);
+ const guard={onPitch:(q:Player["position"] & {})=>onPitch(match,q),
+  occupied:(q:Player["position"] & {})=>grid.occupied[grid.index(q)]!==0,
+  zones:(q:Player["position"] & {})=>grid.zones[grid.index(q)]!};
+ const result=calculateReachAlternatives(match,actor);
+ let initialLeaps=0;
+ for(const nodes of result.alternatives.values())for(const node of nodes){
+  const edges=reconstructReachEdges(node);
+  for(let i=0;i<edges.length;i++){
+   const edge=edges[i]!;
+   if(edge.kind!=="leap")continue;
+   if(i===0)initialLeaps++;
+   else assert.equal(redundantLeapExtension(edges[i-1]!.destination,edge.destination,guard),false);
+  }
+ }
+ assert.ok(initialLeaps>0);
+});
