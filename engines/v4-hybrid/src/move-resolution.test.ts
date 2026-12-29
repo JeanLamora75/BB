@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { resolveMoveChecks, resolveMoveChecksDrefsante, projectMoveChecks, type MoveRollState } from "./move-resolution.js";
+import { resolveMoveChecks, resolveMoveChecksDrefsante, projectMoveChecks, projectMoveChecksDrefsante, type MoveRollState } from "./move-resolution.js";
 import type { MoveCheck } from "./move-checks.js";
 import { rollD6 } from "./state.js";
 const check: MoveCheck = { kind: "dodge", check: { target: 4, modifier: 0 } };
@@ -102,4 +102,25 @@ test("sampled sequences belong to exact projected branches",()=>{
   const {seed:nextSeed,...state}=r.state;
   assert.ok(b.some(x=>x.failure===r.failure&&JSON.stringify(x.state)===JSON.stringify(state)));
  }
+});
+
+test("Drefsante projection preserves real turn and consumes only branch resources",()=>{
+ const t=beginTurn(match),s={dodge:false,sureFeet:false,sureHands:false};
+ const no=projectMoveChecksDrefsante(t,[check],s,()=>facts);
+ near(no.filter(b=>b.failure===null).reduce((a,b)=>a+b.probability,0),.5);
+ assert.ok(no.every(b=>b.turn===t));
+ const yes=projectMoveChecksDrefsante(t,[check],s,()=>({...facts,onBall:true}));
+ near(yes.filter(b=>b.failure===null).reduce((a,b)=>a+b.probability,0),.75);
+ near(yes.filter(b=>b.turn!==t).reduce((a,b)=>a+b.probability,0),.5);
+ for(const b of yes){
+  assert.equal(b.turn.match.rerolls[0],b.state.teamRerolls);
+  assert.equal(b.turn.resources.teamReroll,!b.state.teamRerollUsed);
+ }
+ assert.deepEqual(t.match.rerolls,[2,2]);
+ const spent=consumeTeamReroll(t);
+ const unavailable=projectMoveChecksDrefsante(spent,[check],s,()=>{throw new Error("unavailable");});
+ near(unavailable.filter(b=>b.failure===null).reduce((a,b)=>a+b.probability,0),.5);
+ assert.ok(unavailable.every(b=>b.turn===spent));
+ const late=beginTurn({...match,turns:[6,6]});
+ near(projectMoveChecksDrefsante(late,[check],s,()=>facts).filter(b=>b.failure===null).reduce((a,b)=>a+b.probability,0),.75);
 });
