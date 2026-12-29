@@ -29,6 +29,8 @@ function continuationValue(c:ReferenceContinuation,perspective:Drive['side']){
 export function evaluateReferenceLookahead(source:Drive,match:MatchContext,policy?:ReactivePolicy){
  const base=evaluateReferenceDecision(source,match,policy);
  if(!base.complete)return {...base,lookahead:[],selected:null};
+ // No alternative to compare: deeper evaluation cannot change the decision.
+ if(base.ranked.length===1)return {...base,lookahead:[]};
  const perspective=source.side;
  const lookahead=base.ranked.slice(0,REFERENCE_LOOKAHEAD.width).map(entry=>{
   const projection=projectReferenceActivation(source,entry.candidate.action,match,policy,true);
