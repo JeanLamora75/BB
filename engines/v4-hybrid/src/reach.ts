@@ -77,8 +77,9 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   const probability=node.probability*p;
   let layer=layers.get(steps);
   if(!layer){layer=new Map();layers.set(steps,layer);}
-  const k=JSON.stringify([key,containsLeap]);
-  if(probability>(layer.get(k)?.probability??0))layer.set(k,{position,steps,probability,previous:node,edge,containsLeap});
+  const candidate:ReachNode={position,steps,probability,previous:node,edge,containsLeap};
+  const k=JSON.stringify([key,identity(candidate)]);
+  if(!layer.has(k))layer.set(k,candidate);
  };
  const expand=(node:ReachNode)=>{
   if(node.steps>0&&grid.terminal(node.position))return;
