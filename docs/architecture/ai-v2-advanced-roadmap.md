@@ -787,3 +787,5 @@ ab78fd8 : extraction de assignTacticalMissions dans experimental-fallback.ts, r�
 54e811a : buildReachMap accepte une carte facultative de missions par acteur ; recherche support avec cibles explicites si présentes, local sinon. Allocation inchangée. Aucun appelant modifié, activation V2X encore à raccorder via TacticalSnapshotSession ; vérifier isolation historique et tests de budget. Compilation/CI non vérifiées, aucun benchmark ni déclenchement manuel.
 
 6c71126 : TacticalSnapshotSession transmet les missions facultatives à buildReachMap pour la carte propre uniquement ; menaces adverses et allocation inchangées. Aucun appelant activé. Prochaine étape : isoler le générateur de missions du module fallback avant raccordement V2X principal. Tests et compilation non vérifiés, aucune CI manuelle ni benchmark.
+
+e0c6999 / 5cf9611 : assignTacticalMissions déplacée dans tactical-missions.ts, importée par experimental-fallback.ts ; aucune modification des critères. Prochain raccordement : activation explicite dans la recherche principale V2X, préserver autres appelants. Tests et compilation non vérifiés ; aucune CI manuelle ni benchmark.
