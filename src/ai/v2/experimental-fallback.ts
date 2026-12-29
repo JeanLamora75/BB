@@ -32,9 +32,7 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
  return rankFallbackActions(view,scope,snapshot,pool.actions)??directFallbackMovement(view,direct);
  }finally{direct.close();}
 }
-// Independent legal movement generation: no destination admission or macro-family
-// quota can hide a useful path. Never invent a path or force end-turn.
-export function directFallbackMovement(view:TacticalView,scope:ComputationBudget,wallets?:IndividualBudgetPool):MoveMacro|null{
+export function assignTacticalMissions(view:TacticalView):ReadonlyMap<number,readonly number[]>{
  const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
  const anchor=holder?.cell??(ball.kind==='loose'?ball.cell:null);
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
@@ -62,6 +60,17 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
    if(protection)protectors++;
   }
  }
+ return missions;
+}
+// Independent legal movement generation: no destination admission or macro-family
+// quota can hide a useful path. Never invent a path or force end-turn.
+export function directFallbackMovement(view:TacticalView,scope:ComputationBudget,wallets?:IndividualBudgetPool):MoveMacro|null{
+ const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
+ const anchor=holder?.cell??(ball.kind==='loose'?ball.cell:null);
+ const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
+ const actors=view.players.filter(p=>eligible(view,p)).sort((a,b)=>(anchor===null?0:distance(a.cell!,anchor)-distance(b.cell!,anchor))||a.id-b.id);
+ const enemy=view.side===0?1:0;
+ const missions=assignTacticalMissions(view);
  const targetsFor=(id:number)=>missions.get(id)??[];
  const cache=new DecisionPathCache(scope);
  let best:MoveMacro|null=null,value=0;
