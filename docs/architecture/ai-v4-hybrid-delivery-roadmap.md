@@ -277,3 +277,5 @@ Bytecode local Utilities, vérifié directement.
 - La déduplication globale et la conservation des parcours rejetés restent des points de conformité à qualifier ; aucune équivalence déclarée.
 
 - R2.2 CI V4 #143 (52629351074), commit adcbf6bf3d5f4e2327d660989ab3f13fa5986ae2 : 145/145, 0 échec, 0 ignoré, 2043.074114 ms contre 1226.75545 ms au run #141. Observation non contrôlée, à mesurer en R2.4. CI générale #2132 annulée. La qualification interne ne prouve pas l'équivalence native ; déduplication et déclencheurs restent ouverts.
+
+- R2.2 : CI V4 #146 (52630346974), commit 9b82f32e13c916f7796e81678c48eb5b0f518743 : 147/147, 0 échec, 0 ignoré, 1794.632262 ms. CI générale #2137 en cours lors du relevé. Qualification interne acquise ; R2.3 doit comparer les résultats aux références exécutables sur des états identiques (destinations, coûts, probabilités, alternatives, ordre et exclusions). Les différences de parcours et de politique doivent être documentées et corrigées avant clôture R2. Aucun passage à A3 ni intégration BB.
