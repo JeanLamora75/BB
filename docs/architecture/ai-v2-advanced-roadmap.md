@@ -778,3 +778,8 @@ Preset V2X : largeur active 4 (au lieu de 6), fin de tour conservée séparémen
 
 ### Q4.2 — cache de missions et protection de validation
 DecisionPathCache inclut orientation support et cibles dans sa clé, et le repli direct le partage entre ses deux passes sur le même plateau. Retry autorise les entrées cache restantes du ledger ; aucune entrée hors budget. Une vérification est réservée pour la validation de la présélection. Cache local à l'appel, aucune réutilisation inter-actions ni invalidation ciblée encore ; résultats tronqués réutilisés seulement à allowance identique selon comportement existant. Gain dépend du solde cache et des allowances. Aucun test local exécuté.
+
+
+### Q4.2 — Préparation du raccordement au moteur principal
+
+ab78fd8 : extraction de assignTacticalMissions dans experimental-fallback.ts, réutilisée par directFallbackMovement, critères et budgets inchangés par construction. Fonction exportée, raccordement au générateur principal non réalisé. Limite : module encore dépendant du repli, mutualisation du module et tests ciblés à préparer ; compilation et CI non vérifiées. Prochain micro-lot : examiner tactical-snapshot et destination-pool pour raccordement sans duplication. Aucun test local ni recherche externe.
