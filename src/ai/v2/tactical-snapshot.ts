@@ -31,7 +31,7 @@ export class TacticalSnapshotSession {
   for(let i=0;i<ownBudget.used;i++)budget.take();
   const threat=buildThreatMap(view,budget,this.cache,projected);
   const control=buildControlMap(view,view.side===0?[own,threat.reach]:[threat.reach,own],geometry);
-  this.base=Object.freeze({geometry,own,threat,control,diagnostics:Object.freeze({
+  this.base=Object.freeze({geometry,own,threat,control,missions:Object.freeze([...(missions??new Map<number,readonly number[]>())].map(([player,targets])=>Object.freeze({player,targets:Object.freeze([...targets])}))),diagnostics:Object.freeze({
    allowance,used:budget.used-before,remaining:budget.remaining,
    own:coverage(own),opponent:coverage(threat.reach),threatContext:threat.context,
    threatTruncated:threat.truncated,blitzCandidates:threat.blitzes.length,
