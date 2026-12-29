@@ -34,17 +34,17 @@ export function applyBlock(s:MatchState,attackerId:string,defenderId:string,effe
       if(looseAt(def.position!))bounce(def.position!);
     }
   }
-  function knockDown(id:string){
+  function knockDown(id:string,mightyBlow=false){
     const p=player(id);if(!p.position)return;
-    const had=holds(id),r=resolveInjury(p.av,p.skills.includes("Thick Skull"),seed);seed=r.seed;
+    const had=holds(id),r=resolveInjury(p.av,p.skills.includes("Thick Skull"),seed,mightyBlow);seed=r.seed;
     const removed=r.outcome==="ko"||r.outcome==="cas";
     patch(id,{posture:r.outcome==="stunned"?"stunned":"prone",...(removed?{position:null,availability:r.outcome as "ko"|"cas"}:{})});
     if(p.side===match.activeSide)turnover=true;
     events.push("knockDown:"+id+":"+r.outcome);
     if(had){match={...match,ball:{kind:"loose",position:p.position}};bounce(p.position);}
   }
-  if(effect.defenderDown)knockDown(defenderId);
+  if(effect.defenderDown)knockDown(defenderId,att.skills.includes("Mighty Blow"));
   if(effect.attackerDown)knockDown(attackerId);
   assertState(match);return {match,seed,turnover,events};
 }
-// Ordinary block consequences; Mighty Blow, optional follow-up and reroll decisions remain separate.
+// Ordinary block consequences; Optional follow-up and reroll decisions remain separate.
