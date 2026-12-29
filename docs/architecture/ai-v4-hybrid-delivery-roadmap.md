@@ -245,3 +245,11 @@ Bytecode local Utilities, vérifié directement.
 - 1276–1281 : post-traitement BloodLust, non transposé ici.
 - evaluateNeighbour 744–756 : stockage puis ajout des voisins à la liste suivante.
 - Prochaine étape : transposer le filtre Leap d'extension (distinct de l'initialisation), avec tests; puis vérifier le comparateur de tri et les transitions exactes du booléen avant remplacement de la boucle V4.
+
+
+### A2.9.12.7 — Qualification filtre Leap
+- Filtre des extensions Leap redondantes, hors initialisation, raccordé à Reach Drefsante (fe132dc); tests unitaires et intégration.
+- CI V4 #119 run 52624014686 commit 360ea54 : 128/128, 0 échec, 0 ignoré, 1032.771564 ms.
+- Comparaison indicative avec #115 (1286.165152 ms, 123 tests), baisse 19.7 %, non attribuable avec certitude au filtre sans benchmark isolé.
+- CI générale #2105 en cours lors de la consultation.
+- A2.9.13 : vérifier le comparateur de distance, les transitions de terminaison et les exclusions dynamiques dans le bytecode local avant transposition de la liste de travail. A2 non clôturé.
