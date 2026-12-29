@@ -164,3 +164,7 @@ Audit Drefsante existant : evaluateNeighbour 1072–1279 et PathsToGoToASquare.i
 
 ### A2.6.1 — Qualification intermédiaire Reach
 CI V4 52605830911 (#69), commit 93cb741 : 75/75, 0 échec, 0 ignoré, 848.311493 ms. Huit nouveaux tests Reach et cache validés. CI générale 52605831102 : historical=failure; node=success; distribution=failure; smoke=success; morphology=success; portable-windows=success. A2 reste partiel : critères natifs Drefsante, sauts et probabilités avec compétences à qualifier; aucune performance en match démontrée. Prochaine étape : lecture ciblée du bytecode Drefsante pour A2.4, sans nouvel audit global.
+
+
+### A2.6.6 — Qualification Reach ordinaire
+CI V4 52607517845 (#73), commit 697bfc8 : 82/82, zéro échec/ignoré, 652.355212 ms. CI générale 52607517763 en cours. Politique Drefsante d272677, tests 317febc, raccordement e897318, intégration 697bfc8. Tests internes réussis, pas de preuve indépendante d'équivalence bytecode. Reach ordinaire LUGL et Drefsante, reconstruction et cache qualifiés sur le périmètre testé. A2 reste partiel : sauts, relances/compétences dans les probabilités, présélection par couche et ordre natif Drefsante, distinction meilleur/acceptable au-delà du cas ordinaire. Ne pas considérer les estimations locales comme probabilités exactes. Prochaine étape A2.7 : raccorder les probabilités de parcours aux ressources de compétences déjà modélisées, en distinguant estimation native et projection exacte; vérifier les contrats natifs avant toute modification. A3 et B non engagés.
