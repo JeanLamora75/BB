@@ -20,7 +20,7 @@ function seedFor(...faces:number[]){
 const options={surf:false,follow:()=>false,rushFacts:{onBall:false,nextBall:false,context:"ordinary" as const,throwTeamMate:false}};
 const rolls=(seed:number)=>({seed,dodge:false,sureFeet:false,sureHands:false});
 test("successful rush pays one movement and leaves blitz active",()=>{
- const r=executeBlitzBlockWithRush(turn(),"d",rolls(seedFor(4,3)),options);
+ const r=executeBlitzBlockWithRush(turn(),"d",rolls(seedFor(4,6)),options);
  assert.equal(r.blockExecuted,true);
  assert.equal(r.turn.activation?.movementSpent,7);
  assert.equal(r.turn.activation?.blockSpent,true);
@@ -45,7 +45,7 @@ test("rush team retry prevents a second team retry on block",()=>{
  assert.deepEqual(r.rush.events.map(e=>e.source),["initial","team"]);
 });
 test("Sure Feet, blizzard and Sprint use the same rush resolver",()=>{
- const r=executeBlitzBlockWithRush(turn(8,true),"d",{...rolls(seedFor(2,4,3)),sureFeet:true},{...options,blizzard:true});
+ const r=executeBlitzBlockWithRush(turn(8,true),"d",{...rolls(seedFor(2,4,6)),sureFeet:true},{...options,blizzard:true});
  assert.equal(r.blockExecuted,true);
  assert.equal(r.turn.activation?.movementSpent,9);
  assert.equal(r.rush.state.sureFeet,false);
