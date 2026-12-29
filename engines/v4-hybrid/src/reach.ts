@@ -134,7 +134,8 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   if(node.probability>0.99)nativeExcluded.add(grid.index(node.position));
  }
  // Destination-ordered passes. Newly generated candidates enter the next pass.
- while(pending.size){
+ let continuePasses=true;
+ while(continuePasses&&pending.size){
   const current=pending;
   pending=new Map();
   const byDestination=new Map<number,ReachNode[]>();
@@ -152,6 +153,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
     if(entries.some(e=>identity(e.node)===identity(node)))continue;
     if(node.previous?.previous&&nativeExcluded.has(key))continue;
     const result=insertNativePath(facts,entries.map(e=>e.facts));
+    if(result.accepted)pass.markChanged();
     stored.set(key,result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f})));
     if(node.previous?.previous&&excludesNativeSource(facts,referenceProbability,
      nativeMinMovement(origin.position,node.position,q=>grid.occupied[grid.index(q)]!==0)))
@@ -159,6 +161,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
    }
    for(const node of nodes)if(stored.get(key)?.some(e=>e.node===node&&e.facts.acceptable))expand(node);
   }
+  continuePasses=pass.finish(excluded,origin.position,q=>grid.occupied[grid.index(q)]!==0).continuePasses;
  }
  const alternatives=new Map<number,ReachNode[]>();
  const bestPaths=new Map<number,ReachNode>();
