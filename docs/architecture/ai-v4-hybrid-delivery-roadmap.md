@@ -261,3 +261,10 @@ Bytecode local Utilities, vérifié directement.
 - Correction A2.9.12.2 : 744–750 stocke le parcours; 751–756 ajoute les voisins même sur certaines branches de rejet (saut vers 751). Ne pas limiter cette inscription aux seuls parcours acceptés.
 - sortSquareByDistanceToReference 37–61 : distance calculée par getMinMovementToGoToCase(false, origine, destination, true), et non par distance géométrique supposée. 80–96 : Collections.sort avec Utilities$1, puis LinkedHashSet.
 - Prochaine étape : lire Utilities$1 et getMinMovementToGoToCase pour transposer le tri exact; aucune modification de propagation dans ce commit.
+
+### R2 — Qualification intermédiaire des probabilités et des passes
+
+- CI V4 #141, run 52628570123, commit 6b354f18c7e96dac12a680c07d0eb4f54a756a18 : 145 tests réussis, 0 échec, 0 ignoré, 1226.75545 ms.
+- Propagation par passes, exclusions, calcul probabiliste et disponibilité initiale des compétences intégrés et testés en interne.
+- R2.1 : qualification interne acquise, fidélité native non démontrée. R2.2 : terminaison, réinscription et invalidation des préfixes à vérifier contre la référence. R2.3 : comparaison différentielle obligatoire. R2.4 : performances. R2.5 : clôture documentée.
+- A2/R2 reste ouvert. Aucune déclaration d'équivalence complète ni ouverture d'A3 sur la seule base de la CI.
