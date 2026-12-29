@@ -16,13 +16,20 @@ export function assignTacticalMissions(view:TacticalView):ReadonlyMap<number,rea
   const direction=view.attackX>hx?1:-1;
   const ring=[...new Set(neighbors(anchor).flatMap(c=>neighbors(c)))].filter(c=>distance(c,anchor)===2);
   const depth=[...new Set(ring.flatMap(c=>neighbors(c)).flatMap(c=>neighbors(c)))].filter(c=>distance(c,anchor)>=3&&distance(c,anchor)<=4&&(coords(c)[0]-hx)*direction>0);
+  // Enemy zones are invariant across assignments on this board.
+  const zoneCache=new Map<number,number>();
+  const enemyZones=(cell:number)=>{
+   const cached=zoneCache.get(cell);
+   if(cached!==undefined)return cached;
+   const count=zones(view,enemy,cell);zoneCache.set(cell,count);return count;
+  };
   let protectors=0;
   for(const actor of actors){
    if(actor.id===holder.id)continue;
    const origin=actor.cell!;
    const protection=own&&protectors<4;
    const options=own?(protection?ring:depth):neighbors(anchor);
-   const ranked=options.filter(c=>!claimed.has(c)&&!occupancy(view,c,actor.id)&&(own?zones(view,enemy,c)===0:zones(view,enemy,c)<=1)).sort((a,b)=>distance(origin,a)-distance(origin,b)||Math.abs(coords(a)[0]-view.attackX)-Math.abs(coords(b)[0]-view.attackX)||a-b);
+   const ranked=options.filter(c=>!claimed.has(c)&&!occupancy(view,c,actor.id)&&(own?enemyZones(c)===0:enemyZones(c)<=1)).sort((a,b)=>distance(origin,a)-distance(origin,b)||Math.abs(coords(a)[0]-view.attackX)-Math.abs(coords(b)[0]-view.attackX)||a-b);
    const target=ranked[0];
    if(target===undefined)continue;
    claimed.add(target);missions.set(actor.id,[target]);
