@@ -1,6 +1,7 @@
 import {blockDistribution} from './combat-odds.js';
 import {coords,neighbors} from '../../index.js';
-import {eligible,findPaths,zones,occupancy,SearchBudget,type TacticalView} from '../paths.js';
+import {eligible,zones,occupancy,SearchBudget,type TacticalView} from '../paths.js';
+import {DecisionPathCache} from './path-cache.js';
 import {TacticalSnapshotSession} from './tactical-snapshot.js';
 import {buildDestinationPool} from './destination-pool.js';
 import {buildMacroPool} from './macro-pool.js';
@@ -62,6 +63,7 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
   }
  }
  const targetsFor=(id:number)=>missions.get(id)??[];
+ const cache=new DecisionPathCache(scope);
  let best:MoveMacro|null=null,value=0;
  for(let pass=0;pass<(wallets?2:1);pass++){
  if(pass===1&&best!==null)break;
@@ -72,12 +74,12 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
   try{
   const local=new SearchBudget(individual.remaining('paths'));
   const targets=targetsFor(actor.id);
-  const result=findPaths(view,actor.id,local,false,'support',targets);
+  const result=cache.search(view,actor.id,local,false,'support',targets);
   if(!individual.take('paths',local.used))throw new Error('Direct fallback path allowance exceeded');
   // Cheap scoring first, retain only the strongest candidate per tactical role.
   const shortlist=new Map<string,{path:typeof result.paths[number];score:number;outcomes:('stand'|'recover'|'touchdown')[]}>();
   for(const path of result.paths){
-   if(!individual.take('checks'))break;
+   if(individual.remaining('checks')<=1||!individual.take('checks'))break;
    const td=path.hasBall&&coords(path.destination)[0]===view.attackX;
    const recover=ball.kind==='loose'&&path.hasBall;
    const stand=path.steps.some(s=>s.kind==='stand');

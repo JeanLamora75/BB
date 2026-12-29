@@ -774,3 +774,7 @@ Présélection des acteurs disposant d'une position directe ou destination déj�
 
 ### Q4.2 — anticipation sélective inspirée de LUGL
 Preset V2X : largeur active 4 (au lieu de 6), fin de tour conservée séparément ; seuil optionnel de continuation 5% par issue conditionnelle. Issues réglées sous seuil évaluées à horizon court, masse conservée, issues non réglées restent inconnues ; aucun seuil par défaut pour autres appels. Approximation explicite de profondeur, non garantie de valeur à profondeur complète ; sélection existante diversifiée et non classement exact par valeur comme LUGL. Vérifier propagation du paramètre dans les limites effectives, tests et qualité sportive. Aucun test local exécuté.
+
+
+### Q4.2 — cache de missions et protection de validation
+DecisionPathCache inclut orientation support et cibles dans sa clé, et le repli direct le partage entre ses deux passes sur le même plateau. Retry autorise les entrées cache restantes du ledger ; aucune entrée hors budget. Une vérification est réservée pour la validation de la présélection. Cache local à l'appel, aucune réutilisation inter-actions ni invalidation ciblée encore ; résultats tronqués réutilisés seulement à allowance identique selon comportement existant. Gain dépend du solde cache et des allowances. Aucun test local exécuté.

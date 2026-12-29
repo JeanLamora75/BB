@@ -75,7 +75,7 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    if(step.status==='defer'&&!step.action&&!step.execution&&ledger.remaining('states')>0){
     if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
     if(step.detail&&'diagnostics' in step.detail)combatBudgetRefusals+=step.detail.diagnostics?.tree.combatBudgetRefusals??0;
-    const retry=ledger.child({states:1,paths:ledger.remaining('paths'),checks:ledger.remaining('checks'),candidates:ledger.remaining('candidates')});
+    const retry=ledger.child({states:1,cacheEntries:ledger.remaining('cacheEntries'),paths:ledger.remaining('paths'),checks:ledger.remaining('checks'),candidates:ledger.remaining('candidates')});
     try{step=experimentalStep(d,current,step.state,limits,retry,wallets);}finally{retry.close();}
    }
    if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
