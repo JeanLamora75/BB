@@ -138,3 +138,10 @@ Périmètre limité aux déplacements ordinaires et règles actuellement implém
 Primitives physiques communes (9059471), projection des poussées en chaîne, public et follow-up par branche (326aa1d), blessures, possession et turnover (818c34c), composition avec distribution et relances Drefsante et frontière d'action commune (2545a65). Trois tests supplémentaires (63179df) : masse, ressources, immutabilité, 512 comparaisons action et 128 comparaisons sortie public.
 CI dédiée 52596351990 sur 63179df422f4482c4328148e51c471e08e17a9cc : compilation réussie, 56/56 tests, zéro échec/ignoré, 658.108896 ms. CI générale 52596351900 encore en cours lors du contrôle.
 Qualification limitée au périmètre testé. A1.33 proposé : projection des blitz avec rush, tests spécifiques des chaînes de poussées, cohérence des ressources et frontières. A1 reste partiel; A2 et B non engagés, aucune intégration BB.
+
+
+### A1.33 — Projection des blitz avec sprint (2026-12-29)
+
+Composition des projections rush/blocage et chute en cas d'échec (1f79544), tests de stock partagé, Sure Feet, Sprint et Blizzard (8900840), chaînes de poussées et Stand Firm (3ace518), concordance sur 1536 échantillons répartis entre trois configurations (2abe27b).
+CI dédiée 52597354222 sur 2abe27b87997261fd175fd91124384479fcfda04 : compilation réussie, 61/61 tests, zéro échec/ignoré, 940.535938 ms. CI générale 52597354205 en cours lors du contrôle.
+A1.33 qualifié sur le périmètre implémenté; ne constitue pas une qualification exhaustive LRB6 ni en match. A1 reste partiel. Prochaine étape proposée : vérifier les critères A1 restant ouverts dans la feuille de route avant de choisir le prochain lot réglementaire. A2/B non engagés, aucune intégration BB.
