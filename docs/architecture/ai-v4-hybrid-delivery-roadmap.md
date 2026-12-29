@@ -181,3 +181,10 @@ CI V4 52608400329 (#77), commit b5773df : 86/86, zéro échec/ignoré, 953.80272
 - CI V4 #89, commit 86f71bf67cffccdd8a25c23d92f392a203474c61, run 52611651330 : compilation réussie, 93 tests réussis, 0 échec, 0 ignoré, 1438.309716 ms. CI générale 52611651205 encore en cours lors du contrôle.
 - A2.8 : socle technique qualifié, pas équivalence native ni conformité LRB6 intégrale. Restent notamment la validation de l'ordre des jets et de la case de chute lors d'un rush associé au saut, les cas ballon/TD, les compétences exceptionnelles, et les limites de présélection par couche et historique des cases visitées.
 - Suite : qualification ciblée de ces cas et raccordements avant clôture A2. Aucune intégration BB ; B reste verrouillé.
+
+
+### A2.9.3 — Qualification groupée (2026-12-29)
+
+CI V4 #91, run 52612552176, commit ea762dcf6b4f54b19fd6aa9f67d13fbd50e7aab5 : 99/99 tests réussis, 0 échec, 0 ignoré, 1356.381449 ms. Six nouveaux tests couvrent ballon, touchdown, rush, blizzard et mouvement restant. L'ordre des jets testé caractérise l'implémentation actuelle, sans établir l'équivalence réglementaire de la case de chute.
+CI générale 52612554718 : node, smoke, portable-windows et morphology réussis ; historical et distribution en échec comme précédemment, causalité non réexaminée.
+Suite A2.9.4 : vérifier les prédicats et la conservation des variantes Drefsante à partir du bytecode disponible, sans nouvelle recherche ni heuristique arbitraire. A2 reste ouvert ; B verrouillé.
