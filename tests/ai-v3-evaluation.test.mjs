@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {cell} from '../dist/index.js';
 import {referenceStateValue,expectedReferenceValue} from '../dist/ai/v3/evaluation.js';
 const unit=(id,side,x,y)=>({id,side,cell:cell(x,y),status:'standing',player:{profile:{ma:6,skills:[]}}});
-const v={side:0,attackX:25,ball:{kind:'held',player:0},players:[unit(0,0,10,7),unit(16,1,1,1)],match:{half:1,turnsPerHalf:8,turns:[2,1],score:[1,0]}};
+const v={side:0,attackX:25,closed:false,scorer:null,ball:{kind:'held',player:0},players:[unit(0,0,10,7),unit(16,1,1,1)],match:{half:1,turnsPerHalf:8,turns:[2,1],score:[1,0]}};
 test('V3 terminal margin is exact and intermediate value is antisymmetric',()=>{
  assert.equal(referenceStateValue(v,0,true),1);
  assert.equal(referenceStateValue(v,1,true),-1);
