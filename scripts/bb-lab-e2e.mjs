@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {labManifest} from '../dist/lab/config.js';
 import {simulateMatch} from '../dist/ai/match.js';
 import {matchFingerprints} from '../dist/export/hash.js';
+import {validateReplay} from '../dist/replay/replay.js';
 const {chromium,firefox}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const out='lab-e2e-results';await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['scripts/bb-lab-server.mjs','0'],{stdio:['ignore','pipe','pipe']});
@@ -102,6 +103,27 @@ try{
    await page.evaluate(()=>{document.getElementById('perf-form').requestSubmit();document.getElementById('perf-cancel').click();});
    assert.match(await page.locator('#perf-status').innerText(),/Benchmark annulé/);row.checks.push('annulation benchmark');
    await page.context().setOffline(false);
+   // Explicit V2X qualification through the real UI and worker, separate from sporting benchmarks.
+   await page.locator('#tab-match').click();
+   await page.locator('#team0').selectOption('H');await page.locator('#team1').selectOption('O');
+   await page.locator('#level0').selectOption('A');await page.locator('#level1').selectOption('A');
+   await page.locator('#version0').selectOption('V2X');await page.locator('#version1').selectOption('V1');
+   await page.locator('#budget0').selectOption('4000');await page.locator('#budget1').selectOption('2000');
+   await page.locator('#seed').fill('17');await page.locator('#receiver').selectOption('1');await page.locator('#turns-per-half').fill('1');
+   await page.locator('#run').click();
+   await page.waitForFunction(()=>document.getElementById('status').textContent.startsWith('Simulation terminée'),{},{timeout:120000});
+   assert.match(await page.locator('#final-score').innerText(),/V2X/);
+   async function exported(name){const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile(await (await pending).path(),'utf8');}
+   const xm=JSON.parse(await exported('manifest.json'));
+   assert.deepEqual(xm.config.versions,['V2X','V1']);assert.deepEqual(xm.config.v2Budgets,[4000,2000]);
+   const xa=JSON.parse(await exported('archive.json'));validateReplay(xa.replay);
+   assert.deepEqual(xa.replay.metadata.aiVersions,['V2X','V1']);
+   assert.ok(xa.replay.v2xDiagnostics.length>0);
+   assert.match(await exported('v2x.csv'),/combatBudgetRefusals/);
+   const direct=simulateMatch(labManifest(xm.config).teams,xm.config.levels,xm.config.seed,xm.config.receiver,undefined,xm.config.turnsPerHalf,undefined,{versions:xm.config.versions,v2Budgets:xm.config.v2Budgets});
+   assert.deepEqual(JSON.parse(await exported('fingerprints.json')),await matchFingerprints(direct));
+   await page.locator('#last').click();assert.ok(await page.locator('#next').isDisabled());
+   row.checks.push('V2X sélection réelle, worker, replay, diagnostics, exports et parité Node');
    assert.deepEqual(row.errors,[]);row.pass=true;
   }catch(e){row.pass=false;row.errors.push(String(e));}finally{await browser?.close();await writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log('BB-LAB-E2E '+JSON.stringify(row));}
  }

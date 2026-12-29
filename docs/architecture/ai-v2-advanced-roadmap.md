@@ -702,3 +702,7 @@ Q3.7 : distribution, historique, Data Studio, audit, fresh-clone et navigateur v
 
 ### Q3.9 — distribution World complète
 CI Q3.8 : 11/12 jobs verts, CLEAN-05 Ubuntu/Windows/navigateur et qualification globale réussis ; seul contrôle de propreté distribution échoue. Publication des 12 fichiers compilés émis par le job 162078828245 (camera, density, index, navigation, repository, simulation ; JS et déclarations), inventaire exact et unique vérifié. Aucun changement source ni workflow. Clôture Q3 conditionnée à la CI entièrement verte ; aucun test local ni benchmark.
+
+
+### Q4.1 — qualification Match Lab
+Q3.9 validé : 12/12 jobs CI, historique 1029 réussis/2 ignorés, Data Studio 371 réussis/1 ignoré, zéro échec. CLEAN-05 navigateur existant valide Chrome/Firefox, simulation V1, replay, hors ligne, campagnes, annulation et performances. Lacune : sélection V2X non exercée explicitement dans le navigateur. Extension du scénario E2E existant : V2X/V1, budgets UI 4000/2000, H/O, A/A, graine17, réception1, une manche de jeu par mi-temps (un tour), manifest, archive validée, diagnostics CSV, empreintes Node et navigation replay. Aucun changement moteur ou interface. Campagnes V2X réelles et qualification sportive restent à vérifier ; CI du nouveau scénario attendue. Aucun test local.
