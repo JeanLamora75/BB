@@ -137,3 +137,32 @@ test("native ordinary Reach is deterministic and cached separately",()=>{
   assert.equal(selected.alternatives.length,0);
  }
 });
+
+import {shortestAcceptableReachPath,acceptableReachPathOfCost,type ReachNode} from "./reach.js";
+test("Drefsante best selection preserves Leap for near-equal probability",()=>{
+ const a:ReachNode={position:{x:7,y:7},steps:2,probability:.8,previous:null,containsLeap:true};
+ const b:ReachNode={...a,probability:.799995,containsLeap:false};
+ assert.equal(describeReachAlternatives([a,b],a)!.best,b);
+ assert.equal(describeReachAlternatives([b,a],b)!.best,b);
+});
+test("Drefsante shortest and exact-cost queries remain distinct from best",()=>{
+ const short:ReachNode={position:{x:7,y:7},steps:2,probability:.5,previous:null,containsLeap:true};
+ const safe:ReachNode={...short,steps:3,probability:.9,containsLeap:false};
+ const nodes=[safe,short];
+ assert.equal(describeReachAlternatives(nodes)!.best,safe);
+ assert.equal(shortestAcceptableReachPath(nodes),short);
+ assert.equal(acceptableReachPathOfCost(nodes,3),safe);
+ assert.equal(acceptableReachPathOfCost(nodes,4),undefined);
+ assert.equal(shortestAcceptableReachPath([]),undefined);
+});
+test("Drefsante remembered best map covers retained destinations only",()=>{
+ const actor:Player={...p,ma:6,skills:["Leap"]};
+ const enemy:Player={...p,id:"e",side:1,position:{x:6,y:7}};
+ const match:MatchState={...m,players:[actor,enemy]};
+ const r=calculateReachAlternatives(match,actor);
+ assert.equal(r.bestPaths.size,r.alternatives.size);
+ for(const [k,nodes] of r.alternatives)assert.ok(nodes.includes(r.bestPaths.get(k)!));
+ assert.deepEqual(r,calculateReachAlternatives(match,actor));
+ assert.equal(r.bestPaths.has(key(5,7)),false);
+ assert.equal(r.bestPaths.has(key(6,7)),false);
+});
