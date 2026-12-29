@@ -8,7 +8,7 @@ import {referenceReactivePolicy} from './reactive.js';
 
 // Generic explorer requires finite safe integers. No tactical quota is allocated.
 const unlimited=Number.MAX_SAFE_INTEGER;
-export function projectReferenceActivation(source:Drive,action:Activation,match:MatchContext,policy:ReactivePolicy=referenceReactivePolicy){
+export function projectReferenceActivation(source:Drive,action:Activation,match:MatchContext,policy:ReactivePolicy=referenceReactivePolicy,capture=false){
  const original=structuredClone(match);
  if(original.turnsPerHalf===undefined)throw new Error('Projection requires explicit turn limit');
  const factory=()=>TurnClock.forProjection(original.half,source.side,original.turns,original.score,original.turnsPerHalf!);
@@ -19,6 +19,21 @@ export function projectReferenceActivation(source:Drive,action:Activation,match:
   const view=fork.tacticalView();
   const matchContext:MatchContext={...original,half:clock.half,turns:clock.turns,score:clock.score};
   const settled=execution.reason!=='blocked'&&execution.reason!=='invalidated'&&view.activation===null&&(!view.blocked||view.scorer!==null||view.closed);
-  return {execution,view:{...view,match:matchContext},matchContext,settled,phase:clock.phase,active:clock.active,matchTerminal:clock.phase==='finished',scoreIncludesDriveTouchdown:true,rerolls:[...fork.rerolls],bribes:[...fork.bribes]};
+  const continuation=capture&&settled&&clock.phase==='turn'&&!view.closed&&view.scorer===null&&!view.blocked&&!view.turnover&&!view.bonus?captureReferenceContinuation(fork,matchContext,policy):null;
+  return {continuation,execution,view:{...view,match:matchContext},matchContext,settled,phase:clock.phase,active:clock.active,matchTerminal:clock.phase==='finished',scoreIncludesDriveTouchdown:true,rerolls:[...fork.rerolls],bribes:[...fork.bribes]};
  },{replays:unlimited,drawsPerReplay:unlimited,frontier:unlimited},factory);
+}
+
+export type ReferenceContinuation=Readonly<{
+ context:()=>MatchContext;
+ view:()=>ReturnType<Drive['tacticalView']>;
+ project:(action:Activation)=>ReturnType<typeof projectReferenceActivation>;
+}>;
+function captureReferenceContinuation(fork:Drive,match:MatchContext,policy:ReactivePolicy):ReferenceContinuation{
+ const snapshot=fork.forkForProjection(0),context=structuredClone(match);
+ return Object.freeze({
+  context:()=>structuredClone(context),
+  view:()=>structuredClone(snapshot.tacticalView()),
+  project:(action:Activation)=>projectReferenceActivation(snapshot,action,context,policy,false)
+ });
 }
