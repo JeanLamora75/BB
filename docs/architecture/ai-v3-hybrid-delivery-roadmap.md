@@ -142,3 +142,6 @@ TS18047 pending mutable corrigé e29595fb; CI source 52525532302 verte, 28 tests
 
 ## Journal V3.09.6–7
 Audit Drefsante DialogAI.askForReroll 75–108 : ballon/proximité et stock comparé aux tours restants. Adaptation a5ff02fc, projection cffe6468 avec contexte renouvelé pour continuation par défaut. CI source 52526500804 verte (29 tests). Test 734dba52 : stock faible/abondant, ramassage, proximité, priorité compétence; total 30 écrits, dernier non qualifié. Politique réelle devra appeler referencePolicyForMatch au moment de la décision, même contexte que projection. Tests blocage/poussée encore nécessaires; prochaine étape les ajouter puis intégrer contrôleur de match opt-in. CI globale et CLEAN-05 restent rouges, distribution non qualifiée. Pas de quota ni de spécificités V2 ajoutées.
+
+## Journal V3.09.8
+Commit 7b212707 : quatre tests de politique réactive sur Drive simulé (relance turnover forcé, conservation sur poussée sûre, choix adverse, sortie terrain légale sans poursuite inutile). Total 34 tests écrits, baseline confirmée 29. Tests non encore qualifiés; couverture chaînes complexes et poursuite favorable en Drive réel à compléter. Prochaine étape : qualification source puis contrôleur V3 opt-in, politique réelle identique à projection. Pas de modification LRB6, pas de quota, pas de benchmark sportif ni distribution qualifiée.
