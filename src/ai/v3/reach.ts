@@ -57,3 +57,20 @@ export function buildReach(v:TacticalView,id:number){
 export function buildDecisionReach(v:TacticalView){
  return new Map([...v.players].filter(p=>eligible(v,p)).sort((a,b)=>a.id-b.id).map(p=>[p.id,buildReach(v,p.id)]));
 }
+
+export type ReachMap=ReturnType<typeof buildReach>;
+// All nondominated variants remain available to every action family.
+export function reachAt(map:ReachMap,destination:number):readonly ReachPath[]{
+ return map.paths.filter(p=>p.destination===destination);
+}
+// Conditional probability of reaching the block roll, not winning it.
+export function blitzApproach(v:TacticalView,path:ReachPath,target:number){
+ const p=v.players.find(q=>q.id===path.player),q=v.players.find(q=>q.id===target);
+ if(!p||!q||!eligible(v,p)||q.side===p.side||q.status!=='standing'||q.cell===null||
+  !neighbors(path.destination).includes(q.cell)||v.used.includes('blitz')||v.activation||
+  path.hasBall&&coords(path.destination)[0]===v.attackX)return null;
+ const profile=p.player.profile,sprint=profile.skills.includes(SKILLS.Sprint);
+ if(path.spent>=profile.ma+(sprint?3:2))return null;
+ const gfi=movementCheck(profile.ag,0,0,path.spent,profile.ma,sprint,v.weather).gfi;
+ return {cost:path.spent+1,gfi,success:path.success*(gfi===null?1:chance(gfi))};
+}
