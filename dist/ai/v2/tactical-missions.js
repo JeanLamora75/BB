@@ -3,18 +3,30 @@ import { eligible, zones } from '../paths.js';
 export function assignTacticalMissions(view, budget) {
     const ball = view.ball, holder = ball.kind === 'held' ? view.players.find(p => p.id === ball.player) : undefined;
     const anchor = holder?.cell ?? (ball.kind === 'loose' ? ball.cell : null);
-    const distance = (a, b) => { const [x, y] = coords(a), [u, v] = coords(b); return Math.max(Math.abs(x - u), Math.abs(y - v)); };
-    const actors = view.players.filter(p => eligible(view, p)).sort((a, b) => (anchor === null ? 0 : distance(a.cell, anchor) - distance(b.cell, anchor)) || a.id - b.id);
+    const coordinates = new Map();
+    const position = (cell) => { let point = coordinates.get(cell); if (point === undefined) {
+        point = coords(cell);
+        coordinates.set(cell, point);
+    } return point; };
+    const distance = (a, b) => { const [x, y] = position(a), [u, v] = position(b); return Math.max(Math.abs(x - u), Math.abs(y - v)); };
+    // Standing up consumes movement before a prone player can approach a mission.
+    const approachCost = (p) => anchor === null ? 0 : distance(p.cell, anchor) + (p.status === 'prone' ? 3 : 0);
+    const movementAvailable = (p) => p.player?.profile ? Math.max(0, p.player.profile.ma - (view.activation ? p.spent : 0) - (p.status === 'prone' ? 3 : 0)) : Infinity;
+    const approachDeficit = (p) => anchor === null ? 0 : Math.max(0, distance(p.cell, anchor) - (holder?.side === view.side ? 2 : 1) - movementAvailable(p));
+    const actors = view.players.filter(p => eligible(view, p)).sort((a, b) => approachDeficit(a) - approachDeficit(b) || approachCost(a) - approachCost(b) || a.id - b.id);
     const enemy = view.side === 0 ? 1 : 0;
     // Assign distinct primary destinations on the current board before searching.
     const missions = new Map();
     const claimed = new Set();
     if (anchor !== null && holder) {
         const own = holder.side === view.side;
-        const [hx] = coords(anchor);
+        const [hx] = position(anchor);
         const direction = view.attackX > hx ? 1 : -1;
-        const ring = [...new Set(neighbors(anchor).flatMap(c => neighbors(c)))].filter(c => distance(c, anchor) === 2);
-        const depth = [...new Set(ring.flatMap(c => neighbors(c)).flatMap(c => neighbors(c)))].filter(c => distance(c, anchor) >= 3 && distance(c, anchor) <= 4 && (coords(c)[0] - hx) * direction > 0);
+        const adjacent = neighbors(anchor);
+        const ring = own ? [...new Set(adjacent.flatMap(c => neighbors(c)))].filter(c => distance(c, anchor) === 2) : [];
+        // Offensive depth is only needed after the protection roles are filled.
+        let depth;
+        const forwardOptions = () => depth ?? (depth = [...new Set(ring.flatMap(c => neighbors(c)).flatMap(c => neighbors(c)))].filter(c => distance(c, anchor) >= 3 && distance(c, anchor) <= 4 && (position(c)[0] - hx) * direction > 0));
         // Enemy zones are invariant across assignments on this board.
         const zoneCache = new Map();
         const enemyZones = (cell) => {
@@ -43,16 +55,19 @@ export function assignTacticalMissions(view, budget) {
                 break;
             const origin = actor.cell;
             const protection = own && protectors < 4;
-            const options = own ? (protection ? ring : depth) : neighbors(anchor);
-            const feasible = [];
-            for (const c of options) {
+            const options = own ? (protection ? ring : forwardOptions()) : adjacent;
+            // Visit destinations in preference order and stop at the first feasible one.
+            const ranked = options.map(cell => ({ cell, distance: distance(origin, cell), goalDistance: Math.abs(position(cell)[0] - view.attackX) }))
+                .sort((a, b) => a.distance - b.distance || a.goalDistance - b.goalDistance || a.cell - b.cell);
+            let target;
+            for (const { cell: c } of ranked) {
                 if (budget && !budget.take('checks'))
                     break;
-                if (!claimed.has(c) && !occupied(c, actor.id) && (own ? enemyZones(c) === 0 : enemyZones(c) <= 1))
-                    feasible.push(c);
+                if (!claimed.has(c) && !occupied(c, actor.id) && (own ? enemyZones(c) === 0 : enemyZones(c) <= 1)) {
+                    target = c;
+                    break;
+                }
             }
-            const ranked = feasible.sort((a, b) => distance(origin, a) - distance(origin, b) || Math.abs(coords(a)[0] - view.attackX) - Math.abs(coords(b)[0] - view.attackX) || a - b);
-            const target = ranked[0];
             if (target === undefined)
                 continue;
             claimed.add(target);
