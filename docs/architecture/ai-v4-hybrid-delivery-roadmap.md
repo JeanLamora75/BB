@@ -234,3 +234,14 @@ Lecture locale ciblée du bytecode Utilities.calculatePossibleMoves (Drefsante 0
 - 770–853 : copie HashSet de la liste de travail, itération des destinations et parcours acceptables de coût inférieur au budget.
 - 856–954 : extension ordinaire; 957–1032 : extension Leap si non consommé et budget suffisant.
 - Divergence V4 : couches par coût et origine non publiée. Avant raccordement du seuil 0.99, vérifier ses autres usages et les conditions de réinscription dans la liste de travail; ne pas l'appliquer comme plafond global. Prochaine étape : fin de boucle 1034–1271 et addNewCaseToInspect.
+
+
+### A2.9.12.2 — Liste de travail et filtre Leap
+Bytecode local Utilities, vérifié directement.
+- addNewCaseToInspect 0–14 : ajoute tous les voisins de la destination au Set fourni.
+- calculatePossibleMoves 770–790 : copie de la liste courante dans HashSet, itération de la liste originale (correction de la formulation A2.9.12.1 : la copie n'est pas la collection itérée).
+- 1014–1183 : si départ et arrivée sans zone de tacle adverse, rejeter Leap vers voisin immédiat ou si un voisin commun est libre et sans zone adverse. Sinon conserver le candidat pour evaluateNeighbour.
+- 1253–1273 : retirer les exclusions de la copie enrichie, trier par distance à l'origine, poursuivre si le booléen de terminaison est faux.
+- 1276–1281 : post-traitement BloodLust, non transposé ici.
+- evaluateNeighbour 744–756 : stockage puis ajout des voisins à la liste suivante.
+- Prochaine étape : transposer le filtre Leap d'extension (distinct de l'initialisation), avec tests; puis vérifier le comparateur de tri et les transitions exactes du booléen avant remplacement de la boucle V4.
