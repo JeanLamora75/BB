@@ -1,7 +1,9 @@
 import {coords,neighbors} from '../../index.js';
 import {eligible,zones,type TacticalView} from '../paths.js';
 
-export function assignTacticalMissions(view:TacticalView):ReadonlyMap<number,readonly number[]>{
+import type {ComputationBudget} from './computation-budget.js';
+
+export function assignTacticalMissions(view:TacticalView,budget?:ComputationBudget):ReadonlyMap<number,readonly number[]>{
  const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
  const anchor=holder?.cell??(ball.kind==='loose'?ball.cell:null);
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
@@ -27,18 +29,19 @@ export function assignTacticalMissions(view:TacticalView):ReadonlyMap<number,rea
   const occupants=new Map<number,number[]>();
   for(const p of view.players){if(p.cell===null)continue;const ids=occupants.get(p.cell)??[];ids.push(p.id);occupants.set(p.cell,ids);}
   const occupied=(cell:number,actor:number)=>occupants.get(cell)?.some(id=>id!==actor)??false;
-  // Geometry is shared by all actors; only occupancy exclusion and reservations vary.
-  const safe=(cells:readonly number[])=>cells.filter(c=>own?enemyZones(c)===0:enemyZones(c)<=1);
-  const protectionCells=own?safe(ring):[];
-  const advanceCells=own?safe(depth):[];
-  const pressureCells=own?[]:safe(neighbors(anchor));
   let protectors=0;
   for(const actor of actors){
    if(actor.id===holder.id)continue;
+   if(budget&&budget.remaining('checks')===0)break;
    const origin=actor.cell!;
    const protection=own&&protectors<4;
-   const options=own?(protection?protectionCells:advanceCells):pressureCells;
-   const ranked=options.filter(c=>!claimed.has(c)&&!occupied(c,actor.id)).sort((a,b)=>distance(origin,a)-distance(origin,b)||Math.abs(coords(a)[0]-view.attackX)-Math.abs(coords(b)[0]-view.attackX)||a-b);
+   const options=own?(protection?ring:depth):neighbors(anchor);
+   const feasible:number[]=[];
+   for(const c of options){
+    if(budget&&!budget.take('checks'))break;
+    if(!claimed.has(c)&&!occupied(c,actor.id)&&(own?enemyZones(c)===0:enemyZones(c)<=1))feasible.push(c);
+   }
+   const ranked=feasible.sort((a,b)=>distance(origin,a)-distance(origin,b)||Math.abs(coords(a)[0]-view.attackX)-Math.abs(coords(b)[0]-view.attackX)||a-b);
    const target=ranked[0];
    if(target===undefined)continue;
    claimed.add(target);missions.set(actor.id,[target]);
