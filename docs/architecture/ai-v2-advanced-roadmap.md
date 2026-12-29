@@ -714,3 +714,7 @@ Diagnostic utilisateur graine54 H/O A/B réception0 15 tours budget1000, JSON V2
 
 ### Q4.2 — réserve de récupération et revue cache
 Le cache refuse les admissions sans interrompre le calcul ; aucune modification de sa sémantique sans preuve de causalité. Repli direct : réserve conditionnelle de 12 expansions, 12 vérifications et 1 candidat par futur acteur, avec partage roulant si insuffisant. Ces minima sont heuristiques et ne garantissent pas une action. Ajout du dégagement de pression du porteur et du désengagement sûr des autres acteurs au classement direct. Deux tests unitaires d'allocation, dont le solde du diagnostic graine54. Aucun changement réglementaire, aucun end-turn forcé. Qualification CI et distribution restent à vérifier ; pas de relance manuelle.
+
+
+### Q4.2 — allocation hybride, étape 1
+Sur validation utilisateur, entitlement fixe calculé au début du tour sur 60 % du budget initial, configurable via individualBudgetPercent. Les scopes décision et retry sont plafonnés pour préserver les droits des acteurs futurs, toutes dimensions comptables. Arrondis inférieurs, reliquat mutualisé. Test de conservation sous consommation maximale. Limite explicite : réserve par nombre d'acteurs, pas encore examen individuel nominatif ni comparaison garantie de chaque joueur ; ce raccordement constitue l'étape suivante. Aucun changement LRB6, aucune relance CI manuelle, qualification et distribution en attente.

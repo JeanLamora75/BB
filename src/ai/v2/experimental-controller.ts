@@ -12,7 +12,7 @@ import {offensiveContext,observeOffense,type OffensiveMemory} from './offensive-
 import {executeMacro} from './macro-executor.js';
 import type {PlanProgress} from './collective-plan.js';
 
-export type ExperimentalLimits=Readonly<{offense:OffensiveLimits;defense:DefensiveLimits;budget?:ComputationCounts;fallback?:Partial<ComputationCounts>}>;
+export type ExperimentalLimits=Readonly<{offense:OffensiveLimits;defense:DefensiveLimits;budget?:ComputationCounts;individualBudgetPercent?:number;fallback?:Partial<ComputationCounts>}>;
 export type ExperimentalState=Readonly<{driveId:string;memory:OffensiveMemory|null;plans:readonly PlanProgress[]}>;
 export function combatReplayAllowance(ledger:ComputationBudget,replays:number){
  const divisor=Math.max(1,replays);

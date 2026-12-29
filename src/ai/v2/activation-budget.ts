@@ -51,3 +51,17 @@ export function directRecoveryAllowance(parent:ComputationBudget,eligibleActors:
  };
  return {states:1,paths:available('paths',12),checks:available('checks',12),candidates:available('candidates',1)};
 }
+
+// Fixed initial-turn entitlement, independent of previous consumption.
+export function individualEntitlement(initial:ComputationCounts,actors:number,percent=60):ComputationCounts{
+ if(!Number.isSafeInteger(actors)||actors<1||!Number.isSafeInteger(percent)||percent<0||percent>100)throw new RangeError('Invalid hybrid allocation');
+ return Object.freeze(Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,Math.floor(initial[k]*percent/100/actors)]))) as ComputationCounts;
+}
+export function hybridActivationAllowance(parent:ComputationBudget,entitlement:ComputationCounts,actors:number,urgent=false,retry=false):ComputationCounts{
+ const share=protectedActivationAllowance(parent,actors,urgent,retry);
+ return Object.freeze(Object.fromEntries(COMPUTATION_KINDS.map(k=>{
+  const balance=parent.remaining(k),future=Math.max(0,actors-1)*entitlement[k];
+  const cap=Math.max(0,balance-future);
+  return [k,Math.min(cap,retry?(k==='states'?1:k==='paths'||k==='checks'||k==='candidates'?cap:0):Math.max(entitlement[k],share[k]))];
+ }))) as ComputationCounts;
+}
