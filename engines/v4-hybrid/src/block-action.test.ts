@@ -149,3 +149,22 @@ test("Stand Firm on the selected chain target prevents displacement and follow",
  assert.deepEqual(r.branches[0]!.match,s);
  assert.deepEqual(applyBlock(s,"a","d",effect,1).match,s);
 });
+
+test("sampled rush-assisted blitz outcomes belong to projection across weather and retry policies",()=>{
+ const cases=[
+  {t:turn(),initial:projectedRolls,opts:options},
+  {t:turn(),initial:projectedRolls,opts:{...options,rushFacts:{...options.rushFacts,onBall:true}}},
+  {t:turn(8,true),initial:{...projectedRolls,sureFeet:true},opts:{...options,blizzard:true,rain:true}}
+ ];
+ const key=(b:{turn:ReturnType<typeof executeBlitzBlockWithRush>["turn"];turnover:boolean;rerolled:boolean;blockExecuted:boolean},state:typeof projectedRolls & {teamRerolls:number;teamRerollUsed:boolean})=>
+  JSON.stringify([b.turn,b.turnover,b.rerolled,b.blockExecuted,state.dodge,state.sureFeet,state.sureHands,state.teamRerolls,state.teamRerollUsed]);
+ for(const {t,initial,opts} of cases){
+  const r=projectBlitzBlockWithRush(t,"d",initial,opts);
+  assert.ok(Math.abs(r.branches.reduce((n,b)=>n+b.probability,0)+r.unresolvedProbability-1)<1e-10);
+  const keys=new Set(r.branches.map(b=>key(b,b.rushState)));
+  for(let seed=1;seed<=512;seed++){
+   const b=executeBlitzBlockWithRush(t,"d",{...initial,seed},opts);
+   assert.ok(keys.has(key(b,b.rush.state)),"seed "+seed);
+  }
+ }
+});
