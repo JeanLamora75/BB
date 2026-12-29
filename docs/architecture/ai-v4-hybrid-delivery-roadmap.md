@@ -151,3 +151,8 @@ A1.33 qualifié sur le périmètre implémenté; ne constitue pas une qualificat
 Scheduler (9f5bacd), placement/engagement (09e62a2), cycle d'action et persistance des compétences (377ab82), scénario scripté reproductible sur 32 tours (6486385).
 CI dédiée 52598295680 : compilation réussie, 62/62 tests, zéro échec/ignoré, 949.448286 ms. CI générale 52598295683 en échec : distribution, historical. Causalité non établie.
 Scénario de cycle de vie, non match tactique : les fins de tour sont explicites, les déplacements/blocages ne sont pas exercés par ce scénario. Prochain lot A1.35 : tests d'intégration ciblés du cycle avec déplacement, turnover et touchdown, vérifier les frontières et critères de sortie A1 avant A2. Compétences exceptionnelles et événements d'engagement restent A8; aucune intégration BB.
+
+
+### A1.35 — Qualification du socle autonome
+Tests intégrés déplacement/TD (ab52c29), turnover et relance (15ae677), blocage/blitz (ef77b95). CI V4 52600565031 : 67/67, zéro échec/ignoré, 1004.699146 ms. CI générale 52600565023 en cours.
+Critères A1 initiaux : socle autonome, scénario reproductible et actions simples exercées en CI : satisfaits sur le périmètre actuel. A1 clôturé comme jalon technique, non comme certification LRB6 ou match tactique. L01/D21 restent partiels pour les comportements non exercés; passes, transmissions, fautes, compétences et engagement complet restent à raccorder aux phases prévues. Aucun gain sportif démontré. A2 ouvert : reprendre les contrats Reach L02/D13–D16 dans les audits existants, puis implémenter cartes et variantes, cache à la demande et invalidation, tests de chemins et coûts. Pas de nouvelle recherche ni intégration BB. B verrouillé.
