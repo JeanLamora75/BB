@@ -37,7 +37,7 @@ export function executeReferenceActivation(d:Drive,a:Activation,policy:ReactiveP
    if(a.kind==='block')return p.status==='standing'&&a.steps.length===0&&at===p.cell;
    return (projected?a.spent-1:p.spent)<p.player.profile.ma+(p.player.profile.skills.includes(SKILLS.Sprint)?3:2);
   }
-  if(q.cell!==a.targetCell)return false;
+  if(!('targetCell' in a)||q.cell!==a.targetCell)return false;
   if(a.kind==='foul')return q.side!==p.side&&adjacent&&(q.status==='prone'||q.status==='stunned');
   if(q.side!==p.side||q.status!=='standing'||!projected&&!held)return false;
   if(a.kind==='handoff')return adjacent;
