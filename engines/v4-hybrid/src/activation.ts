@@ -5,7 +5,7 @@ export type TurnResources = Readonly<{
   blitz: boolean; pass: boolean; handoff: boolean; foul: boolean; teamReroll?: boolean;
 }>;
 export type Activation = Readonly<{
-  playerId: string; kind: ActivationKind; movementSpent: number; blockSpent?: boolean;
+  playerId: string; kind: ActivationKind; movementSpent: number; blockSpent?: boolean; leapUsed?: boolean;
 }>;
 export type TurnState = Readonly<{
   match: MatchState; resources: TurnResources; activation: Activation | null;
@@ -50,4 +50,16 @@ export function consumeTeamReroll(t: TurnState): TurnState {
   const rerolls: [number, number] = [...t.match.rerolls];
   rerolls[t.match.activeSide]--;
   return { ...t, resources: { ...t.resources, teamReroll: false }, match: { ...t.match, rerolls } };
+}
+
+/** Consume the movement resource before resolving a legal leap attempt.
+ * Destination legality and physical outcome belong to the leap transition.
+ */
+export function consumeLeap(t:TurnState):TurnState{
+ const a=t.activation;
+ if(!a||(a.kind!=="move"&&a.kind!=="blitz")||a.leapUsed)throw new Error("leap unavailable");
+ const p=t.match.players.find(p=>p.id===a.playerId);
+ if(!p?.position||p.posture!=="standing"||!p.skills.includes("Leap"))throw new Error("ineligible leap player");
+ if(a.movementSpent+2>p.ma+(p.skills.includes("Sprint")?3:2))throw new Error("movement exhausted");
+ return {...t,activation:{...a,leapUsed:true,movementSpent:a.movementSpent+2}};
 }
