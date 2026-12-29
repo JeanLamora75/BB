@@ -166,3 +166,6 @@ CI 52529710133 : compilation OK, 35 tests réussis, fichier controller interromp
 
 ## Journal V3.12.8–9
 CI 52531201471 verte après raccourci candidat unique. Agrégation optionnelle générique 59762941, activée V3 sans continuation ni politique personnalisée 9ed28925. Clé état visible complet, exécution, contexte, phase, ressources; somme des masses, aucune branche de dés supprimée, comportement V2 par défaut inchangé. Pas de preuve de gain mémoire ou temps à ce stade; clés JSON et frontière restent coûteuses. Prochain lot : test comparatif agrégation vs brut (masse, valeur, replays), CI, puis évaluation progressive et premier match. Qualification globale encore non verte.
+
+## Journal V3.12.10–12
+Test agrégation cea4d1d7, CI 52532670149 verte (38 tests attendus). Consommateur optionnel des résultats terminés 7d4b951e, adaptateur 2602b16f, profondeur 1 progressive 803f0467. Continuations d41dde04 / 09340c5b, feuilles profondeur 2 a6864f67. Test équivalence progressive 0386246f (39 tests écrits). Aucun quota ni réduction de branches; conservation des états intermédiaires pour anticipation. CI nouvelle à qualifier, vérifier transmission du consommateur et compatibilité des tests. Prochain lot : premier match complet opt-in après qualification; coûts de frontière et de capture restent non mesurés. CI globale non verte.
