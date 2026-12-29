@@ -1,0 +1,46 @@
+name: BB match distribution rebuild
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bb-match-rebuild.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bb-match-distribution-rebuild
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: pnpm/action-setup@v4
+      - name: Compile and validate
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          pnpm check
+          pnpm build
+          node scripts/bb-lab-check-build.mjs
+          node --test tests/ai-v2-tactical-missions.test.mjs tests/ai-v2-snapshot-cache.test.mjs tests/ai-v2-experimental-integration.test.mjs
+      - name: Publish generated distribution only
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          git add -A -- dist lab/offline-assets.js
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'build: regenerate verified match distribution'
+          git push origin HEAD:main
