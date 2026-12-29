@@ -39,3 +39,34 @@ test("Reach stops expanding paths at loose ball and scoring destinations",()=>{
  for(const n of scored.destinations.values())
   assert.ok(!reconstructReachPath(n).slice(0,-1).some(q=>q.x===25));
 });
+
+import {calculateReachAlternatives} from "./reach.js";
+test("Reach alternatives retain short risky and longer safe paths",()=>{
+ const actor:Player={...p,ma:6};
+ const enemy:Player={...p,id:"e",side:1,position:{x:6,y:8}};
+ const match:MatchState={...m,players:[actor,enemy]};
+ const before=JSON.stringify(match);
+ const r=calculateReachAlternatives(match,actor);
+ const paths=r.alternatives.get(key(7,8))!;
+ assert.ok(paths.length>=2);
+ assert.equal(paths[0]!.steps,2);
+ assert.ok(paths[paths.length-1]!.probability>paths[0]!.probability);
+ for(let i=1;i<paths.length;i++){
+  assert.ok(paths[i]!.steps>paths[i-1]!.steps);
+  assert.ok(paths[i]!.probability>paths[i-1]!.probability);
+ }
+ for(const nodes of r.alternatives.values())for(const node of nodes){
+  const path=reconstructReachPath(node);
+  const keys=path.map(q=>key(q.x,q.y));
+  assert.equal(new Set(keys).size,keys.length);
+  assert.ok(!keys.includes(key(5,7)));
+  assert.ok(!keys.includes(key(6,8)));
+ }
+ assert.equal(JSON.stringify(match),before);
+});
+test("Reach alternatives discard longer equally safe paths on empty pitch",()=>{
+ const r=calculateReachAlternatives(m,p);
+ for(const nodes of r.alternatives.values())assert.equal(nodes.length,1);
+ assert.equal(r.alternatives.get(key(7,7))![0]!.probability,1);
+ assert.equal(r.alternatives.has(key(5,7)),false);
+});
