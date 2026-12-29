@@ -70,17 +70,16 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  const seen=new Set<string>();
  const nativeExcluded=new Set<number>();
  const probabilitySteps=new WeakMap<ReachNode,NativeMovementProbabilityStep[]>();
- const breakTackleUsed=new WeakSet<ReachNode>();
+ const dodgeAttempted=new WeakSet<ReachNode>();
  const nativeStep=(node:ReachNode,position:Position,edge:"move"|"leap")=>{
   const opponents=match.players.filter(p=>p.side!==player.side&&p.posture==="standing"&&p.position&&distance(p.position,node.position)===1)
    .map(p=>({strength:p.st,skills:p.skills,adjacentToDestination:distance(p.position!,position)===1}));
-  const facts=assessNativeTackleOrLeap(player,grid.zones[grid.index(node.position)]!,grid.zones[grid.index(position)]!,opponents,edge==="leap",breakTackleUsed.has(node));
-  const ordinary=assessNativeTackleOrLeap(player,grid.zones[grid.index(node.position)]!,grid.zones[grid.index(position)]!,opponents,edge==="leap",true);
-  const consumesBreakTackle=edge==="move"&&facts.dodgeOrLeap>ordinary.dodgeOrLeap;
+  const facts=assessNativeTackleOrLeap(player,grid.zones[grid.index(node.position)]!,grid.zones[grid.index(position)]!,opponents,edge==="leap",dodgeAttempted.has(node));
+  const attemptsDodge=edge==="move"&&facts.dodgeOrLeap<1&&grid.index(position)!==originKey;
   // Native evaluateMoveOneSquare offsets 110–169: check spent before the edge.
   const before=spent+node.steps;
   const rushes=before<player.ma?0:edge==="leap"&&before===player.ma?2:1;
-  return {...facts,consumesBreakTackle,leap:edge==="leap",skipAgility:edge==="move"&&!grid.zones[grid.index(node.position)],gfi:rushes?grid.rush**rushes:undefined};
+  return {...facts,attemptsDodge,leap:edge==="leap",skipAgility:edge==="move"&&!grid.zones[grid.index(node.position)],gfi:rushes?grid.rush**rushes:undefined};
  };
  const identity=(node:ReachNode)=>{
   const squares:number[]=[];
@@ -103,7 +102,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   const probability=nativePathProbability(checks,player.skills.includes("Pro")).probability;
   const candidate:ReachNode={position,steps,probability,previous:node,edge,containsLeap};
   probabilitySteps.set(candidate,stepsForProbability);
-  if(breakTackleUsed.has(node)||stepFacts.consumesBreakTackle)breakTackleUsed.add(candidate);
+  if(dodgeAttempted.has(node)||stepFacts.attemptsDodge)dodgeAttempted.add(candidate);
   const k=JSON.stringify([key,identity(candidate)]);
   if(!seen.has(k)){seen.add(k);pending.set(k,candidate);}
  };
