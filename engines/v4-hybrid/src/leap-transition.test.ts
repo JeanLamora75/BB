@@ -47,3 +47,34 @@ test("sampled Leap transitions agree with projected physical support",()=>{
  }
  assert.equal(JSON.stringify(t),before);
 });
+
+test("Leap onto loose ball requires pickup and preserves probability mass",()=>{
+ const match:MatchState={...m,ball:{kind:"loose",position:destination}};
+ const t=beginActivation(beginTurn(match),p.id,"move");
+ const r=projectMoveStep(t,destination,initial,options);
+ close(r.branches.reduce((s,b)=>s+b.probability,0)+r.unresolvedProbability,1);
+ close(r.branches.filter(b=>b.failure===null).reduce((s,b)=>s+b.probability,0),1/3);
+ for(const b of r.branches.filter(b=>b.failure===null))
+  assert.deepEqual(b.turn.match.ball,{kind:"carried",playerId:p.id});
+});
+test("Leap carrier failure releases ball and success retains possession",()=>{
+ const match:MatchState={...m,ball:{kind:"carried",playerId:p.id}};
+ const t=beginActivation(beginTurn(match),p.id,"move");
+ const r=projectMoveStep(t,destination,initial,options);
+ close(r.branches.reduce((s,b)=>s+b.probability,0)+r.unresolvedProbability,1);
+ for(const b of r.branches){
+  if(b.failure===null)assert.deepEqual(b.turn.match.ball,{kind:"carried",playerId:p.id});
+  else assert.ok(b.turn.match.ball.kind!=="carried"||b.turn.match.ball.playerId!==p.id);
+ }
+});
+test("Successful carrier Leap into end zone scores exactly once",()=>{
+ const match:MatchState={...m,players:[{...p,position:{x:23,y:7}}],ball:{kind:"carried",playerId:p.id}};
+ const t=beginActivation(beginTurn(match),p.id,"move");
+ const r=projectMoveStep(t,{x:25,y:7},initial,options);
+ close(r.branches.reduce((s,b)=>s+b.probability,0)+r.unresolvedProbability,1);
+ close(r.branches.filter(b=>b.failure===null).reduce((s,b)=>s+b.probability,0),.5);
+ for(const b of r.branches){
+  assert.equal(b.turn.match.score[0],b.failure===null?1:0);
+  if(b.failure===null)assert.equal(b.turn.activation,null);
+ }
+});
