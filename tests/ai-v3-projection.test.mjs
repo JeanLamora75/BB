@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cell} from '../dist/index.js';
+import {Drive} from '../dist/match/drive.js';
+import {projectReferenceActivation} from '../dist/ai/v3/projection.js';
+const team=side=>({id:'t'+side,name:'Fixture',rerollCost:50,players:Array.from({length:3},(_,i)=>({id:String(i),profile:{role:'Fixture',ma:6,st:3,ag:3,av:8,cost:50,skills:[]}}))});
+const placements=(ids,positions)=>ids.map((id,i)=>({id,cell:cell(...positions[i])}));
+const drive=()=>new Drive({teams:[team(0),team(1)],first:0,seed:1,weather:'nice',setup:[placements([0,1,2],[[12,6],[12,7],[12,8]]),placements([16,17,18],[[13,6],[13,7],[13,8]])],ballCell:cell(7,7),rerolls:[0,0]});
+test('V3 end turn projection preserves source and score',()=>{
+ const d=drive(),before=JSON.stringify(d.replayView());
+ const r=projectReferenceActivation(d,{kind:'end-turn',reason:'choice'},{half:2,turnsPerHalf:8,turns:[8,8],score:[1,0]});
+ assert.equal(r.complete,true);assert.equal(r.completedMass,1);
+ assert.equal(r.outcomes[0].result.matchTerminal,true);
+ assert.deepEqual(r.outcomes[0].result.matchContext.score,[1,0]);
+ assert.equal(JSON.stringify(d.replayView()),before);
+});
+test('V3 movement projection enumerates dodge outcomes without mutating source',()=>{
+ const d=drive(),before=JSON.stringify(d.replayView());
+ const to=cell(11,7);
+ const r=projectReferenceActivation(d,{kind:'move',actor:1,destination:to,steps:[{kind:'step',to}],spent:1,success:2/3,hasBall:false},{half:1,turnsPerHalf:8,turns:[1,0],score:[0,0]});
+ assert.equal(r.complete,true);
+ assert.ok(Math.abs(r.completedMass-1)<1e-9);
+ assert.ok(r.outcomes.some(o=>o.result.execution.reason==='turnover'));
+ assert.ok(r.outcomes.some(o=>o.result.execution.reason==='completed'));
+ assert.equal(JSON.stringify(d.replayView()),before);
+});
