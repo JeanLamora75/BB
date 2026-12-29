@@ -9,7 +9,9 @@ export function assignTacticalMissions(view:TacticalView,budget?:ComputationBudg
  const coordinates=new Map<number,ReturnType<typeof coords>>();
  const position=(cell:number)=>{let point=coordinates.get(cell);if(point===undefined){point=coords(cell);coordinates.set(cell,point);}return point;};
  const distance=(a:number,b:number)=>{const [x,y]=position(a),[u,v]=position(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
- const actors=view.players.filter(p=>eligible(view,p)).sort((a,b)=>(anchor===null?0:distance(a.cell!,anchor)-distance(b.cell!,anchor))||a.id-b.id);
+ // Standing up consumes movement before a prone player can approach a mission.
+ const approachCost=(p:TacticalView['players'][number])=>anchor===null?0:distance(p.cell!,anchor)+(p.status==='prone'?3:0);
+ const actors=view.players.filter(p=>eligible(view,p)).sort((a,b)=>approachCost(a)-approachCost(b)||a.id-b.id);
  const enemy=view.side===0?1:0;
  // Assign distinct primary destinations on the current board before searching.
  const missions=new Map<number,readonly number[]>();
