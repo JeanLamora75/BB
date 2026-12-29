@@ -27,6 +27,7 @@ export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof bu
   const enemies=board.filter(p=>p.side!==view.side&&p.standing&&p.cell!==null);
   const add=(path:Path,entry:DestinationEntry|null,kind:'block'|'blitz')=>{
    if(actorId!==undefined&&path.player!==actorId)return;
+   if(!enemies.some(t=>neighbors(path.destination).includes(t.cell!)))return;
    if(!check())return;
    if(!validMacroPath(view,path,true)){rejected++;return;}
    if(path.hasBall&&coords(path.destination)[0]===view.attackX)return;

@@ -1,3 +1,4 @@
+import {neighbors} from '../../index.js';
 import type {ComputationBudget} from './computation-budget.js';
 import {eligible,type TacticalView} from '../paths.js';
 import {generateMovementMacros,type MacroAction} from './macro-actions.js';
@@ -44,6 +45,14 @@ export function buildMacroPool(view:TacticalView,pool:ReturnType<typeof buildDes
  const ball=view.ball;
  const ownBall=ball?.kind==='held'&&view.players.some(p=>p.id===ball.player&&p.side===view.side);
  const transferPossible=(ownBall||ball?.kind==='loose')&&(resources.pass||resources.handoff);
+ const standingTargets=new Set(view.players.filter(p=>p.side!==view.side&&p.status==='standing'&&p.cell!==null).flatMap(p=>neighbors(p.cell!)));
+ const foulTargets=new Set(view.players.filter(p=>p.side!==view.side&&(p.status==='prone'||p.status==='stunned')&&p.cell!==null).flatMap(p=>neighbors(p.cell!)));
+ const potential=(targets:Set<number>,moving:boolean)=>{
+  const ids=new Set(view.players.filter(p=>eligible(view,p)&&p.status==='standing'&&p.cell!==null&&targets.has(p.cell)).map(p=>p.id));
+  if(moving)for(const e of pool.entries)if(targets.has(e.candidate.path.destination))ids.add(e.candidate.path.player);
+  return ids;
+ };
+ const combatActors=potential(standingTargets,resources.blitz),foulActors=potential(foulTargets,resources.foul);
  const families=['move','combat',...(transferPossible?['transfer']:[]),...(resources.foul?['foul']:[])];
  const run=<T>(name:string,generate:(scope?:ComputationBudget)=>T):T=>{
   if(!ledger)return generate();
@@ -66,9 +75,9 @@ export function buildMacroPool(view:TacticalView,pool:ReturnType<typeof buildDes
   return {...first,actions:Object.freeze(results.flatMap(r=>r.actions)),diagnostics:Object.freeze({...first.diagnostics,rejected:results.reduce((n,r)=>n+r.diagnostics.rejected,0),generationOmitted:results.reduce((n,r)=>n+r.diagnostics.generationOmitted,0),generationTruncated:results.some(r=>r.diagnostics.generationTruncated)})};
  };
  const movement=run('move',s=>generateMovementMacros(view,pool,s));
- const combat=run('combat',s=>byActor(s,(child,id)=>generateCombatMacros(view,pool,generationLimit,child,id)));
+ const combat=run('combat',s=>byActor(s,(child,id)=>generateCombatMacros(view,pool,generationLimit,child,id),id=>combatActors.has(id)));
  const transfer=run('transfer',s=>byActor(s,(child,id)=>generateTransferMacros(view,pool,generationLimit,child,id),id=>ball.kind!=='held'||ball.player===id));
- const foul=run('foul',s=>byActor(s,(child,id)=>generateFoulMacros(view,pool,bribes,generationLimit,child,id)));
+ const foul=run('foul',s=>byActor(s,(child,id)=>generateFoulMacros(view,pool,bribes,generationLimit,child,id),id=>foulActors.has(id)));
  const selected=diversifyMacros([...movement.actions,...combat.actions,...transfer.actions,...foul.actions],limit);
  return Object.freeze({actions:selected.actions,diagnostics:Object.freeze({...selected.diagnostics,generationLimit,generationOmitted:combat.diagnostics.generationOmitted+transfer.diagnostics.generationOmitted+foul.diagnostics.generationOmitted,generationTruncated:movement.diagnostics.generationTruncated||combat.diagnostics.generationTruncated||transfer.diagnostics.generationTruncated||foul.diagnostics.generationTruncated,context:movement.diagnostics.context,searchTruncated:pool.diagnostics.searchTruncated,destinationSelectionTruncated:pool.diagnostics.selectionTruncated,unknownCells:pool.diagnostics.unknownCells,resources:foul.diagnostics.resources,passChartQualified:transfer.diagnostics.passChartQualified,rejected:movement.diagnostics.rejected+combat.diagnostics.rejected+transfer.diagnostics.rejected+foul.diagnostics.rejected})});
 }

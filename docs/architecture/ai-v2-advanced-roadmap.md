@@ -766,3 +766,7 @@ Scoring géométrique borné par checks, conservation du meilleur chemin par rô
 
 ### Q4.2 — ciblage des acteurs de transfert
 Réutilisation de diversifyMacros existant (TD, récupération, diversité acteur/famille/cible). En possession tenue, le scope de génération transfert est attribué au porteur éligible plutôt que réparti entre tous les joueurs ; ballon libre conserve les acteurs potentiels de récupération. Plateau complet préservé pour receveurs et légalité. Aucun changement de règles, pas de nouveau mécanisme de sélection redondant. Limites : autres familles et anticipation restent à qualifier, pas de test local exécuté.
+
+
+### Q4.2 — ciblage combat et agression
+Présélection des acteurs disposant d'une position directe ou destination déjà générée adjacente à une cible pertinente (debout pour combat, au sol pour agression). Les générateurs écartent les destinations sans cible avant validation ; agression parcourt uniquement les cibles adjacentes. Aucun nouveau chemin inventé, légalité et calcul des soutiens conservés. Limites : dépend de la couverture du pool de destinations ; préfiltrage géométrique non débité en checks, coût CPU à mesurer ; si aucun acteur présélectionné, branche existante de génération globale conservée. Aucun test local exécuté.

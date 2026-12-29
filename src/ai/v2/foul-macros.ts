@@ -19,14 +19,17 @@ export function generateFoulMacros(view:TacticalView,pool:ReturnType<typeof buil
  const admit=(kind:string)=>{if((counts[kind]??0)>=limit){omitted++;return false;}if(ledger&&!ledger.take('candidates')){exhausted=true;omitted++;return false;}counts[kind]=(counts[kind]??0)+1;return true;};
  if(resources.foul){
   const enemy=view.side===0?1:0;
+  const targets=view.players.filter(p=>p.side===enemy&&p.cell!==null&&(p.status==='prone'||p.status==='stunned'));
   const add=(path:Path,entry:DestinationEntry|null)=>{
    if(actorId!==undefined&&path.player!==actorId)return;
+   const adjacent=targets.filter(t=>neighbors(path.destination).includes(t.cell!));
+   if(!adjacent.length)return;
    if(!check())return;
    if(!validMacroPath(view,path,true)){rejected++;return;}
    if(path.hasBall&&coords(path.destination)[0]===view.attackX)return;
    const projected:TacticalView={...view,players:view.players.map(p=>p.id===path.player?{...p,cell:path.destination,status:'standing' as const}:p)};
    const assists=(side:0|1,at:number,exclude:number)=>Object.freeze(projected.players.filter(p=>p.side===side&&p.id!==exclude&&p.status==='standing'&&p.cell!==null&&neighbors(at).includes(p.cell)&&zones(projected,side===0?1:0,p.cell)===0).map(p=>p.id).sort((a,b)=>a-b));
-   for(const target of projected.players){
+   for(const target of adjacent){
     if(!check())break;
     if(target.side!==enemy||target.cell===null||(target.status!=='prone'&&target.status!=='stunned')||!neighbors(path.destination).includes(target.cell))continue;
     if(!admit('foul'))continue;
