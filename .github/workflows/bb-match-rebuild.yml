@@ -32,7 +32,7 @@ jobs:
           pnpm check
           pnpm build
           node scripts/bb-lab-check-build.mjs
-          node --test tests/ai-v2-tactical-missions.test.mjs tests/ai-v2-snapshot-cache.test.mjs tests/ai-v2-experimental-integration.test.mjs
+          node --test tests/ai-v2-tactical-missions.test.mjs tests/ai-v2-snapshot-cache.test.mjs tests/ai-v2-experimental-integration.test.mjs tests/ai-v2-destinations.test.mjs tests/ai-v2-destination-pool.test.mjs
       - name: Publish generated distribution only
         run: |
           set -euo pipefail
