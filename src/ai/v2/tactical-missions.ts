@@ -18,8 +18,11 @@ export function assignTacticalMissions(view:TacticalView,budget?:ComputationBudg
   const own=holder.side===view.side;
   const [hx]=position(anchor);
   const direction=view.attackX>hx?1:-1;
-  const ring=[...new Set(neighbors(anchor).flatMap(c=>neighbors(c)))].filter(c=>distance(c,anchor)===2);
-  const depth=[...new Set(ring.flatMap(c=>neighbors(c)).flatMap(c=>neighbors(c)))].filter(c=>distance(c,anchor)>=3&&distance(c,anchor)<=4&&(position(c)[0]-hx)*direction>0);
+  const adjacent=neighbors(anchor);
+  const ring=own?[...new Set(adjacent.flatMap(c=>neighbors(c)))].filter(c=>distance(c,anchor)===2):[];
+  // Offensive depth is only needed after the protection roles are filled.
+  let depth:number[]|undefined;
+  const forwardOptions=()=>depth??(depth=[...new Set(ring.flatMap(c=>neighbors(c)).flatMap(c=>neighbors(c)))].filter(c=>distance(c,anchor)>=3&&distance(c,anchor)<=4&&(position(c)[0]-hx)*direction>0));
   // Enemy zones are invariant across assignments on this board.
   const zoneCache=new Map<number,number>();
   const enemyZones=(cell:number)=>{
@@ -37,7 +40,7 @@ export function assignTacticalMissions(view:TacticalView,budget?:ComputationBudg
    if(budget&&budget.remaining('checks')===0)break;
    const origin=actor.cell!;
    const protection=own&&protectors<4;
-   const options=own?(protection?ring:depth):neighbors(anchor);
+   const options=own?(protection?ring:forwardOptions()):adjacent;
    // Visit destinations in preference order and stop at the first feasible one.
    const ranked=options.map(cell=>({cell,distance:distance(origin,cell),goalDistance:Math.abs(position(cell)[0]-view.attackX)}))
     .sort((a,b)=>a.distance-b.distance||a.goalDistance-b.goalDistance||a.cell-b.cell);
