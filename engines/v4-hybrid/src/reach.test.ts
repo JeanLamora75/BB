@@ -205,3 +205,23 @@ test("Drefsante exclusions reject out-of-pitch destinations before caching",()=>
  assert.throws(()=>cache.drefsante(m,p.id,options),/invalid excluded reach destination/);
  assert.ok(cache.drefsante(m,p.id).bestPaths.size>0);
 });
+
+import {nativePathIdentityKey} from "./drefsante-path-identity.js";
+import {reconstructReachEdges} from "./reach.js";
+test("Drefsante retained paths have distinct native identities per destination",()=>{
+ const actor:Player={...p,ma:6,skills:["Leap"]};
+ const enemy:Player={...p,id:"e",side:1,position:{x:6,y:7}};
+ const match:MatchState={...m,players:[actor,enemy]};
+ const result=calculateReachAlternatives(match,actor);
+ let leapPaths=0;
+ for(const nodes of result.alternatives.values()){
+  const identities=nodes.map(node=>{
+   const edges=reconstructReachEdges(node);
+   const leap=edges.find(e=>e.kind==="leap");
+   if(leap)leapPaths++;
+   return nativePathIdentityKey({squares:edges.map(e=>key(e.destination.x,e.destination.y)),leapDestination:leap?key(leap.destination.x,leap.destination.y):null});
+  });
+  assert.equal(new Set(identities).size,identities.length);
+ }
+ assert.ok(leapPaths>0);
+});
