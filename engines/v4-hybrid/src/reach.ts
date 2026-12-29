@@ -92,7 +92,9 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
    const acceptable=updated.filter(e=>e.facts.acceptable);
    const previous=entries.find(e=>e.facts.best)?.node;
    const retained=acceptable.find(e=>e.node===previous)?.node;
-   const best=describeReachAlternatives(acceptable.map(e=>e.node),retained)?.best;
+   const best=retained
+    ? (result.accepted&&compareNativeBest(facts,{sizeWithLeap:retained.steps,probability:retained.probability,containsLeap:!!retained.containsLeap}).replace?node:retained)
+    : describeReachAlternatives(acceptable.map(e=>e.node))?.best;
    for(const e of updated)e.facts.best=e.facts.acceptable&&e.node===best;
    stored.set(key,updated);
   }
@@ -118,9 +120,10 @@ export type ReachDestinationPaths=Readonly<{
 export function describeReachAlternatives(nodes:readonly ReachNode[],previous?:ReachNode):ReachDestinationPaths|undefined{
  if(!nodes.length)return undefined;
  let best=previous&&nodes.includes(previous)?previous:nodes[0]!;
+ const start=nodes.indexOf(best)+1;
  const facts=(node:ReachNode)=>({sizeWithLeap:node.steps,probability:node.probability,containsLeap:!!node.containsLeap});
- for(const node of nodes){
-  if(node!==best&&compareNativeBest(facts(node),facts(best)).replace)best=node;
+ for(const node of nodes.slice(start)){
+  if(compareNativeBest(facts(node),facts(best)).replace)best=node;
  }
  return {best,alternatives:nodes.filter(node=>node!==best)};
 }
