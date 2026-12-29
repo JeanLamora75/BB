@@ -1,6 +1,7 @@
-import type {MatchState} from "./state.js";
+import {onPitch,type MatchState,type Position} from "./state.js";
 import {calculateReach,calculateReachAlternatives} from "./reach.js";
 type Options={spent?:number;blizzard?:boolean;leapUsed?:boolean};
+type DrefsanteOptions=Options&{excludedDestinations?:readonly Position[]};
 type LuglMap=ReturnType<typeof calculateReach>;
 type DrefsanteMap=ReturnType<typeof calculateReachAlternatives>;
 type Entry={lugl?:LuglMap;drefsante?:DrefsanteMap};
@@ -9,12 +10,12 @@ type Entry={lugl?:LuglMap;drefsante?:DrefsanteMap};
  */
 export class ReachCache{
  private snapshots=new WeakMap<MatchState,Map<string,Entry>>();
- private entry(match:MatchState,playerId:string,options:Options){
+ private entry(match:MatchState,playerId:string,options:Options,excluded:readonly number[]=[]){
   const player=match.players.find(p=>p.id===playerId);
   if(!player)throw new Error("unknown reach player");
   let entries=this.snapshots.get(match);
   if(!entries){entries=new Map();this.snapshots.set(match,entries);}
-  const key=JSON.stringify([playerId,options.spent??0,options.blizzard??false,options.leapUsed??false]);
+  const key=JSON.stringify([playerId,options.spent??0,options.blizzard??false,options.leapUsed??false,excluded]);
   let entry=entries.get(key);
   if(!entry){entry={};entries.set(key,entry);}
   return {player,entry};
@@ -23,8 +24,12 @@ export class ReachCache{
   const {player,entry}=this.entry(match,playerId,options);
   return entry.lugl??=calculateReach(match,player,options);
  }
- drefsante(match:MatchState,playerId:string,options:Options={}):DrefsanteMap{
-  const {player,entry}=this.entry(match,playerId,options);
+ drefsante(match:MatchState,playerId:string,options:DrefsanteOptions={}):DrefsanteMap{
+  const excluded=[...new Set((options.excludedDestinations??[]).map(p=>{
+   if(!onPitch(match,p))throw new Error("invalid excluded reach destination");
+   return p.y*match.width+p.x;
+  }))].sort((a,b)=>a-b);
+  const {player,entry}=this.entry(match,playerId,options,excluded);
   return entry.drefsante??=calculateReachAlternatives(match,player,options);
  }
  invalidate(match:MatchState):void{this.snapshots.delete(match);}
