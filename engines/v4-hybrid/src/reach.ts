@@ -54,7 +54,8 @@ export function reconstructReachPath(node:ReachNode):readonly Position[]{
 }
 
 /** Destination-ordered pass approximation of Drefsante propagation with Leap availability. */
-export function calculateReachAlternatives(match:MatchState,player:Player,options:{spent?:number;blizzard?:boolean;leapUsed?:boolean;excludedDestinations?:readonly Position[]}={}){
+export type DrefsanteReachOptions={spent?:number;blizzard?:boolean;leapUsed?:boolean;excludedDestinations?:readonly Position[];dodgeUsed?:boolean;sureFeetUsed?:boolean;proUsed?:boolean;dodgeAttempted?:boolean};
+export function calculateReachAlternatives(match:MatchState,player:Player,options:DrefsanteReachOptions={}){
  const grid=prepareReachGrid(match,player,options.blizzard);
  const spent=options.spent??0,limit=player.ma+(player.skills.includes("Sprint")?3:2);
  if(!Number.isInteger(spent)||spent<0||spent>limit)throw new Error("invalid movement spent");
@@ -71,6 +72,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  const nativeExcluded=new Set<number>();
  const probabilitySteps=new WeakMap<ReachNode,NativeMovementProbabilityStep[]>();
  const dodgeAttempted=new WeakSet<ReachNode>();
+ if(options.dodgeAttempted)dodgeAttempted.add(origin);
  const nativeStep=(node:ReachNode,position:Position,edge:"move"|"leap")=>{
   const opponents=match.players.filter(p=>p.side!==player.side&&p.posture==="standing"&&p.position&&distance(p.position,node.position)===1)
    .map(p=>({strength:p.st,skills:p.skills,adjacentToDestination:distance(p.position!,position)===1}));
@@ -98,8 +100,8 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   const containsLeap=!!node.containsLeap||edge==="leap";
   const stepFacts=nativeStep(node,position,edge);
   const stepsForProbability=[...(probabilitySteps.get(node)??[]),stepFacts];
-  const checks=nativeMovementProbabilityChecks(stepsForProbability,{dodge:player.skills.includes("Dodge"),sureFeet:player.skills.includes("Sure Feet")});
-  const probability=nativePathProbability(checks,player.skills.includes("Pro")).probability;
+  const checks=nativeMovementProbabilityChecks(stepsForProbability,{dodge:player.skills.includes("Dodge")&&!options.dodgeUsed,sureFeet:player.skills.includes("Sure Feet")&&!options.sureFeetUsed});
+  const probability=nativePathProbability(checks,player.skills.includes("Pro")&&!options.proUsed).probability;
   const candidate:ReachNode={position,steps,probability,previous:node,edge,containsLeap};
   probabilitySteps.set(candidate,stepsForProbability);
   if(dodgeAttempted.has(node)||stepFacts.attemptsDodge)dodgeAttempted.add(candidate);
