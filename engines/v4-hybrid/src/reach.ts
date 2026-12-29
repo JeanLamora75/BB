@@ -1,4 +1,4 @@
-import {compareNativeBest,potentiallyBestPath,type NativeStoredPath} from "./drefsante-path-policy.js";
+import {compareNativeBest,insertNativePath,type NativeStoredPath} from "./drefsante-path-policy.js";
 import {onPitch,type MatchState,type Position,type Player} from "./state.js";
 import {prepareReachGrid} from "./reach-grid.js";
 import {leapDestinations,prepareLeapChecks} from "./leap-checks.js";
@@ -86,16 +86,8 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   for(const node of layer.values()){
    const key=grid.index(node.position),entries=stored.get(key)??[];
    const facts={sizeWithLeap:node.steps,probability:node.probability,containsLeap:!!node.containsLeap};
-   const result=potentiallyBestPath(facts,entries.map(e=>e.facts));
-   const updated=entries.map((e,i)=>({node:e.node,facts:result.paths[i]!}));
-   if(result.accepted)updated.push({node,facts:{...facts,acceptable:true,best:false}});
-   const acceptable=updated.filter(e=>e.facts.acceptable);
-   const previous=entries.find(e=>e.facts.best)?.node;
-   const retained=acceptable.find(e=>e.node===previous)?.node;
-   const best=retained
-    ? (result.accepted&&compareNativeBest(facts,{sizeWithLeap:retained.steps,probability:retained.probability,containsLeap:!!retained.containsLeap}).replace?node:retained)
-    : describeReachAlternatives(acceptable.map(e=>e.node))?.best;
-   for(const e of updated)e.facts.best=e.facts.acceptable&&e.node===best;
+   const result=insertNativePath(facts,entries.map(e=>e.facts));
+   const updated=result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f}));
    stored.set(key,updated);
   }
   for(const node of layer.values())if(stored.get(grid.index(node.position))?.some(e=>e.node===node&&e.facts.acceptable))expand(node);
