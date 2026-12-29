@@ -169,3 +169,39 @@ test("Drefsante remembered best map covers retained destinations only",()=>{
  assert.equal(r.bestPaths.has(key(5,7)),false);
  assert.equal(r.bestPaths.has(key(6,7)),false);
 });
+
+test("Drefsante exclusions prevent ordinary and Leap landing and intermediate visits",()=>{
+ const actor:Player={...p,ma:6,skills:["Leap"]};
+ const match:MatchState={...m,players:[actor]};
+ const excluded=[{x:6,y:7},{x:7,y:7}];
+ const normal=calculateReachAlternatives(match,actor);
+ const filtered=calculateReachAlternatives(match,actor,{excludedDestinations:excluded});
+ for(const q of excluded){
+  assert.ok(normal.alternatives.has(key(q.x,q.y)));
+  assert.equal(filtered.alternatives.has(key(q.x,q.y)),false);
+  assert.equal(filtered.bestPaths.has(key(q.x,q.y)),false);
+ }
+ for(const nodes of filtered.alternatives.values())for(const n of nodes)
+  assert.ok(reconstructReachPath(n).every(q=>!excluded.some(e=>distance(q,e)===0)));
+ assert.ok(filtered.alternatives.has(key(5,6)));
+});
+test("Drefsante cache normalizes exclusion sets without contaminating LUGL",()=>{
+ const cache=new ReachCache();
+ const a={x:6,y:7},b={x:7,y:7};
+ const normal=cache.drefsante(m,p.id);
+ const lugl=cache.lugl(m,p.id);
+ const filtered=cache.drefsante(m,p.id,{excludedDestinations:[a,b]});
+ assert.notEqual(normal,filtered);
+ assert.equal(cache.drefsante(m,p.id,{excludedDestinations:[b,a,b]}),filtered);
+ assert.notEqual(cache.drefsante(m,p.id,{excludedDestinations:[a]}),filtered);
+ assert.equal(cache.drefsante(m,p.id,{excludedDestinations:[]}),normal);
+ assert.equal(cache.lugl(m,p.id),lugl);
+ assert.ok(lugl.destinations.has(key(a.x,a.y)));
+});
+test("Drefsante exclusions reject out-of-pitch destinations before caching",()=>{
+ const cache=new ReachCache();
+ const options={excludedDestinations:[{x:-1,y:7}]};
+ assert.throws(()=>calculateReachAlternatives(m,p,options),/invalid excluded reach destination/);
+ assert.throws(()=>cache.drefsante(m,p.id,options),/invalid excluded reach destination/);
+ assert.ok(cache.drefsante(m,p.id).bestPaths.size>0);
+});
