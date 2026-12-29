@@ -37,3 +37,36 @@ test("scripted autonomous lifecycle is reproducible across both halves",()=>{
  assert.deepEqual(scenario(12345),scenario(12345));
  assert.equal(JSON.stringify(initial),before);
 });
+
+import {beginTurn} from "./activation.js";
+const moveOptions={facts:()=>({onBall:false,nextBall:false,context:"ordinary" as const,throwTeamMate:false})};
+function carrierCycle(x:number):ActionCycle{
+ const p:Player={id:"carrier",side:0,position:{x,y:7},posture:"standing",ma:6,st:3,ag:3,av:8,skills:["Dodge"],used:false};
+ const m:MatchState={...initial,players:[p],ball:{kind:"carried",playerId:p.id}};
+ return executeCycleAction({state:{kind:"turn",turn:beginTurn(m),seed:12345},skills:null},{kind:"activate",playerId:p.id,activation:"move"},config);
+}
+test("cycle preserves activation and skill resources across real movement steps",()=>{
+ let c=carrierCycle(10);
+ for(const x of [11,12]){
+  c=executeCycleAction(c,{kind:"move",destination:{x,y:7},options:moveOptions},config);
+  if(c.state.kind!=="turn")throw new Error("expected continuing turn");
+  assert.deepEqual(c.state.turn.match.players[0]!.position,{x,y:7});
+  assert.equal(c.state.turn.activation?.movementSpent,x-10);
+  assert.equal(c.skills?.dodge,true);
+  assert.equal(c.state.seed,12345);
+ }
+ c=executeCycleAction(c,{kind:"finish"},config);
+ if(c.state.kind!=="turn")throw new Error("expected turn");
+ assert.equal(c.state.turn.match.players[0]!.used,true);
+ assert.equal(c.skills,null);
+});
+test("real scoring movement schedules next drive without retaining activation",()=>{
+ const c=executeCycleAction(carrierCycle(24),{kind:"move",destination:{x:25,y:7},options:moveOptions},config);
+ assert.equal(c.state.kind,"setup");
+ if(c.state.kind!=="setup")throw new Error("expected setup");
+ assert.deepEqual(c.state.match.score,[1,0]);
+ assert.equal(c.state.receivingSide,1);
+ assert.equal(c.state.nextSide,1);
+ assert.equal(c.state.match.ball.kind,"offPitch");
+ assert.equal(c.skills,null);
+});
