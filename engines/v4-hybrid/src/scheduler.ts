@@ -1,6 +1,7 @@
 import {beginTurn,type TurnState} from "./activation.js";
 import {resolveActionBoundary,type ActionBoundary} from "./action-boundary.js";
 import {prepareDrive,prepareSecondHalf} from "./drive.js";
+import {kickoff} from "./kickoff.js";
 import type {MatchState,Side} from "./state.js";
 
 export type SchedulerConfig={secondHalfReceiver:Side;initialRerolls:readonly [number,number]};
@@ -32,3 +33,15 @@ export function scheduleEndTurn(t:TurnState,seed:number,config:SchedulerConfig):
 }
 // Setup and kickoff must be completed by dedicated transitions before beginning
 // the next turn. No automatic placement, policy, or error-to-EndTurn fallback.
+
+export function scheduleInitialDrive(match:MatchState,receivingSide:Side,seed:number):Extract<ScheduledState,{kind:"setup"}>{
+ if(match.half!==1||match.turns.some(n=>n!==0))throw new Error("not at match start");
+ const r=prepareDrive({...match,activeSide:receivingSide},seed);
+ return {kind:"setup",match:r.match,receivingSide,nextSide:receivingSide,seed:r.seed,recovered:r.recovered};
+}
+export function scheduleKickoff(state:Extract<ScheduledState,{kind:"setup"}>,rain=false){
+ if(state.kind!=="setup")throw new Error("setup required");
+ const r=kickoff(state.match,state.receivingSide,state.seed,rain);
+ const next:Extract<ScheduledState,{kind:"turn"}>={kind:"turn",turn:beginTurn({...r.match,activeSide:state.nextSide}),seed:r.seed};
+ return {state:next,aim:r.aim,land:r.land,events:r.events};
+}
