@@ -770,3 +770,7 @@ Réutilisation de diversifyMacros existant (TD, récupération, diversité acteu
 
 ### Q4.2 — ciblage combat et agression
 Présélection des acteurs disposant d'une position directe ou destination déjà générée adjacente à une cible pertinente (debout pour combat, au sol pour agression). Les générateurs écartent les destinations sans cible avant validation ; agression parcourt uniquement les cibles adjacentes. Aucun nouveau chemin inventé, légalité et calcul des soutiens conservés. Limites : dépend de la couverture du pool de destinations ; préfiltrage géométrique non débité en checks, coût CPU à mesurer ; si aucun acteur présélectionné, branche existante de génération globale conservée. Aucun test local exécuté.
+
+
+### Q4.2 — anticipation sélective inspirée de LUGL
+Preset V2X : largeur active 4 (au lieu de 6), fin de tour conservée séparément ; seuil optionnel de continuation 5% par issue conditionnelle. Issues réglées sous seuil évaluées à horizon court, masse conservée, issues non réglées restent inconnues ; aucun seuil par défaut pour autres appels. Approximation explicite de profondeur, non garantie de valeur à profondeur complète ; sélection existante diversifiée et non classement exact par valeur comme LUGL. Vérifier propagation du paramètre dans les limites effectives, tests et qualité sportive. Aucun test local exécuté.
