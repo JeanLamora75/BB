@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { blockDice, blockDistribution, blockEffect, sampleBlock, sampleBlockWithReroll, selectBlockFace, type BlockPolicy } from "./block.js";
+import { blockDice, blockDistribution, blockDistributionWithReroll, blockEffect, sampleBlock, sampleBlockWithReroll, selectBlockFace, type BlockPolicy } from "./block.js";
 import type { MatchState, Player } from "./state.js";
 
 const player=(id:string,side:0|1,x:number,st:number,skills:readonly string[]=[]):Player=>({
@@ -79,4 +79,44 @@ test("Drefsante block reroll consumes exactly one stock and never retries recurs
     assert.deepEqual(empty.turn.match.rerolls,[0,2]);
   }
   assert.ok(found>0);
+});
+
+test("exact reroll projection conserves mass and matches one-die reference",()=>{
+ const {s,att,def}=fixture(3,3);
+ const t=beginActivation(beginTurn(s),"a","block");
+ const dist=blockDistributionWithReroll(t,att,def,false);
+ const retry=dist.filter(e=>e.rerolled).reduce((sum,e)=>sum+e.probability,0);
+ assert.ok(Math.abs(retry-1/6)<1e-12);
+ assert.ok(Math.abs(dist.reduce((sum,e)=>sum+e.probability,0)-1)<1e-12);
+ for(const e of dist){
+  assert.deepEqual(e.turn.match.rerolls,e.rerolled?[1,2]:[2,2]);
+  assert.equal(canUseTeamReroll(e.turn),!e.rerolled);
+ }
+ assert.deepEqual(t.match.rerolls,[2,2]);
+ const down=JSON.stringify(blockEffect(1,att,def));
+ assert.ok(Math.abs(dist.filter(e=>JSON.stringify(e.effect)===down).reduce((sum,e)=>sum+e.probability,0)-1/36)<1e-12);
+});
+test("reroll projection supports both choosers and unavailable resources",()=>{
+ for(const [a,d] of [[3,3],[4,3],[7,3],[3,4],[3,7]]){
+  const {s,att,def}=fixture(a!,d!);
+  const t=beginActivation(beginTurn(s),"a","block");
+  for(const surf of [false,true]){
+   const dist=blockDistributionWithReroll(t,att,def,surf);
+   assert.ok(Math.abs(dist.reduce((sum,e)=>sum+e.probability,0)-1)<1e-12);
+   for(let seed=1;seed<=64;seed++){
+    const sample=sampleBlockWithReroll(t,"a","d",seed,surf);
+    assert.ok(dist.some(e=>e.rerolled===sample.rerolled&&JSON.stringify(e.effect)===JSON.stringify(sample.result.effect)));
+   }
+   for(const unavailable of [consumeTeamReroll(t),{...t,match:{...t.match,rerolls:[0,2] as const}}]){
+    const projected=blockDistributionWithReroll(unavailable,att,def,surf);
+    const base=blockDistribution(s,att,def,att.position,{kind:"drefsante",surf});
+    assert.equal(projected.length,base.length);
+    for(const e of projected){
+     assert.equal(e.rerolled,false);
+     assert.equal(e.turn,unavailable);
+     assert.equal(e.probability,base.find(b=>JSON.stringify(b.effect)===JSON.stringify(e.effect))?.probability);
+    }
+   }
+  }
+ }
 });
