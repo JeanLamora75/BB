@@ -1,7 +1,7 @@
 import {assertState,type MatchState,type Player,type Position} from "./state.js";
 import {blockDice,type BlockEffect} from "./block.js";
 import {planPush} from "./push.js";
-import {resolveBounce,resolveThrowIn} from "./ball-resolution.js";
+import {resolveBounce,resolveThrowIn,projectBallArrival} from "./ball-resolution.js";
 import {resolveInjury,twoD6,classifyInjury,type Injury} from "./injury.js";
 import {tackleZones} from "./move-checks.js";
 import {chooseFollow,type FollowContext} from "./reactions.js";
@@ -95,4 +95,73 @@ function blockInjuryPatch(outcome:Injury):Partial<Player>{
 function shouldFollowBlock(before:MatchState,match:MatchState,attackerId:string,defenderId:string,destination:Position,effect:BlockEffect,follow:FollowDecision){
  const attacker=match.players.find(p=>p.id===attackerId)!,defender=match.players.find(p=>p.id===defenderId)!;
  return !effect.attackerDown&&attacker.posture==="standing"&&!match.players.some(p=>p.position?.x===destination.x&&p.position.y===destination.y)&&follow({before,match,attacker,defender,destination,effect});
+}
+
+type PhysicalBranch={match:MatchState;probability:number};
+type PhysicalProjection={branches:PhysicalBranch[];unresolvedProbability:number};
+function mergePhysical(branches:PhysicalBranch[]):PhysicalBranch[]{
+ const merged=new Map<string,PhysicalBranch>();
+ for(const b of branches){
+  const key=JSON.stringify(b.match),old=merged.get(key);
+  merged.set(key,{match:b.match,probability:(old?.probability??0)+b.probability});
+ }
+ return [...merged.values()];
+}
+function projectBlockBounce(b:PhysicalBranch,at:Position,rain:boolean,crowd=false):PhysicalProjection{
+ const r=projectBallArrival(b.match,at,rain,crowd?"throwIn":"bounce");
+ return {branches:r.branches.map(x=>({match:{...b.match,ball:x.ball},probability:b.probability*x.probability})),unresolvedProbability:b.probability*r.unresolvedProbability};
+}
+function projectCrowdInjury(){
+ const counts=new Map<Injury,number>();
+ for(let total=2;total<=12;total++){
+  const injury=classifyInjury(total,false);
+  counts.set(injury,(counts.get(injury)??0)+6-Math.abs(7-total));
+ }
+ return [...counts].map(([injury,count])=>({injury,probability:count/36}));
+}
+// Push plan is fixed before execution, as in applyBlock. Follow decisions
+// are evaluated separately on each resulting physical state.
+export function projectBlockPush(s:MatchState,attackerId:string,defenderId:string,effect:BlockEffect,rain=false,follow:FollowDecision=()=>true):PhysicalProjection{
+ const att=s.players.find(p=>p.id===attackerId),def=s.players.find(p=>p.id===defenderId);
+ if(!att||!def)throw new Error("unknown player");
+ blockDice(s,att,def);
+ if(att.side!==s.activeSide)throw new Error("inactive attacker");
+ let branches:PhysicalBranch[]=[{match:s,probability:1}],unresolvedProbability=0;
+ if(!effect.push)return {branches,unresolvedProbability};
+ const steps=planPush(s,att.position!,defenderId);
+ for(const step of steps){
+  const next:PhysicalBranch[]=[];
+  const bounce=(b:PhysicalBranch,at:Position,crowd=false)=>{
+   const r=projectBlockBounce(b,at,rain,crowd);
+   next.push(...r.branches);unresolvedProbability+=r.unresolvedProbability;
+  };
+  for(const b of branches){
+   if(step.crowd){
+    const had=blockHolds(b.match,step.playerId);
+    for(const injury of projectCrowdInjury()){
+     const match=patchBlockPlayer(b.match,step.playerId,crowdPatch(injury.injury));
+     const out={match,probability:b.probability*injury.probability};
+     if(had)bounce({...out,match:{...match,ball:{kind:"offPitch"}}},step.from,true);
+     else next.push(out);
+    }
+   }else{
+    const match=patchBlockPlayer(b.match,step.playerId,{position:step.to});
+    const out={...b,match};
+    if(blockLooseAt(match,step.to))bounce(out,step.to);else next.push(out);
+   }
+  }
+  branches=mergePhysical(next);
+ }
+ const next:PhysicalBranch[]=[];
+ for(const b of branches){
+  if(steps.length&&shouldFollowBlock(s,b.match,attackerId,defenderId,def.position!,effect,follow)){
+   const match=patchBlockPlayer(b.match,attackerId,{position:def.position});
+   const out={...b,match};
+   if(blockLooseAt(match,def.position!)){
+    const r=projectBlockBounce(out,def.position!,rain);
+    next.push(...r.branches);unresolvedProbability+=r.unresolvedProbability;
+   }else next.push(out);
+  }else next.push(b);
+ }
+ return {branches:mergePhysical(next),unresolvedProbability};
 }
