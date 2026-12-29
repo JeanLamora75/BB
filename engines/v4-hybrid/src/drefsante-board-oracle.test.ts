@@ -1,5 +1,6 @@
 import {test} from "node:test";
 import {strict as assert} from "node:assert";
+import {exportNativeReach} from "./drefsante-reach-export.js";
 import {calculateReachAlternatives} from "./reach.js";
 import type {MatchState,Player} from "./state.js";
 test("Drefsante empty board oracle: all 80 non-origin destinations",()=>{
@@ -20,4 +21,8 @@ test("Drefsante empty board oracle: all 80 non-origin destinations",()=>{
  }
  assert.equal(result.origin.steps,0);
  assert.equal(result.bestPaths.has(137),false);
+ const native=exportNativeReach(result,match.width);
+ assert.equal(native.length,81);
+ assert.deepEqual(native.find(e=>e.caseId===137),{caseId:137,cost:1,probability:1,stationary:true});
+ assert.equal(native.filter(e=>e.stationary).length,1);
 });
