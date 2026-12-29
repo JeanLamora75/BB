@@ -42,3 +42,20 @@ test("path projection rejects illegal and post-terminal movement",()=>{
  const r=projectReachPath(t,[{x:6,y:7}],{...initial,sureHands:true},noTeam);
  close(r.successProbability,8/9);
 });
+
+import {calculateReach} from "./reach.js";
+import {evaluateSelectedReachPath} from "./reach-path-projection.js";
+test("selected Reach node retains native probability beside exact retry projection",()=>{
+ const actor={...p,ma:1,skills:["Sure Feet"]};
+ const board={...match,players:[actor]};
+ const t=beginActivation(beginTurn(board),actor.id,"move");
+ const node=calculateReach(t.match,actor).destinations.get(7*26+7)!;
+ const result=evaluateSelectedReachPath(t,node,{...initial,sureFeet:true},noTeam);
+ close(result.nativeProbability,5/6);
+ close(result.projectedProbability,35/36);
+ assert.equal(result.node,node);
+ assert.equal(result.path.length,2);
+ const other={...actor,position:{x:4,y:7}};
+ const wrong=calculateReach({...board,players:[other]},other).destinations.get(7*26+6)!;
+ assert.throws(()=>evaluateSelectedReachPath(t,wrong,initial,noTeam),/origin/);
+});
