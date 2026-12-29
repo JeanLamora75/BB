@@ -762,3 +762,7 @@ Attribution déterministe de cibles primaires distinctes avant expansion : jusqu
 
 ### Q4.2 — présélection LUGL du repli
 Scoring géométrique borné par checks, conservation du meilleur chemin par rôle (TD, récupération, porteur, mission, dégagement, relevé, soutien), tri puis validation structurelle et admission du meilleur candidat améliorant la sélection globale. Les checks de validation restent débités. Réduit les validations et admissions répétées, pas les expansions de chemins elles-mêmes. Limite : un seul chemin par rôle, si invalide pas de deuxième chemin du même rôle ; uniquement mouvements de repli, macro-actions complètes et anticipation sélective à traiter. Aucun test local exécuté.
+
+
+### Q4.2 — ciblage des acteurs de transfert
+Réutilisation de diversifyMacros existant (TD, récupération, diversité acteur/famille/cible). En possession tenue, le scope de génération transfert est attribué au porteur éligible plutôt que réparti entre tous les joueurs ; ballon libre conserve les acteurs potentiels de récupération. Plateau complet préservé pour receveurs et légalité. Aucun changement de règles, pas de nouveau mécanisme de sélection redondant. Limites : autres familles et anticipation restent à qualifier, pas de test local exécuté.

@@ -52,9 +52,9 @@ export function buildMacroPool(view:TacticalView,pool:ReturnType<typeof buildDes
   try{return generate(scope);}finally{scope.close();}
  };
  // Actor-scoped generation preserves the full board for legality and assists.
- const byActor=<T extends {actions:readonly PooledMacro[];diagnostics:{rejected:number;generationOmitted:number;generationTruncated:boolean}}>(scope:ComputationBudget|undefined,generate:(s?:ComputationBudget,id?:number)=>T):T=>{
+ const byActor=<T extends {actions:readonly PooledMacro[];diagnostics:{rejected:number;generationOmitted:number;generationTruncated:boolean}}>(scope:ComputationBudget|undefined,generate:(s?:ComputationBudget,id?:number)=>T,actorFilter:(id:number)=>boolean=()=>true):T=>{
   if(!scope)return generate();
-  const actors=view.players.filter(p=>eligible(view,p));
+  const actors=view.players.filter(p=>eligible(view,p)&&actorFilter(p.id));
   if(!actors.length)return generate(scope);
   const results:T[]=[];
   for(let i=0;i<actors.length;i++){
@@ -67,7 +67,7 @@ export function buildMacroPool(view:TacticalView,pool:ReturnType<typeof buildDes
  };
  const movement=run('move',s=>generateMovementMacros(view,pool,s));
  const combat=run('combat',s=>byActor(s,(child,id)=>generateCombatMacros(view,pool,generationLimit,child,id)));
- const transfer=run('transfer',s=>byActor(s,(child,id)=>generateTransferMacros(view,pool,generationLimit,child,id)));
+ const transfer=run('transfer',s=>byActor(s,(child,id)=>generateTransferMacros(view,pool,generationLimit,child,id),id=>ball.kind!=='held'||ball.player===id));
  const foul=run('foul',s=>byActor(s,(child,id)=>generateFoulMacros(view,pool,bribes,generationLimit,child,id)));
  const selected=diversifyMacros([...movement.actions,...combat.actions,...transfer.actions,...foul.actions],limit);
  return Object.freeze({actions:selected.actions,diagnostics:Object.freeze({...selected.diagnostics,generationLimit,generationOmitted:combat.diagnostics.generationOmitted+transfer.diagnostics.generationOmitted+foul.diagnostics.generationOmitted,generationTruncated:movement.diagnostics.generationTruncated||combat.diagnostics.generationTruncated||transfer.diagnostics.generationTruncated||foul.diagnostics.generationTruncated,context:movement.diagnostics.context,searchTruncated:pool.diagnostics.searchTruncated,destinationSelectionTruncated:pool.diagnostics.selectionTruncated,unknownCells:pool.diagnostics.unknownCells,resources:foul.diagnostics.resources,passChartQualified:transfer.diagnostics.passChartQualified,rejected:movement.diagnostics.rejected+combat.diagnostics.rejected+transfer.diagnostics.rejected+foul.diagnostics.rejected})});
