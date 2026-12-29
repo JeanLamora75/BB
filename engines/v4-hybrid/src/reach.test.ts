@@ -139,13 +139,11 @@ test("native ordinary Reach is deterministic and cached separately",()=>{
 });
 
 import {shortestAcceptableReachPath,acceptableReachPathOfCost,type ReachNode} from "./reach.js";
-test("Current best comparator is order-dependent for near-equal Leap paths",()=>{
+test("Drefsante best selection preserves Leap for near-equal probability",()=>{
  const a:ReachNode={position:{x:7,y:7},steps:2,probability:.8,previous:null,containsLeap:true};
  const b:ReachNode={...a,probability:.799995,containsLeap:false};
  assert.equal(describeReachAlternatives([a,b],a)!.best,b);
- // The reverse insertion order currently favors the higher probability.
- // Native caller guards remain to be verified; do not assume symmetry.
- assert.equal(describeReachAlternatives([b,a],b)!.best,a);
+ assert.equal(describeReachAlternatives([b,a],b)!.best,b);
 });
 test("Drefsante shortest and exact-cost queries remain distinct from best",()=>{
  const short:ReachNode={position:{x:7,y:7},steps:2,probability:.5,previous:null,containsLeap:true};
