@@ -24,7 +24,9 @@ export function generateDestinations(view:TacticalView,snapshot:Snapshot,ledger?
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
  const priority=(id:number)=>{const p=view.players.find(p=>p.id===id);return p?.cell!=null&&anchor!==null?distance(p.cell,anchor):Infinity;};
  const reaches=prioritizeBall?[...snapshot.own.players].sort((a,b)=>priority(a.player)-priority(b.player)||a.player-b.player):snapshot.own.players;
- outer: for(const reach of reaches){
+ const missionPass=ball.kind==='held'&&!!snapshot.missions?.length;
+ // Reserve the first scan for carrier and assigned destinations, then revisit alternatives.
+ outer: for(const phase of missionPass?['priority','alternatives']:['all'])for(const reach of reaches){
   const actor=view.players.find(p=>p.id===reach.player);
   if(!actor||actor.side!==view.side||actor.cell===null)continue;
   const origin=actor.cell;
@@ -37,6 +39,8 @@ export function generateDestinations(view:TacticalView,snapshot:Snapshot,ledger?
     return missionPriority(a.at)-missionPriority(b.at)||(prioritizeBall?merit(a.at)-merit(b.at):0)||a.at-b.at;
    }):reach.cells;
    for(const c of cells){
+   const preferred=held||!!mission?.includes(c.at);
+   if(phase==='priority'&&!preferred||phase==='alternatives'&&preferred)continue;
    if(c.status==='unknown')unknownCells++;
    if(c.status!=='reachable')continue;
    for(const path of c.paths){
