@@ -1,7 +1,8 @@
 import {coords} from '../../index.js';
 import type {Drive} from '../../match/drive.js';
 import {eligible,type MatchContext,type TacticalView} from '../paths.js';
-import {hybridActivationAllowance,individualEntitlement,sportingUrgency} from './activation-budget.js';
+import {activationAllowance,sportingUrgency} from './activation-budget.js';
+import {IndividualBudgetPool} from './individual-budget.js';
 import {ComputationBudget} from './computation-budget.js';
 import {experimentalStep,type ExperimentalState,type ExperimentalLimits} from './experimental-controller.js';
 import {macroContext,type MacroAction} from './macro-actions.js';
@@ -53,7 +54,7 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
  let state=initial,actions=0,reason='action-limit',combatBudgetRefusals=0;
  const projectionEvents:PolicyCounts={},executionEvents:PolicyCounts={};
  const first={...d.tacticalView(),match};
- const entitlement=individualEntitlement(limits.budget,Math.max(1,first.players.filter(p=>eligible(first,p)).length),limits.individualBudgetPercent??60);
+ const wallets=new IndividualBudgetPool(ledger,first.players.filter(p=>eligible(first,p)).map(p=>p.id),limits.budget,limits.individualBudgetPercent??60);
  let observation=macroContext(first)==='normal'?startTurnObservation(first):null;
  const sameTurn=(m:MatchContext)=>d.side===side&&m.half===half&&m.turns[side]===turn;
  try{
@@ -62,18 +63,20 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    if(!sameTurn(current)){reason='turn-changed';break;}
    const phase=macroContext(before);
    if(phase!=='normal'&&phase!=='turnover'){reason=phase;break;}
-   const eligibleActors=before.players.filter(p=>eligible(before,p)).length;
+   const ids=before.players.filter(p=>eligible(before,p)).map(p=>p.id);
+   wallets.retain(ids);
+   const eligibleActors=ids.length;
    const urgent=phase==='normal'&&actions===0&&(sportingUrgency(before)||current.turnsPerHalf!==undefined&&current.turns[side]>=current.turnsPerHalf);
-   const allowance=hybridActivationAllowance(ledger,entitlement,eligibleActors,urgent);
+   const allowance=activationAllowance(ledger,eligibleActors,urgent);
    const scope=ledger.child(allowance);
-   let step=(()=>{try{return experimentalStep(d,current,state,limits,scope);}finally{scope.close();}})();
+   let step=(()=>{try{return experimentalStep(d,current,state,limits,scope,wallets);}finally{scope.close();}})();
    // A rolling activation share is not a hard turn limit. Retry once with the
    // remaining turn balance for direct movement only if nothing executed.
-   if(step.status==='defer'&&!step.action&&!step.execution&&ledger.remaining('states')>0&&ledger.remaining('checks')>0&&ledger.remaining('candidates')>0){
+   if(step.status==='defer'&&!step.action&&!step.execution&&ledger.remaining('states')>0){
     if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
     if(step.detail&&'diagnostics' in step.detail)combatBudgetRefusals+=step.detail.diagnostics?.tree.combatBudgetRefusals??0;
-    const retry=ledger.child(hybridActivationAllowance(ledger,entitlement,eligibleActors,urgent,true));
-    try{step=experimentalStep(d,current,step.state,limits,retry);}finally{retry.close();}
+    const retry=ledger.child({states:1});
+    try{step=experimentalStep(d,current,step.state,limits,retry,wallets);}finally{retry.close();}
    }
    if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
    if('executionEvents' in step&&step.executionEvents)addPolicyCounts(executionEvents,step.executionEvents);
@@ -110,6 +113,6 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    if(step.execution.reason==='blocked'||step.execution.reason==='invalidated'&&!after.players.some(p=>p.id===action.player&&p.activated)){reason=step.execution.reason;break;}
    if(!after.turnover&&macroContext(after)!=='normal'){reason=macroContext(after);break;}
   }
- }finally{ledger.close();}
+ }finally{wallets.close();ledger.close();}
  return Object.freeze({state,actions,reason,combatBudgetRefusals,projectionEvents:Object.freeze(projectionEvents),executionEvents:Object.freeze(executionEvents),participation:observation?participation(observation):null,budget:ledger.snapshot(),remainingEligible:d.tacticalView().players.filter(p=>eligible(d.tacticalView(),p)).length});
 }

@@ -734,3 +734,7 @@ CI c9abe7c : 5 jobs réussis, 7 échoués. Suppression du return inconditionnel 
 
 ### Q4.2 — portefeuille nominatif, socle
 IndividualBudgetPool réserve des enfants réels du ledger par identifiant, conserve leurs soldes entre scopes, restitue les ressources à la sortie d'un acteur et expose la réserve collective. Test de conservation et isolation ajouté. Socle non raccordé au moteur de décision : intégration et suppression des réservations concurrentes restent nécessaires. Qualification non exécutée localement.
+
+
+### Q4.2 — raccordement initial des portefeuilles
+Le tour réserve les portefeuilles nominatifs réels, retire les acteurs inéligibles, et utilise le solde collectif pour l'anticipation. Le repli direct débite les portefeuilles individuels persistants ; retry collectif limité à un état. Ancienne allocation hybride par nombre retirée du chemin du tour (helpers conservés pour tests). Limites : portefeuille encore réservé au repli direct, état collectif nécessaire, éventuels nouveaux acteurs éligibles à traiter, qualification et performances non vérifiées. Aucun test local.

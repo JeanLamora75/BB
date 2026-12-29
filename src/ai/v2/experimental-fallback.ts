@@ -5,6 +5,7 @@ import {TacticalSnapshotSession} from './tactical-snapshot.js';
 import {buildDestinationPool} from './destination-pool.js';
 import {buildMacroPool} from './macro-pool.js';
 import {macroContext,validMacroPath,type MacroAction,type MoveMacro} from './macro-actions.js';
+import type {IndividualBudgetPool} from './individual-budget.js';
 import type {ComputationBudget} from './computation-budget.js';
 export function fallbackPressureRelief(success:number,progress:number,originZones:number,destinationZones:number,protectors:number):number{
  const relief=originZones-destinationZones;
@@ -32,7 +33,7 @@ export function tacticalFallback(view:TacticalView,scope:ComputationBudget,bribe
 }
 // Independent legal movement generation: no destination admission or macro-family
 // quota can hide a useful path. Never invent a path or force end-turn.
-export function directFallbackMovement(view:TacticalView,scope:ComputationBudget):MoveMacro|null{
+export function directFallbackMovement(view:TacticalView,scope:ComputationBudget,wallets?:IndividualBudgetPool):MoveMacro|null{
  const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
  const anchor=holder?.cell??(ball.kind==='loose'?ball.cell:null);
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
@@ -41,7 +42,7 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
  for(let i=0;i<actors.length;i++){
   const actor=actors[i]!,origin=actor.cell!;
   const remaining=actors.length-i;
-  const individual=scope.child({paths:Math.ceil(scope.remaining('paths')/remaining),checks:Math.ceil(scope.remaining('checks')/remaining),candidates:Math.ceil(scope.remaining('candidates')/remaining)});
+  const individual=wallets?wallets.individual(actor.id,{paths:Number.MAX_SAFE_INTEGER,checks:Number.MAX_SAFE_INTEGER,candidates:Number.MAX_SAFE_INTEGER}):scope.child({paths:Math.ceil(scope.remaining('paths')/remaining),checks:Math.ceil(scope.remaining('checks')/remaining),candidates:Math.ceil(scope.remaining('candidates')/remaining)});
   try{
   const local=new SearchBudget(individual.remaining('paths'));
   const result=findPaths(view,actor.id,local,false,'objective');

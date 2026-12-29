@@ -1,3 +1,4 @@
+import type {IndividualBudgetPool} from './individual-budget.js';
 import {COMPUTATION_KINDS,ComputationBudget,type ComputationCounts} from './computation-budget.js';
 import {reserveDecision,chargeDecision,forfeitUnreportedDecision} from './experimental-budget.js';
 import {directFallbackMovement,tacticalFallback} from './experimental-fallback.js';
@@ -18,7 +19,7 @@ export function combatReplayAllowance(ledger:ComputationBudget,replays:number){
  const divisor=Math.max(1,replays);
  return {paths:Math.min(64,Math.floor(ledger.remaining('paths')/(2*divisor+1))),checks:Math.min(512,Math.floor(ledger.remaining('checks')/(2*divisor+1))),candidates:Math.min(512,Math.floor(ledger.remaining('candidates')/(2*divisor+1)))};
 }
-export function experimentalDecision(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits,parent?:ComputationBudget,combatCap?:{paths:number;checks:number;candidates:number}){
+export function experimentalDecision(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits,parent?:ComputationBudget,combatCap?:{paths:number;checks:number;candidates:number},wallets?:IndividualBudgetPool){
  const view={...d.tacticalView(),match};
  const context=macroContext(view);
  if(context==='turnover')return {status:'selected' as const,action:{kind:'end-turn',reason:'turnover'} as MacroAction,state,detail:null};
@@ -31,7 +32,7 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  // With only one state left, spend it on real-board recovery, not a tree
  // whose leaves cannot be evaluated. Preserve defer if no useful action exists.
  if(ledger&&ledger.remaining('states')<=1){
-  const action=ledger.remaining('states')===1&&ledger.take('states')?directFallbackMovement(view,ledger):null;
+  const action=ledger.remaining('states')===1&&ledger.take('states')?directFallbackMovement(view,ledger,wallets):null;
   return {status:action?'selected' as const:'defer' as const,action,state:next,detail:null,fallbackUsed:action!==null,projectionEvents:Object.freeze({}),budget:ledger.snapshot()};
  }
  const replayCount=Math.max(1,limits.offense.tree.perAction.replays,limits.defense.tree.perAction.replays);
@@ -65,13 +66,13 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
 }
 // One real action only; no automatic end-turn on defer or exception.
 // Caller must refresh match context and replan after execution.
-export function experimentalStep(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits,parent?:ComputationBudget){
+export function experimentalStep(d:Drive,match:MatchContext,state:ExperimentalState,limits:ExperimentalLimits,parent?:ComputationBudget,wallets?:IndividualBudgetPool){
  // Reserve actual execution before hypothetical branches can consume the turn budget.
  const ledger=parent??(limits.budget?new ComputationBudget(limits.budget):undefined);
  const combatCap=ledger?combatReplayAllowance(ledger,Math.max(limits.offense.tree.perAction.replays,limits.defense.tree.perAction.replays)):undefined;
  const executionScope=ledger&&combatCap?ledger.child(combatCap):undefined;
  try{
-  const decision=experimentalDecision(d,match,state,limits,ledger,combatCap);
+  const decision=experimentalDecision(d,match,state,limits,ledger,combatCap,wallets);
   if(!decision.action)return {...decision,execution:null};
   const executionEvents:Partial<Record<CombatPolicyEvent,number>>={};
   const execution=executeMacro(d,decision.action,match,{...experimentalCombatPolicy,continuationLedger:executionScope,pushLedger:executionScope,observe:event=>{executionEvents[event]=(executionEvents[event]??0)+1;}});
