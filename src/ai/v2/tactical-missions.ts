@@ -1,5 +1,5 @@
 import {coords,neighbors} from '../../index.js';
-import {eligible,zones,occupancy,type TacticalView} from '../paths.js';
+import {eligible,zones,type TacticalView} from '../paths.js';
 
 export function assignTacticalMissions(view:TacticalView):ReadonlyMap<number,readonly number[]>{
  const ball=view.ball,holder=ball.kind==='held'?view.players.find(p=>p.id===ball.player):undefined;
@@ -23,13 +23,17 @@ export function assignTacticalMissions(view:TacticalView):ReadonlyMap<number,rea
    if(cached!==undefined)return cached;
    const count=zones(view,enemy,cell);zoneCache.set(cell,count);return count;
   };
+  // Index occupants once, retaining the actor-exclusion semantics.
+  const occupants=new Map<number,number[]>();
+  for(const p of view.players){if(p.cell===null)continue;const ids=occupants.get(p.cell)??[];ids.push(p.id);occupants.set(p.cell,ids);}
+  const occupied=(cell:number,actor:number)=>occupants.get(cell)?.some(id=>id!==actor)??false;
   let protectors=0;
   for(const actor of actors){
    if(actor.id===holder.id)continue;
    const origin=actor.cell!;
    const protection=own&&protectors<4;
    const options=own?(protection?ring:depth):neighbors(anchor);
-   const ranked=options.filter(c=>!claimed.has(c)&&!occupancy(view,c,actor.id)&&(own?enemyZones(c)===0:enemyZones(c)<=1)).sort((a,b)=>distance(origin,a)-distance(origin,b)||Math.abs(coords(a)[0]-view.attackX)-Math.abs(coords(b)[0]-view.attackX)||a-b);
+   const ranked=options.filter(c=>!claimed.has(c)&&!occupied(c,actor.id)&&(own?enemyZones(c)===0:enemyZones(c)<=1)).sort((a,b)=>distance(origin,a)-distance(origin,b)||Math.abs(coords(a)[0]-view.attackX)-Math.abs(coords(b)[0]-view.attackX)||a-b);
    const target=ranked[0];
    if(target===undefined)continue;
    claimed.add(target);missions.set(actor.id,[target]);
