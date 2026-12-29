@@ -50,12 +50,19 @@ export function expectedReferenceValue(projection:ReturnType<typeof projectRefer
  const complete=projection.complete&&Math.abs(knownMass-1)<1e-9;
  return {value:complete?value:null,knownMass,partialValue:value,complete};
 }
+export function streamReferenceValue(source:Drive,action:Parameters<typeof projectReferenceActivation>[1],match:MatchContext,policy?:ReactivePolicy){
+ let value=0,knownMass=0;
+ const projection=projectReferenceActivation(source,action,match,policy,false,(outcome,probability)=>{
+  const score=outcomeValue(outcome,source.side);
+  if(score!==null){value+=probability*score;knownMass+=probability;}
+ });
+ const complete=projection.complete&&Math.abs(knownMass-1)<1e-9;
+ return {value:complete?value:null,knownMass,partialValue:value,complete,replays:projection.replays};
+}
 export function evaluateReferenceDecision(source:Drive,match:MatchContext,policy?:ReactivePolicy){
  const decision=buildReferenceDecision({...source.tacticalView(),match});
- const perspective=source.side;
  const ranked=decision.actions.map((candidate,index)=>{
-  const projection=projectReferenceActivation(source,candidate.action,match,policy);
-  return {candidate,index,...expectedReferenceValue(projection,perspective),replays:projection.replays};
+  return {candidate,index,...streamReferenceValue(source,candidate.action,match,policy)};
  }).sort((a,b)=>(b.value??-Infinity)-(a.value??-Infinity)||a.index-b.index);
  // An unknown candidate is not evidence that EndTurn or any other action is best.
  const complete=ranked.length>0&&ranked.every(a=>a.complete);
