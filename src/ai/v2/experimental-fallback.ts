@@ -39,10 +39,12 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
  const actors=view.players.filter(p=>eligible(view,p)).sort((a,b)=>(anchor===null?0:distance(a.cell!,anchor)-distance(b.cell!,anchor))||a.id-b.id);
  let best:MoveMacro|null=null,value=0;
+ for(let pass=0;pass<(wallets?2:1);pass++){
+ if(pass===1&&best!==null)break;
  for(let i=0;i<actors.length;i++){
   const actor=actors[i]!,origin=actor.cell!;
   const remaining=actors.length-i;
-  const individual=wallets?wallets.individual(actor.id,{paths:Number.MAX_SAFE_INTEGER,checks:Number.MAX_SAFE_INTEGER,candidates:Number.MAX_SAFE_INTEGER}):scope.child({paths:Math.ceil(scope.remaining('paths')/remaining),checks:Math.ceil(scope.remaining('checks')/remaining),candidates:Math.ceil(scope.remaining('candidates')/remaining)});
+  const individual=wallets&&pass===0?wallets.individual(actor.id,{paths:Number.MAX_SAFE_INTEGER,checks:Number.MAX_SAFE_INTEGER,candidates:Number.MAX_SAFE_INTEGER}):scope.child({paths:Math.ceil(scope.remaining('paths')/remaining),checks:Math.ceil(scope.remaining('checks')/remaining),candidates:Math.ceil(scope.remaining('candidates')/remaining)});
   try{
   const local=new SearchBudget(individual.remaining('paths'));
   const result=findPaths(view,actor.id,local,false,'objective');
@@ -67,6 +69,7 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
    value=score;
   }
   }finally{individual.close();}
+ }
  }
  return best;
 }

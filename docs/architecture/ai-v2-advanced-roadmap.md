@@ -742,3 +742,7 @@ Le tour réserve les portefeuilles nominatifs réels, retire les acteurs inélig
 
 ### Q4.2 — acteurs nouvellement éligibles
 Un acteur sans portefeuille initial peut obtenir un scope borné par le droit individuel et le solde collectif réel. Aucun crédit créé, aucun portefeuille initial des autres acteurs débité. Test dédié ajouté. Limite : ce scope n'est pas un portefeuille persistant pour les nouveaux acteurs ; leurs demandes successives restent bornées par le solde collectif. Qualification en attente.
+
+
+### Q4.2 — accès au complément collectif en repli
+CI c6fb6a6 : compilation réussie, historique 1038 tests, 1033 réussis, 3 échecs, 2 ignorés. Seed54 defer après 3 activations, 8 éligibles, 344 chemins restants. Le retry réserve désormais les ressources collectives disponibles (un état) et le repli examine d'abord les portefeuilles, puis, en absence de mouvement utile, les parts collectives roulantes. Pas de fin de tour forcée. Hypothèse de correction à qualifier ; pas de test local.
