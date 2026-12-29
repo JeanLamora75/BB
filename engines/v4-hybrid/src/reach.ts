@@ -1,3 +1,4 @@
+import {potentiallyBestPath,type NativeStoredPath} from "./drefsante-path-policy.js";
 import {onPitch,type MatchState,type Position,type Player} from "./state.js";
 import {prepareReachGrid} from "./reach-grid.js";
 export type ReachNode=Readonly<{position:Position;steps:number;probability:number;previous:ReachNode|null}>;
@@ -50,7 +51,8 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  const spent=options.spent??0,limit=player.ma+(player.skills.includes("Sprint")?3:2);
  if(!Number.isInteger(spent)||spent<0||spent>limit)throw new Error("invalid movement spent");
  const origin:ReachNode={position:{...player.position!},steps:0,probability:1,previous:null};
- const alternatives=new Map<number,ReachNode[]>();
+ type Entry={node:ReachNode;facts:NativeStoredPath};
+ const stored=new Map<number,Entry[]>();
  const originKey=grid.index(origin.position);
  let frontier=[origin];
  for(let step=0;step<limit-spent&&frontier.length;step++){
@@ -68,19 +70,32 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
     if(visited)continue;
     const probability=node.probability*grid.stepProbability(node.position,position,spent+step);
     if(probability<=0||probability<=(layer.get(key)?.probability??0))continue;
-    if((alternatives.get(key)??[]).some(n=>n.probability>=probability))continue;
     layer.set(key,{position,steps:step+1,probability,previous:node});
    }
   }
-  frontier=[...layer.values()];
+  frontier=[];
   for(const [key,node] of layer){
-   const paths=alternatives.get(key)??[];
-   paths.push(node);alternatives.set(key,paths);
+   const entries=stored.get(key)??[];
+   const facts={sizeWithLeap:node.steps,probability:node.probability,containsLeap:false};
+   const result=potentiallyBestPath(facts,entries.map(e=>e.facts));
+   const updated=entries.map((e,i)=>({node:e.node,facts:result.paths[i]!}));
+   if(result.accepted){
+    updated.push({node,facts:{...facts,acceptable:true,best:false}});
+    frontier.push(node);
+   }
+   const acceptable=updated.filter(e=>e.facts.acceptable);
+   const best=describeReachAlternatives(acceptable.map(e=>e.node))?.best;
+   for(const e of updated)e.facts.best=e.facts.acceptable&&e.node===best;
+   stored.set(key,updated);
   }
+ }
+ const alternatives=new Map<number,ReachNode[]>();
+ for(const [key,entries] of stored){
+  const nodes=entries.filter(e=>e.facts.acceptable).map(e=>e.node);
+  if(nodes.length)alternatives.set(key,nodes);
  }
  return {origin,alternatives};
 }
-
 export type ReachDestinationPaths=Readonly<{
  best:ReachNode;
  alternatives:readonly ReachNode[];
