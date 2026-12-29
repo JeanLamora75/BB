@@ -63,8 +63,8 @@ export function resolveMoveChecksDrefsante(
 
 type Retry = {source:"skill"|"team";state:MoveRollState};
 function chooseMoveRetry(check:MoveCheck,state:MoveRollState,useTeam:TeamRerollPolicy):Retry|null{
- const skill=check.kind==="dodge"?"dodge":check.kind==="rush"?"sureFeet":"sureHands";
- if(state[skill])return {source:"skill",state:{...state,[skill]:false}};
+ const skill=check.kind==="dodge"?"dodge":check.kind==="rush"?"sureFeet":check.kind==="pickup"?"sureHands":null;
+ if(skill!==null&&state[skill])return {source:"skill",state:{...state,[skill]:false}};
  if(!state.teamRerollUsed&&state.teamRerolls>0&&useTeam(check,state))
   return {source:"team",state:{...state,teamRerollUsed:true,teamRerolls:state.teamRerolls-1}};
  return null;
