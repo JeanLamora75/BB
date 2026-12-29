@@ -21,11 +21,12 @@ export class ProjectionFrontier<T extends {mass:number}> {
  }
  mass(){return this.heap.reduce((sum,e)=>sum+e.item.mass,0);}
 }
-export function exploreProjection<T>(source:Drive,run:(fork:Drive,clock?:TurnClock)=>T,limits:ProjectionLimits,clockFactory?:()=>TurnClock){
+export function exploreProjection<T>(source:Drive,run:(fork:Drive,clock?:TurnClock)=>T,limits:ProjectionLimits,clockFactory?:()=>TurnClock,outcomeKey?:(result:T)=>string|null){
  for(const n of [limits.replays,limits.drawsPerReplay,limits.frontier,limits.draws??0])if(!Number.isSafeInteger(n)||n<0)throw new RangeError('Invalid projection limit');
  const root=source.forkForProjection(0);
  const queue=new ProjectionFrontier<Branch>();queue.push({script:[],mass:1});
  const outcomes:{probability:number;result:T}[]=[];
+ const indices=new Map<string,number>();
  let draws=0,replays=0,frontierOmitted=0,drawOmitted=0,completed=0;
  while(queue.length&&replays<limits.replays){
   const branch=queue.pop()!;
@@ -35,7 +36,15 @@ export function exploreProjection<T>(source:Drive,run:(fork:Drive,clock?:TurnClo
   replays++;
   try{
    const result=run(fork,clock);rng.assertConsumed();
-   outcomes.push(Object.freeze({probability:branch.mass,result}));completed+=branch.mass;
+   const key=outcomeKey?.(result)??null,index=key===null?undefined:indices.get(key);
+   if(index===undefined){
+    if(key!==null)indices.set(key,outcomes.length);
+    outcomes.push(Object.freeze({probability:branch.mass,result}));
+   }else{
+    const prior=outcomes[index]!;
+    outcomes[index]=Object.freeze({probability:prior.probability+branch.mass,result:prior.result});
+   }
+   completed+=branch.mass;
   }catch(e){
    if(e instanceof ProjectionDrawLimit){drawOmitted+=branch.mass;continue;}
    if(!(e instanceof ProjectionDrawRequired))throw e;
