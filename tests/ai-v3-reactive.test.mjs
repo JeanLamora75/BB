@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {referenceReactivePolicy as policy} from '../dist/ai/v3/reactive.js';
-import {SKILLS} from '../dist/index.js';
+import {referenceReactivePolicy as policy,referencePolicyForMatch} from '../dist/ai/v3/reactive.js';
+import {SKILLS,cell} from '../dist/index.js';
 const player=(ag,skills=[])=>({side:1,cell:100,player:{profile:{ag,skills}}});
 test('V3 interception chooses probability rather than player ID',()=>{
  const players={16:player(2),17:player(5)};
@@ -25,4 +25,14 @@ test('V3 uses a bribe only when ejection is pending and stock is available',()=>
  assert.equal(policy.bribe(d),true);
  assert.equal(policy.bribe({...d,bribes:[0,1]}),false);
  assert.equal(policy.bribe({...d,foulPending:null}),false);
+});
+
+test('V3 contextual retry preserves scarce stock away from ball',()=>{
+ const contextual=referencePolicyForMatch({half:1,turnsPerHalf:8,turns:[2,2],score:[0,0]});
+ const d={pending:{player:0,check:'dodge',roll:1,required:3,destination:cell(10,7)},retryOptions:()=>['decline','team'],player:()=>({id:0,side:0}),rerolls:[2,2],tacticalView:()=>({ball:{kind:'loose',cell:cell(20,7)},players:[]})};
+ assert.equal(contextual.retry(d),'decline');
+ assert.equal(contextual.retry({...d,rerolls:[7,2]}),'team');
+ assert.equal(contextual.retry({...d,pending:{...d.pending,check:'pickup'}}),'team');
+ assert.equal(contextual.retry({...d,tacticalView:()=>({ball:{kind:'loose',cell:cell(11,7)},players:[]})}),'team');
+ assert.equal(contextual.retry({...d,retryOptions:()=>['decline','skill','team']}),'skill');
 });
