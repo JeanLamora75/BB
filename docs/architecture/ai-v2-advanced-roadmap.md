@@ -738,3 +738,7 @@ IndividualBudgetPool réserve des enfants réels du ledger par identifiant, cons
 
 ### Q4.2 — raccordement initial des portefeuilles
 Le tour réserve les portefeuilles nominatifs réels, retire les acteurs inéligibles, et utilise le solde collectif pour l'anticipation. Le repli direct débite les portefeuilles individuels persistants ; retry collectif limité à un état. Ancienne allocation hybride par nombre retirée du chemin du tour (helpers conservés pour tests). Limites : portefeuille encore réservé au repli direct, état collectif nécessaire, éventuels nouveaux acteurs éligibles à traiter, qualification et performances non vérifiées. Aucun test local.
+
+
+### Q4.2 — acteurs nouvellement éligibles
+Un acteur sans portefeuille initial peut obtenir un scope borné par le droit individuel et le solde collectif réel. Aucun crédit créé, aucun portefeuille initial des autres acteurs débité. Test dédié ajouté. Limite : ce scope n'est pas un portefeuille persistant pour les nouveaux acteurs ; leurs demandes successives restent bornées par le solde collectif. Qualification en attente.
