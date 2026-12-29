@@ -30,3 +30,16 @@ test('loose ball does not consume mission candidate checks',()=>{
  assert.equal(ledger.remaining('checks'),10);
  ledger.close();
 });
+
+test('preference ordered search saves checks on open defensive targets',()=>{
+ const defensive={...view,players:[player(1,180,1),player(2,181)]};
+ const ledger=budget(100);
+ const expected=assignTacticalMissions(defensive);
+ assert.equal(expected.size,1);
+ assert.deepEqual(assignTacticalMissions(defensive,ledger),expected);
+ assert.equal(ledger.snapshot().used.checks,1);
+ ledger.close();
+ const minimal=budget(1);
+ assert.deepEqual(assignTacticalMissions(defensive,minimal),expected);
+ minimal.close();
+});
