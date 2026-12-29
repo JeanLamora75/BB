@@ -1,3 +1,4 @@
+import {redundantLeapExtension} from "./drefsante-leap-policy.js";
 import {nativePathIdentityKey} from "./drefsante-path-identity.js";
 import {compareNativeBest,insertNativePath,type NativeStoredPath} from "./drefsante-path-policy.js";
 import {onPitch,type MatchState,type Position,type Player} from "./state.js";
@@ -90,6 +91,11 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   }
   const used=!!options.leapUsed||!!node.containsLeap;
   for(const position of leapDestinations(match,player,node.position,limit-spent-node.steps,used)){
+   if(node.previous&&redundantLeapExtension(node.position,position,{
+    onPitch:q=>onPitch(match,q),
+    occupied:q=>grid.occupied[grid.index(q)]!==0,
+    zones:q=>grid.zones[grid.index(q)]!
+   }))continue;
    const leap=prepareLeapChecks(match,player,node.position,position,spent+node.steps,used,options.blizzard);
    const p=leap.checks.filter(c=>c.kind!=="pickup").reduce((v,c)=>v*checkProbability(c.check),1);
    offer(node,position,leap.movementCost,"leap",p);
