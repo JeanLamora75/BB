@@ -34,3 +34,23 @@ test('assigned destination is scanned before alternatives under limited checks',
  assert.equal(d.candidates[0].at,target);
  assert.equal(d.truncated,true);
 });
+
+test('two assigned actors receive a scan before additional mission path variants',()=>{
+ const v=view();
+ v.ball={kind:'held',player:2};
+ v.players.push({...unit(2,20,7),side:1});
+ const targets=[cell(23,7),cell(16,2)];
+ const missions=targets.map((at,player)=>({player,targets:[at]}));
+ const base=new TacticalSnapshotSession(v,new SearchBudget(10000)).snapshot(v.players[2].cell);
+ const players=targets.map((at,player)=>{
+  const path={player,destination:at,spent:1,success:1,hasBall:false,steps:[{kind:'step',to:at}]};
+  return {player,exhausted:false,cells:[{at,status:'reachable',theoretical:true,paths:[{...path,success:.8},path]}]};
+ });
+ const snapshot={...base,missions,own:{...base.own,players}};
+ let checks=2;
+ const d=generateDestinations(v,snapshot,{take:()=>checks>0?(checks--,true):false});
+ assert.deepEqual(d.candidates.map(c=>[c.player,c.path.success]),[[0,1],[1,1]]);
+ assert.equal(d.truncated,true);
+ const full=generateDestinations(v,snapshot);
+ assert.equal(full.candidates.length,4);
+});
