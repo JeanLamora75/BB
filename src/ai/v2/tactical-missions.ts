@@ -37,9 +37,10 @@ export function assignTacticalMissions(view:TacticalView,budget?:ComputationBudg
    const protection=own&&protectors<4;
    const options=own?(protection?ring:depth):neighbors(anchor);
    // Visit destinations in preference order and stop at the first feasible one.
-   const ranked=[...options].sort((a,b)=>distance(origin,a)-distance(origin,b)||Math.abs(coords(a)[0]-view.attackX)-Math.abs(coords(b)[0]-view.attackX)||a-b);
+   const ranked=options.map(cell=>({cell,distance:distance(origin,cell),goalDistance:Math.abs(coords(cell)[0]-view.attackX)}))
+    .sort((a,b)=>a.distance-b.distance||a.goalDistance-b.goalDistance||a.cell-b.cell);
    let target:number|undefined;
-   for(const c of ranked){
+   for(const {cell:c} of ranked){
     if(budget&&!budget.take('checks'))break;
     if(!claimed.has(c)&&!occupied(c,actor.id)&&(own?enemyZones(c)===0:enemyZones(c)<=1)){target=c;break;}
    }
