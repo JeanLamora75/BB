@@ -280,3 +280,37 @@ test("Drefsante cache separates each initial skill flag",()=>{
  }
  assert.equal(cache.drefsante(m,p.id,{dodgeUsed:false,sureFeetUsed:false,proUsed:false,dodgeAttempted:false}),base);
 });
+
+test("Drefsante repeated neighbour scheduling terminates on a symmetric open board",()=>{
+ const actor:Player={...p,ma:3};
+ const match:MatchState={...m,players:[actor]};
+ const result=calculateReachAlternatives(match,actor);
+ assert.equal(result.bestPaths.size,120);
+ for(const [k,nodes] of result.alternatives){
+  assert.equal(nodes.length,1);
+  const node=nodes[0]!;
+  assert.equal(node,result.bestPaths.get(k));
+  assert.equal(node.steps,distance(actor.position!,node.position));
+  assert.equal(new Set(reconstructReachPath(node).map(q=>key(q.x,q.y))).size,node.steps);
+ }
+});
+test("Drefsante repeated passes preserve exclusions and unique source identities",()=>{
+ const actor:Player={...p,ma:4,skills:["Leap","Dodge"]};
+ const enemy:Player={...p,id:"e",side:1,position:{x:6,y:8}};
+ const match:MatchState={...m,players:[actor,enemy]};
+ const blocked={x:6,y:7};
+ const result=calculateReachAlternatives(match,actor,{excludedDestinations:[blocked]});
+ assert.ok(result.bestPaths.size>0);
+ for(const [k,nodes] of result.alternatives){
+  assert.ok(nodes.includes(result.bestPaths.get(k)!));
+  const identities=nodes.map(node=>{
+   const edges=reconstructReachEdges(node);
+   assert.ok(edges.every(e=>distance(e.destination,blocked)!==0));
+   const leap=edges.find(e=>e.kind==="leap");
+   const sources=[actor.position!,...edges.slice(0,-1).map(e=>e.destination)];
+   return nativePathIdentityKey({squares:sources.map(q=>key(q.x,q.y)),leapDestination:leap?key(leap.destination.x,leap.destination.y):null});
+  });
+  assert.equal(new Set(identities).size,identities.length);
+ }
+ assert.deepEqual(result,calculateReachAlternatives(match,actor,{excludedDestinations:[blocked]}));
+});
