@@ -1,4 +1,6 @@
 # BB — Livraison du moteur hybride Drefsante / LUGL
+
+> **ARCHIVÉ — chantier V2 suspendu sur validation utilisateur du 29 décembre 2026.** La source de vérité active est désormais [la feuille de route V3 indépendante](ai-v3-hybrid-delivery-roadmap.md). Les constats et critères ci-dessous restent historiques; ne pas reprendre les anciennes actions R1/R2 comme chantier actif.
 29 décembre 2026 — Amelia seule, BMAD 6.12.4. GitHub main source de vérité, Jira backlog. Ce dossier prévaut sur les orientations historiques contradictoires. V1 et LRB6 préservés; V1 par défaut jusqu'à qualification et accord.
 ## Mandat
 Combiner les méthodes éprouvées, sans troisième architecture originale ni copie de code/modèles sans vérification des licences. Objectif victoire, pas volume artificiel d'actions. Aucun nouvel audit externe, recherche web, entraînement coûteux ou autre agent sans accord. Pas de tests demandés sur le PC propriétaire en cours de développement. Regrouper CI; ne jamais déclarer une validation non observée. Lots cohérents, dette traitée au fil de l'eau.
