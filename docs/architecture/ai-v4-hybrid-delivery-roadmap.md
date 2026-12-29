@@ -201,3 +201,9 @@ Archive fournie Drefsante_AI-0.8(5).zip, bloodbowl-0.8.jar, javap -c -p be.drefs
 - Cette qualification est interne, pas une preuve d'équivalence native. Restent notamment les gardes de evaluateNeighbour, l'ordre de propagation, la présélection par couche et la gestion des invalidations de préfixes.
 - CI générale #2084, run 52617553624 : historical et distribution en échec; node, portable-windows, morphology et smoke réussis. Causalité V4 non établie.
 - Suite A2.9.9 : qualifier les gardes et la propagation sur le bytecode disponible, sans nouvelle recherche externe. A3 et intégration BB non ouverts par cette qualification.
+
+### A2.9.9 — Invalidation de préfixes
+- Vérification directe via javap de PathsToGoToASquare.removeParcoursStartingBy : offsets 11–74 préparation du préfixe, 100–115 égalité destination Leap, 128–235 comparaison ordonnée, 240–255 invalidation, 274–336 effacement du pointeur bestParcours et invalidation globale.
+- Le second argument Parcours n'est pas lu par cette méthode. Les flags best stockés ne sont pas explicitement effacés.
+- Aucun appel à removeParcoursStartingBy trouvé dans le désassemblage Utilities consulté. Ne pas déclencher artificiellement cette politique lors de chaque remplacement de meilleur chemin.
+- Fonction isolée et quatre tests disponibles; raccordement suspendu jusqu'à identification d'un appelant réel. Poursuivre les gardes de propagation indépendamment.
