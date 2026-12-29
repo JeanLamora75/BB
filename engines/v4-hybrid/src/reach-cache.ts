@@ -1,6 +1,6 @@
 import type {MatchState} from "./state.js";
 import {calculateReach,calculateReachAlternatives} from "./reach.js";
-type Options={spent?:number;blizzard?:boolean};
+type Options={spent?:number;blizzard?:boolean;leapUsed?:boolean};
 type LuglMap=ReturnType<typeof calculateReach>;
 type DrefsanteMap=ReturnType<typeof calculateReachAlternatives>;
 type Entry={lugl?:LuglMap;drefsante?:DrefsanteMap};
@@ -14,7 +14,7 @@ export class ReachCache{
   if(!player)throw new Error("unknown reach player");
   let entries=this.snapshots.get(match);
   if(!entries){entries=new Map();this.snapshots.set(match,entries);}
-  const key=JSON.stringify([playerId,options.spent??0,options.blizzard??false]);
+  const key=JSON.stringify([playerId,options.spent??0,options.blizzard??false,options.leapUsed??false]);
   let entry=entries.get(key);
   if(!entry){entry={};entries.set(key,entry);}
   return {player,entry};
