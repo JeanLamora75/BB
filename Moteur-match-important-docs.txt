@@ -3,5 +3,8 @@ https://github.com/JeanLamora75/BB/blob/main/docs/architecture/ai-v2-audit-drefs
 https://github.com/JeanLamora75/BB/blob/main/docs/architecture/ai-v2-advanced-roadmap.md
 https://github.com/ssamot/LUGL-bloodbowl/tree/f5c107d8b6dd258f59d4fd98cdb8f2111c04ea31
 
-La documentation BMAD dédiée sera le point de reprise permanent du chantier :
-docs/architecture/ai-v2-hybrid-delivery-roadmap.md
+Nouvelle documentation V3 créée :
+https://github.com/JeanLamora75/BB/blob/main/docs/architecture/ai-v3-hybrid-delivery-roadmap.md
+
+Ancienne feuille de route V2 archivée
+https://github.com/JeanLamora75/BB/blob/main/docs/architecture/ai-v2-hybrid-delivery-roadmap.md?utm_source=chatgpt.com
