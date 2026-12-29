@@ -71,13 +71,15 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  const nativeExcluded=new Set<number>();
  const probabilitySteps=new WeakMap<ReachNode,NativeMovementProbabilityStep[]>();
  const breakTackleUsed=new WeakSet<ReachNode>();
- const nativeStep=(node:ReachNode,position:Position,cost:number,edge:"move"|"leap")=>{
+ const nativeStep=(node:ReachNode,position:Position,edge:"move"|"leap")=>{
   const opponents=match.players.filter(p=>p.side!==player.side&&p.posture==="standing"&&p.position&&distance(p.position,node.position)===1)
    .map(p=>({strength:p.st,skills:p.skills,adjacentToDestination:distance(p.position!,position)===1}));
   const facts=assessNativeTackleOrLeap(player,grid.zones[grid.index(node.position)]!,grid.zones[grid.index(position)]!,opponents,edge==="leap",breakTackleUsed.has(node));
   const ordinary=assessNativeTackleOrLeap(player,grid.zones[grid.index(node.position)]!,grid.zones[grid.index(position)]!,opponents,edge==="leap",true);
   const consumesBreakTackle=edge==="move"&&facts.dodgeOrLeap>ordinary.dodgeOrLeap;
-  const rushes=Math.max(0,spent+node.steps+cost-player.ma)-Math.max(0,spent+node.steps-player.ma);
+  // Native evaluateMoveOneSquare offsets 110–169: check spent before the edge.
+  const before=spent+node.steps;
+  const rushes=before<player.ma?0:edge==="leap"&&before===player.ma?2:1;
   return {...facts,consumesBreakTackle,leap:edge==="leap",skipAgility:edge==="move"&&!grid.zones[grid.index(node.position)],gfi:rushes?grid.rush**rushes:undefined};
  };
  const identity=(node:ReachNode)=>{
@@ -95,7 +97,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   if(steps>limit-spent||key===originKey||excluded.has(key)||nativeExcluded.has(key)||p<=0)return;
   for(let n:ReachNode|null=node;n;n=n.previous)if(grid.index(n.position)===key)return;
   const containsLeap=!!node.containsLeap||edge==="leap";
-  const stepFacts=nativeStep(node,position,cost,edge);
+  const stepFacts=nativeStep(node,position,edge);
   const stepsForProbability=[...(probabilitySteps.get(node)??[]),stepFacts];
   const checks=nativeMovementProbabilityChecks(stepsForProbability,{dodge:player.skills.includes("Dodge"),sureFeet:player.skills.includes("Sure Feet")});
   const probability=nativePathProbability(checks,player.skills.includes("Pro")).probability;
