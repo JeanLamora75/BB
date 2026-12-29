@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateLocalActions} from '../dist/ai/v3/local-actions.js';
+import {generateLocalActions,revalidateLocalAction} from '../dist/ai/v3/local-actions.js';
 const unit=(id,side,cell,status='standing',activated=false,ma=6,st=3)=>({id,side,cell,status,activated,spent:0,player:{profile:{ma,st,ag:3,skills:[]}}});
 const view=(overrides={})=>({side:0,attackX:25,weather:'nice',ball:{kind:'held',player:0},players:[unit(9,0,194),unit(0,0,142,'standing',false,6,4),unit(1,1,143),unit(10,1,195),unit(3,0,220,'prone'),unit(4,0,221,'prone',false,2),unit(5,0,300,'standing',true),unit(6,1,141,'prone')],activation:null,used:[],bonus:false,bonusEligible:[],blocked:false,closed:false,landing:false,scorer:null,turnover:false,...overrides});
 test('V3 local coverage independent of paths and states',()=>{
@@ -36,4 +36,12 @@ test('V3 local transfers and fouls respect collective resources',()=>{
  assert.ok(!used.actions.some(a=>['pass','handoff','foul'].includes(a.kind)));
  const loose=generateLocalActions({...v,ball:{kind:'loose',cell:142}});
  assert.ok(!loose.actions.some(a=>a.kind==='pass'||a.kind==='handoff'));
+});
+
+test('V3 revalidation rejects stale actions instead of ending the turn',()=>{
+ const v=view(),candidate=generateLocalActions(v).actions.find(a=>a.kind==='block'&&a.actor===0&&a.target===1);
+ assert.ok(candidate);
+ assert.deepEqual(revalidateLocalAction(v,candidate),candidate);
+ assert.equal(revalidateLocalAction({...v,players:v.players.map(p=>p.id===0?{...p,activated:true}:p)},candidate),null);
+ assert.equal(revalidateLocalAction({...v,turnover:true},candidate),null);
 });
