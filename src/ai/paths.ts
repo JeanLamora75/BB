@@ -35,7 +35,7 @@ export function activationCandidates(v:TacticalView):StartAction[]{
 type Node={at:number;spent:number;steps:MoveStep[];success:number;ball:boolean;leapUsed:boolean;dodgeCredit:boolean};
 // Conditional-success paths. Skill rerolls are conservatively allocated to the first eligible check; no team rerolls assumed.
 // Other players remain fixed; paths stop on a scoring square. Search never consumes match RNG.
-export function findPaths(v:TacticalView,id:number,budget:SearchBudget,conservative=false,orientation:'objective'|'local'|'support'='objective'):PathResult{
+export function findPaths(v:TacticalView,id:number,budget:SearchBudget,conservative=false,orientation:'objective'|'local'|'support'='objective',targets:readonly number[]=[] ):PathResult{
  const p=v.players.find(q=>q.id===id);const before=budget.used;
  if(!p||!eligible(v,p)||v.activation?.action==='block')return {paths:[],expanded:0,exhausted:false};
  const profile=p.player.profile,sprint=profile.skills.includes(SKILLS.Sprint),limit=profile.ma+(conservative?0:sprint?3:2);
@@ -52,6 +52,7 @@ export function findPaths(v:TacticalView,id:number,budget:SearchBudget,conservat
    // Anchor the second phase at the pickup square: no discontinuity at recovery.
    return v.match?.tactic?goalDistance(n.at)-goalDistance(v.ball.cell):0;
   }
+  if(orientation==='support'&&!start.ball&&targets.length)return Math.min(...targets.map(t=>distance(n.at,t)));
   if(orientation==='support'&&!start.ball&&v.ball.kind==='held'){
    const holder=v.players.find(q=>q.id===(v.ball.kind==='held'?v.ball.player:-1));
    if(holder?.cell!=null){const d=distance(n.at,holder.cell);return holder.side===p.side?Math.max(0,d-2):Math.max(0,d-1);}

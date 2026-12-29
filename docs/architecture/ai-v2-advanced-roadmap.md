@@ -750,3 +750,7 @@ CI c6fb6a6 : compilation réussie, historique 1038 tests, 1033 réussis, 3 éche
 
 ### Q4.2 — orientation tactique du repli
 CI f80f1d4 : 1033/1038 tests réussis, 3 échecs inchangés, 2 ignorés ; seed54 quatre activations, une utile, 999/1000 chemins consommés. Nouvelle orientation support explicite dans findPaths : distance à deux cases du porteur allié, une case du porteur adverse ; porteur et récupération conservent leurs objectifs. Seul le repli direct V2X sélectionne cette orientation ; défaut V1/V2 inchangé. Bonus de classement pour soutien sûr proche du porteur. Heuristique géométrique, pas encore qualification de protection réelle ni suppression des explorations répétées. Tests locaux non exécutés.
+
+
+### Q4.2 — réorientation Drefsante/LUGL validée
+Priorité à la réduction des recherches plutôt qu'aux seuls ajustements de budget. Premier raccordement : le repli V2X définit avant expansion jusqu'à trois destinations géométriques libres et sûres, à deux cases du porteur allié ou adjacentes au porteur adverse ; findPaths reçoit les cibles explicites, classe par distance à la cible, et le repli valorise le progrès vers la mission. Porteur/récupération et appels historiques inchangés. Limites : missions géométriques seulement, pas d'attribution exclusive ni de cage certifiée ; sélection de macro-actions, réutilisation et anticipation sélective restent à intégrer. Aucun test local exécuté.
