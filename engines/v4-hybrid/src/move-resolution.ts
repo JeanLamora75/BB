@@ -46,3 +46,21 @@ export function resolveMoveChecks(
   }
   return { state, events, failure: null };
 }
+
+import {canUseTeamReroll,consumeTeamReroll,type TurnState} from "./activation.js";
+import {wantsOrdinaryTeamReroll,type OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
+
+export function resolveMoveChecksDrefsante(
+ t:TurnState,checks:readonly MoveCheck[],
+ initial:Omit<MoveRollState,"teamRerolls"|"teamRerollUsed">,
+ facts:(check:MoveCheck,state:MoveRollState)=>OrdinaryRerollFacts
+){
+ const result=resolveMoveChecks(checks,{
+  ...initial,teamRerolls:t.match.rerolls[t.match.activeSide],
+  teamRerollUsed:!canUseTeamReroll(t)
+ },(check,state)=>wantsOrdinaryTeamReroll(t,facts(check,state)));
+ const spent=result.events.some(e=>e.source==="team");
+ return {...result,turn:spent?consumeTeamReroll(t):t};
+}
+// Caller preserves returned skill flags across checks of the same activation.
+// Physical movement, failure and ball transitions remain caller responsibilities.
