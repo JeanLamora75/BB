@@ -268,3 +268,10 @@ Bytecode local Utilities, vérifié directement.
 - Propagation par passes, exclusions, calcul probabiliste et disponibilité initiale des compétences intégrés et testés en interne.
 - R2.1 : qualification interne acquise, fidélité native non démontrée. R2.2 : terminaison, réinscription et invalidation des préfixes à vérifier contre la référence. R2.3 : comparaison différentielle obligatoire. R2.4 : performances. R2.5 : clôture documentée.
 - A2/R2 reste ouvert. Aucune déclaration d'équivalence complète ni ouverture d'A3 sur la seule base de la CI.
+
+### R2.2 — Vérification ciblée du bytecode Drefsante 0.8
+
+- Utilities.evaluateNeighbour, offsets 697–743 : exclusion de la case source (argument 1), écart absolu <= 1e-5, taille égale à la référence locale 17, sans Leap.
+- Offsets 744–756 : addParcours puis addNewCaseToInspect(argument 4). La réinscription est distincte de l'acceptation.
+- PathsToGoToASquare.removeParcoursStartingBy existe ; aucun appel trouvé dans le bytecode de Utilities. Ne pas inventer de déclencheur Reach. La recherche d'appelants hors Utilities reste ouverte si nécessaire.
+- La déduplication globale et la conservation des parcours rejetés restent des points de conformité à qualifier ; aucune équivalence déclarée.
