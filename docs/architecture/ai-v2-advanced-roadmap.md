@@ -726,3 +726,7 @@ Le repli direct isole désormais chemins, vérifications et candidats dans un sc
 
 ### Q4.2 — allocation hybride, étape 3
 Générateurs combat, transfert et agression : filtre optionnel par identifiant acteur, sans retirer les autres joueurs du terrain réglementaire. Macro-pool : scopes individuels roulants par famille, restitution du solde, agrégation des diagnostics, sélection collective inchangée. Limites : pas encore portefeuille persistant inter-familles, surcoût potentiel de parcours répétés, plafonds locaux de génération à qualifier. Aucun test exécuté localement, qualification CI nécessaire.
+
+
+### Q4.2 — correction de compilation
+CI c9abe7c : 5 jobs réussis, 7 échoués. Suppression du return inconditionnel accidentel dans generateTransferMacros, introduit lors du filtre acteur ; il rendait le corps inaccessible et empêchait le narrowing TypeScript. Qualification à reprendre automatiquement, sans relance manuelle.

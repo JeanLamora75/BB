@@ -27,7 +27,7 @@ export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof 
   const add=(path:Path,entry:DestinationEntry|null)=>{
    if(actorId!==undefined&&path.player!==actorId)return;
    if(!path.hasBall)return;
-   if(!check())return;return;
+   if(!check())return;
    if(!validMacroPath(view,path,true)){rejected++;return;}
    if(coords(path.destination)[0]===view.attackX)return;
    const actor=view.players.find(p=>p.id===path.player)!;
