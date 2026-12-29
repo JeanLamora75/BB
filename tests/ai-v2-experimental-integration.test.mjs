@@ -32,3 +32,19 @@ test('policy prioritizes legal skill retry and never spends on successful check'
  assert.equal(experimentalCombatPolicy.retry({...c,failed:false}),'decline');
  assert.equal(experimentalCombatPolicy.retry({...c,options:['decline']}),'decline');
 });
+
+test('V2X mission orientation survives offensive and defensive budget reservation',()=>{
+ for(const paths of [1,250,1000,4000]){
+  const limits=experimentalLimits(paths);
+  for(const phase of ['offense','defense']){
+   assert.equal(limits[phase].regeneration.orientMissions,true);
+   const ledger=new ComputationBudget(limits.budget);
+   const reservation=reserveDecision(ledger,limits[phase]);
+   assert.equal(reservation.limits.regeneration.orientMissions,true);
+   assert.ok(reservation.limits.regeneration.pathExpansions+reservation.limits.evaluation.pathExpansions<=paths);
+   reservation.scope.close();
+   assert.equal(ledger.remaining('paths'),paths);
+   ledger.close();
+  }
+ }
+});
