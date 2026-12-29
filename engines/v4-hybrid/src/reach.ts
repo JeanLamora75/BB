@@ -1,3 +1,4 @@
+import {beginNativeWorklistPass} from "./drefsante-worklist.js";
 import {redundantLeapExtension} from "./drefsante-leap-policy.js";
 import {nativePathIdentityKey} from "./drefsante-path-identity.js";
 import {compareNativeBest,insertNativePath,type NativeStoredPath} from "./drefsante-path-policy.js";
@@ -102,6 +103,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   }
  };
  expand(origin);
+ // Keep cost-layer acceptance for now; order expansions by native destination distance.
  for(let step=1;step<=limit-spent;step++){
   const layer=layers.get(step);
   if(!layer)continue;
@@ -113,7 +115,17 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
    const updated=result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f}));
    stored.set(key,updated);
   }
-  for(const node of layer.values())if(stored.get(grid.index(node.position))?.some(e=>e.node===node&&e.facts.acceptable))expand(node);
+  const byDestination=new Map<number,ReachNode[]>();
+  const pass=beginNativeWorklistPass([],grid.index);
+  for(const node of layer.values()){
+   const key=grid.index(node.position);
+   if(!stored.get(key)?.some(e=>e.node===node&&e.facts.acceptable))continue;
+   const nodes=byDestination.get(key)??[];
+   nodes.push(node);byDestination.set(key,nodes);
+   pass.addDestination(node.position);
+  }
+  const ordered=pass.finish(excluded,origin.position,q=>grid.occupied[grid.index(q)]!==0);
+  for(const position of ordered.destinations)for(const node of byDestination.get(grid.index(position))??[])expand(node);
  }
  const alternatives=new Map<number,ReachNode[]>();
  const bestPaths=new Map<number,ReachNode>();
