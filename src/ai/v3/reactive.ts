@@ -6,6 +6,20 @@ import {distance,squareThreat} from './context.js';
 import type {Drive} from '../../match/drive.js';
 import type {ReactivePolicy} from './execution.js';
 
+export function referencePolicyForMatch(match:import('../paths.js').MatchContext):ReactivePolicy{
+ return {...referenceReactivePolicy,retry(d){
+  const q=d.pending,options=d.retryOptions();
+  if(!q||q.roll>=q.required)return 'decline';
+  if(options.includes('skill'))return 'skill';
+  if(!options.includes('team'))return 'decline';
+  const v=d.tacticalView(),p=d.player(q.player);
+  const ball=v.ball.kind==='loose'?v.ball.cell:v.ball.kind==='held'?v.players.find(u=>u.id===(v.ball as {player:number}).player)?.cell:null;
+  const critical=q.check==='pickup'||q.check==='catch'||q.check==='pass'||v.ball.kind==='held'&&v.ball.player===p.id||ball!=null&&distance(q.destination,ball)<=1;
+  const remaining=match.turnsPerHalf===undefined?null:Math.max(0,match.turnsPerHalf-match.turns[p.side]);
+  return critical||remaining===null||d.rerolls[p.side]>remaining?'team':'decline';
+ }};
+}
+
 export const referenceReactivePolicy:ReactivePolicy={
  retry(d){
   const q=d.pending,options=d.retryOptions();
