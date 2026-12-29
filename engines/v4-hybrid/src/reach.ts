@@ -161,7 +161,10 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
      const q={x:position.x+dx,y:position.y+dy};
      if(onPitch(match,q)&&!excluded.has(grid.index(q)))reinspect.set(grid.index(q),q);
     }
-    stored.set(key,result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f})));
+    // Native evaluateNeighbour stores rejected identities too (offsets 744–750).
+    const retained=result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f}));
+    if(!result.accepted)retained.push({node,facts:{...facts,acceptable:false,best:false}});
+    stored.set(key,retained);
     if(node.previous?.previous&&excludesNativeSource(facts,referenceProbability,
      nativeMinMovement(origin.position,node.position,q=>grid.occupied[grid.index(q)]!==0)))
      nativeExcluded.add(grid.index(node.previous.position));
