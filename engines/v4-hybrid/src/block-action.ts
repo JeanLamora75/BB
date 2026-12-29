@@ -19,7 +19,7 @@ function executeBlockActionCore(t:BlockActionTurn,defenderId:string,seed:number,
 }
 
 import {rushCheck} from "./dice.js";
-import {resolveMoveChecksDrefsante,type MoveRollState} from "./move-resolution.js";
+import {resolveMoveChecksDrefsante,projectMoveChecksDrefsante,type ProjectedMoveState,type MoveRollState} from "./move-resolution.js";
 import type {OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
 
 type BlockOptions={surf:boolean;follow:FollowDecision;rain?:boolean};
@@ -73,6 +73,35 @@ function projectBlockActionCore(t:BlockActionTurn,defenderId:string,options:Bloc
   for(const b of physical.branches){
    const boundary=finishBlockBoundary(roll.turn,b.match,b.turnover);
    branches.push({turn:boundary.turn,boundary,probability:roll.probability*b.probability,turnover:b.turnover,rerolled:roll.rerolled});
+  }
+ }
+ return {branches,unresolvedProbability};
+}
+
+export function projectBlitzBlockWithRush(t:BlockActionTurn,defenderId:string,
+ initial:Omit<ProjectedMoveState,"teamRerolls"|"teamRerollUsed">,
+ options:BlockOptions & {blizzard?:boolean;rushFacts:OrdinaryRerollFacts}){
+ const a=t.activation;
+ if(!a||a.kind!=="blitz"||a.blockSpent)throw new Error("blitz block unavailable");
+ const p=t.match.players.find(p=>p.id===a.playerId),d=t.match.players.find(p=>p.id===defenderId);
+ if(!p||!d||p.side!==t.match.activeSide)throw new Error("invalid block actors");
+ blockDice(t.match,p,d);
+ if(a.movementSpent<p.ma)throw new Error("rush not required");
+ if(a.movementSpent>=p.ma+(p.skills.includes("Sprint")?3:2))throw new Error("movement exhausted");
+ const branches:Array<{turn:TurnState;boundary:ReturnType<typeof resolveActionBoundary>;probability:number;turnover:boolean;rerolled:boolean;blockExecuted:boolean;rushState:ProjectedMoveState}>=[];
+ let unresolvedProbability=0;
+ for(const rush of projectMoveChecksDrefsante(t,[{kind:"rush",check:rushCheck(options.blizzard??false)}],initial,()=>options.rushFacts)){
+  if(!rush.failure){
+   const block=projectBlockActionCore(rush.turn,defenderId,options,true);
+   unresolvedProbability+=rush.probability*block.unresolvedProbability;
+   for(const b of block.branches)branches.push({...b,probability:rush.probability*b.probability,blockExecuted:true,rushState:rush.state});
+  }else{
+   const physical=projectBlock(rush.turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},options.rain??false,options.follow);
+   unresolvedProbability+=rush.probability*physical.unresolvedProbability;
+   for(const b of physical.branches){
+    const boundary=resolveActionBoundary({...rush.turn,match:b.match},true);
+    branches.push({turn:boundary.turn,boundary,probability:rush.probability*b.probability,turnover:true,rerolled:false,blockExecuted:false,rushState:rush.state});
+   }
   }
  }
  return {branches,unresolvedProbability};
