@@ -40,3 +40,43 @@ export function reconstructReachPath(node:ReachNode):readonly Position[]{
   path.push({...current.position});
  return path.reverse();
 }
+
+/** Ordinary movement subset of Drefsante's length/probability alternatives.
+ * Keep the best simple path per length and discard dominated alternatives.
+ * Jump availability and native acceptability predicates are not yet modeled.
+ */
+export function calculateReachAlternatives(match:MatchState,player:Player,options:{spent?:number;blizzard?:boolean}={}){
+ const grid=prepareReachGrid(match,player,options.blizzard);
+ const spent=options.spent??0,limit=player.ma+(player.skills.includes("Sprint")?3:2);
+ if(!Number.isInteger(spent)||spent<0||spent>limit)throw new Error("invalid movement spent");
+ const origin:ReachNode={position:{...player.position!},steps:0,probability:1,previous:null};
+ const alternatives=new Map<number,ReachNode[]>();
+ const originKey=grid.index(origin.position);
+ let frontier=[origin];
+ for(let step=0;step<limit-spent&&frontier.length;step++){
+  const layer=new Map<number,ReachNode>();
+  for(const node of frontier){
+   if(node.steps>0&&grid.terminal(node.position))continue;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if(!dx&&!dy)continue;
+    const position={x:node.position.x+dx,y:node.position.y+dy};
+    if(!onPitch(match,position))continue;
+    const key=grid.index(position);
+    if(key===originKey)continue;
+    let visited=false;
+    for(let n:ReachNode|null=node;n;n=n.previous)if(grid.index(n.position)===key){visited=true;break;}
+    if(visited)continue;
+    const probability=node.probability*grid.stepProbability(node.position,position,spent+step);
+    if(probability<=0||probability<=(layer.get(key)?.probability??0))continue;
+    if((alternatives.get(key)??[]).some(n=>n.probability>=probability))continue;
+    layer.set(key,{position,steps:step+1,probability,previous:node});
+   }
+  }
+  frontier=[...layer.values()];
+  for(const [key,node] of layer){
+   const paths=alternatives.get(key)??[];
+   paths.push(node);alternatives.set(key,paths);
+  }
+ }
+ return {origin,alternatives};
+}
