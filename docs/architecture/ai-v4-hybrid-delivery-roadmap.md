@@ -106,5 +106,5 @@ Status: partial implementation, qualification pending. Do not mark A1 complete.
 - A1.27.2: turn-scoped team reroll consumption and sampled block retry; tests added (d00a25b, 2056f4f, f931614). Remaining: ordinary checks, exact reroll projection.
 - A1.27.3: optional follow callback, Drefsante context adapter and physical tests (9b24f65, 1d8a148, 02973ea). Remaining: qualify state predicates against reference semantics, supply genuine Reach-dependent predicates; legacy default follow remains.
 - A1.27.4: block action composition, shared blitz movement state and action boundaries (0f941e4, 366d12f, 77e1616, db5afbf, 05bdbc4, f583ed6). Remaining: rush-assisted blitz blocks, full movement resolution, scheduler and drive integration, regulatory qualification.
-- A1.27.5: CI run 52582839525 for f583ed6 observed in progress; no passing result claimed. Fix failures before advancing.
+- A1.27.5: CI run 52582839525 for f583ed6 completed successfully: 26 tests passed, 0 failed, 0 skipped; test duration 220.833179 ms. Remaining implementation gaps above are not qualified by this result.
 - No BB runtime integration. A11 and explicit authorization remain mandatory before phase B.
