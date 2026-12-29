@@ -1,4 +1,6 @@
 import {type MatchState,type Player,type Position,rollD6} from "./state.js";
+import {chooseBlockFace,type BlockFace} from "./reactions.js";
+export type BlockPolicy={kind:"existing"}|{kind:"drefsante";surf:boolean};
 export type BlockEffect={attackerDown:boolean;defenderDown:boolean;push:boolean};
 const near=(a:Position,b:Position)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))===1;
 const has=(p:Player,s:string)=>p.skills.includes(s);
@@ -13,18 +15,32 @@ export function blockEffect(face:number,att:Player,def:Player):BlockEffect{
   return {attackerDown:face===1||(face===2&&!has(att,"Block")),defenderDown:(face===2&&!has(def,"Block"))||face===6||(face===5&&(!has(def,"Dodge")||has(att,"Tackle"))),push:face>=3};
 }
 export const blockValue=(e:BlockEffect)=>3*Number(e.defenderDown)+Number(e.push)-5*Number(e.attackerDown);
-export function blockDistribution(s:MatchState,att:Player,def:Player,ap=att.position){
-  const dice=blockDice(s,att,def,ap), counts=new Map<string,{effect:BlockEffect,count:number}>();
-  const choose=(a:BlockEffect,b:BlockEffect)=> (dice.attackerChooses?blockValue(b)>blockValue(a):blockValue(b)<blockValue(a))?b:a;
-  function visit(depth:number,best?:BlockEffect){
-    if(depth===dice.count){const effect=best!,key=JSON.stringify(effect),old=counts.get(key);counts.set(key,{effect,count:(old?.count??0)+1});return;}
-    for(let f=1;f<=6;f++){const e=blockEffect(f,att,def);visit(depth+1,best?choose(best,e):e);}
+const faceNames:readonly BlockFace[]=["attackerDown","bothDown","push","push","stumbles","defenderDown"];
+export function selectBlockFace(faces:readonly number[],att:Player,def:Player,attackerChooses:boolean,policy:BlockPolicy={kind:"existing"}):number{
+  if(!faces.length||faces.some(f=>!Number.isInteger(f)||f<1||f>6))throw new Error("invalid block dice");
+  if(policy.kind==="drefsante")return faces[chooseBlockFace(faces.map(f=>faceNames[f-1]!),{sameTeam:att.side===def.side,surf:policy.surf,attackerSkills:att.skills,defenderSkills:def.skills},attackerChooses)]!;
+  return faces.reduce((a,b)=>{
+    const av=blockValue(blockEffect(a,att,def)),bv=blockValue(blockEffect(b,att,def));
+    return (attackerChooses?bv>av:bv<av)?b:a;
+  });
+}
+export function blockDistribution(s:MatchState,att:Player,def:Player,ap=att.position,policy:BlockPolicy={kind:"existing"}){
+  const dice=blockDice(s,att,def,ap),counts=new Map<string,{effect:BlockEffect,count:number}>();
+  const faces:number[]=[];
+  function visit(){
+    if(faces.length===dice.count){
+      const effect=blockEffect(selectBlockFace(faces,att,def,dice.attackerChooses,policy),att,def);
+      const key=JSON.stringify(effect),old=counts.get(key);
+      counts.set(key,{effect,count:(old?.count??0)+1});return;
+    }
+    for(let f=1;f<=6;f++){faces.push(f);visit();faces.pop();}
   }
-  visit(0);
+  visit();
   return [...counts.values()].map(({effect,count})=>({effect,probability:count/6**dice.count}));
 }
-export function sampleBlock(s:MatchState,att:Player,def:Player,seed:number){
-  const dice=blockDice(s,att,def),faces:number[]=[];let effect:BlockEffect|undefined;
-  for(let i=0;i<dice.count;i++){const r=rollD6(seed);seed=r.seed;faces.push(r.value);const e=blockEffect(r.value,att,def);if(!effect||(dice.attackerChooses?blockValue(e)>blockValue(effect):blockValue(e)<blockValue(effect)))effect=e;}
-  return {seed,faces,effect:effect!,dice};
+export function sampleBlock(s:MatchState,att:Player,def:Player,seed:number,policy:BlockPolicy={kind:"existing"}){
+  const dice=blockDice(s,att,def),faces:number[]=[];
+  for(let i=0;i<dice.count;i++){const r=rollD6(seed);seed=r.seed;faces.push(r.value);}
+  const effect=blockEffect(selectBlockFace(faces,att,def,dice.attackerChooses,policy),att,def);
+  return {seed,faces,effect,dice};
 }
