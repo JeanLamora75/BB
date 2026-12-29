@@ -108,14 +108,14 @@ try{
    await page.locator('#team0').selectOption('H');await page.locator('#team1').selectOption('O');
    await page.locator('#level0').selectOption('A');await page.locator('#level1').selectOption('A');
    await page.locator('#version0').selectOption('V2X');await page.locator('#version1').selectOption('V1');
-   await page.locator('#budget0').selectOption('4000');await page.locator('#budget1').selectOption('2000');
+   await page.locator('#budget0').selectOption('4000');assert.ok(await page.locator('#budget1').isDisabled());const inactiveBudget=Number(await page.locator('#budget1').inputValue());
    await page.locator('#seed').fill('17');await page.locator('#receiver').selectOption('1');await page.locator('#turns-per-half').fill('1');
    await page.locator('#run').click();
    await page.waitForFunction(()=>document.getElementById('status').textContent.startsWith('Simulation terminée'),{},{timeout:120000});
    assert.match(await page.locator('#final-score').innerText(),/V2X/);
    async function exported(name){const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile(await (await pending).path(),'utf8');}
    const xm=JSON.parse(await exported('manifest.json'));
-   assert.deepEqual(xm.config.versions,['V2X','V1']);assert.deepEqual(xm.config.v2Budgets,[4000,2000]);
+   assert.deepEqual(xm.config.versions,['V2X','V1']);assert.deepEqual(xm.config.v2Budgets,[4000,inactiveBudget]);
    const xa=JSON.parse(await exported('archive.json'));validateReplay(xa.replay);
    assert.deepEqual(xa.replay.metadata.aiVersions,['V2X','V1']);
    assert.ok(xa.replay.v2xDiagnostics.length>0);

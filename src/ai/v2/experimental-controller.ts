@@ -1,6 +1,6 @@
 import {COMPUTATION_KINDS,ComputationBudget,type ComputationCounts} from './computation-budget.js';
 import {reserveDecision,chargeDecision,forfeitUnreportedDecision} from './experimental-budget.js';
-import {tacticalFallback} from './experimental-fallback.js';
+import {directFallbackMovement,tacticalFallback} from './experimental-fallback.js';
 import type {CombatPolicyEvent} from './combat-policy.js';
 import {experimentalCombatPolicy} from './experimental-combat-policy.js';
 import type {Drive} from '../../match/drive.js';
@@ -31,7 +31,7 @@ export function experimentalDecision(d:Drive,match:MatchContext,state:Experiment
  // With only one state left, spend it on real-board recovery, not a tree
  // whose leaves cannot be evaluated. Preserve defer if no useful action exists.
  if(ledger&&ledger.remaining('states')<=1){
-  const action=tacticalFallback(view,ledger,d.bribes);
+  const action=ledger.remaining('states')===1&&ledger.take('states')?directFallbackMovement(view,ledger):null;
   return {status:action?'selected' as const:'defer' as const,action,state:next,detail:null,fallbackUsed:action!==null,projectionEvents:Object.freeze({}),budget:ledger.snapshot()};
  }
  const replayCount=Math.max(1,limits.offense.tree.perAction.replays,limits.defense.tree.perAction.replays);

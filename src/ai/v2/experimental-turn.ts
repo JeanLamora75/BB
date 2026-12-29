@@ -1,3 +1,4 @@
+import {coords} from '../../index.js';
 import type {Drive} from '../../match/drive.js';
 import {eligible,type MatchContext,type TacticalView} from '../paths.js';
 import {protectedActivationAllowance,sportingUrgency} from './activation-budget.js';
@@ -66,11 +67,11 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    const scope=ledger.child(allowance);
    let step=(()=>{try{return experimentalStep(d,current,state,limits,scope);}finally{scope.close();}})();
    // A rolling activation share is not a hard turn limit. Retry once with the
-   // remaining turn balance only if the first decision did not execute anything.
+   // remaining turn balance for direct movement only if nothing executed.
    if(step.status==='defer'&&!step.action&&!step.execution&&ledger.remaining('states')>0&&ledger.remaining('checks')>0&&ledger.remaining('candidates')>0){
     if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
     if(step.detail&&'diagnostics' in step.detail)combatBudgetRefusals+=step.detail.diagnostics?.tree.combatBudgetRefusals??0;
-    const retry=ledger.child(protectedActivationAllowance(ledger,eligibleActors,urgent,true));
+    const retry=ledger.child({states:1,paths:ledger.remaining('paths'),checks:ledger.remaining('checks'),candidates:ledger.remaining('candidates')});
     try{step=experimentalStep(d,current,step.state,limits,retry);}finally{retry.close();}
    }
    if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
@@ -84,7 +85,7 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    if(action.kind!=='end-turn'&&observation){
     // Count actual activation even on the final turnover/score, before marking interruption.
     const actor=after.players.find(p=>p.id===action.player);
-    const useful=step.execution.reason==='completed'&&(action.kind!=='move'||action.outcomes.length>0||!!action.destination?.support?.roles.length||!!action.destination?.defense?.roles.length||action.path.hasBall&&((action.destination?.candidate.progress??0)>0));
+    const useful=step.execution.reason==='completed'&&(action.kind!=='move'||action.outcomes.length>0||!!action.destination?.support?.roles.length||!!action.destination?.defense?.roles.length||action.path.hasBall&&Math.abs(coords(action.path.destination)[0]-before.attackX)<Math.abs(coords(before.players.find(p=>p.id===action.player)!.cell!)[0]-before.attackX));
     if(actor?.activated&&observation.eligibleActors.includes(actor.id)&&!observation.activatedActors.includes(actor.id)){
      observation=Object.freeze({...observation,activatedActors:Object.freeze([...observation.activatedActors,actor.id]),usefulActors:Object.freeze(useful?[...observation.usefulActors,actor.id]:[...observation.usefulActors])});
     }
