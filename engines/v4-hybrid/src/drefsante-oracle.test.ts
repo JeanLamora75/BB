@@ -12,3 +12,15 @@ for(const [containsLeap,acceptable] of [[false,false],[true,true]] as const){
   assert.equal(result.paths[0]!.best,false);
  });
 }
+
+// Java oracle: existing size 3, probability .8, Leap=true.
+// Columns: candidate size, probability, Leap, accepted, old acceptable, old best.
+const oracleCases = [[2,0.79995,false,true,false,false],[2,0.79995,true,true,true,true],[2,0.7998,false,true,true,true],[2,0.7998,true,true,true,true],[2,0.8,false,true,false,false],[2,0.8,true,true,true,true],[2,0.9,false,true,false,false],[2,0.9,true,true,false,false],[3,0.79995,false,true,false,false],[3,0.79995,true,false,true,true],[3,0.7998,false,true,true,true],[3,0.7998,true,false,true,true],[3,0.8,false,true,false,false],[3,0.8,true,false,true,true],[3,0.9,false,true,false,false],[3,0.9,true,true,false,false],[4,0.79995,false,true,true,true],[4,0.79995,true,false,true,true],[4,0.7998,false,true,true,true],[4,0.7998,true,false,true,true],[4,0.8,false,true,true,true],[4,0.8,true,false,true,true],[4,0.9,false,true,true,true],[4,0.9,true,false,true,true]] as const;
+for(const [sizeWithLeap,probability,containsLeap,accepted,acceptable,best] of oracleCases){
+ test(`Drefsante Java oracle: ${sizeWithLeap}/${probability}/${containsLeap}`,()=>{
+  const result=potentiallyBestPath({sizeWithLeap,probability,containsLeap},[{sizeWithLeap:3,probability:.8,containsLeap:true,acceptable:true,best:true}]);
+  assert.equal(result.accepted,accepted);
+  assert.equal(result.paths[0]!.acceptable,acceptable);
+  assert.equal(result.paths[0]!.best,best);
+ });
+}
