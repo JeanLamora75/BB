@@ -1,5 +1,6 @@
 import {coords,neighbors,SKILLS} from '../../index.js';
 import {blockPlan,type BlockPlan} from '../../match/block.js';
+import {historicalPassRange} from '../../match/pass.js';
 import {movementCheck} from '../../match/rules.js';
 import {blockPlayers} from '../block-evaluation.js';
 import {eligible,type TacticalView} from '../paths.js';
@@ -9,6 +10,7 @@ export type LocalCandidate=Readonly<
  {kind:'block';actor:number;target:number;plan:BlockPlan}|
  {kind:'blitz';actor:number;target:number;plan:BlockPlan;cost:1;gfi:number|null}|
  {kind:'stand';actor:number;cost:3}|
+ {kind:'foul'|'handoff'|'pass';actor:number;target:number;destination:number}|
  {kind:'end-turn';reason:'choice'|'turnover'}
 >;
 export function localPhase(v:TacticalView):LocalPhase{
@@ -46,6 +48,20 @@ export function generateLocalActions(v:TacticalView){
      const gfi=movementCheck(profile.ag,0,0,0,profile.ma,profile.skills.includes(SKILLS.Sprint),v.weather).gfi;
      actions.push(Object.freeze({kind:'blitz',actor:p.id,target:target.id,plan,cost:1,gfi}));
     }
+   }
+   for(const q of [...v.players].sort((a,b)=>a.id-b.id)){
+    if(q.id===p.id||q.cell===null)continue;
+    if(q.side!==p.side){
+     if(!v.used.includes('foul')&&(q.status==='prone'||q.status==='stunned')&&adjacent.includes(q.cell))
+      actions.push(Object.freeze({kind:'foul',actor:p.id,target:q.id,destination:q.cell}));
+     continue;
+    }
+    if(v.ball.kind!=='held'||v.ball.player!==p.id||q.status!=='standing')continue;
+    if(!v.used.includes('handoff')&&adjacent.includes(q.cell))
+     actions.push(Object.freeze({kind:'handoff',actor:p.id,target:q.id,destination:q.cell}));
+    const range=historicalPassRange(p.cell,q.cell);
+    if(!v.used.includes('pass')&&range!==null&&!(v.weather==='blizzard'&&(range==='long'||range==='bomb')))
+     actions.push(Object.freeze({kind:'pass',actor:p.id,target:q.id,destination:q.cell}));
    }
   }
   actions.push(Object.freeze({kind:'end-turn',reason:'choice'}));
