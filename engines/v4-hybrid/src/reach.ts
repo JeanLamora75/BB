@@ -33,3 +33,10 @@ export function calculateReach(match:MatchState,player:Player,options:{spent?:nu
 }
 // Ordinary standing movement only. No jump, skill retries, pickup probability,
 // or Drefsante shorter alternatives yet. No arbitrary search budget.
+
+export function reconstructReachPath(node:ReachNode):readonly Position[]{
+ const path:Position[]=[];
+ for(let current:ReachNode|null=node;current?.previous;current=current.previous)
+  path.push({...current.position});
+ return path.reverse();
+}
