@@ -1,0 +1,7 @@
+https://github.com/JeanLamora75/BB/blob/main/docs/architecture/ai-v2-audit-lugl.md
+https://github.com/JeanLamora75/BB/blob/main/docs/architecture/ai-v2-audit-drefsante-0.8.md
+https://github.com/JeanLamora75/BB/blob/main/docs/architecture/ai-v2-advanced-roadmap.md
+https://github.com/ssamot/LUGL-bloodbowl/tree/f5c107d8b6dd258f59d4fd98cdb8f2111c04ea31
+
+La documentation BMAD dédiée sera le point de reprise permanent du chantier :
+docs/architecture/ai-v2-hybrid-delivery-roadmap.md
