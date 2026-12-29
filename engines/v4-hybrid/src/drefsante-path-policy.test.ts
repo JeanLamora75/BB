@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import {strict as assert} from "node:assert";
-import {compareNativeBest,potentiallyBestPath,type NativeStoredPath,type NativePathFacts} from "./drefsante-path-policy.js";
+import {insertNativePath,compareNativeBest,potentiallyBestPath,type NativeStoredPath,type NativePathFacts} from "./drefsante-path-policy.js";
 const stored=(sizeWithLeap:number,probability:number,containsLeap=false):NativeStoredPath=>({sizeWithLeap,probability,containsLeap,acceptable:true,best:true});
 const candidate=(sizeWithLeap:number,probability:number,containsLeap=false):NativePathFacts=>({sizeWithLeap,probability,containsLeap});
 test("path predicate replaces weaker equal or longer ordinary path",()=>{
@@ -59,4 +59,29 @@ test("best replacement need not discard previous acceptable path",()=>{
 });
 test("best comparator does not replace identical ordinary path",()=>{
  assert.deepEqual(compareNativeBest(candidate(4,.8),candidate(4,.8)),{replace:false,discardCurrent:false});
+});
+
+test("insertion initializes best on first path",()=>{
+ const c=candidate(3,.8);
+ assert.deepEqual(insertNativePath(c,[]),{accepted:true,paths:[{...c,acceptable:true,best:true}]});
+});
+test("insertion permits direct better longer path without universal predicate",()=>{
+ const old=stored(3,.6),c=candidate(4,.9);
+ assert.equal(potentiallyBestPath(c,[old]).accepted,false);
+ assert.deepEqual(insertNativePath(c,[old]),{accepted:true,paths:[{...old,best:false},{...c,acceptable:true,best:true}]});
+});
+test("insertion invalidates replaced inferior equal-cost path",()=>{
+ const old=stored(4,.6),c=candidate(4,.9);
+ assert.deepEqual(insertNativePath(c,[old]),{accepted:true,paths:[{...old,acceptable:false,best:false},{...c,acceptable:true,best:true}]});
+ assert.equal(old.best,true);
+});
+test("insertion retains shorter weaker alternative and rejects longer weaker path",()=>{
+ const old=stored(4,.9),c=candidate(3,.5);
+ assert.deepEqual(insertNativePath(c,[old]),{accepted:true,paths:[old,{...c,acceptable:true,best:false}]});
+ assert.deepEqual(insertNativePath(candidate(5,.5),[old]),{accepted:false,paths:[old]});
+});
+test("insertion preserves Leap at near-equal cost in either discovery order",()=>{
+ const leap=stored(4,.8,true),ordinary=stored(4,.799995);
+ assert.deepEqual(insertNativePath(ordinary,[leap]),{accepted:true,paths:[{...leap,acceptable:false,best:false},{...ordinary,acceptable:true,best:true}]});
+ assert.deepEqual(insertNativePath(leap,[ordinary]),{accepted:false,paths:[ordinary]});
 });
