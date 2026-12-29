@@ -1,4 +1,4 @@
-import {potentiallyBestPath,type NativeStoredPath} from "./drefsante-path-policy.js";
+import {compareNativeBest,potentiallyBestPath,type NativeStoredPath} from "./drefsante-path-policy.js";
 import {onPitch,type MatchState,type Position,type Player} from "./state.js";
 import {prepareReachGrid} from "./reach-grid.js";
 import {leapDestinations,prepareLeapChecks} from "./leap-checks.js";
@@ -90,18 +90,23 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
    const updated=entries.map((e,i)=>({node:e.node,facts:result.paths[i]!}));
    if(result.accepted)updated.push({node,facts:{...facts,acceptable:true,best:false}});
    const acceptable=updated.filter(e=>e.facts.acceptable);
-   const best=describeReachAlternatives(acceptable.map(e=>e.node))?.best;
+   const previous=entries.find(e=>e.facts.best)?.node;
+   const retained=acceptable.find(e=>e.node===previous)?.node;
+   const best=describeReachAlternatives(acceptable.map(e=>e.node),retained)?.best;
    for(const e of updated)e.facts.best=e.facts.acceptable&&e.node===best;
    stored.set(key,updated);
   }
   for(const node of layer.values())if(stored.get(grid.index(node.position))?.some(e=>e.node===node&&e.facts.acceptable))expand(node);
  }
  const alternatives=new Map<number,ReachNode[]>();
+ const bestPaths=new Map<number,ReachNode>();
  for(const [key,entries] of stored){
   const nodes=entries.filter(e=>e.facts.acceptable).map(e=>e.node);
   if(nodes.length)alternatives.set(key,nodes);
+  const best=entries.find(e=>e.facts.acceptable&&e.facts.best);
+  if(best)bestPaths.set(key,best.node);
  }
- return {origin,alternatives};
+ return {origin,alternatives,bestPaths};
 }
 export type ReachDestinationPaths=Readonly<{
  best:ReachNode;
@@ -110,12 +115,12 @@ export type ReachDestinationPaths=Readonly<{
 /** Separate best from retained length/probability alternatives.
  * Native Drefsante acceptability beyond ordinary movement is pending.
  */
-export function describeReachAlternatives(nodes:readonly ReachNode[]):ReachDestinationPaths|undefined{
+export function describeReachAlternatives(nodes:readonly ReachNode[],previous?:ReachNode):ReachDestinationPaths|undefined{
  if(!nodes.length)return undefined;
- let best=nodes[0]!;
+ let best=previous&&nodes.includes(previous)?previous:nodes[0]!;
+ const facts=(node:ReachNode)=>({sizeWithLeap:node.steps,probability:node.probability,containsLeap:!!node.containsLeap});
  for(const node of nodes){
-  if(node.probability>best.probability||
-   (node.probability===best.probability&&node.steps<best.steps))best=node;
+  if(node!==best&&compareNativeBest(facts(node),facts(best)).replace)best=node;
  }
  return {best,alternatives:nodes.filter(node=>node!==best)};
 }
