@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import {strict as assert} from "node:assert";
 import {beginTurn,beginActivation} from "./activation.js";
-import {executeBlitzBlockWithRush,executeBlockAction,projectBlockAction} from "./block-action.js";
+import {executeBlitzBlockWithRush,executeBlockAction,projectBlockAction,projectBlitzBlockWithRush} from "./block-action.js";
 import {rollD6,type MatchState,type Player} from "./state.js";
 const player=(id:string,side:0|1,x:number):Player=>({id,side,position:{x,y:7},posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false});
 const match:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[2,2],players:[player("a",0,5),player("d",1,6)],ball:{kind:"carried",playerId:"d"}};
@@ -90,4 +90,32 @@ test("crowd push projection preserves mass and sampled outcomes",()=>{
   const b=applyBlock(s,"a","d",effect,seed,false,()=>true);
   assert.ok(keys.has(JSON.stringify([b.match,b.turnover])),"seed "+seed);
  }
+});
+
+const projectedRolls={dodge:false,sureFeet:false,sureHands:false};
+test("projected rush and block share one team reroll",()=>{
+ const t=turn(),before=JSON.stringify(t);
+ const r=projectBlitzBlockWithRush(t,"d",projectedRolls,{...options,rushFacts:{...options.rushFacts,onBall:true}});
+ assert.ok(Math.abs(r.branches.reduce((n,b)=>n+b.probability,0)+r.unresolvedProbability-1)<1e-10);
+ assert.ok(r.branches.some(b=>b.blockExecuted&&b.rushState.teamRerollUsed));
+ assert.ok(r.branches.some(b=>b.rerolled));
+ for(const b of r.branches){
+  assert.ok(!(b.rushState.teamRerollUsed&&b.rerolled));
+  assert.equal(b.turn.match.rerolls[0],2-Number(b.rushState.teamRerollUsed)-Number(b.rerolled));
+  if(!b.blockExecuted){assert.equal(b.turnover,true);assert.equal(b.turn.activation,null);}
+ }
+ assert.equal(JSON.stringify(t),before);
+});
+test("projected Sure Feet and blizzard preserve independent block retry",()=>{
+ const r=projectBlitzBlockWithRush(turn(8,true),"d",{...projectedRolls,sureFeet:true},{...options,blizzard:true});
+ assert.ok(Math.abs(r.branches.reduce((n,b)=>n+b.probability,0)+r.unresolvedProbability-1)<1e-10);
+ assert.ok(r.branches.some(b=>b.blockExecuted&&!b.rushState.sureFeet&&b.rerolled));
+ const failed=r.branches.filter(b=>!b.blockExecuted).reduce((n,b)=>n+b.probability,0);
+ assert.ok(Math.abs(failed-1/9)<1e-10);
+ for(const b of r.branches){
+  assert.equal(b.rushState.teamRerollUsed,false);
+  if(b.blockExecuted&&b.turn.activation)assert.equal(b.turn.activation.movementSpent,9);
+ }
+ assert.throws(()=>projectBlitzBlockWithRush(turn(8),"d",projectedRolls,options),/exhausted/);
+ assert.throws(()=>projectBlitzBlockWithRush(turn(9,true),"d",projectedRolls,options),/exhausted/);
 });
