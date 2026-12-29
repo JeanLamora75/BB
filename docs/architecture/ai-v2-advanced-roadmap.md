@@ -754,3 +754,7 @@ CI f80f1d4 : 1033/1038 tests réussis, 3 échecs inchangés, 2 ignorés ; seed54
 
 ### Q4.2 — réorientation Drefsante/LUGL validée
 Priorité à la réduction des recherches plutôt qu'aux seuls ajustements de budget. Premier raccordement : le repli V2X définit avant expansion jusqu'à trois destinations géométriques libres et sûres, à deux cases du porteur allié ou adjacentes au porteur adverse ; findPaths reçoit les cibles explicites, classe par distance à la cible, et le repli valorise le progrès vers la mission. Porteur/récupération et appels historiques inchangés. Limites : missions géométriques seulement, pas d'attribution exclusive ni de cage certifiée ; sélection de macro-actions, réutilisation et anticipation sélective restent à intégrer. Aucun test local exécuté.
+
+
+### Q4.2 — missions complémentaires de repli
+Attribution déterministe de cibles primaires distinctes avant expansion : jusqu'à quatre protecteurs à rayon deux, autres joueurs vers profondeur offensive trois à quatre cases, défenseurs vers cases adjacentes au porteur adverse. Une case primaire ne peut être attribuée deux fois dans la même décision ; recalcul sur plateau réel. Marquage adverse accepté seulement avec probabilité >=.9 et au plus une zone adverse. Heuristique géométrique : pas de cage certifiée, pas de receveur ou passe explicitement évalués, pas de réservation réglementaire des cases ; alternatives de mouvement restent possibles. Aucun test local exécuté.

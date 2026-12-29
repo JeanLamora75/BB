@@ -39,12 +39,29 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
  const actors=view.players.filter(p=>eligible(view,p)).sort((a,b)=>(anchor===null?0:distance(a.cell!,anchor)-distance(b.cell!,anchor))||a.id-b.id);
  const enemy=view.side===0?1:0;
- // Assign geometric missions before spending any path expansions.
- const targetsFor=(id:number,origin:number)=>{
-  if(anchor===null||holder?.id===id||ball.kind==='loose')return [];
-  const ring=holder?.side===view.side?[...new Set(neighbors(anchor).flatMap(c=>neighbors(c)))].filter(c=>distance(c,anchor)===2):neighbors(anchor);
-  return ring.filter(c=>!occupancy(view,c,id)&&zones(view,enemy,c)===0).sort((a,b)=>distance(origin,a)-distance(origin,b)||Math.abs(coords(a)[0]-view.attackX)-Math.abs(coords(b)[0]-view.attackX)||a-b).slice(0,3);
- };
+ // Assign distinct primary destinations on the current board before searching.
+ const missions=new Map<number,readonly number[]>();
+ const claimed=new Set<number>();
+ if(anchor!==null&&holder){
+  const own=holder.side===view.side;
+  const [hx]=coords(anchor);
+  const direction=view.attackX>hx?1:-1;
+  const ring=[...new Set(neighbors(anchor).flatMap(c=>neighbors(c)))].filter(c=>distance(c,anchor)===2);
+  const depth=[...new Set(ring.flatMap(c=>neighbors(c)).flatMap(c=>neighbors(c)))].filter(c=>distance(c,anchor)>=3&&distance(c,anchor)<=4&&(coords(c)[0]-hx)*direction>0);
+  let protectors=0;
+  for(const actor of actors){
+   if(actor.id===holder.id)continue;
+   const origin=actor.cell!;
+   const protection=own&&protectors<4;
+   const options=own?(protection?ring:depth):neighbors(anchor);
+   const ranked=options.filter(c=>!claimed.has(c)&&!occupancy(view,c,actor.id)&&(own?zones(view,enemy,c)===0:zones(view,enemy,c)<=1)).sort((a,b)=>distance(origin,a)-distance(origin,b)||Math.abs(coords(a)[0]-view.attackX)-Math.abs(coords(b)[0]-view.attackX)||a-b);
+   const target=ranked[0];
+   if(target===undefined)continue;
+   claimed.add(target);missions.set(actor.id,[target]);
+   if(protection)protectors++;
+  }
+ }
+ const targetsFor=(id:number)=>missions.get(id)??[];
  let best:MoveMacro|null=null,value=0;
  for(let pass=0;pass<(wallets?2:1);pass++){
  if(pass===1&&best!==null)break;
@@ -54,7 +71,7 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
   const individual=wallets&&pass===0?wallets.individual(actor.id,{paths:Number.MAX_SAFE_INTEGER,checks:Number.MAX_SAFE_INTEGER,candidates:Number.MAX_SAFE_INTEGER}):scope.child({paths:Math.ceil(scope.remaining('paths')/remaining),checks:Math.ceil(scope.remaining('checks')/remaining),candidates:Math.ceil(scope.remaining('candidates')/remaining)});
   try{
   const local=new SearchBudget(individual.remaining('paths'));
-  const targets=targetsFor(actor.id,origin);
+  const targets=targetsFor(actor.id);
   const result=findPaths(view,actor.id,local,false,'support',targets);
   if(!individual.take('paths',local.used))throw new Error('Direct fallback path allowance exceeded');
   for(const path of result.paths){
@@ -65,10 +82,11 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
    const stand=path.steps.some(s=>s.kind==='stand');
    const progress=Math.abs(coords(origin)[0]-view.attackX)-Math.abs(coords(path.destination)[0]-view.attackX);
    const safe=path.success>=.9&&zones(view,enemy,path.destination)===0;
+   const missionSafe=path.success>=.9&&(safe||holder?.side!==view.side&&targets.includes(path.destination)&&zones(view,enemy,path.destination)<=1);
    const approach=anchor===null?0:distance(origin,anchor)-distance(path.destination,anchor);
    const relief=zones(view,enemy,origin)-zones(view,enemy,path.destination);
    const missionGain=targets.length?Math.min(...targets.map(t=>distance(origin,t)))-Math.min(...targets.map(t=>distance(path.destination,t))):0;
-   const score=td?100*path.success:recover?80*path.success:path.hasBall&&path.success>=.9&&progress>0?30+progress:path.hasBall?fallbackPressureRelief(path.success,progress,zones(view,enemy,origin),zones(view,enemy,path.destination),0):safe&&missionGain>0?5+missionGain:safe&&approach>0?3+approach+(holder?.side===view.side&&anchor!==null&&distance(path.destination,anchor)<=2?4:0):safe&&relief>0?2+relief:safe&&stand?2:0;
+   const score=td?100*path.success:recover?80*path.success:path.hasBall&&path.success>=.9&&progress>0?30+progress:path.hasBall?fallbackPressureRelief(path.success,progress,zones(view,enemy,origin),zones(view,enemy,path.destination),0):missionSafe&&missionGain>0?5+missionGain:safe&&approach>0?3+approach+(holder?.side===view.side&&anchor!==null&&distance(path.destination,anchor)<=2?4:0):safe&&relief>0?2+relief:safe&&stand?2:0;
    if(score<=value)continue;
    if(!individual.take('candidates'))break;
    const outcomes:('stand'|'recover'|'touchdown')[]=[];
