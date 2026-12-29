@@ -1,5 +1,6 @@
 import type { Position } from "./state.js";
-import type { TurnState } from "./activation.js";
+import {consumeLeap,type TurnState} from "./activation.js";
+import {prepareLeapChecks} from "./leap-checks.js";
 import { prepareMove } from "./move-checks.js";
 
 // A1 deterministic subset; shared preparation is also used by future projection.
@@ -26,7 +27,7 @@ import {assertState,type MatchState,type Player} from "./state.js";
 
 export function executeMoveStep(t:TurnState,destination:Position,
  initial:Omit<MoveRollState,"teamRerolls"|"teamRerollUsed">,
- options:{blizzard?:boolean;rain?:boolean;facts:(check:MoveCheck,state:MoveRollState)=>OrdinaryRerollFacts}){
+ options:{blizzard?:boolean;rain?:boolean;leap?:boolean;facts:(check:MoveCheck,state:MoveRollState)=>OrdinaryRerollFacts}){
  const checks=moveStepChecks(t,destination,options);
  const a=t.activation!,p=t.match.players.find(q=>q.id===a.playerId)!;
  const rolls=resolveMoveChecksDrefsante(t,checks,initial,options.facts);
@@ -34,7 +35,7 @@ export function executeMoveStep(t:TurnState,destination:Position,
  let match=movePlayer(rolls.turn.match,p.id,destination);
  const events:string[]=[];
  const bounce=()=>{const r=resolveBounce(match,destination,seed,options.rain);seed=r.seed;match={...match,ball:r.ball};events.push(...r.events);};
- if(rolls.failure==="rush"||rolls.failure==="dodge"){
+ if(rolls.failure==="rush"||rolls.failure==="dodge"||rolls.failure==="leap"){
   const injury=resolveInjury(p.av,p.skills.includes("Thick Skull"),seed);seed=injury.seed;
   match=patchPlayer(match,p.id,injuryPatch(injury.outcome));
   events.push("knockDown:"+p.id+":"+injury.outcome);
@@ -45,13 +46,17 @@ export function executeMoveStep(t:TurnState,destination:Position,
   match={...match,ball:{kind:"carried",playerId:p.id}};
   events.push("pickup");
  }
- const boundary=moveBoundary(rolls.turn,match,rolls.failure!==null);
+ const boundary=moveBoundary(rolls.turn,match,rolls.failure!==null,options.leap);
  return {turn:boundary.turn,boundary,seed,rolls,events,turnover:rolls.failure!==null};
 }
 // Ordinary movement only: exceptional skills and Reach facts remain explicit caller responsibilities.
 
-function moveStepChecks(t:TurnState,destination:Position,options:{blizzard?:boolean;rain?:boolean}){
- return prepareMove(t,destination,options.blizzard).map(c=>c.kind==="pickup"&&options.rain?{...c,check:{...c.check,modifier:c.check.modifier-1}}:c);
+function moveStepChecks(t:TurnState,destination:Position,options:{blizzard?:boolean;rain?:boolean;leap?:boolean}){
+ const a=t.activation;
+ const p=t.match.players.find(q=>q.id===a?.playerId);
+ if(options.leap)consumeLeap(t); // validate resources without mutating input
+ const checks=options.leap?prepareLeapChecks(t.match,p!,p!.position!,destination,a!.movementSpent,a!.leapUsed??false,options.blizzard).checks:prepareMove(t,destination,options.blizzard);
+ return checks.map(c=>c.kind==="pickup"&&options.rain?{...c,check:{...c.check,modifier:c.check.modifier-1}}:c);
 }
 function patchPlayer(match:MatchState,id:string,changes:Partial<Player>):MatchState{
  return {...match,players:match.players.map(q=>q.id===id?{...q,...changes}:q)};
@@ -65,21 +70,21 @@ function injuryPatch(outcome:Injury):Partial<Player>{
 function ballAtFall(match:MatchState,id:string,destination:Position){
  return (match.ball.kind==="carried"&&match.ball.playerId===id)||(match.ball.kind==="loose"&&match.ball.position.x===destination.x&&match.ball.position.y===destination.y);
 }
-function moveBoundary(t:TurnState,match:MatchState,turnover:boolean){
+function moveBoundary(t:TurnState,match:MatchState,turnover:boolean,leap=false){
  assertState(match);
  const a=t.activation!;
- return resolveActionBoundary({...t,match,activation:{...a,movementSpent:a.movementSpent+1}},turnover);
+ return resolveActionBoundary({...t,match,activation:leap?{...a,movementSpent:a.movementSpent+2,leapUsed:true}:{...a,movementSpent:a.movementSpent+1}},turnover);
 }
 export function projectMoveStep(t:TurnState,destination:Position,
  initial:Omit<ProjectedMoveState,"teamRerolls"|"teamRerollUsed">,
- options:{blizzard?:boolean;rain?:boolean;facts:(check:MoveCheck,state:ProjectedMoveState)=>OrdinaryRerollFacts}){
+ options:{blizzard?:boolean;rain?:boolean;leap?:boolean;facts:(check:MoveCheck,state:ProjectedMoveState)=>OrdinaryRerollFacts}){
  const checks=moveStepChecks(t,destination,options),p=t.match.players.find(q=>q.id===t.activation!.playerId)!;
  const branches:Array<{probability:number;turn:TurnState;boundary:ReturnType<typeof moveBoundary>;state:ProjectedMoveState;failure:MoveCheck["kind"]|null}>=[];
  let unresolvedProbability=0;
  for(const roll of projectMoveChecksDrefsante(t,checks,initial,options.facts)){
   const moved=movePlayer(roll.turn.match,p.id,destination);
   const finish=(match:MatchState,weight:number)=>{
-   const boundary=moveBoundary(roll.turn,match,roll.failure!==null);
+   const boundary=moveBoundary(roll.turn,match,roll.failure!==null,options.leap);
    branches.push({probability:weight,turn:boundary.turn,boundary,state:roll.state,failure:roll.failure});
   };
   const bounce=(match:MatchState,weight:number)=>{
@@ -87,7 +92,7 @@ export function projectMoveStep(t:TurnState,destination:Position,
    unresolvedProbability+=weight*result.unresolvedProbability;
    for(const b of result.branches)finish({...match,ball:b.ball},weight*b.probability);
   };
-  if(roll.failure==="rush"||roll.failure==="dodge"){
+  if(roll.failure==="rush"||roll.failure==="dodge"||roll.failure==="leap"){
    for(const injury of projectInjury(p.av,p.skills.includes("Thick Skull"))){
     const match=patchPlayer(moved,p.id,injuryPatch(injury.outcome)),weight=roll.probability*injury.probability;
     if(ballAtFall(match,p.id,destination))bounce(match,weight);else finish(match,weight);
