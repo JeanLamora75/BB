@@ -1,3 +1,4 @@
+import {nativePathIdentityKey} from "./drefsante-path-identity.js";
 import {compareNativeBest,insertNativePath,type NativeStoredPath} from "./drefsante-path-policy.js";
 import {onPitch,type MatchState,type Position,type Player} from "./state.js";
 import {prepareReachGrid} from "./reach-grid.js";
@@ -58,6 +59,16 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   return grid.index(position);
  }));
  const layers=new Map<number,Map<string,ReachNode>>();
+ const identity=(node:ReachNode)=>{
+  const squares:number[]=[];
+  let leapDestination:number|null=null;
+  for(let n:ReachNode|null=node;n?.previous;n=n.previous){
+   const square=grid.index(n.position);
+   squares.push(square);
+   if(n.edge==="leap")leapDestination=square;
+  }
+  return nativePathIdentityKey({squares,leapDestination});
+ };
  const offer=(node:ReachNode,position:Position,cost:number,edge:"move"|"leap",p:number)=>{
   const key=grid.index(position),steps=node.steps+cost;
   if(steps>limit-spent||key===originKey||excluded.has(key)||p<=0)return;
@@ -90,6 +101,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   for(const node of layer.values()){
    const key=grid.index(node.position),entries=stored.get(key)??[];
    const facts={sizeWithLeap:node.steps,probability:node.probability,containsLeap:!!node.containsLeap};
+   if(entries.some(e=>identity(e.node)===identity(node)))continue;
    const result=insertNativePath(facts,entries.map(e=>e.facts));
    const updated=result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f}));
    stored.set(key,updated);
