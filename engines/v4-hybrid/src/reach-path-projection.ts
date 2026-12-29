@@ -29,3 +29,18 @@ export function projectReachPath(t:TurnState,path:readonly Position[],initial:Pr
  const branches=projectMoveChecks(checks,initial,options.useTeam);
  return {checks,branches,successProbability:branches.reduce((sum,b)=>sum+(b.failure===null?b.probability:0),0)};
 }
+
+import {reconstructReachPath,type ReachNode} from "./reach.js";
+/** Preserve native selection and probability; attach an independent
+ * ordinary-check projection to a selected node from the current snapshot.
+ */
+export function evaluateSelectedReachPath(t:TurnState,node:ReachNode,initial:ProjectedMoveState,options:PathProjectionOptions){
+ const actor=t.match.players.find(p=>p.id===t.activation?.playerId);
+ let root=node;
+ while(root.previous)root=root.previous;
+ if(!actor?.position||actor.position.x!==root.position.x||actor.position.y!==root.position.y)
+  throw new Error("Reach origin does not match active player");
+ const path=reconstructReachPath(node);
+ const projection=projectReachPath(t,path,initial,options);
+ return {node,path,nativeProbability:node.probability,projectedProbability:projection.successProbability,projection};
+}
