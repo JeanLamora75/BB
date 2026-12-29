@@ -275,3 +275,5 @@ Bytecode local Utilities, vérifié directement.
 - Offsets 744–756 : addParcours puis addNewCaseToInspect(argument 4). La réinscription est distincte de l'acceptation.
 - PathsToGoToASquare.removeParcoursStartingBy existe ; aucun appel trouvé dans le bytecode de Utilities. Ne pas inventer de déclencheur Reach. La recherche d'appelants hors Utilities reste ouverte si nécessaire.
 - La déduplication globale et la conservation des parcours rejetés restent des points de conformité à qualifier ; aucune équivalence déclarée.
+
+- R2.2 CI V4 #143 (52629351074), commit adcbf6bf3d5f4e2327d660989ab3f13fa5986ae2 : 145/145, 0 échec, 0 ignoré, 2043.074114 ms contre 1226.75545 ms au run #141. Observation non contrôlée, à mesurer en R2.4. CI générale #2132 annulée. La qualification interne ne prouve pas l'équivalence native ; déduplication et déclencheurs restent ouverts.
