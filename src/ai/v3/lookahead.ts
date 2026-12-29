@@ -6,6 +6,15 @@ import {projectReferenceActivation,type ReferenceContinuation} from './projectio
 import type {ReactivePolicy} from './execution.js';
 
 export const REFERENCE_LOOKAHEAD=Object.freeze({width:4,minProbability:.05});
+export function groupReferenceBranches<T>(branches:readonly {probability:number;result:T}[],key:(result:T)=>string|null){
+ const groups:{probability:number;result:T}[]=[],indices=new Map<string,number>();
+ for(const branch of branches){
+  const k=key(branch.result),index=k===null?undefined:indices.get(k);
+  if(index!==undefined)groups[index]!.probability+=branch.probability;
+  else{if(k!==null)indices.set(k,groups.length);groups.push({...branch});}
+ }
+ return groups;
+}
 function continuationValue(c:ReferenceContinuation,perspective:Drive['side']){
  const view=c.view(),decision=buildReferenceDecision({...view,match:c.context()});
  if(!decision.actions.length||decision.diagnostics.coverage==='incomplete')return null;
@@ -24,7 +33,10 @@ export function evaluateReferenceLookahead(source:Drive,match:MatchContext,polic
  const lookahead=base.ranked.slice(0,REFERENCE_LOOKAHEAD.width).map(entry=>{
   const projection=projectReferenceActivation(source,entry.candidate.action,match,policy,true);
   let value=0,knownMass=0,expandedMass=0,retainedMass=0,unresolvedMass=0;
-  for(const branch of projection.outcomes){
+  // Same source, same action, same default policy: fork-invariant hidden settings are identical.
+  // Custom policies may depend on history, so never merge their branches.
+  const branches=groupReferenceBranches(projection.outcomes,o=>!policy&&o.continuation?JSON.stringify([o.view,o.matchContext,o.rerolls,o.bribes,o.phase,o.active]):null);
+  for(const branch of branches){
    const initial=outcomeValue(branch.result,perspective);
    if(initial===null)continue;
    let next=initial;
