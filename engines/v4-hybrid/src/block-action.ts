@@ -1,3 +1,4 @@
+import {resolveActionBoundary} from "./action-boundary.js";
 import {finishActivation,type TurnState} from "./activation.js";
 import {sampleBlockWithReroll} from "./block.js";
 import {applyBlock,type FollowDecision} from "./block-transition.js";
@@ -17,5 +18,6 @@ export function executeBlockAction(t:BlockActionTurn,defenderId:string,seed:numb
   const attacker=physical.match.players.find(q=>q.id===a.playerId);
   const finished=a.kind==="block"||physical.turnover||attacker?.posture!=="standing"||!attacker.position;
   const turn:BlockActionTurn=finished?{...finishActivation(next),activation:null}:next;
-  return {turn,seed:physical.seed,turnover:physical.turnover,events:physical.events,rerolled:rolled.rerolled};
+  const boundary=resolveActionBoundary(turn,physical.turnover);
+  return {turn:boundary.turn,boundary,seed:physical.seed,turnover:physical.turnover,events:physical.events,rerolled:rolled.rerolled};
 }
