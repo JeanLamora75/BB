@@ -36,13 +36,13 @@ export function assignTacticalMissions(view:TacticalView,budget?:ComputationBudg
    const origin=actor.cell!;
    const protection=own&&protectors<4;
    const options=own?(protection?ring:depth):neighbors(anchor);
-   const feasible:number[]=[];
-   for(const c of options){
+   // Visit destinations in preference order and stop at the first feasible one.
+   const ranked=[...options].sort((a,b)=>distance(origin,a)-distance(origin,b)||Math.abs(coords(a)[0]-view.attackX)-Math.abs(coords(b)[0]-view.attackX)||a-b);
+   let target:number|undefined;
+   for(const c of ranked){
     if(budget&&!budget.take('checks'))break;
-    if(!claimed.has(c)&&!occupied(c,actor.id)&&(own?enemyZones(c)===0:enemyZones(c)<=1))feasible.push(c);
+    if(!claimed.has(c)&&!occupied(c,actor.id)&&(own?enemyZones(c)===0:enemyZones(c)<=1)){target=c;break;}
    }
-   const ranked=feasible.sort((a,b)=>distance(origin,a)-distance(origin,b)||Math.abs(coords(a)[0]-view.attackX)-Math.abs(coords(b)[0]-view.attackX)||a-b);
-   const target=ranked[0];
    if(target===undefined)continue;
    claimed.add(target);missions.set(actor.id,[target]);
    if(protection)protectors++;
