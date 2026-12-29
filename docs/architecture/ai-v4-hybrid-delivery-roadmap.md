@@ -188,3 +188,8 @@ CI V4 52608400329 (#77), commit b5773df : 86/86, zéro échec/ignoré, 953.80272
 CI V4 #91, run 52612552176, commit ea762dcf6b4f54b19fd6aa9f67d13fbd50e7aab5 : 99/99 tests réussis, 0 échec, 0 ignoré, 1356.381449 ms. Six nouveaux tests couvrent ballon, touchdown, rush, blizzard et mouvement restant. L'ordre des jets testé caractérise l'implémentation actuelle, sans établir l'équivalence réglementaire de la case de chute.
 CI générale 52612554718 : node, smoke, portable-windows et morphology réussis ; historical et distribution en échec comme précédemment, causalité non réexaminée.
 Suite A2.9.4 : vérifier les prédicats et la conservation des variantes Drefsante à partir du bytecode disponible, sans nouvelle recherche ni heuristique arbitraire. A2 reste ouvert ; B verrouillé.
+
+
+### A2.9.4 — Vérification directe du prédicat Drefsante
+
+Archive fournie Drefsante_AI-0.8(5).zip, bloodbowl-0.8.jar, javap -c -p be.drefsante.bloodbowl.model.utilities.PathsToGoToASquare. Méthode isPotentiallyBestParcoursOfThisSize, offsets 0–200 : tolérance 1e-4 ; branches 30–99 (coût inférieur ou égal, probabilité supérieure, préservation du parcours sans Leap), 102–147 (tolérance sans Leap contre Leap), 150–163 (rejet à coût égal), 164–188 (rejet si parcours acceptable plus court sauf Leap déjà utilisé contre candidat sans Leap). Correspondance des branches avec drefsante-path-policy.ts établie ; aucune modification du prédicat nécessaire. Limites : HashSet natif versus ordre de tableau V4, mutations pendant comparaison, présélection par couche et sélection bestParcours distincte non qualifiées. Prochaine étape : examiner le mécanisme natif d'insertion et de sélection du meilleur parcours, puis adapter uniquement les divergences démontrées.
