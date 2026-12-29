@@ -47,7 +47,7 @@ export function reconstructReachPath(node:ReachNode):readonly Position[]{
  return path.reverse();
 }
 
-/** Cost-layered approximation of Drefsante propagation with Leap availability. */
+/** Destination-ordered pass approximation of Drefsante propagation with Leap availability. */
 export function calculateReachAlternatives(match:MatchState,player:Player,options:{spent?:number;blizzard?:boolean;leapUsed?:boolean;excludedDestinations?:readonly Position[]}={}){
  const grid=prepareReachGrid(match,player,options.blizzard);
  const spent=options.spent??0,limit=player.ma+(player.skills.includes("Sprint")?3:2);
@@ -60,7 +60,8 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   if(!onPitch(match,position))throw new Error("invalid excluded reach destination");
   return grid.index(position);
  }));
- const layers=new Map<number,Map<string,ReachNode>>();
+ let pending=new Map<string,ReachNode>();
+ const seen=new Set<string>();
  const identity=(node:ReachNode)=>{
   const squares:number[]=[];
   let leapDestination:number|null=null;
@@ -77,11 +78,9 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   for(let n:ReachNode|null=node;n;n=n.previous)if(grid.index(n.position)===key)return;
   const containsLeap=!!node.containsLeap||edge==="leap";
   const probability=node.probability*p;
-  let layer=layers.get(steps);
-  if(!layer){layer=new Map();layers.set(steps,layer);}
   const candidate:ReachNode={position,steps,probability,previous:node,edge,containsLeap};
   const k=JSON.stringify([key,identity(candidate)]);
-  if(!layer.has(k))layer.set(k,candidate);
+  if(!seen.has(k)){seen.add(k);pending.set(k,candidate);}
  };
  const expand=(node:ReachNode)=>{
   if(node.steps>0&&grid.terminal(node.position))return;
@@ -103,29 +102,28 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   }
  };
  expand(origin);
- // Keep cost-layer acceptance for now; order expansions by native destination distance.
- for(let step=1;step<=limit-spent;step++){
-  const layer=layers.get(step);
-  if(!layer)continue;
-  for(const node of layer.values()){
-   const key=grid.index(node.position),entries=stored.get(key)??[];
-   const facts={sizeWithLeap:node.steps,probability:node.probability,containsLeap:!!node.containsLeap};
-   if(entries.some(e=>identity(e.node)===identity(node)))continue;
-   const result=insertNativePath(facts,entries.map(e=>e.facts));
-   const updated=result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f}));
-   stored.set(key,updated);
-  }
+ // Destination-ordered passes. Newly generated candidates enter the next pass.
+ while(pending.size){
+  const current=pending;
+  pending=new Map();
   const byDestination=new Map<number,ReachNode[]>();
   const pass=beginNativeWorklistPass([],grid.index);
-  for(const node of layer.values()){
-   const key=grid.index(node.position);
-   if(!stored.get(key)?.some(e=>e.node===node&&e.facts.acceptable))continue;
-   const nodes=byDestination.get(key)??[];
-   nodes.push(node);byDestination.set(key,nodes);
-   pass.addDestination(node.position);
+  for(const node of current.values()){
+   const key=grid.index(node.position),nodes=byDestination.get(key)??[];
+   nodes.push(node);byDestination.set(key,nodes);pass.addDestination(node.position);
   }
   const ordered=pass.finish(excluded,origin.position,q=>grid.occupied[grid.index(q)]!==0);
-  for(const position of ordered.destinations)for(const node of byDestination.get(grid.index(position))??[])expand(node);
+  for(const position of ordered.destinations){
+   const key=grid.index(position),nodes=byDestination.get(key)??[];
+   for(const node of nodes){
+    const entries=stored.get(key)??[];
+    const facts={sizeWithLeap:node.steps,probability:node.probability,containsLeap:!!node.containsLeap};
+    if(entries.some(e=>identity(e.node)===identity(node)))continue;
+    const result=insertNativePath(facts,entries.map(e=>e.facts));
+    stored.set(key,result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f})));
+   }
+   for(const node of nodes)if(stored.get(key)?.some(e=>e.node===node&&e.facts.acceptable))expand(node);
+  }
  }
  const alternatives=new Map<number,ReachNode[]>();
  const bestPaths=new Map<number,ReachNode>();
