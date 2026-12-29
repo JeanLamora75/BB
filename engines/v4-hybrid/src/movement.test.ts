@@ -2,7 +2,7 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { beginTurn, beginActivation } from "./activation.js";
 import { prepareMove } from "./move-checks.js";
-import { stepWithoutRoll, executeMoveStep } from "./movement.js";
+import { stepWithoutRoll, executeMoveStep, projectMoveStep } from "./movement.js";
 import type { MatchState, Player } from "./state.js";
 const p: Player = { id: "a", side: 0, position: { x: 5, y: 7 }, posture: "standing",
   ma: 6, st: 3, ag: 3, av: 8, skills: [], used: false };
@@ -85,4 +85,44 @@ test("rain modifies pickup and failed rush stops later checks",()=>{
  assert.deepEqual(r.rolls.events.map(e=>e.kind),["rush"]);
  assert.equal(r.turnover,true);
  assert.ok(r.events.includes("bounce"));
+});
+
+const resources={dodge:false,sureFeet:false,sureHands:false};
+const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-12);
+function checkMass(r:ReturnType<typeof projectMoveStep>){
+ near(r.branches.reduce((a,b)=>a+b.probability,0)+r.unresolvedProbability,1);
+}
+test("projected pickup includes success and standing turnover with exact mass",()=>{
+ const t=beginActivation(beginTurn({...s,ball:{kind:"loose",position:dest}}),"a","move");
+ const before=JSON.stringify(t);
+ for(const rain of [false,true]){
+  const r=projectMoveStep(t,dest,resources,{...options,rain});checkMass(r);
+  near(r.branches.filter(b=>b.failure===null).reduce((a,b)=>a+b.probability,0),rain?3/6:4/6);
+  for(const b of r.branches){
+   assert.equal(b.turn.match.players[0]?.posture,"standing");
+   if(b.failure===null)assert.deepEqual(b.turn.match.ball,{kind:"carried",playerId:"a"});
+   else assert.equal(b.turn.activation,null);
+  }
+ }
+ assert.equal(JSON.stringify(t),before);
+});
+test("projected carrier touchdown is deterministic",()=>{
+ const t=beginActivation(beginTurn({...s,players:[{...p,position:{x:24,y:7}}],ball:{kind:"carried",playerId:"a"}}),"a","move");
+ const r=projectMoveStep(t,{x:25,y:7},resources,options);checkMass(r);
+ assert.equal(r.branches.length,1);assert.equal(r.branches[0]!.boundary.kind,"touchdown");
+ assert.deepEqual(r.branches[0]!.turn.match.score,[1,0]);
+});
+test("projected rush dodge and pickup cover sampled physical states",()=>{
+ const enemy:Player={...p,id:"b",side:1,position:{x:5,y:8}};
+ for(const ball of [{kind:"carried",playerId:"a"} as const,{kind:"loose",position:dest} as const]){
+  const t=beginActivation(beginTurn({...s,players:[p,enemy],ball}),"a","move");
+  const spent={...t,activation:{...t.activation!,movementSpent:6}};
+  const policy={facts:()=>({...options.facts(),onBall:true})};
+  const r=projectMoveStep(spent,dest,resources,policy);checkMass(r);
+  for(let seed=1;seed<=256;seed++){
+   const actual=executeMoveStep(spent,dest,rolls(seed),policy);
+   const {seed:nextSeed,...state}=actual.rolls.state;
+   assert.ok(r.branches.some(b=>b.failure===actual.rolls.failure&&b.boundary.kind===actual.boundary.kind&&JSON.stringify(b.turn)===JSON.stringify(actual.turn)&&JSON.stringify(b.state)===JSON.stringify(state)));
+  }
+ }
 });
