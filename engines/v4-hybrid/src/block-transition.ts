@@ -2,7 +2,7 @@ import {assertState,type MatchState,type Player,type Position} from "./state.js"
 import {blockDice,type BlockEffect} from "./block.js";
 import {planPush} from "./push.js";
 import {resolveBounce,resolveThrowIn,projectBallArrival} from "./ball-resolution.js";
-import {resolveInjury,twoD6,classifyInjury,type Injury} from "./injury.js";
+import {resolveInjury,projectInjury,twoD6,classifyInjury,type Injury} from "./injury.js";
 import {tackleZones} from "./move-checks.js";
 import {chooseFollow,type FollowContext} from "./reactions.js";
 export type FollowDecision = (context:{before:MatchState;match:MatchState;attacker:Player;defender:Player;destination:Position;effect:BlockEffect})=>boolean;
@@ -164,4 +164,33 @@ export function projectBlockPush(s:MatchState,attackerId:string,defenderId:strin
   }else next.push(b);
  }
  return {branches:mergePhysical(next),unresolvedProbability};
+}
+
+export type BlockPhysicalBranch=PhysicalBranch & {turnover:boolean};
+export function projectBlock(s:MatchState,attackerId:string,defenderId:string,effect:BlockEffect,rain=false,follow:FollowDecision=()=>true){
+ const push=projectBlockPush(s,attackerId,defenderId,effect,rain,follow);
+ let branches:BlockPhysicalBranch[]=push.branches.map(b=>({...b,turnover:false}));
+ let unresolvedProbability=push.unresolvedProbability;
+ const knockDown=(id:string,mightyBlow=false)=>{
+  const next:BlockPhysicalBranch[]=[];
+  for(const b of branches){
+   const p=b.match.players.find(p=>p.id===id)!;
+   if(!p.position){next.push(b);continue;}
+   const had=blockHolds(b.match,id),turnover=b.turnover||p.side===b.match.activeSide;
+   for(const injury of projectInjury(p.av,p.skills.includes("Thick Skull"),mightyBlow)){
+    const match=patchBlockPlayer(b.match,id,blockInjuryPatch(injury.outcome));
+    const probability=b.probability*injury.probability;
+    if(had){
+     const r=projectBlockBounce({match:{...match,ball:{kind:"loose",position:p.position}},probability},p.position,rain);
+     unresolvedProbability+=r.unresolvedProbability;
+     next.push(...r.branches.map(x=>({...x,turnover})));
+    }else next.push({match,probability,turnover});
+   }
+  }
+  branches=[false,true].flatMap(turnover=>mergePhysical(next.filter(b=>b.turnover===turnover)).map(b=>({...b,turnover})));
+ };
+ if(effect.defenderDown)knockDown(defenderId,s.players.find(p=>p.id===attackerId)!.skills.includes("Mighty Blow"));
+ if(effect.attackerDown)knockDown(attackerId);
+ for(const b of branches)assertState(b.match);
+ return {branches,unresolvedProbability};
 }
