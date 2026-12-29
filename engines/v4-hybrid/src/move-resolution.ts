@@ -1,4 +1,4 @@
-import { resolveCheck } from "./dice.js";
+import { resolveCheck, probability } from "./dice.js";
 import type { MoveCheck } from "./move-checks.js";
 
 export type MoveRollState = Readonly<{
@@ -33,14 +33,10 @@ export function resolveMoveChecks(
       return r.success;
     };
     if (roll("initial")) continue;
-    const skill = check.kind === "dodge" ? "dodge" :
-      check.kind === "rush" ? "sureFeet" : "sureHands";
-    if (state[skill]) {
-      state = { ...state, [skill]: false };
-      if (roll("skill")) continue;
-    } else if (!state.teamRerollUsed && state.teamRerolls > 0 && useTeam(check, state)) {
-      state = { ...state, teamRerollUsed: true, teamRerolls: state.teamRerolls - 1 };
-      if (roll("team")) continue;
+    const retry = chooseMoveRetry(check,state,useTeam);
+    if(retry){
+      state=retry.state;
+      if(roll(retry.source))continue;
     }
     return { state, events, failure: check.kind };
   }
@@ -64,3 +60,48 @@ export function resolveMoveChecksDrefsante(
 }
 // Caller preserves returned skill flags across checks of the same activation.
 // Physical movement, failure and ball transitions remain caller responsibilities.
+
+type Retry = {source:"skill"|"team";state:MoveRollState};
+function chooseMoveRetry(check:MoveCheck,state:MoveRollState,useTeam:TeamRerollPolicy):Retry|null{
+ const skill=check.kind==="dodge"?"dodge":check.kind==="rush"?"sureFeet":"sureHands";
+ if(state[skill])return {source:"skill",state:{...state,[skill]:false}};
+ if(!state.teamRerollUsed&&state.teamRerolls>0&&useTeam(check,state))
+  return {source:"team",state:{...state,teamRerollUsed:true,teamRerolls:state.teamRerolls-1}};
+ return null;
+}
+
+export type ProjectedMoveState=Omit<MoveRollState,"seed">;
+export type MoveProjectionBranch={state:ProjectedMoveState;probability:number;failure:MoveCheck["kind"]|null};
+// Policies must depend on resources and check context, not sampled RNG state.
+export function projectMoveChecks(checks:readonly MoveCheck[],initial:ProjectedMoveState,
+ useTeam:(check:MoveCheck,state:ProjectedMoveState)=>boolean):MoveProjectionBranch[]{
+ if(!Number.isSafeInteger(initial.teamRerolls)||initial.teamRerolls<0)throw new Error("invalid reroll stock");
+ const strip=({seed,...state}:MoveRollState):ProjectedMoveState=>state;
+ let branches:MoveProjectionBranch[]=[{state:{...initial},probability:1,failure:null}];
+ for(const check of checks){
+  const p=probability(check.check),next:MoveProjectionBranch[]=[];
+  for(const b of branches){
+   if(b.failure!==null){next.push(b);continue;}
+   const add=(state:ProjectedMoveState,weight:number,failure:MoveProjectionBranch["failure"])=>{
+    if(weight>0)next.push({state,probability:b.probability*weight,failure});
+   };
+   add(b.state,p,null);
+   if(p===1)continue;
+   const retry=chooseMoveRetry(check,{...b.state,seed:0},(c,s)=>useTeam(c,strip(s)));
+   if(!retry)add(b.state,1-p,check.kind);
+   else{
+    const state=strip(retry.state);
+    add(state,(1-p)*p,null);
+    add(state,(1-p)*(1-p),check.kind);
+   }
+  }
+  const merged=new Map<string,MoveProjectionBranch>();
+  for(const b of next){
+   const s=b.state,key=JSON.stringify([b.failure,s.dodge,s.sureFeet,s.sureHands,s.teamRerolls,s.teamRerollUsed]);
+   const old=merged.get(key);
+   merged.set(key,old?{...old,probability:old.probability+b.probability}:b);
+  }
+  branches=[...merged.values()];
+ }
+ return branches;
+}
