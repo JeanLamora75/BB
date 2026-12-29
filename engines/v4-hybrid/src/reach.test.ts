@@ -250,3 +250,33 @@ test("Drefsante retained Leap extensions are not redundant under the native guar
  }
  assert.ok(initialLeaps>0);
 });
+
+test("Drefsante initial Dodge and Pro availability affect a forced first dodge",()=>{
+ const actor:Player={...p,skills:["Dodge","Pro"]};
+ const enemy:Player={...p,id:"e",side:1,position:{x:5,y:8}};
+ const match:MatchState={...m,players:[actor,enemy]};
+ const target=key(5,6);
+ const available=calculateReachAlternatives(match,actor).bestPaths.get(target)!.probability;
+ const dodgeSpent=calculateReachAlternatives(match,actor,{dodgeUsed:true}).bestPaths.get(target)!.probability;
+ const bothSpent=calculateReachAlternatives(match,actor,{dodgeUsed:true,proUsed:true}).bestPaths.get(target)!.probability;
+ assert.ok(available>dodgeSpent);
+ assert.ok(dodgeSpent>bothSpent);
+});
+test("Drefsante initial Sure Feet availability affects a required rush",()=>{
+ const actor:Player={...p,skills:["Sure Feet"]};
+ const match:MatchState={...m,players:[actor]};
+ const target=key(8,7);
+ const available=calculateReachAlternatives(match,actor).bestPaths.get(target)!.probability;
+ const spent=calculateReachAlternatives(match,actor,{sureFeetUsed:true}).bestPaths.get(target)!.probability;
+ assert.ok(available>spent);
+});
+test("Drefsante cache separates each initial skill flag",()=>{
+ const cache=new ReachCache();
+ const base=cache.drefsante(m,p.id);
+ for(const options of [{dodgeUsed:true},{sureFeetUsed:true},{proUsed:true},{dodgeAttempted:true}]){
+  const variant=cache.drefsante(m,p.id,options);
+  assert.notEqual(variant,base);
+  assert.equal(cache.drefsante(m,p.id,options),variant);
+ }
+ assert.equal(cache.drefsante(m,p.id,{dodgeUsed:false,sureFeetUsed:false,proUsed:false,dodgeAttempted:false}),base);
+});
