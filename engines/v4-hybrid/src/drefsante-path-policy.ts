@@ -22,3 +22,19 @@ export function potentiallyBestPath(candidate:NativePathFacts,existing:readonly 
  }
  return {accepted:true,paths};
 }
+
+/** Utilities.evaluateNeighbour, bytecode offsets 264–517.
+ * Comparison subset after native early guards; not an insertion policy.
+ */
+export const DREFSANTE_BEST_TOLERANCE=0.00001;
+export function compareNativeBest(candidate:NativePathFacts,current:NativePathFacts){
+ const near=Math.abs(candidate.probability-current.probability)<DREFSANTE_BEST_TOLERANCE;
+ if(near&&candidate.sizeWithLeap<current.sizeWithLeap)
+  return {replace:true,discardCurrent:current.containsLeap||!candidate.containsLeap};
+ if(near&&candidate.sizeWithLeap===current.sizeWithLeap&&current.containsLeap&&!candidate.containsLeap)
+  return {replace:true,discardCurrent:true};
+ if(candidate.probability>current.probability)
+  return {replace:true,discardCurrent:(candidate.sizeWithLeap<=current.sizeWithLeap&&!candidate.containsLeap)||
+   (candidate.sizeWithLeap<current.sizeWithLeap&&candidate.containsLeap===current.containsLeap)};
+ return {replace:false,discardCurrent:false};
+}
