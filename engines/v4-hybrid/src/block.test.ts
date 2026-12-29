@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { blockDice, blockDistribution, blockEffect, sampleBlock, selectBlockFace, type BlockPolicy } from "./block.js";
+import { blockDice, blockDistribution, blockEffect, sampleBlock, sampleBlockWithReroll, selectBlockFace, type BlockPolicy } from "./block.js";
 import type { MatchState, Player } from "./state.js";
 
 const player=(id:string,side:0|1,x:number,st:number,skills:readonly string[]=[]):Player=>({
@@ -41,4 +41,42 @@ test("projection matches exhaustive dice tuples and sampled selection",()=>{
       }
     }
   }
+});
+ 
+import {beginTurn,beginActivation,finishActivation,canUseTeamReroll,consumeTeamReroll} from "./activation.js";
+
+test("team reroll persists across activations and resets next turn",()=>{
+  const {s}=fixture(3,3);
+  const extra=player("b",0,10,3);
+  const initial=beginTurn({...s,players:[...s.players,extra]});
+  const first=beginActivation(initial,"a","block");
+  const spent=consumeTeamReroll(first);
+  assert.deepEqual(spent.match.rerolls,[1,2]);
+  assert.deepEqual(initial.match.rerolls,[2,2]);
+  const next=beginActivation(finishActivation(spent),"b","move");
+  assert.equal(canUseTeamReroll(next),false);
+  assert.throws(()=>consumeTeamReroll(next),/unavailable/);
+  assert.equal(canUseTeamReroll(beginTurn(next.match)),true);
+  assert.equal(canUseTeamReroll(beginTurn({...s,rerolls:[0,2]})),false);
+});
+test("Drefsante block reroll consumes exactly one stock and never retries recursively",()=>{
+  const {s}=fixture(3,3);
+  const t=beginActivation(beginTurn(s),"a","block");
+  let found=0;
+  for(let seed=1;seed<=256;seed++){
+    const r=sampleBlockWithReroll(t,"a","d",seed,false);
+    if(!r.rerolled)continue;
+    found++;
+    assert.deepEqual(r.turn.match.rerolls,[1,2]);
+    assert.equal(canUseTeamReroll(r.turn),false);
+    const att=s.players[0]!,def=s.players[1]!;
+    assert.deepEqual(r.result,sampleBlock(r.turn.match,att,def,r.first.seed,{kind:"drefsante",surf:false}));
+    const unavailable=sampleBlockWithReroll({...t,resources:{...t.resources,teamReroll:false}},"a","d",seed,false);
+    assert.equal(unavailable.rerolled,false);
+    assert.deepEqual(unavailable.result,r.first);
+    const empty=sampleBlockWithReroll({...t,match:{...t.match,rerolls:[0,2]}},"a","d",seed,false);
+    assert.equal(empty.rerolled,false);
+    assert.deepEqual(empty.turn.match.rerolls,[0,2]);
+  }
+  assert.ok(found>0);
 });
