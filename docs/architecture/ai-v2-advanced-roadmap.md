@@ -810,3 +810,12 @@ Q4.2 : compilation, 12 tests ciblés et publication de la distribution réussis 
 Q4.3.1–11 : classement préalable puis arrêt au premier objectif admissible (990257f), clés de tri calculées une fois (afdb956), cache local des coordonnées (ebbf774), destinations de pression partagées et profondeur offensive calculée à la demande (c2a1cb7). Priorité selon coût de relevé (a615429), puis déficit de mouvement normal estimé vers le rayon de mission (183818c), sans exclure les autres acteurs. Le critère de déficit par destination redondant de d65c39c est retiré. Tests ciblés fa7bd9c, 32996f2 et d03c9a6 : arrêt après une vérification, priorité debout, priorité du défenseur mobile. Non exécutés à ce stade.
 
 Combinaison conceptuelle Drefsante (missions spécialisées) et LUGL (présélection économique). Aucun changement réglementaire, aucun budget supplémentaire. Le déficit est une borne géométrique approximative, pas une preuve d'accessibilité ; obstacles et probabilités restent évalués par la recherche de chemins. Gains CPU et sportifs non démontrés. Prochaine étape : reconstruction groupée, tests ciblés, puis qualification globale et mesure sportive selon la feuille de route.
+
+
+### Q4.4 — Coordination des missions et destinations accessibles
+
+Q4.3 : reconstruction et qualification ciblée réussies, distribution publiée (25086b9). Gains sportifs non mesurés.
+
+Q4.4.1–10 : missions immuables dans le snapshot (4592d29), priorité de scan des objectifs attribués (3c5d13f), réservation du premier slot de diversité pour une mission sans ballon fiable à 90 % ou plus (d001baf), scan en deux passes (531db32), meilleur chemin par destination assignée en première passe, variantes en seconde (2fbd6ff). Priorités de réservation touchdown/récupération/progression du porteur conservées dans le pool. Tests ajoutés 8ba1ace, a0f5dcd, 2650956. Aucun nouveau calcul de chemins ; le porteur peut encore monopoliser le scan et la seconde passe entraîne du travail de parcours supplémentaire. Le seuil de 90 % est une heuristique existante, non validée sportivement. Une mission non trouvée n'est pas une preuve d'inaccessibilité. Combinaison conceptuelle Drefsante/LUGL, sans reproduction de code tiers.
+
+Qualification à effectuer : compilation, reconstruction, tests missions/snapshot/intégration et destinations/pool, puis qualification globale. Aucun résultat sportif revendiqué.
