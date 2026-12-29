@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import {strict as assert} from "node:assert";
 import {beginTurn,beginActivation} from "./activation.js";
-import {executeBlitzBlockWithRush} from "./block-action.js";
+import {executeBlitzBlockWithRush,executeBlockAction,projectBlockAction} from "./block-action.js";
 import {rollD6,type MatchState,type Player} from "./state.js";
 const player=(id:string,side:0|1,x:number):Player=>({id,side,position:{x,y:7},posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false});
 const match:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[2,2],players:[player("a",0,5),player("d",1,6)],ball:{kind:"carried",playerId:"d"}};
@@ -53,4 +53,41 @@ test("Sure Feet, blizzard and Sprint use the same rush resolver",()=>{
  assert.deepEqual(r.turn.match.rerolls,[2,2]);
  assert.throws(()=>executeBlitzBlockWithRush(turn(8),"d",rolls(1),options),/exhausted/);
  assert.throws(()=>executeBlitzBlockWithRush(turn(9,true),"d",rolls(1),options),/exhausted/);
+});
+
+import {projectBlock,applyBlock} from "./block-transition.js";
+test("block action projection conserves mass and shared reroll stock",()=>{
+ const t=turn(0),before=JSON.stringify(t),r=projectBlockAction(t,"d",options);
+ assert.ok(Math.abs(r.branches.reduce((n,b)=>n+b.probability,0)+r.unresolvedProbability-1)<1e-10);
+ assert.ok(r.branches.some(b=>b.rerolled));
+ assert.ok(r.branches.some(b=>b.turnover));
+ for(const b of r.branches){
+  assert.equal(b.turn.match.rerolls[0],b.rerolled?1:2);
+  if(!b.turnover&&b.turn.activation){
+   assert.equal(b.turn.activation.blockSpent,true);
+   assert.equal(b.turn.activation.movementSpent,1);
+  }
+ }
+ assert.equal(JSON.stringify(t),before);
+});
+test("sampled block actions belong to projected states",()=>{
+ const t=turn(0),r=projectBlockAction(t,"d",options);
+ const key=(b:{turn:ReturnType<typeof executeBlockAction>["turn"];turnover:boolean;rerolled:boolean})=>JSON.stringify([b.turn,b.turnover,b.rerolled]);
+ const keys=new Set(r.branches.map(key));
+ for(let seed=1;seed<=512;seed++)assert.ok(keys.has(key(executeBlockAction(t,"d",seed,options))),"seed "+seed);
+});
+test("crowd push projection preserves mass and sampled outcomes",()=>{
+ const s:MatchState={...match,players:[player("a",0,24),player("d",1,25)]};
+ const effect={attackerDown:false,defenderDown:false,push:true};
+ const r=projectBlock(s,"a","d",effect,false,()=>true);
+ assert.ok(Math.abs(r.branches.reduce((n,b)=>n+b.probability,0)+r.unresolvedProbability-1)<1e-10);
+ for(const b of r.branches){
+  assert.equal(b.match.players[1]!.position,null);
+  assert.equal(b.match.players[0]!.position?.x,25);
+ }
+ const keys=new Set(r.branches.map(b=>JSON.stringify([b.match,b.turnover])));
+ for(let seed=1;seed<=128;seed++){
+  const b=applyBlock(s,"a","d",effect,seed,false,()=>true);
+  assert.ok(keys.has(JSON.stringify([b.match,b.turnover])),"seed "+seed);
+ }
 });
