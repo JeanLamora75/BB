@@ -119,3 +119,33 @@ test("projected Sure Feet and blizzard preserve independent block retry",()=>{
  assert.throws(()=>projectBlitzBlockWithRush(turn(8),"d",projectedRolls,options),/exhausted/);
  assert.throws(()=>projectBlitzBlockWithRush(turn(9,true),"d",projectedRolls,options),/exhausted/);
 });
+
+import {planPush} from "./push.js";
+test("chain push projects deepest displacement first and follows into vacated square",()=>{
+ const s:MatchState={...match,players:[...match.players,
+  {...player("c",1,7),position:{x:7,y:6}},
+  player("e",1,7),{...player("f",1,7),position:{x:7,y:8}}]};
+ const effect={attackerDown:false,defenderDown:false,push:true};
+ const steps=planPush(s,s.players[0]!.position!,"d");
+ assert.equal(steps.length,2);
+ assert.equal(steps[1]!.playerId,"d");
+ const r=projectBlock(s,"a","d",effect,false,()=>true);
+ assert.equal(r.unresolvedProbability,0);
+ assert.equal(r.branches.length,1);
+ assert.equal(r.branches[0]!.probability,1);
+ const b=r.branches[0]!;
+ for(const step of steps)assert.deepEqual(b.match.players.find(p=>p.id===step.playerId)!.position,step.to);
+ assert.deepEqual(b.match.players[0]!.position,s.players[1]!.position);
+ assert.deepEqual(b.match,applyBlock(s,"a","d",effect,1,false,()=>true).match);
+});
+test("Stand Firm on the selected chain target prevents displacement and follow",()=>{
+ const players=[...match.players,{...player("c",1,7),position:{x:7,y:6},skills:["Stand Firm"]},player("e",1,7),{...player("f",1,7),position:{x:7,y:8},skills:["Stand Firm"]}];
+ const s:MatchState={...match,players};
+ const effect={attackerDown:false,defenderDown:false,push:true};
+ assert.equal(planPush(s,s.players[0]!.position!,"d").length,0);
+ const r=projectBlock(s,"a","d",effect,false,()=>{throw new Error("follow unavailable");});
+ assert.equal(r.branches.length,1);
+ assert.equal(r.branches[0]!.probability,1);
+ assert.deepEqual(r.branches[0]!.match,s);
+ assert.deepEqual(applyBlock(s,"a","d",effect,1).match,s);
+});
