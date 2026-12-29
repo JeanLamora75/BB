@@ -36,3 +36,28 @@ test('V3 contextual retry preserves scarce stock away from ball',()=>{
  assert.equal(contextual.retry({...d,tacticalView:()=>({ball:{kind:'loose',cell:cell(11,7)},players:[]})}),'team');
  assert.equal(contextual.retry({...d,retryOptions:()=>['decline','skill','team']}),'skill');
 });
+
+function blockFixture(faces,chooser=0,edge=false){
+ const players=[{id:0,side:0,cell:cell(edge?24:12,7),status:'standing',player:{profile:{skills:[],ma:6}}},{id:16,side:1,cell:cell(edge?25:13,7),status:'standing',player:{profile:{skills:[],ma:6}}}];
+ const d={activation:{id:0},blockPending:{target:16,faces,plan:{chooser},retried:false},retries:0,resolved:null,
+ tacticalView:()=>({side:0,players,ball:{kind:'loose',cell:cell(5,5)},teamRerollAvailable:true}),
+ rerollBlock(){this.retries++;this.blockPending={...this.blockPending,faces:[4],retried:true};},
+ resolveBlock(...args){this.resolved=args;}};
+ return d;
+}
+test('V3 rerolls forced turnover and resolves the new dice',()=>{
+ const d=blockFixture([0]);policy.block(d);
+ assert.equal(d.retries,1);assert.equal(d.resolved[1],0);assert.equal(d.resolved[2].length,1);
+});
+test('V3 preserves reroll on safe push',()=>{
+ const d=blockFixture([0,2]);policy.block(d);
+ assert.equal(d.retries,0);assert.equal(d.resolved[1],1);
+});
+test('V3 respects opposing dice chooser',()=>{
+ const d=blockFixture([4,0],1);d.blockPending.retried=true;policy.block(d);
+ assert.equal(d.retries,0);assert.deepEqual(d.resolved,[1,1,[],false]);
+});
+test('V3 chooses a legal crowd push without unnecessary pursuit',()=>{
+ const d=blockFixture([2],0,true);policy.block(d);
+ assert.equal(d.retries,0);assert.deepEqual(d.resolved,[0,0,[0],false]);
+});
