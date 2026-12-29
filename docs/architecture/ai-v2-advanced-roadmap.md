@@ -730,3 +730,7 @@ Générateurs combat, transfert et agression : filtre optionnel par identifiant 
 
 ### Q4.2 — correction de compilation
 CI c9abe7c : 5 jobs réussis, 7 échoués. Suppression du return inconditionnel accidentel dans generateTransferMacros, introduit lors du filtre acteur ; il rendait le corps inaccessible et empêchait le narrowing TypeScript. Qualification à reprendre automatiquement, sans relance manuelle.
+
+
+### Q4.2 — portefeuille nominatif, socle
+IndividualBudgetPool réserve des enfants réels du ledger par identifiant, conserve leurs soldes entre scopes, restitue les ressources à la sortie d'un acteur et expose la réserve collective. Test de conservation et isolation ajouté. Socle non raccordé au moteur de décision : intégration et suppression des réservations concurrentes restent nécessaires. Qualification non exécutée localement.
