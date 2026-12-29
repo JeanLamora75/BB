@@ -1,7 +1,9 @@
 import {potentiallyBestPath,type NativeStoredPath} from "./drefsante-path-policy.js";
 import {onPitch,type MatchState,type Position,type Player} from "./state.js";
 import {prepareReachGrid} from "./reach-grid.js";
-export type ReachNode=Readonly<{position:Position;steps:number;probability:number;previous:ReachNode|null}>;
+import {leapDestinations,prepareLeapChecks} from "./leap-checks.js";
+import {probability as checkProbability} from "./dice.js";
+export type ReachNode=Readonly<{edge?:"move"|"leap";containsLeap?:boolean;position:Position;steps:number;probability:number;previous:ReachNode|null}>;
 export const REACH_IMPROVEMENT=0.000001;
 export function calculateReach(match:MatchState,player:Player,options:{spent?:number;blizzard?:boolean}={}){
  const grid=prepareReachGrid(match,player,options.blizzard);
@@ -42,11 +44,8 @@ export function reconstructReachPath(node:ReachNode):readonly Position[]{
  return path.reverse();
 }
 
-/** Ordinary movement subset of Drefsante's length/probability alternatives.
- * Keep the best simple path per length and discard dominated alternatives.
- * Jump availability and native acceptability predicates are not yet modeled.
- */
-export function calculateReachAlternatives(match:MatchState,player:Player,options:{spent?:number;blizzard?:boolean}={}){
+/** Cost-layered approximation of Drefsante propagation with Leap availability. */
+export function calculateReachAlternatives(match:MatchState,player:Player,options:{spent?:number;blizzard?:boolean;leapUsed?:boolean}={}){
  const grid=prepareReachGrid(match,player,options.blizzard);
  const spent=options.spent??0,limit=player.ma+(player.skills.includes("Sprint")?3:2);
  if(!Number.isInteger(spent)||spent<0||spent>limit)throw new Error("invalid movement spent");
@@ -54,40 +53,48 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  type Entry={node:ReachNode;facts:NativeStoredPath};
  const stored=new Map<number,Entry[]>();
  const originKey=grid.index(origin.position);
- let frontier=[origin];
- for(let step=0;step<limit-spent&&frontier.length;step++){
-  const layer=new Map<number,ReachNode>();
-  for(const node of frontier){
-   if(node.steps>0&&grid.terminal(node.position))continue;
-   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-    if(!dx&&!dy)continue;
-    const position={x:node.position.x+dx,y:node.position.y+dy};
-    if(!onPitch(match,position))continue;
-    const key=grid.index(position);
-    if(key===originKey)continue;
-    let visited=false;
-    for(let n:ReachNode|null=node;n;n=n.previous)if(grid.index(n.position)===key){visited=true;break;}
-    if(visited)continue;
-    const probability=node.probability*grid.stepProbability(node.position,position,spent+step);
-    if(probability<=0||probability<=(layer.get(key)?.probability??0))continue;
-    layer.set(key,{position,steps:step+1,probability,previous:node});
-   }
+ const layers=new Map<number,Map<string,ReachNode>>();
+ const offer=(node:ReachNode,position:Position,cost:number,edge:"move"|"leap",p:number)=>{
+  const key=grid.index(position),steps=node.steps+cost;
+  if(steps>limit-spent||key===originKey||p<=0)return;
+  for(let n:ReachNode|null=node;n;n=n.previous)if(grid.index(n.position)===key)return;
+  const containsLeap=!!node.containsLeap||edge==="leap";
+  const probability=node.probability*p;
+  let layer=layers.get(steps);
+  if(!layer){layer=new Map();layers.set(steps,layer);}
+  const k=JSON.stringify([key,containsLeap]);
+  if(probability>(layer.get(k)?.probability??0))layer.set(k,{position,steps,probability,previous:node,edge,containsLeap});
+ };
+ const expand=(node:ReachNode)=>{
+  if(node.steps>0&&grid.terminal(node.position))return;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   if(!dx&&!dy)continue;
+   const position={x:node.position.x+dx,y:node.position.y+dy};
+   if(onPitch(match,position))offer(node,position,1,"move",grid.stepProbability(node.position,position,spent+node.steps));
   }
-  frontier=[];
-  for(const [key,node] of layer){
-   const entries=stored.get(key)??[];
-   const facts={sizeWithLeap:node.steps,probability:node.probability,containsLeap:false};
+  const used=!!options.leapUsed||!!node.containsLeap;
+  for(const position of leapDestinations(match,player,node.position,limit-spent-node.steps,used)){
+   const leap=prepareLeapChecks(match,player,node.position,position,spent+node.steps,used,options.blizzard);
+   const p=leap.checks.filter(c=>c.kind!=="pickup").reduce((v,c)=>v*checkProbability(c.check),1);
+   offer(node,position,leap.movementCost,"leap",p);
+  }
+ };
+ expand(origin);
+ for(let step=1;step<=limit-spent;step++){
+  const layer=layers.get(step);
+  if(!layer)continue;
+  for(const node of layer.values()){
+   const key=grid.index(node.position),entries=stored.get(key)??[];
+   const facts={sizeWithLeap:node.steps,probability:node.probability,containsLeap:!!node.containsLeap};
    const result=potentiallyBestPath(facts,entries.map(e=>e.facts));
    const updated=entries.map((e,i)=>({node:e.node,facts:result.paths[i]!}));
-   if(result.accepted){
-    updated.push({node,facts:{...facts,acceptable:true,best:false}});
-    frontier.push(node);
-   }
+   if(result.accepted)updated.push({node,facts:{...facts,acceptable:true,best:false}});
    const acceptable=updated.filter(e=>e.facts.acceptable);
    const best=describeReachAlternatives(acceptable.map(e=>e.node))?.best;
    for(const e of updated)e.facts.best=e.facts.acceptable&&e.node===best;
    stored.set(key,updated);
   }
+  for(const node of layer.values())if(stored.get(grid.index(node.position))?.some(e=>e.node===node&&e.facts.acceptable))expand(node);
  }
  const alternatives=new Map<number,ReachNode[]>();
  for(const [key,entries] of stored){
