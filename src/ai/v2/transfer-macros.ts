@@ -6,7 +6,7 @@ import {macroContext,validMacroPath,type DestinationEntry,type TerminalMacro} fr
 import type {buildDestinationPool} from './destination-pool.js';
 
 export type TransferMacro=Extract<TerminalMacro,{kind:'pass'|'handoff'}>&Readonly<{range:PassRange|null;passThreshold:number|null;interceptors:readonly number[];receiverZones:number;receiverActivated:boolean;recoveredBall:boolean}>;
-export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=Number.MAX_SAFE_INTEGER,ledger?:ComputationBudget){
+export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=Number.MAX_SAFE_INTEGER,ledger?:ComputationBudget,actorId?:number){
  const actions:TransferMacro[]=[];
  const context=macroContext(view),passAvailable=!view.used.includes('pass'),handoffAvailable=!view.used.includes('handoff');
  if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Invalid generation limit');
@@ -25,8 +25,9 @@ export function generateTransferMacros(view:TacticalView,pool:ReturnType<typeof 
  if(context==='normal'&&(passAvailable||handoffAvailable)){
   const enemy=view.side===0?1:0;
   const add=(path:Path,entry:DestinationEntry|null)=>{
-   if(!check())return;
+   if(actorId!==undefined&&path.player!==actorId)return;
    if(!path.hasBall)return;
+   if(!check())return;return;
    if(!validMacroPath(view,path,true)){rejected++;return;}
    if(coords(path.destination)[0]===view.attackX)return;
    const actor=view.players.find(p=>p.id===path.player)!;

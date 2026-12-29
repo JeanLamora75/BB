@@ -1,5 +1,5 @@
 import type {ComputationBudget} from './computation-budget.js';
-import type {TacticalView} from '../paths.js';
+import {eligible,type TacticalView} from '../paths.js';
 import {generateMovementMacros,type MacroAction} from './macro-actions.js';
 import {generateCombatMacros,type CombatMacro} from './combat-macros.js';
 import {generateTransferMacros,type TransferMacro} from './transfer-macros.js';
@@ -51,10 +51,24 @@ export function buildMacroPool(view:TacticalView,pool:ReturnType<typeof buildDes
   const scope=ledger.child({candidates:index<0?0:Math.ceil(ledger.remaining('candidates')/remaining),checks:index<0?0:Math.ceil(ledger.remaining('checks')/remaining)});
   try{return generate(scope);}finally{scope.close();}
  };
+ // Actor-scoped generation preserves the full board for legality and assists.
+ const byActor=<T extends {actions:readonly PooledMacro[];diagnostics:{rejected:number;generationOmitted:number;generationTruncated:boolean}}>(scope:ComputationBudget|undefined,generate:(s?:ComputationBudget,id?:number)=>T):T=>{
+  if(!scope)return generate();
+  const actors=view.players.filter(p=>eligible(view,p));
+  if(!actors.length)return generate(scope);
+  const results:T[]=[];
+  for(let i=0;i<actors.length;i++){
+   const remaining=actors.length-i;
+   const child=scope.child({checks:Math.ceil(scope.remaining('checks')/remaining),candidates:Math.ceil(scope.remaining('candidates')/remaining)});
+   try{results.push(generate(child,actors[i]!.id));}finally{child.close();}
+  }
+  const first=results[0]!;
+  return {...first,actions:Object.freeze(results.flatMap(r=>r.actions)),diagnostics:Object.freeze({...first.diagnostics,rejected:results.reduce((n,r)=>n+r.diagnostics.rejected,0),generationOmitted:results.reduce((n,r)=>n+r.diagnostics.generationOmitted,0),generationTruncated:results.some(r=>r.diagnostics.generationTruncated)})};
+ };
  const movement=run('move',s=>generateMovementMacros(view,pool,s));
- const combat=run('combat',s=>generateCombatMacros(view,pool,generationLimit,s));
- const transfer=run('transfer',s=>generateTransferMacros(view,pool,generationLimit,s));
- const foul=run('foul',s=>generateFoulMacros(view,pool,bribes,generationLimit,s));
+ const combat=run('combat',s=>byActor(s,(child,id)=>generateCombatMacros(view,pool,generationLimit,child,id)));
+ const transfer=run('transfer',s=>byActor(s,(child,id)=>generateTransferMacros(view,pool,generationLimit,child,id)));
+ const foul=run('foul',s=>byActor(s,(child,id)=>generateFoulMacros(view,pool,bribes,generationLimit,child,id)));
  const selected=diversifyMacros([...movement.actions,...combat.actions,...transfer.actions,...foul.actions],limit);
  return Object.freeze({actions:selected.actions,diagnostics:Object.freeze({...selected.diagnostics,generationLimit,generationOmitted:combat.diagnostics.generationOmitted+transfer.diagnostics.generationOmitted+foul.diagnostics.generationOmitted,generationTruncated:movement.diagnostics.generationTruncated||combat.diagnostics.generationTruncated||transfer.diagnostics.generationTruncated||foul.diagnostics.generationTruncated,context:movement.diagnostics.context,searchTruncated:pool.diagnostics.searchTruncated,destinationSelectionTruncated:pool.diagnostics.selectionTruncated,unknownCells:pool.diagnostics.unknownCells,resources:foul.diagnostics.resources,passChartQualified:transfer.diagnostics.passChartQualified,rejected:movement.diagnostics.rejected+combat.diagnostics.rejected+transfer.diagnostics.rejected+foul.diagnostics.rejected})});
 }

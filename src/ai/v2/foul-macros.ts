@@ -10,7 +10,7 @@ export function macroResources(view:TacticalView,bribes?:readonly [number,number
  return Object.freeze({blitz:available('blitz'),pass:available('pass'),handoff:available('handoff'),foul:available('foul'),teamReroll:normal&&view.teamRerollAvailable,bribes:bribes?.[view.side]??null});
 }
 export type FoulMacro=Extract<TerminalMacro,{kind:'foul'}>&Readonly<{offensive:readonly number[];defensive:readonly number[];armor:number;armorBreakWithoutReroll:number;detectionWithoutBribe:number;targetStatus:'prone'|'stunned';bribes:number|null}>;
-export function generateFoulMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,bribes?:readonly [number,number],limit=Number.MAX_SAFE_INTEGER,ledger?:ComputationBudget){
+export function generateFoulMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,bribes?:readonly [number,number],limit=Number.MAX_SAFE_INTEGER,ledger?:ComputationBudget,actorId?:number){
  const actions:FoulMacro[]=[],context=macroContext(view),resources=macroResources(view,bribes);
  if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Invalid generation limit');
  let rejected=0,omitted=0,exhausted=false;
@@ -20,6 +20,7 @@ export function generateFoulMacros(view:TacticalView,pool:ReturnType<typeof buil
  if(resources.foul){
   const enemy=view.side===0?1:0;
   const add=(path:Path,entry:DestinationEntry|null)=>{
+   if(actorId!==undefined&&path.player!==actorId)return;
    if(!check())return;
    if(!validMacroPath(view,path,true)){rejected++;return;}
    if(path.hasBall&&coords(path.destination)[0]===view.attackX)return;

@@ -8,7 +8,7 @@ import {macroContext,validMacroPath,type DestinationEntry,type TerminalMacro} fr
 import type {buildDestinationPool} from './destination-pool.js';
 
 export type CombatMacro=Extract<TerminalMacro,{kind:'block'|'blitz'}>&Readonly<{plan:BlockPlan;terminalGfi:number|null;terminalGfiSuccessWithoutReroll:number}>;
-export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=Number.MAX_SAFE_INTEGER,ledger?:ComputationBudget){
+export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof buildDestinationPool>,limit=Number.MAX_SAFE_INTEGER,ledger?:ComputationBudget,actorId?:number){
  const actions:CombatMacro[]=[];
  const context=macroContext(view);
  if(!Number.isSafeInteger(limit)||limit<0)throw new RangeError('Invalid generation limit');
@@ -26,6 +26,7 @@ export function generateCombatMacros(view:TacticalView,pool:ReturnType<typeof bu
   const board=blockPlayers(view);
   const enemies=board.filter(p=>p.side!==view.side&&p.standing&&p.cell!==null);
   const add=(path:Path,entry:DestinationEntry|null,kind:'block'|'blitz')=>{
+   if(actorId!==undefined&&path.player!==actorId)return;
    if(!check())return;
    if(!validMacroPath(view,path,true)){rejected++;return;}
    if(path.hasBall&&coords(path.destination)[0]===view.attackX)return;

@@ -722,3 +722,7 @@ Sur validation utilisateur, entitlement fixe calculé au début du tour sur 60 %
 
 ### Q4.2 — allocation hybride, étape 2
 Le repli direct isole désormais chemins, vérifications et candidats dans un scope par acteur, restitué après examen. Une saturation locale ne termine plus la boucle des acteurs. La meilleure action reste comparée globalement. Limite : partage roulant dans le repli, pas encore portefeuille nominatif persistant ni garantie d'examen des familles combat/transfert. Qualification en attente, aucun test supprimé.
+
+
+### Q4.2 — allocation hybride, étape 3
+Générateurs combat, transfert et agression : filtre optionnel par identifiant acteur, sans retirer les autres joueurs du terrain réglementaire. Macro-pool : scopes individuels roulants par famille, restitution du solde, agrégation des diagnostics, sélection collective inchangée. Limites : pas encore portefeuille persistant inter-familles, surcoût potentiel de parcours répétés, plafonds locaux de génération à qualifier. Aucun test exécuté localement, qualification CI nécessaire.
