@@ -47,7 +47,7 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
   const individual=wallets&&pass===0?wallets.individual(actor.id,{paths:Number.MAX_SAFE_INTEGER,checks:Number.MAX_SAFE_INTEGER,candidates:Number.MAX_SAFE_INTEGER}):scope.child({paths:Math.ceil(scope.remaining('paths')/remaining),checks:Math.ceil(scope.remaining('checks')/remaining),candidates:Math.ceil(scope.remaining('candidates')/remaining)});
   try{
   const local=new SearchBudget(individual.remaining('paths'));
-  const result=findPaths(view,actor.id,local,false,'objective');
+  const result=findPaths(view,actor.id,local,false,'support');
   if(!individual.take('paths',local.used))throw new Error('Direct fallback path allowance exceeded');
   for(const path of result.paths){
    if(!individual.take('checks'))break;
@@ -60,7 +60,7 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
    const safe=path.success>=.9&&zones(view,enemy,path.destination)===0;
    const approach=anchor===null?0:distance(origin,anchor)-distance(path.destination,anchor);
    const relief=zones(view,enemy,origin)-zones(view,enemy,path.destination);
-   const score=td?100*path.success:recover?80*path.success:path.hasBall&&path.success>=.9&&progress>0?30+progress:path.hasBall?fallbackPressureRelief(path.success,progress,zones(view,enemy,origin),zones(view,enemy,path.destination),0):safe&&approach>0?3+approach:safe&&relief>0?2+relief:safe&&stand?2:0;
+   const score=td?100*path.success:recover?80*path.success:path.hasBall&&path.success>=.9&&progress>0?30+progress:path.hasBall?fallbackPressureRelief(path.success,progress,zones(view,enemy,origin),zones(view,enemy,path.destination),0):safe&&approach>0?3+approach+(holder?.side===view.side&&anchor!==null&&distance(path.destination,anchor)<=2?4:0):safe&&relief>0?2+relief:safe&&stand?2:0;
    if(score<=value)continue;
    if(!individual.take('candidates'))break;
    const outcomes:('stand'|'recover'|'touchdown')[]=[];

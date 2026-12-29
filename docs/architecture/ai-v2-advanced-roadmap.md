@@ -746,3 +746,7 @@ Un acteur sans portefeuille initial peut obtenir un scope borné par le droit in
 
 ### Q4.2 — accès au complément collectif en repli
 CI c6fb6a6 : compilation réussie, historique 1038 tests, 1033 réussis, 3 échecs, 2 ignorés. Seed54 defer après 3 activations, 8 éligibles, 344 chemins restants. Le retry réserve désormais les ressources collectives disponibles (un état) et le repli examine d'abord les portefeuilles, puis, en absence de mouvement utile, les parts collectives roulantes. Pas de fin de tour forcée. Hypothèse de correction à qualifier ; pas de test local.
+
+
+### Q4.2 — orientation tactique du repli
+CI f80f1d4 : 1033/1038 tests réussis, 3 échecs inchangés, 2 ignorés ; seed54 quatre activations, une utile, 999/1000 chemins consommés. Nouvelle orientation support explicite dans findPaths : distance à deux cases du porteur allié, une case du porteur adverse ; porteur et récupération conservent leurs objectifs. Seul le repli direct V2X sélectionne cette orientation ; défaut V1/V2 inchangé. Bonus de classement pour soutien sûr proche du porteur. Heuristique géométrique, pas encore qualification de protection réelle ni suppression des explorations répétées. Tests locaux non exécutés.
