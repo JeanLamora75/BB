@@ -18,3 +18,17 @@ test('distinct paths to same cell are not collapsed',()=>{
  const a=c(0,10,1),b={...a,path:{...a.path,spent:2,steps:[{kind:'step',to:9},{kind:'step',to:10}]}};
  assert.equal(diversifyDestinations([a,b],2).unique,2);
 });
+
+test('reliable assigned mission takes actor slot without removing alternatives',()=>{
+ const alternative=c(1,10,1),mission=c(1,11,1,.9);
+ const assignments=[{player:1,targets:[11]}];
+ assert.equal(diversifyDestinations([alternative,mission],1,false,assignments).selected[0],mission);
+ assert.equal(diversifyDestinations([alternative,mission],2,false,assignments).selected.length,2);
+ const risky=c(1,11,1,.89);
+ assert.equal(diversifyDestinations([alternative,risky],1,false,assignments).selected[0],alternative);
+});
+test('scoring and recovery reservations precede assigned missions',()=>{
+ const mission=c(1,11,1,.95),td=c(2,25,3,.4,['touchdown'],true),recovery=c(3,12,1,.8,['recover-ball'],true);
+ const assignments=[{player:1,targets:[11]}];
+ assert.deepEqual(diversifyDestinations([mission,td,recovery],2,true,assignments).selected,[td,recovery]);
+});
