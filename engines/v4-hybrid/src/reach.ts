@@ -80,3 +80,20 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  }
  return {origin,alternatives};
 }
+
+export type ReachDestinationPaths=Readonly<{
+ best:ReachNode;
+ alternatives:readonly ReachNode[];
+}>;
+/** Separate best from retained length/probability alternatives.
+ * Native Drefsante acceptability beyond ordinary movement is pending.
+ */
+export function describeReachAlternatives(nodes:readonly ReachNode[]):ReachDestinationPaths|undefined{
+ if(!nodes.length)return undefined;
+ let best=nodes[0]!;
+ for(const node of nodes){
+  if(node.probability>best.probability||
+   (node.probability===best.probability&&node.steps<best.steps))best=node;
+ }
+ return {best,alternatives:nodes.filter(node=>node!==best)};
+}
