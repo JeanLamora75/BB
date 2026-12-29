@@ -78,3 +78,31 @@ test("Successful carrier Leap into end zone scores exactly once",()=>{
   if(b.failure===null)assert.equal(b.turn.activation,null);
  }
 });
+
+test("Leap with two rushes projects sequential failure probabilities",()=>{
+ const base=beginActivation(beginTurn(m),p.id,"move");
+ const t={...base,activation:{...base.activation!,movementSpent:6}};
+ const r=projectMoveStep(t,destination,initial,options);
+ const mass=(failure:"rush"|"leap"|null)=>r.branches.filter(b=>b.failure===failure).reduce((s,b)=>s+b.probability,0);
+ close(mass("rush"),11/36);
+ close(mass("leap"),25/72);
+ close(mass(null),25/72);
+ close(r.unresolvedProbability,0);
+ for(const b of r.branches){
+  if(b.failure===null)assert.equal(b.turn.activation!.movementSpent,8);
+  else assert.equal(b.turn.activation,null);
+ }
+});
+test("Leap rushes in blizzard use weather-adjusted probabilities",()=>{
+ const base=beginActivation(beginTurn(m),p.id,"move");
+ const t={...base,activation:{...base.activation!,movementSpent:6}};
+ const r=projectMoveStep(t,destination,initial,{...options,blizzard:true});
+ close(r.branches.filter(b=>b.failure===null).reduce((s,b)=>s+b.probability,0),2/9);
+ close(r.branches.reduce((s,b)=>s+b.probability,0)+r.unresolvedProbability,1);
+});
+test("Leap rejects insufficient remaining movement",()=>{
+ const base=beginActivation(beginTurn(m),p.id,"move");
+ const t={...base,activation:{...base.activation!,movementSpent:7}};
+ assert.throws(()=>projectMoveStep(t,destination,initial,options),/movement exhausted/);
+ assert.throws(()=>executeMoveStep(t,destination,{...initial,seed:1},options),/movement exhausted/);
+});
