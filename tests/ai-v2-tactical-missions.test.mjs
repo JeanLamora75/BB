@@ -50,3 +50,15 @@ test('standing player receives first pressure mission before equally close prone
  assert.equal([...missions.keys()][0],3);
  assert.ok(missions.has(2));
 });
+
+test('defender with sufficient movement takes priority over closer defender with a deficit',()=>{
+ const slow={...player(2,183),player:{profile:{ma:1}}};
+ const mobile={...player(3,184),player:{profile:{ma:6}}};
+ const defensive={...view,players:[player(1,180,1),slow,mobile]};
+ const missions=assignTacticalMissions(defensive);
+ assert.equal([...missions.keys()][0],3);
+ assert.ok(missions.has(2));
+ const ledger=budget(100);
+ assert.deepEqual(assignTacticalMissions(defensive,ledger),missions);
+ ledger.close();
+});
