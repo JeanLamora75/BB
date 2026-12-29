@@ -40,10 +40,14 @@ export function generateDestinations(view:TacticalView,snapshot:Snapshot,ledger?
    }):reach.cells;
    for(const c of cells){
    const preferred=held||!!mission?.includes(c.at);
-   if(phase==='priority'&&!preferred||phase==='alternatives'&&preferred)continue;
-   if(c.status==='unknown')unknownCells++;
+   if(phase==='priority'&&!preferred||phase==='alternatives'&&held)continue;
+   if(c.status==='unknown'&&!(phase==='alternatives'&&preferred))unknownCells++;
    if(c.status!=='reachable')continue;
+   const assigned=!held&&!!mission?.includes(c.at);
+   const best=assigned?c.paths.reduce<Path|undefined>((best,p)=>p.steps.length&&(!best||p.success>best.success||p.success===best.success&&p.spent<best.spent)?p:best,undefined):undefined;
    for(const path of c.paths){
+    if(assigned&&phase==='priority'&&path!==best)continue;
+    if(assigned&&phase==='alternatives'&&path===best)continue;
     if(!path.steps.length)continue;
     if(ledger&&!ledger.take('checks')){truncated=true;break outer;}
     const at=path.destination,progress=(coords(at)[0]-coords(origin)[0])*(view.attackX===25?1:-1);
