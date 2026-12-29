@@ -18,3 +18,19 @@ test('budget exhaustion does not invent destinations',()=>{
  const v=view(),s=new TacticalSnapshotSession(v,new SearchBudget(0)).snapshot(null),d=generateDestinations(v,s);
  assert.equal(d.candidates.length,0);assert.equal(d.truncated,true);assert.ok(d.unknownCells>0);
 });
+
+test('assigned destination is scanned before alternatives under limited checks',()=>{
+ const v=view();
+ v.ball={kind:'held',player:2};
+ v.players.push({...unit(2,20,7),side:1});
+ const target=cell(16,2);
+ const s=new TacticalSnapshotSession(v,new SearchBudget(10000),undefined,new Map([[1,[target]]])).snapshot(v.players[2].cell);
+ const ledger={take:()=>false};
+ let checks=1;
+ ledger.take=()=>checks>0?(checks--,true):false;
+ const d=generateDestinations(v,s,ledger);
+ assert.equal(d.candidates.length,1);
+ assert.equal(d.candidates[0].player,1);
+ assert.equal(d.candidates[0].at,target);
+ assert.equal(d.truncated,true);
+});
