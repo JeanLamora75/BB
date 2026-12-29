@@ -1,5 +1,6 @@
+import {canUseTeamReroll,consumeTeamReroll,type TurnState} from "./activation.js";
 import {type MatchState,type Player,type Position,rollD6} from "./state.js";
-import {chooseBlockFace,type BlockFace} from "./reactions.js";
+import {chooseBlockFace,blockReroll,type BlockFace} from "./reactions.js";
 export type BlockPolicy={kind:"existing"}|{kind:"drefsante";surf:boolean};
 export type BlockEffect={attackerDown:boolean;defenderDown:boolean;push:boolean};
 const near=(a:Position,b:Position)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))===1;
@@ -43,4 +44,20 @@ export function sampleBlock(s:MatchState,att:Player,def:Player,seed:number,polic
   for(let i=0;i<dice.count;i++){const r=rollD6(seed);seed=r.seed;faces.push(r.value);}
   const effect=blockEffect(selectBlockFace(faces,att,def,dice.attackerChooses,policy),att,def);
   return {seed,faces,effect,dice};
+}
+
+export function sampleBlockWithReroll(t:TurnState,attackerId:string,defenderId:string,seed:number,surf:boolean){
+  const a=t.activation;
+  if(!a||a.playerId!==attackerId||(a.kind!=="block"&&a.kind!=="blitz"))throw new Error("block activation required");
+  const att=t.match.players.find(p=>p.id===attackerId),def=t.match.players.find(p=>p.id===defenderId);
+  if(!att||!def||att.side!==t.match.activeSide)throw new Error("invalid block actors");
+  const policy:BlockPolicy={kind:"drefsante",surf};
+  const first=sampleBlock(t.match,att,def,seed,policy);
+  const selected=selectBlockFace(first.faces,att,def,first.dice.attackerChooses,policy);
+  const defenderCarrier=t.match.ball.kind==="carried"&&t.match.ball.playerId===def.id;
+  const wants=blockReroll({face:faceNames[selected-1]!,defenderCarrier,sameTeam:att.side===def.side,surf,attackerSkills:att.skills,defenderSkills:def.skills});
+  if(!wants||!canUseTeamReroll(t))return {turn:t,result:first,first,rerolled:false};
+  const turn=consumeTeamReroll(t);
+  const result=sampleBlock(turn.match,att,def,first.seed,policy);
+  return {turn,result,first,rerolled:true};
 }
