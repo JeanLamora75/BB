@@ -783,3 +783,5 @@ DecisionPathCache inclut orientation support et cibles dans sa clé, et le repli
 ### Q4.2 — Préparation du raccordement au moteur principal
 
 ab78fd8 : extraction de assignTacticalMissions dans experimental-fallback.ts, réutilisée par directFallbackMovement, critères et budgets inchangés par construction. Fonction exportée, raccordement au générateur principal non réalisé. Limite : module encore dépendant du repli, mutualisation du module et tests ciblés à préparer ; compilation et CI non vérifiées. Prochain micro-lot : examiner tactical-snapshot et destination-pool pour raccordement sans duplication. Aucun test local ni recherche externe.
+
+54e811a : buildReachMap accepte une carte facultative de missions par acteur ; recherche support avec cibles explicites si présentes, local sinon. Allocation inchangée. Aucun appelant modifié, activation V2X encore à raccorder via TacticalSnapshotSession ; vérifier isolation historique et tests de budget. Compilation/CI non vérifiées, aucun benchmark ni déclenchement manuel.
