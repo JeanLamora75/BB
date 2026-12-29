@@ -119,3 +119,12 @@ export function describeReachAlternatives(nodes:readonly ReachNode[]):ReachDesti
  }
  return {best,alternatives:nodes.filter(node=>node!==best)};
 }
+
+/** Typed reconstruction preserves leap edges and their actual movement cost. */
+export function reconstructReachEdges(node:ReachNode){
+ const edges:{destination:Position;kind:"move"|"leap";movementCost:number}[]=[];
+ for(let current:ReachNode|null=node;current?.previous;current=current.previous){
+  edges.push({destination:{...current.position},kind:current.edge??"move",movementCost:current.steps-current.previous.steps});
+ }
+ return edges.reverse();
+}
