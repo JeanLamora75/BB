@@ -29,10 +29,12 @@ export function generateDestinations(view:TacticalView,snapshot:Snapshot,ledger?
   if(!actor||actor.side!==view.side||actor.cell===null)continue;
   const origin=actor.cell;
   const held=view.ball.kind==='held'&&view.ball.player===actor.id;
-  const cells=prioritizeBall?[...reach.cells].sort((a,b)=>{
+  const mission=!held&&ball.kind==='held'?snapshot.missions?.find(m=>m.player===actor.id)?.targets:undefined;
+  const cells=prioritizeBall||mission?.length?[...reach.cells].sort((a,b)=>{
     const target=held?null:anchor;
     const merit=(at:number)=>target===null?Math.abs(coords(at)[0]-view.attackX):distance(at,target);
-    return merit(a.at)-merit(b.at)||a.at-b.at;
+    const missionPriority=(at:number)=>mission?.includes(at)?0:1;
+    return missionPriority(a.at)-missionPriority(b.at)||(prioritizeBall?merit(a.at)-merit(b.at):0)||a.at-b.at;
    }):reach.cells;
    for(const c of cells){
    if(c.status==='unknown')unknownCells++;
