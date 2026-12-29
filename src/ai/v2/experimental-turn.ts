@@ -1,7 +1,7 @@
 import {coords} from '../../index.js';
 import type {Drive} from '../../match/drive.js';
 import {eligible,type MatchContext,type TacticalView} from '../paths.js';
-import {protectedActivationAllowance,sportingUrgency} from './activation-budget.js';
+import {directRecoveryAllowance,protectedActivationAllowance,sportingUrgency} from './activation-budget.js';
 import {ComputationBudget} from './computation-budget.js';
 import {experimentalStep,type ExperimentalState,type ExperimentalLimits} from './experimental-controller.js';
 import {macroContext,type MacroAction} from './macro-actions.js';
@@ -71,7 +71,7 @@ export function playExperimentalTurn(d:Drive,context:()=>MatchContext,initial:Ex
    if(step.status==='defer'&&!step.action&&!step.execution&&ledger.remaining('states')>0&&ledger.remaining('checks')>0&&ledger.remaining('candidates')>0){
     if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);
     if(step.detail&&'diagnostics' in step.detail)combatBudgetRefusals+=step.detail.diagnostics?.tree.combatBudgetRefusals??0;
-    const retry=ledger.child({states:1,paths:ledger.remaining('paths'),checks:ledger.remaining('checks'),candidates:ledger.remaining('candidates')});
+    const retry=ledger.child(directRecoveryAllowance(ledger,eligibleActors));
     try{step=experimentalStep(d,current,step.state,limits,retry);}finally{retry.close();}
    }
    if('projectionEvents' in step&&step.projectionEvents)addPolicyCounts(projectionEvents,step.projectionEvents);

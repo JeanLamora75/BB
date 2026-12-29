@@ -41,3 +41,13 @@ export function protectedActivationAllowance(parent:ComputationBudget,eligibleAc
  const recovery=retry?activationAllowance(parent,eligibleActors,true):share;
  return Object.freeze({...share,...Object.fromEntries(COMPUTATION_KINDS.map(k=>[k,Math.max(share[k],recovery[k])])),states:Math.min(retry?1:share.states,available-future)});
 }
+
+// Reserve a minimum movement search for each future activation when affordable.
+export function directRecoveryAllowance(parent:ComputationBudget,eligibleActors:number):Partial<ComputationCounts>{
+ const future=Math.max(0,eligibleActors-1);
+ const available=(k:'paths'|'checks'|'candidates',minimum:number)=>{
+  const balance=parent.remaining(k);
+  return Math.max(Math.ceil(balance/Math.max(1,eligibleActors)),balance-future*minimum);
+ };
+ return {states:1,paths:available('paths',12),checks:available('checks',12),candidates:available('candidates',1)};
+}

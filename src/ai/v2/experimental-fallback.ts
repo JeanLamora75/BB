@@ -53,7 +53,8 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
    const enemy=view.side===0?1:0;
    const safe=path.success>=.9&&zones(view,enemy,path.destination)===0;
    const approach=anchor===null?0:distance(origin,anchor)-distance(path.destination,anchor);
-   const score=td?100*path.success:recover?80*path.success:path.hasBall&&path.success>=.9&&progress>0?30+progress:safe&&approach>0?3+approach:safe&&stand?2:0;
+   const relief=zones(view,enemy,origin)-zones(view,enemy,path.destination);
+   const score=td?100*path.success:recover?80*path.success:path.hasBall&&path.success>=.9&&progress>0?30+progress:path.hasBall?fallbackPressureRelief(path.success,progress,zones(view,enemy,origin),zones(view,enemy,path.destination),0):safe&&approach>0?3+approach:safe&&relief>0?2+relief:safe&&stand?2:0;
    if(score<=value)continue;
    if(!scope.take('candidates'))return best;
    const outcomes:('stand'|'recover'|'touchdown')[]=[];

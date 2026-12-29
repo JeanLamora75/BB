@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ComputationBudget} from '../dist/ai/v2/computation-budget.js';
-import {protectedActivationAllowance} from '../dist/ai/v2/activation-budget.js';
+import {directRecoveryAllowance,protectedActivationAllowance} from '../dist/ai/v2/activation-budget.js';
 import {experimentalLimits} from '../dist/ai/v2/experimental-config.js';
 test('retry preserves one tactical state per future actor',()=>{
  const ledger=new ComputationBudget(experimentalLimits(4096).budget);
@@ -20,4 +20,16 @@ test('one remaining state is available without increasing the budget',()=>{
  const ledger=new ComputationBudget({...experimentalLimits(4096).budget,states:1});
  assert.equal(protectedActivationAllowance(ledger,8).states,1);
  ledger.close();
+});
+
+test('direct recovery leaves affordable movement resources for future actors',()=>{
+ const ledger=new ComputationBudget({...experimentalLimits(1000).budget,paths:159,checks:996,candidates:88,states:10});
+ const allowance=directRecoveryAllowance(ledger,6);
+ assert.equal(allowance.paths,99);assert.equal(allowance.checks,936);assert.equal(allowance.candidates,83);assert.equal(allowance.states,1);
+ ledger.close();
+});
+test('direct recovery retains a rolling share when minimum reserves are unaffordable',()=>{
+ const ledger=new ComputationBudget({...experimentalLimits(1000).budget,paths:6,checks:6,candidates:2});
+ const allowance=directRecoveryAllowance(ledger,6);
+ assert.equal(allowance.paths,1);assert.equal(allowance.checks,1);assert.equal(allowance.candidates,1);ledger.close();
 });
