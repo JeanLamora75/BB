@@ -14,7 +14,7 @@ export function uniform(seed: number, n: number) {
 const add = (a: Position,b: Position): Position => ({x:a.x+b.x,y:a.y+b.y});
 // Ordinary BB2016 bounce/throw-in sequence from LUGL game.rs 1350-1450.
 // Explicit diagnostic on excessive recursion rather than assigning a fictitious carrier.
-export function resolveBallArrival(s: MatchState, from: Position, seed: number, rain = false, initialKind: "bounce" | "arrive" = "arrive"): BallResolution {
+export function resolveBallArrival(s: MatchState, from: Position, seed: number, rain = false, initialKind: "bounce" | "arrive" | "throwIn" = "arrive"): BallResolution {
   if (!onPitch(s,from)) throw new Error("bounce origin outside pitch");
   let pending: Pending = {kind:initialKind,at:from};
   const events: string[] = [];
@@ -58,4 +58,8 @@ export function resolveBallArrival(s: MatchState, from: Position, seed: number, 
 
 export function resolveBounce(s: MatchState, from: Position, seed: number, rain = false): BallResolution {
   return resolveBallArrival(s, from, seed, rain, "bounce");
+}
+
+export function resolveThrowIn(s: MatchState, from: Position, seed: number, rain=false): BallResolution {
+ return resolveBallArrival(s,from,seed,rain,"throwIn");
 }
