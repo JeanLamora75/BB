@@ -62,6 +62,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  }));
  let pending=new Map<string,ReachNode>();
  const seen=new Set<string>();
+ const nativeExcluded=new Set<number>();
  const identity=(node:ReachNode)=>{
   const squares:number[]=[];
   let leapDestination:number|null=null;
@@ -74,7 +75,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  };
  const offer=(node:ReachNode,position:Position,cost:number,edge:"move"|"leap",p:number)=>{
   const key=grid.index(position),steps=node.steps+cost;
-  if(steps>limit-spent||key===originKey||excluded.has(key)||p<=0)return;
+  if(steps>limit-spent||key===originKey||excluded.has(key)||nativeExcluded.has(key)||p<=0)return;
   for(let n:ReachNode|null=node;n;n=n.previous)if(grid.index(n.position)===key)return;
   const containsLeap=!!node.containsLeap||edge==="leap";
   const probability=node.probability*p;
@@ -102,6 +103,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   }
  };
  expand(origin);
+ for(const node of pending.values())if(node.edge==="move"&&node.probability>0.99)nativeExcluded.add(grid.index(node.position));
  // Destination-ordered passes. Newly generated candidates enter the next pass.
  while(pending.size){
   const current=pending;
