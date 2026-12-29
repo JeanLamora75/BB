@@ -13,7 +13,8 @@ const bucket=(c:DestinationCandidate)=>[c.path.hasBall?'ball':'off-ball',c.roles
 
 // Bound expensive classification by candidate count, not CPU time.
 // Round robin across actors and geometric/risk families; no sporting score.
-export function diversifyDestinations(input:readonly DestinationCandidate[],limit:number,prioritizeBall=false){
+export function diversifyDestinations(input:readonly DestinationCandidate[],limit:number,prioritizeBall=false,missions:readonly {player:number;targets:readonly number[]}[]=[]){
+ const missionTargets=new Map(missions.map(m=>[m.player,new Set(m.targets)]));
  if(!Number.isSafeInteger(limit)||limit<0)throw new Error('Invalid destination limit');
  const unique=new Map<string,DestinationCandidate>();
  for(const c of input)if(!unique.has(key(c)))unique.set(key(c),c);
@@ -39,7 +40,7 @@ export function diversifyDestinations(input:readonly DestinationCandidate[],limi
   if(advance&&!chosen.has(advance)&&selected.length<limit){selected.push(advance);chosen.add(advance);}
  }
  // Give actors without a scoring reservation their first slot before repeats.
- for(const {queue} of queues){if(selected.length>=limit)break;if(queue.some(c=>chosen.has(c)))continue;const c=queue[0];if(c){selected.push(c);chosen.add(c);}}
+ for(const {queue} of queues){if(selected.length>=limit)break;if(queue.some(c=>chosen.has(c)))continue;const mission=queue.filter(c=>!c.path.hasBall&&c.path.success>=.9&&missionTargets.get(c.player)?.has(c.at)).sort(compare)[0];const c=mission??queue[0];if(c){selected.push(c);chosen.add(c);}}
  const remaining=queues.map(q=>q.queue.filter(c=>!chosen.has(c)));
  for(let i=0;selected.length<limit&&remaining.some(q=>i<q.length);i++)for(const q of remaining){const c=q[i];if(c&&selected.length<limit)selected.push(c);}
  return Object.freeze({selected:Object.freeze(selected),unique:unique.size,duplicates:input.length-unique.size,omitted:unique.size-selected.length,actorsAvailable:actors.size,actorsSelected:new Set(selected.map(c=>c.player)).size});
@@ -49,7 +50,7 @@ export function buildDestinationPool(view:TacticalView,snapshot:Snapshot,limit=1
  // Keep admission checks available even when scanning truncates.
  const admission=ledger?.child({checks:Math.min(limit,ledger.remaining('candidates'),Math.ceil(ledger.remaining('checks')/2))});
  const raw=(()=>{try{return generateDestinations(view,snapshot,ledger,prioritizeBall);}finally{admission?.close();}})();
- const selection=diversifyDestinations(raw.candidates,Math.min(limit,ledger?.remaining('candidates')??limit,ledger?.remaining('checks')??limit),prioritizeBall);
+ const selection=diversifyDestinations(raw.candidates,Math.min(limit,ledger?.remaining('candidates')??limit,ledger?.remaining('checks')??limit),prioritizeBall,snapshot.missions);
  if(ledger&&!ledger.takeAll({candidates:selection.selected.length,checks:selection.selected.length}))throw new Error('Destination admission failed');
  const set={...raw,candidates:selection.selected,truncated:raw.truncated||selection.omitted>0};
  const carrier=new Map(classifyCarrierDestinations(view,set,snapshot).map(c=>[c.candidate,c]));
