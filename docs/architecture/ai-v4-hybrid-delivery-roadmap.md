@@ -172,3 +172,12 @@ CI V4 52607517845 (#73), commit 697bfc8 : 82/82, zéro échec/ignoré, 652.35521
 
 ### A2.7.4 — Qualification des projections de parcours
 CI V4 52608400329 (#77), commit b5773df : 86/86, zéro échec/ignoré, 953.802724 ms. CI générale 52608400326 en cours. Modules 7904440, 477994d, 1df7f42, b5773df : projection conditionnelle des checks ordinaires, consommation persistante Dodge/Sure Feet/Sure Hands et relance collective, annotation indépendante du classement Reach. Aucun changement de classement natif. Limites : état initial des ressources fourni par appelant, contrôle d'origine non suffisant pour prouver identité du snapshot, météo ramassage et transitions physiques hors module. A2.7 qualifié sur ce périmètre. A2 reste partiel. A2.8 : traiter les sauts et leur disponibilité dans les parcours selon les contrats documentés des moteurs de référence, sans inventer de règles ni déclarer une équivalence non démontrée. A3 et B non engagés.
+
+
+### A2.8 — Leap : qualification du socle (2026-12-29)
+
+- Propagation Drefsante par coût de mouvement, distinction des arêtes move/leap, disponibilité du saut dans le cache, reconstruction typée et projection conditionnelle avec ressources persistantes.
+- Exécution et projection physique mutualisées avec les déplacements ordinaires.
+- CI V4 #89, commit 86f71bf67cffccdd8a25c23d92f392a203474c61, run 52611651330 : compilation réussie, 93 tests réussis, 0 échec, 0 ignoré, 1438.309716 ms. CI générale 52611651205 encore en cours lors du contrôle.
+- A2.8 : socle technique qualifié, pas équivalence native ni conformité LRB6 intégrale. Restent notamment la validation de l'ordre des jets et de la case de chute lors d'un rush associé au saut, les cas ballon/TD, les compétences exceptionnelles, et les limites de présélection par couche et historique des cases visitées.
+- Suite : qualification ciblée de ces cas et raccordements avant clôture A2. Aucune intégration BB ; B reste verrouillé.
