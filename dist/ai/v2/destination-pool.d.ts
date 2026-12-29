@@ -3,7 +3,10 @@ import type { TacticalView } from '../paths.js';
 import { type DestinationCandidate } from './destinations.js';
 import type { TacticalSnapshotSession } from './tactical-snapshot.js';
 type Snapshot = ReturnType<TacticalSnapshotSession['snapshot']>;
-export declare function diversifyDestinations(input: readonly DestinationCandidate[], limit: number, prioritizeBall?: boolean): Readonly<{
+export declare function diversifyDestinations(input: readonly DestinationCandidate[], limit: number, prioritizeBall?: boolean, missions?: readonly {
+    player: number;
+    targets: readonly number[];
+}[]): Readonly<{
     selected: readonly Readonly<{
         player: number;
         at: number;

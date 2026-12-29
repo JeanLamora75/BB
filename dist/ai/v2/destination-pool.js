@@ -8,7 +8,8 @@ const compare = (a, b) => b.path.success - a.path.success || a.path.spent - b.pa
 const bucket = (c) => [c.path.hasBall ? 'ball' : 'off-ball', c.roles.includes('touchdown') ? 'td' : c.roles.includes('recover-ball') ? 'recover' : Math.sign(c.progress), c.path.success >= .9 ? 'reliable' : 'ambitious'].join(':');
 // Bound expensive classification by candidate count, not CPU time.
 // Round robin across actors and geometric/risk families; no sporting score.
-export function diversifyDestinations(input, limit, prioritizeBall = false) {
+export function diversifyDestinations(input, limit, prioritizeBall = false, missions = []) {
+    const missionTargets = new Map(missions.map(m => [m.player, new Set(m.targets)]));
     if (!Number.isSafeInteger(limit) || limit < 0)
         throw new Error('Invalid destination limit');
     const unique = new Map();
@@ -65,7 +66,9 @@ export function diversifyDestinations(input, limit, prioritizeBall = false) {
             break;
         if (queue.some(c => chosen.has(c)))
             continue;
-        const c = queue[0];
+        const mission = queue.filter(c => !c.path.hasBall && c.path.success >= .9 && missionTargets.get(c.player)?.has(c.at)).sort(compare)[0];
+        const reliableAlternative = missionTargets.has(queue[0]?.player ?? -1) ? queue.filter(c => !c.path.hasBall && c.path.success >= .9).sort(compare)[0] : undefined;
+        const c = mission ?? reliableAlternative ?? queue[0];
         if (c) {
             selected.push(c);
             chosen.add(c);
@@ -89,7 +92,7 @@ export function buildDestinationPool(view, snapshot, limit = 128, ledger, priori
     finally {
         admission?.close();
     } })();
-    const selection = diversifyDestinations(raw.candidates, Math.min(limit, ledger?.remaining('candidates') ?? limit, ledger?.remaining('checks') ?? limit), prioritizeBall);
+    const selection = diversifyDestinations(raw.candidates, Math.min(limit, ledger?.remaining('candidates') ?? limit, ledger?.remaining('checks') ?? limit), prioritizeBall, snapshot.missions);
     if (ledger && !ledger.takeAll({ candidates: selection.selected.length, checks: selection.selected.length }))
         throw new Error('Destination admission failed');
     const set = { ...raw, candidates: selection.selected, truncated: raw.truncated || selection.omitted > 0 };

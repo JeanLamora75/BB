@@ -71,5 +71,9 @@ export declare class TacticalSnapshotSession {
             reachAvailable: readonly [boolean, boolean];
             reachTruncated: readonly [boolean, boolean];
         }>;
+        missions: readonly Readonly<{
+            player: number;
+            targets: readonly number[];
+        }>[];
     }>;
 }
