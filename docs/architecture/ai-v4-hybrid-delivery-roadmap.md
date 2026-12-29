@@ -193,3 +193,11 @@ Suite A2.9.4 : vérifier les prédicats et la conservation des variantes Drefsan
 ### A2.9.4 — Vérification directe du prédicat Drefsante
 
 Archive fournie Drefsante_AI-0.8(5).zip, bloodbowl-0.8.jar, javap -c -p be.drefsante.bloodbowl.model.utilities.PathsToGoToASquare. Méthode isPotentiallyBestParcoursOfThisSize, offsets 0–200 : tolérance 1e-4 ; branches 30–99 (coût inférieur ou égal, probabilité supérieure, préservation du parcours sans Leap), 102–147 (tolérance sans Leap contre Leap), 150–163 (rejet à coût égal), 164–188 (rejet si parcours acceptable plus court sauf Leap déjà utilisé contre candidat sans Leap). Correspondance des branches avec drefsante-path-policy.ts établie ; aucune modification du prédicat nécessaire. Limites : HashSet natif versus ordre de tableau V4, mutations pendant comparaison, présélection par couche et sélection bestParcours distincte non qualifiées. Prochaine étape : examiner le mécanisme natif d'insertion et de sélection du meilleur parcours, puis adapter uniquement les divergences démontrées.
+
+
+### A2.9.8 — Qualification de la politique d'insertion
+- CI V4 #104, run 52617553688, commit d1551b2 : 111/111, 0 échec, 0 ignoré, 1222.780895 ms.
+- Comparateur, insertion conditionnelle, meilleur mémorisé et alternatives raccordés. Les tests historiques ont été adaptés au changement de comportement (trois chemins retenus sur la destination marquée, meilleur de coût quatre).
+- Cette qualification est interne, pas une preuve d'équivalence native. Restent notamment les gardes de evaluateNeighbour, l'ordre de propagation, la présélection par couche et la gestion des invalidations de préfixes.
+- CI générale #2084, run 52617553624 : historical et distribution en échec; node, portable-windows, morphology et smoke réussis. Causalité V4 non établie.
+- Suite A2.9.9 : qualifier les gardes et la propagation sur le bytecode disponible, sans nouvelle recherche externe. A3 et intégration BB non ouverts par cette qualification.
