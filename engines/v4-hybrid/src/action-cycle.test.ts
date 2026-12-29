@@ -70,3 +70,33 @@ test("real scoring movement schedules next drive without retaining activation",(
  assert.equal(c.state.match.ball.kind,"offPitch");
  assert.equal(c.skills,null);
 });
+
+import {rollD6} from "./state.js";
+function rushCycle(...faces:number[]):ActionCycle{
+ const c=carrierCycle(10);
+ if(c.state.kind!=="turn"||!c.state.turn.activation)throw new Error("expected activation");
+ let seed=1;
+ for(;seed<100000;seed++){
+  let s=seed;
+  if(faces.every(f=>{const r=rollD6(s);s=r.seed;return r.value===f;}))break;
+ }
+ assert.ok(seed<100000);
+ return {...c,state:{...c.state,seed,turn:{...c.state.turn,activation:{...c.state.turn.activation,movementSpent:6}}}};
+}
+const carrierOptions={facts:()=>({...moveOptions.facts(),onBall:true})};
+test("cycle persists consumed team reroll and closes activation on subsequent failed rush",()=>{
+ let c=executeCycleAction(rushCycle(1,6,1),{kind:"move",destination:{x:11,y:7},options:carrierOptions},config);
+ if(c.state.kind!=="turn")throw new Error("expected continuing turn");
+ assert.equal(c.state.turn.match.rerolls[0],1);
+ assert.equal(c.state.turn.resources.teamReroll,false);
+ assert.equal(c.state.turn.activation?.movementSpent,7);
+ c=executeCycleAction(c,{kind:"move",destination:{x:12,y:7},options:carrierOptions},config);
+ if(c.state.kind!=="turn")throw new Error("expected opposing turn");
+ assert.equal(c.state.turn.match.activeSide,1);
+ assert.deepEqual(c.state.turn.match.turns,[1,1]);
+ assert.equal(c.state.turn.match.rerolls[0],1);
+ assert.equal(c.state.turn.resources.teamReroll,true);
+ assert.equal(c.state.turn.activation,null);
+ assert.equal(c.skills,null);
+ assert.notEqual(c.state.turn.match.players[0]!.posture,"standing");
+});
