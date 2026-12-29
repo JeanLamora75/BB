@@ -5,7 +5,7 @@ import be.drefsante.bloodbowl.presenter.Lrb6Rules.Weather;
 public class ReachSkillOracle {
  public static void main(String[] args){
  var race=StartingRoster.RosterTeam.HUMAN;
- var p=new Player("Human","Lineman","Oracle",1,2,3,3,8,"G","ASP",race);
+ var p=new Player("Human","Lineman","Oracle",1,2,args.length>1?Integer.parseInt(args[1]):3,3,8,"G","ASP",race);
  var e=new Player("Human","Lineman","Enemy",2,2,3,3,8,"G","ASP",race);
  var a=new Team("A",race,new ArrayList<>(List.of(p)),0,0,0,0,0,false,false,0,new ArrayList<>());
  var b=new Team("B",race,new ArrayList<>(List.of(e)),0,0,0,0,0,false,false,0,new ArrayList<>());
