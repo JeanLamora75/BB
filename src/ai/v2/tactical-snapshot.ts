@@ -22,12 +22,12 @@ export class TacticalSnapshotSession {
  private readonly base;
  private readonly corridors=new Map<number|null,ReturnType<typeof buildCorridorMap>>();
  private hits=0;
- constructor(private readonly view:TacticalView,budget:SearchBudget,private readonly ledger?:ComputationBudget){
+ constructor(private readonly view:TacticalView,budget:SearchBudget,private readonly ledger?:ComputationBudget,missions?:ReadonlyMap<number,readonly number[]>){
   this.cache=new DecisionPathCache(ledger);
   const before=budget.used,allowance=budget.remaining;
   const geometry=buildTacticalMap(view),projected=projectOpponent(view);
   const ownBudget=new SearchBudget(projected?Math.ceil(allowance/2):allowance);
-  const own=buildReachMap(view,ownBudget,this.cache);
+  const own=buildReachMap(view,ownBudget,this.cache,missions);
   for(let i=0;i<ownBudget.used;i++)budget.take();
   const threat=buildThreatMap(view,budget,this.cache,projected);
   const control=buildControlMap(view,view.side===0?[own,threat.reach]:[threat.reach,own],geometry);
