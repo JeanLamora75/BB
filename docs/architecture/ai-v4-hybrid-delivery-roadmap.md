@@ -145,3 +145,9 @@ Qualification limitée au périmètre testé. A1.33 proposé : projection des bl
 Composition des projections rush/blocage et chute en cas d'échec (1f79544), tests de stock partagé, Sure Feet, Sprint et Blizzard (8900840), chaînes de poussées et Stand Firm (3ace518), concordance sur 1536 échantillons répartis entre trois configurations (2abe27b).
 CI dédiée 52597354222 sur 2abe27b87997261fd175fd91124384479fcfda04 : compilation réussie, 61/61 tests, zéro échec/ignoré, 940.535938 ms. CI générale 52597354205 en cours lors du contrôle.
 A1.33 qualifié sur le périmètre implémenté; ne constitue pas une qualification exhaustive LRB6 ni en match. A1 reste partiel. Prochaine étape proposée : vérifier les critères A1 restant ouverts dans la feuille de route avant de choisir le prochain lot réglementaire. A2/B non engagés, aucune intégration BB.
+
+
+### A1.34 — Ordonnanceur autonome
+Scheduler (9f5bacd), placement/engagement (09e62a2), cycle d'action et persistance des compétences (377ab82), scénario scripté reproductible sur 32 tours (6486385).
+CI dédiée 52598295680 : compilation réussie, 62/62 tests, zéro échec/ignoré, 949.448286 ms. CI générale 52598295683 en échec : distribution, historical. Causalité non établie.
+Scénario de cycle de vie, non match tactique : les fins de tour sont explicites, les déplacements/blocages ne sont pas exercés par ce scénario. Prochain lot A1.35 : tests d'intégration ciblés du cycle avec déplacement, turnover et touchdown, vérifier les frontières et critères de sortie A1 avant A2. Compétences exceptionnelles et événements d'engagement restent A8; aucune intégration BB.
