@@ -2,7 +2,7 @@ import { onPitch, type Position, type MatchState, type Side } from "./state.js";
 import type { TurnState } from "./activation.js";
 import { dodgeCheck, pickupCheck, rushCheck, type Check } from "./dice.js";
 
-export type MoveCheck = Readonly<{ kind: "dodge" | "rush" | "pickup"; check: Check }>;
+export type MoveCheck = Readonly<{ kind: "dodge" | "rush" | "pickup" | "leap"; check: Check }>;
 export function distance(a: Position, b: Position): number {
   return Math.max(Math.abs(a.x-b.x), Math.abs(a.y-b.y));
 }
