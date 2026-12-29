@@ -4,7 +4,7 @@ import { agilityTarget, resolveCheck } from "./dice.js";
 type Pending = { kind: "bounce" | "throwIn" | "arrive"; at: Position };
 export type BallResolution = { ball: Ball; seed: number; events: readonly string[] };
 const dirs = [-1,0,1].flatMap(x => [-1,0,1].filter(y => x !== 0 || y !== 0).map(y => ({x,y})));
-function uniform(seed: number, n: number) {
+export function uniform(seed: number, n: number) {
   const limit = Math.floor(4294967295/n)*n;
   for (;;) {
     const r = nextRandom(seed); seed = r.seed;
@@ -14,9 +14,9 @@ function uniform(seed: number, n: number) {
 const add = (a: Position,b: Position): Position => ({x:a.x+b.x,y:a.y+b.y});
 // Ordinary BB2016 bounce/throw-in sequence from LUGL game.rs 1350-1450.
 // Explicit diagnostic on excessive recursion rather than assigning a fictitious carrier.
-export function resolveBounce(s: MatchState, from: Position, seed: number, rain = false): BallResolution {
+export function resolveBallArrival(s: MatchState, from: Position, seed: number, rain = false, initialKind: "bounce" | "arrive" = "arrive"): BallResolution {
   if (!onPitch(s,from)) throw new Error("bounce origin outside pitch");
-  let pending: Pending = {kind:"bounce",at:from};
+  let pending: Pending = {kind:initialKind,at:from};
   const events: string[] = [];
   const occupant = (at: Position) => s.players.find(p => p.position?.x === at.x && p.position?.y === at.y);
   for (let depth=0; depth<128; depth++) {
@@ -54,4 +54,8 @@ export function resolveBounce(s: MatchState, from: Position, seed: number, rain 
     pending={kind:"bounce",at};
   }
   throw new Error("ball resolution exceeded diagnostic guard");
+}
+
+export function resolveBounce(s: MatchState, from: Position, seed: number, rain = false): BallResolution {
+  return resolveBallArrival(s, from, seed, rain, "bounce");
 }
