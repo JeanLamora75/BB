@@ -1,7 +1,7 @@
 import { beginTurn, finishActivation, type TurnState } from "./activation.js";
 import type { MatchState, Side } from "./state.js";
 export type TurnBoundary =
-  | { kind: "turn"; turn: TurnState }
+  | { kind: "turn"; context: TurnContext }
   | { kind: "halfTime"; match: MatchState }
   | { kind: "fullTime"; match: MatchState };
 // Snapshot stunned players at turn start: players stunned during their own
@@ -25,7 +25,7 @@ export function closeTurn(context: TurnContext, reason: "voluntary" | "turnover"
     return { kind: match.half === 1 ? "halfTime" : "fullTime", match };
   const opponent: Side = match.activeSide === 0 ? 1 : 0;
   if (match.turns[opponent] >= 8) throw new Error("invalid alternating turn sequence");
-  return { kind: "turn", turn: beginTurn({ ...match, activeSide: opponent }) };
+  return { kind: "turn", context: openTurn({ ...match, activeSide: opponent }) };
 }
 // Half-time and touchdown boundaries require a new drive, not an implicit
 // continuation of the old pitch. Setup and reroll restoration are pending.
