@@ -801,3 +801,12 @@ c6b4076 : orientMissions activé dans experimentalLimits, régénération commun
 cb0784c puis cec42a1 : préfiltrage anticipé remplacé par filtrage progressif, caches géométriques conservés, compteur facultatif d'un check par destination examinée (pas un compteur CPU exhaustif). 7f1ea96 : anticipation V2X réserve floor(checks restants/8) par état, restitution en finally. Ratio provisoire non calibré, cumul sur plusieurs états possible ; fallback direct encore non raccordé. Tests de troncature, équivalence et restitution à préparer ; compilation et CI non vérifiées.
 
 dd20c56 : repli direct réserve floor(checks collectifs restants/8) pour missions, restitution en finally, wallets individuels non directement débités. 08507b9 : tests missions budget 0/1/16/64/1000, unicité, exclusion porteur, équivalence avec allowance suffisante et ballon libre. Tests non exécutés/vérifiés ici ; ratio provisoire, risque de missions partielles et participation à mesurer. Prochaine étape : vérifier CI existante avant nouvelles modifications.
+
+
+### Q4.3 — Sélection économique et mobilité des missions
+
+Q4.2 : compilation, 12 tests ciblés et publication de la distribution réussis (2fff83b). Qualification globale et sportive encore ouvertes.
+
+Q4.3.1–11 : classement préalable puis arrêt au premier objectif admissible (990257f), clés de tri calculées une fois (afdb956), cache local des coordonnées (ebbf774), destinations de pression partagées et profondeur offensive calculée à la demande (c2a1cb7). Priorité selon coût de relevé (a615429), puis déficit de mouvement normal estimé vers le rayon de mission (183818c), sans exclure les autres acteurs. Le critère de déficit par destination redondant de d65c39c est retiré. Tests ciblés fa7bd9c, 32996f2 et d03c9a6 : arrêt après une vérification, priorité debout, priorité du défenseur mobile. Non exécutés à ce stade.
+
+Combinaison conceptuelle Drefsante (missions spécialisées) et LUGL (présélection économique). Aucun changement réglementaire, aucun budget supplémentaire. Le déficit est une borne géométrique approximative, pas une preuve d'accessibilité ; obstacles et probabilités restent évalués par la recherche de chemins. Gains CPU et sportifs non démontrés. Prochaine étape : reconstruction groupée, tests ciblés, puis qualification globale et mesure sportive selon la feuille de route.
