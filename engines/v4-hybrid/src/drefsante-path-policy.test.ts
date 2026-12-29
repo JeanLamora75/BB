@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import {strict as assert} from "node:assert";
-import {potentiallyBestPath,type NativeStoredPath,type NativePathFacts} from "./drefsante-path-policy.js";
+import {compareNativeBest,potentiallyBestPath,type NativeStoredPath,type NativePathFacts} from "./drefsante-path-policy.js";
 const stored=(sizeWithLeap:number,probability:number,containsLeap=false):NativeStoredPath=>({sizeWithLeap,probability,containsLeap,acceptable:true,best:true});
 const candidate=(sizeWithLeap:number,probability:number,containsLeap=false):NativePathFacts=>({sizeWithLeap,probability,containsLeap});
 test("path predicate replaces weaker equal or longer ordinary path",()=>{
@@ -42,4 +42,21 @@ test("path predicate skips unacceptable entries and preserves prior flag updates
  assert.deepEqual(r.paths,[{...first,acceptable:false,best:false},second]);
  assert.equal(potentiallyBestPath(candidate(5,.1),[{...second,acceptable:false}]).accepted,true);
  assert.equal(potentiallyBestPath(candidate(5,.1),[]).accepted,true);
+});
+
+test("best comparator prefers shorter near-equal path",()=>{
+ assert.deepEqual(compareNativeBest(candidate(3,.799995),candidate(4,.8)),{replace:true,discardCurrent:true});
+ assert.deepEqual(compareNativeBest(candidate(3,.79998),candidate(4,.8)),{replace:false,discardCurrent:false});
+});
+test("best comparator preserves Leap on near-equal cost",()=>{
+ assert.deepEqual(compareNativeBest(candidate(4,.799995),candidate(4,.8,true)),{replace:true,discardCurrent:true});
+ assert.deepEqual(compareNativeBest(candidate(4,.79998),candidate(4,.8,true)),{replace:false,discardCurrent:false});
+});
+test("best replacement need not discard previous acceptable path",()=>{
+ assert.deepEqual(compareNativeBest(candidate(4,.9,true),candidate(4,.8)),{replace:true,discardCurrent:false});
+ assert.deepEqual(compareNativeBest(candidate(5,.9),candidate(4,.8,true)),{replace:true,discardCurrent:false});
+ assert.deepEqual(compareNativeBest(candidate(4,.9),candidate(4,.8,true)),{replace:true,discardCurrent:true});
+});
+test("best comparator does not replace identical ordinary path",()=>{
+ assert.deepEqual(compareNativeBest(candidate(4,.8),candidate(4,.8)),{replace:false,discardCurrent:false});
 });
