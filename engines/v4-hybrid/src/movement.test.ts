@@ -2,7 +2,7 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { beginTurn, beginActivation } from "./activation.js";
 import { prepareMove } from "./move-checks.js";
-import { stepWithoutRoll } from "./movement.js";
+import { stepWithoutRoll, executeMoveStep } from "./movement.js";
 import type { MatchState, Player } from "./state.js";
 const p: Player = { id: "a", side: 0, position: { x: 5, y: 7 }, posture: "standing",
   ma: 6, st: 3, ag: 3, av: 8, skills: [], used: false };
@@ -27,4 +27,62 @@ test("native ordinary order: rush, dodge, pickup", () => {
   assert.throws(() => stepWithoutRoll(spent, { x: 6, y: 7 }), /rush/);
   assert.throws(() => prepareMove({ ...spent, activation: { ...spent.activation, movementSpent: 8 } },
     { x: 6, y: 7 }), /exhausted/);
+});
+
+import {rollD6} from "./state.js";
+function seedFor(...faces:number[]){
+ for(let seed=1;seed<100000;seed++){
+  let n=seed;
+  if(faces.every(f=>{const r=rollD6(n);n=r.seed;return r.value===f;}))return seed;
+ }
+ throw new Error("fixture not found");
+}
+const rolls=(seed:number)=>({seed,dodge:false,sureFeet:false,sureHands:false});
+const options={facts:()=>({onBall:false,nextBall:false,context:"ordinary" as const,throwTeamMate:false})};
+const dest={x:6,y:7};
+test("successful pickup moves player and transfers possession",()=>{
+ const t=beginActivation(beginTurn({...s,ball:{kind:"loose",position:dest}}),"a","move");
+ const r=executeMoveStep(t,dest,rolls(seedFor(6)),options);
+ assert.deepEqual(r.turn.match.ball,{kind:"carried",playerId:"a"});
+ assert.deepEqual(r.turn.match.players[0]?.position,dest);
+ assert.equal(r.turn.activation?.movementSpent,1);
+ assert.equal(r.turnover,false);
+ assert.equal(t.match.ball.kind,"loose");
+});
+test("failed pickup causes bounce and turnover without knocking down player",()=>{
+ const t=beginActivation(beginTurn({...s,ball:{kind:"loose",position:dest}}),"a","move");
+ const r=executeMoveStep(t,dest,rolls(seedFor(1)),options);
+ assert.equal(r.turnover,true);
+ assert.equal(r.turn.activation,null);
+ assert.equal(r.turn.match.players[0]?.posture,"standing");
+ assert.ok(r.events.includes("bounce"));
+});
+test("failed dodge drops carried ball and terminates activation",()=>{
+ const enemy:Player={...p,id:"b",side:1,position:{x:5,y:8}};
+ const t=beginActivation(beginTurn({...s,players:[p,enemy],ball:{kind:"carried",playerId:"a"}}),"a","move");
+ const r=executeMoveStep(t,dest,rolls(seedFor(1)),options);
+ assert.equal(r.turnover,true);
+ assert.notEqual(r.turn.match.players[0]?.posture,"standing");
+ assert.ok(r.events.includes("bounce"));
+ assert.equal(r.turn.activation,null);
+});
+test("safe carrier step into opposing end zone scores",()=>{
+ const t=beginActivation(beginTurn({...s,players:[{...p,position:{x:24,y:7}}],ball:{kind:"carried",playerId:"a"}}),"a","move");
+ const r=executeMoveStep(t,{x:25,y:7},rolls(1),options);
+ assert.equal(r.boundary.kind,"touchdown");
+ assert.deepEqual(r.turn.match.score,[1,0]);
+ assert.equal(r.turn.activation,null);
+ assert.equal(r.rolls.events.length,0);
+});
+test("rain modifies pickup and failed rush stops later checks",()=>{
+ const t=beginActivation(beginTurn({...s,ball:{kind:"loose",position:dest}}),"a","move");
+ const dry=executeMoveStep(t,dest,rolls(seedFor(3)),options);
+ const wet=executeMoveStep(t,dest,rolls(seedFor(3)),{...options,rain:true});
+ assert.equal(dry.turnover,false);
+ assert.equal(wet.turnover,true);
+ const spent={...t,activation:{...t.activation!,movementSpent:6}};
+ const r=executeMoveStep(spent,dest,rolls(seedFor(1)),options);
+ assert.deepEqual(r.rolls.events.map(e=>e.kind),["rush"]);
+ assert.equal(r.turnover,true);
+ assert.ok(r.events.includes("bounce"));
 });
