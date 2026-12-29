@@ -163,3 +163,6 @@ Orchestrateur src/ai/match.ts déjà raccordé V3 à la reprise. Bonus Reach d00
 
 ## Journal V3.12.7
 CI 52529710133 : compilation OK, 35 tests réussis, fichier controller interrompu SIGABRT après 334745 ms; logs V8 heap out of memory vers 4 Go. Hypothèse ciblée : EndTurn seul candidat déclenche anticipation adverse exhaustive inutile. Commit caa69772 : si évaluation complète et un seul candidat, retourner profondeur 1 (choix invariant), aucun quota ni candidat supprimé. Correction à qualifier; ne résout pas nécessairement explosion des projections multi-candidats. Prochain lot : CI source puis examiner agrégation/streaming des projections et réutilisation des états sans perte de masse; aucun match complet validé.
+
+## Journal V3.12.8–9
+CI 52531201471 verte après raccourci candidat unique. Agrégation optionnelle générique 59762941, activée V3 sans continuation ni politique personnalisée 9ed28925. Clé état visible complet, exécution, contexte, phase, ressources; somme des masses, aucune branche de dés supprimée, comportement V2 par défaut inchangé. Pas de preuve de gain mémoire ou temps à ce stade; clés JSON et frontière restent coûteuses. Prochain lot : test comparatif agrégation vs brut (masse, valeur, replays), CI, puis évaluation progressive et premier match. Qualification globale encore non verte.
