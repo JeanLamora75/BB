@@ -5,7 +5,7 @@ export type TurnResources = Readonly<{
   blitz: boolean; pass: boolean; handoff: boolean; foul: boolean; teamReroll?: boolean;
 }>;
 export type Activation = Readonly<{
-  playerId: string; kind: ActivationKind; movementSpent: number;
+  playerId: string; kind: ActivationKind; movementSpent: number; blockSpent?: boolean;
 }>;
 export type TurnState = Readonly<{
   match: MatchState; resources: TurnResources; activation: Activation | null;
@@ -31,7 +31,7 @@ export function beginActivation(t: TurnState, playerId: string, kind: Activation
     if (!resources[kind]) throw new Error("team action already used");
     resources = { ...resources, [kind]: false };
   }
-  return { ...t, resources, activation: { playerId, kind, movementSpent: 0 } };
+  return { ...t, resources, activation: { playerId, kind, movementSpent: 0, blockSpent: false } };
 }
 export function finishActivation(t: TurnState): TurnState {
   if (!t.activation) throw new Error("no active player");
