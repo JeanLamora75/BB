@@ -11,7 +11,9 @@ export function assignTacticalMissions(view:TacticalView,budget?:ComputationBudg
  const distance=(a:number,b:number)=>{const [x,y]=position(a),[u,v]=position(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
  // Standing up consumes movement before a prone player can approach a mission.
  const approachCost=(p:TacticalView['players'][number])=>anchor===null?0:distance(p.cell!,anchor)+(p.status==='prone'?3:0);
- const actors=view.players.filter(p=>eligible(view,p)).sort((a,b)=>approachCost(a)-approachCost(b)||a.id-b.id);
+ const movementAvailable=(p:TacticalView['players'][number])=>p.player?.profile?Math.max(0,p.player.profile.ma-(view.activation?p.spent:0)-(p.status==='prone'?3:0)):Infinity;
+ const approachDeficit=(p:TacticalView['players'][number])=>anchor===null?0:Math.max(0,distance(p.cell!,anchor)-(holder?.side===view.side?2:1)-movementAvailable(p));
+ const actors=view.players.filter(p=>eligible(view,p)).sort((a,b)=>approachDeficit(a)-approachDeficit(b)||approachCost(a)-approachCost(b)||a.id-b.id);
  const enemy=view.side===0?1:0;
  // Assign distinct primary destinations on the current board before searching.
  const missions=new Map<number,readonly number[]>();
@@ -44,10 +46,8 @@ export function assignTacticalMissions(view:TacticalView,budget?:ComputationBudg
    const protection=own&&protectors<4;
    const options=own?(protection?ring:forwardOptions()):adjacent;
    // Visit destinations in preference order and stop at the first feasible one.
-   const profile=actor.player?.profile;
-   const remaining=profile?Math.max(0,profile.ma-(view.activation?actor.spent:0)-(actor.status==='prone'?3:0)):Infinity;
-   const ranked=options.map(cell=>{const steps=distance(origin,cell);return {cell,distance:steps,extra:Math.max(0,steps-remaining),goalDistance:Math.abs(position(cell)[0]-view.attackX)};})
-    .sort((a,b)=>a.extra-b.extra||a.distance-b.distance||a.goalDistance-b.goalDistance||a.cell-b.cell);
+   const ranked=options.map(cell=>({cell,distance:distance(origin,cell),goalDistance:Math.abs(position(cell)[0]-view.attackX)}))
+    .sort((a,b)=>a.distance-b.distance||a.goalDistance-b.goalDistance||a.cell-b.cell);
    let target:number|undefined;
    for(const {cell:c} of ranked){
     if(budget&&!budget.take('checks'))break;
