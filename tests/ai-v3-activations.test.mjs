@@ -19,3 +19,17 @@ test('V3 portfolio preserves local blocks without reach and respects spent blitz
  assert.ok(!generateActivations({...v,used:['blitz']}).actions.some(a=>a.kind==='blitz'));
  assert.deepEqual(generateActivations({...v,turnover:true}).actions,[{kind:'end-turn',reason:'turnover'}]);
 });
+
+test('V3 generates mobile transfers after pickup and mobile fouls',()=>{
+ const state={...v,players:[unit(0,0,8,7),unit(1,0,10,7),unit(16,1,8,9,'prone')]};
+ const {actions}=generateActivations(state);
+ for(const kind of ['pass','handoff','foul'])assert.ok(actions.some(a=>a.kind===kind&&a.actor===0&&a.steps.length>0));
+ const used=generateActivations({...state,used:['pass','handoff','foul']});
+ assert.ok(!used.actions.some(a=>['pass','handoff','foul'].includes(a.kind)));
+});
+test('V3 transfers include already activated receivers and exclude nonstanding receivers',()=>{
+ const state={...v,ball:{kind:'held',player:0},players:[unit(0,0,8,7),{...unit(1,0,9,7),activated:true},unit(2,0,8,8,'prone')]};
+ const {actions}=generateActivations(state);
+ assert.ok(actions.some(a=>a.kind==='handoff'&&a.actor===0&&a.target===1&&a.steps.length===0));
+ assert.ok(!actions.some(a=>['pass','handoff'].includes(a.kind)&&a.target===2));
+});
