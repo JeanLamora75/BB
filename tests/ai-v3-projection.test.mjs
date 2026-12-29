@@ -24,3 +24,21 @@ test('V3 movement projection enumerates dodge outcomes without mutating source',
  assert.ok(r.outcomes.some(o=>o.result.execution.reason==='completed'));
  assert.equal(JSON.stringify(d.replayView()),before);
 });
+
+import {referencePolicyForMatch} from '../dist/ai/v3/reactive.js';
+import {expectedReferenceValue} from '../dist/ai/v3/evaluation.js';
+test('V3 aggregation preserves probability, expected value and replay coverage',()=>{
+ const d=drive(),before=JSON.stringify(d.replayView()),to=cell(11,7);
+ const match={half:1,turnsPerHalf:8,turns:[1,0],score:[0,0]};
+ const action={kind:'move',actor:1,destination:to,steps:[{kind:'step',to}],spent:1,success:2/3,hasBall:false};
+ const merged=projectReferenceActivation(d,action,match);
+ const raw=projectReferenceActivation(d,action,match,referencePolicyForMatch(match));
+ assert.equal(merged.complete,true);assert.equal(raw.complete,true);
+ assert.equal(merged.replays,raw.replays);assert.equal(merged.draws,raw.draws);
+ assert.ok(Math.abs(merged.completedMass-raw.completedMass)<1e-9);
+ assert.ok(merged.outcomes.length<raw.outcomes.length);
+ const a=expectedReferenceValue(merged,0),b=expectedReferenceValue(raw,0);
+ assert.equal(a.complete,true);assert.equal(b.complete,true);
+ assert.ok(Math.abs(a.value-b.value)<1e-9);
+ assert.equal(JSON.stringify(d.replayView()),before);
+});
