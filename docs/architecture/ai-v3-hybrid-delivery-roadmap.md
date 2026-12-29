@@ -139,3 +139,6 @@ Commit 1fe964ee : choix intercepteur maximisant probabilité réglementaire inte
 
 ## Journal V3.09.4–5
 TS18047 pending mutable corrigé e29595fb; CI source 52525532302 verte, 28 tests. CI globale, CLEAN-05 et références en échec, causes de ces dernières non réauditées. Commit 9b054d68 : pot-de-vin disponible utilisé en cas d'expulsion en attente pour éviter turnover, résolution probabiliste par Drive; choix provisoire sans arbitrage intertemporel. Test 615d1331, total 29 écrits. Prochain lot : relances collectives contextuelles, tests blocage/poussée, puis intégration match. Aucun quota, aucune modification LRB6, distribution non qualifiée.
+
+## Journal V3.09.6–7
+Audit Drefsante DialogAI.askForReroll 75–108 : ballon/proximité et stock comparé aux tours restants. Adaptation a5ff02fc, projection cffe6468 avec contexte renouvelé pour continuation par défaut. CI source 52526500804 verte (29 tests). Test 734dba52 : stock faible/abondant, ramassage, proximité, priorité compétence; total 30 écrits, dernier non qualifié. Politique réelle devra appeler referencePolicyForMatch au moment de la décision, même contexte que projection. Tests blocage/poussée encore nécessaires; prochaine étape les ajouter puis intégrer contrôleur de match opt-in. CI globale et CLEAN-05 restent rouges, distribution non qualifiée. Pas de quota ni de spécificités V2 ajoutées.
