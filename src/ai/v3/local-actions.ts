@@ -68,3 +68,16 @@ export function generateLocalActions(v:TacticalView){
  }else if(phase==='turnover')actions.push(Object.freeze({kind:'end-turn',reason:'turnover'}));
  return Object.freeze({actions:Object.freeze(actions),diagnostics:Object.freeze({phase,actors:Object.freeze(actors),pairs,unsupportedStand,coverage:phase==='normal'?'implemented-families-complete':'not-applicable',pathExpansions:0,projectedStates:0})});
 }
+
+// Rebuild from the actual view before execution; never reuse stale block dice
+// or transfer destinations. A missing candidate is invalidated, not EndTurn.
+export function revalidateLocalAction(v:TacticalView,candidate:LocalCandidate):LocalCandidate|null{
+ return generateLocalActions(v).actions.find(a=>{
+  if(a.kind!==candidate.kind)return false;
+  if(a.kind==='end-turn'&&candidate.kind==='end-turn')return a.reason===candidate.reason;
+  if(!('actor' in a)||!('actor' in candidate)||a.actor!==candidate.actor)return false;
+  if('target' in a&&'target' in candidate)return a.target===candidate.target&&
+   (!('destination' in a)||('destination' in candidate&&a.destination===candidate.destination));
+  return a.kind==='stand'&&candidate.kind==='stand';
+ })??null;
+}
