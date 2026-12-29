@@ -1,3 +1,4 @@
+import {assignTacticalMissions} from './tactical-missions.js';
 import type {ComputationBudget} from './computation-budget.js';
 import type {CombatPolicy} from './combat-policy.js';
 import type {Drive} from '../../match/drive.js';
@@ -14,7 +15,7 @@ import {macroContext,type MacroAction} from './macro-actions.js';
 import {buildAnticipationTree,type TreeLimits} from './anticipation-tree.js';
 import {recordCollectiveTask,conditionMet,type PlanProgress} from './collective-plan.js';
 
-export type RegenerationLimits=Readonly<{ledger?:ComputationBudget;pathExpansions:number;perStatePaths:number;states:number;destinations:number;macros:number;collective:NonNullable<Parameters<typeof buildCollectiveDecision>[5]>}>;
+export type RegenerationLimits=Readonly<{ledger?:ComputationBudget;orientMissions?:boolean;pathExpansions:number;perStatePaths:number;states:number;destinations:number;macros:number;collective:NonNullable<Parameters<typeof buildCollectiveDecision>[5]>}>;
 export type CandidateEnrichment=(view:TacticalView,actions:readonly MacroAction[],entries:readonly DestinationEntry[],combat:readonly CombatMacro[],transfers:readonly TransferMacro[],snapshot:ReturnType<TacticalSnapshotSession['snapshot']>)=>Readonly<{preferred:readonly MacroAction[];plans:readonly PlanProgress[];incomplete:boolean}>;
 // Preserve existing progress before newly generated alternatives with the same ID.
 export function mergeAnticipationPlans(existing:readonly PlanProgress[],generated:readonly PlanProgress[]){
@@ -35,7 +36,7 @@ export function createAnticipationRegenerator(limits:RegenerationLimits,enrich?:
   states++;
   const budget=new SearchBudget(Math.min(limits.perStatePaths,limits.pathExpansions-paths));
   const ball=view.ball,anchor=ball.kind==='held'?view.players.find(p=>p.id===ball.player)?.cell??null:ball.kind==='loose'?ball.cell:null;
-  const snapshot=snapshots.snapshot(view,budget,anchor);
+  const snapshot=snapshots.snapshot(view,budget,anchor,limits.orientMissions?assignTacticalMissions(view):undefined);
   paths+=budget.used;
   const destinationScope=limits.ledger?.child({candidates:Math.floor(limits.ledger.remaining('candidates')/3),checks:Math.floor(limits.ledger.remaining('checks')/3)});
   const destinations=(()=>{try{return buildDestinationPool(view,snapshot,limits.destinations,destinationScope);}finally{destinationScope?.close();}})();
