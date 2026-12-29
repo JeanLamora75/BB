@@ -108,3 +108,12 @@ Status: partial implementation, qualification pending. Do not mark A1 complete.
 - A1.27.4: block action composition, shared blitz movement state and action boundaries (0f941e4, 366d12f, 77e1616, db5afbf, 05bdbc4, f583ed6). Remaining: rush-assisted blitz blocks, full movement resolution, scheduler and drive integration, regulatory qualification.
 - A1.27.5: CI run 52582839525 for f583ed6 completed successfully: 26 tests passed, 0 failed, 0 skipped; test duration 220.833179 ms. Remaining implementation gaps above are not qualified by this result.
 - No BB runtime integration. A11 and explicit authorization remain mandatory before phase B.
+
+
+### A1.28–A1.29 — Qualification intermédiaire (2026-12-29)
+
+- A1.28 : projection exacte des relances de blocage, politique ordinaire Drefsante raccordée au stock réel et au résolveur de déplacement; tests de conservation de masse, choix, priorité compétences et consommation (4091453, d6713ae, e36985c, 1513118, c12976c).
+- A1.29 : blocage de blitz avec GFI, Sprint, blizzard, Sure Feet et relance partagée; déplacement physique ordinaire avec jets, ramassage, chute, blessure, rebond, turnover et TD (6b3a8d5, fb3c722, 7fdee74, 5b51ca7). Deux fixtures de blocage corrigées pour isoler le GFI de la relance tactique contre porteur (b2c3589).
+- CI dédiée run 52589704882, commit b2c35893ee669cf72120294857b445a284e5653c : compilation TypeScript stricte réussie, 39/39 tests réussis, 0 échec, 0 ignoré, 240.356206 ms. Précédent run 52588894453 : 37/39, deux échecs de fixtures.
+- CI générale BB run 52589704895 : échec des jobs historical (pnpm test) et distribution (Verify published precompiled distribution); node, portable-windows, smoke et morphology réussis. Échecs déjà observés au jalon A1.22; causalité exacte non établie, hors correction V4 de ce lot.
+- A1 reste partiel : pas de qualification en match, pas de certification exhaustive des règles ni des prédicats Reach, compétences exceptionnelles et cycle complet à traiter. Prochain lot proposé A1.30 : projection exacte des jets ordinaires et ressources, puis raccordement des actions restantes et ordonnanceur selon la feuille de route. Aucun passage A2/B, aucune intégration BB, aucun benchmark ni test PC.
