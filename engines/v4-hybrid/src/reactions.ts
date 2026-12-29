@@ -32,3 +32,49 @@ export function chooseBlockFace(faces:readonly BlockFace[],c:Parameters<typeof b
  for(const f of p){const i=faces.indexOf(f);if(i>=0)return i;}
  throw new Error("no valid block die");
 }
+
+// DialogAI.askToFollow @0–1132. Context predicates are supplied by the
+// autonomous rules/Reach layer; no invented geometric substitutes.
+export type FollowContext = {
+ bloodLustWithoutEligibleNeighbour:boolean; fromBorder:boolean; toBorder:boolean;
+ defenderCarrier:boolean; fromNextBall:boolean; toNextBall:boolean;
+ attackerCarrier:boolean; lastTurn:boolean; fromIsNextBall:boolean; pilingOn:boolean;
+ fromZones:number; toZones:number; destinationNearBoard:boolean; lastTeamToPlay:boolean;
+ teamHasBall:boolean; defenderCanReachBall:boolean; defenderZones:number;
+ otherOpponentPreventsMarking:boolean; fromTouchdownArea:boolean;
+ sameTeam:boolean; defenderHasZone:boolean; preservesUsefulAssist:boolean;
+ blitz:boolean; defenderWillBeProne:boolean; closerPredicate:boolean;
+ allDefenderNeighboursFinished:boolean; enemyStrengths:readonly number[];
+ attackerStrength:number; defenderStrength:number; enemyHasBlock:boolean;
+ enemyHasTackle:boolean; attackerBlock:boolean; attackerDodge:boolean;
+};
+export function chooseFollow(c:FollowContext):boolean {
+ if(c.bloodLustWithoutEligibleNeighbour)return true;
+ if(!c.fromBorder&&c.toBorder)return false;
+ if(c.fromBorder&&!c.toBorder)return true;
+ if(c.defenderCarrier)return true;
+ if(c.fromNextBall&&!c.toNextBall)return false;
+ if(!c.attackerCarrier&&!c.fromNextBall&&c.toNextBall)return true;
+ if(c.lastTurn&&!c.attackerCarrier&&!c.fromIsNextBall&&c.pilingOn)return true;
+ // Original @395–429 compares equal zone counts as square IDs.
+ if(c.attackerCarrier)return c.fromZones>c.toZones;
+ if(c.destinationNearBoard&&!c.lastTeamToPlay)return true;
+ if(c.teamHasBall&&!c.lastTeamToPlay&&c.defenderCanReachBall&&c.defenderZones===0&&!c.otherOpponentPreventsMarking)return true;
+ if(c.fromTouchdownArea&&c.teamHasBall)return false;
+ if(c.sameTeam)return !c.defenderHasZone;
+ if(c.preservesUsefulAssist)return false;
+ if(c.blitz){
+  const flag=c.defenderHasZone||c.defenderWillBeProne;
+  if(flag&&c.closerPredicate)return true;
+  if(!flag)return false;
+ }
+ if(c.allDefenderNeighboursFinished){
+  const n=c.enemyStrengths.length;
+  if(n&&Math.max(...c.enemyStrengths)+n-1>c.attackerStrength)return false;
+  if(c.defenderStrength===c.attackerStrength&&!c.defenderWillBeProne){
+   if(c.enemyHasBlock&&!c.attackerBlock)return false;
+   if((!c.attackerDodge||c.enemyHasTackle)&&!c.attackerBlock)return false;
+  }
+ }
+ return true;
+}
