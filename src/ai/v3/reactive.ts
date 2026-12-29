@@ -84,5 +84,9 @@ export const referenceReactivePolicy:ReactivePolicy={
   }
   return best;
  },
- bribe(){return false;}
+ bribe(d){
+  // An ejection otherwise guarantees a turnover; preserve the activation sequence.
+  const id=d.foulPending;
+  return id!==null&&d.bribes[d.player(id).side]>0;
+ }
 };
