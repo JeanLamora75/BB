@@ -8,7 +8,7 @@ export type ReachMap=Readonly<{players:readonly PlayerReachMap[];expanded:number
 
 // Current side only. Fixed-board conditional movement estimates, not an
 // exhaustive legality proof. No team rerolls or opponent-turn projection.
-export function buildReachMap(view:TacticalView,budget:SearchBudget,cache=new DecisionPathCache()):ReachMap {
+export function buildReachMap(view:TacticalView,budget:SearchBudget,cache=new DecisionPathCache(),missions?:ReadonlyMap<number,readonly number[]>):ReachMap {
  const before=budget.used;
  const units=view.players.filter(p=>p.side===view.side&&p.cell!==null).sort((a,b)=>a.id-b.id);
  const canMove=(p:typeof units[number])=>eligible(view,p)&&view.activation?.action!=='block'&&!(p.status==='prone'&&(p.player.profile.ma<3||(view.activation?.id===p.id&&p.spent!==0)));
@@ -20,7 +20,8 @@ export function buildReachMap(view:TacticalView,budget:SearchBudget,cache=new De
   const allowance=Math.max(0,profile.ma+(profile.skills.includes(SKILLS.Sprint)?3:2)-(view.activation?.id===p.id?p.spent:0)-(p.status==='prone'?3:0));
   const local=new SearchBudget(active?Math.floor(budget.remaining/remaining):0);
   if(active)remaining--;
-  const result=active?cache.search(view,p.id,local,false,'local'):{paths:[],expanded:0,exhausted:false};
+  const targets=missions?.get(p.id);
+  const result=active?(targets?.length?cache.search(view,p.id,local,false,'support',targets):cache.search(view,p.id,local,false,'local')):{paths:[],expanded:0,exhausted:false};
   for(let i=0;i<local.used;i++)budget.take();
   const byCell=new Map<number,Path[]>();
   for(const path of result.paths){
