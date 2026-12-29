@@ -8,11 +8,12 @@ import {referenceReactivePolicy} from './reactive.js';
 
 // Generic explorer requires finite safe integers. No tactical quota is allocated.
 const unlimited=Number.MAX_SAFE_INTEGER;
+type ProjectedOutcome=Readonly<{continuation:ReferenceContinuation|null;execution:ReturnType<typeof executeReferenceActivation>;view:ReturnType<Drive['tacticalView']>&{match:MatchContext};matchContext:MatchContext;settled:boolean;phase:TurnClock['phase'];active:TurnClock['active'];matchTerminal:boolean;scoreIncludesDriveTouchdown:boolean;rerolls:readonly number[];bribes:readonly number[]}>;
 export function projectReferenceActivation(source:Drive,action:Activation,match:MatchContext,policy:ReactivePolicy=referenceReactivePolicy,capture=false){
  const original=structuredClone(match);
  if(original.turnsPerHalf===undefined)throw new Error('Projection requires explicit turn limit');
  const factory=()=>TurnClock.forProjection(original.half,source.side,original.turns,original.score,original.turnsPerHalf!);
- return exploreProjection(source,(fork,clock)=>{
+ return exploreProjection<ProjectedOutcome>(source,(fork,clock)=>{
   if(!clock)throw new Error('Missing projection clock');
   const execution=executeReferenceActivation(fork,action,policy);
   if(fork.turnover&&!fork.closed&&fork.scorer===null&&!fork.activation&&!fork.tacticalView().blocked)fork.endTurn();
