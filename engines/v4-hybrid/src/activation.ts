@@ -2,7 +2,7 @@ import { assertState, type MatchState } from "./state.js";
 
 export type ActivationKind = "move" | "block" | "blitz" | "pass" | "handoff" | "foul";
 export type TurnResources = Readonly<{
-  blitz: boolean; pass: boolean; handoff: boolean; foul: boolean;
+  blitz: boolean; pass: boolean; handoff: boolean; foul: boolean; teamReroll?: boolean;
 }>;
 export type Activation = Readonly<{
   playerId: string; kind: ActivationKind; movementSpent: number;
@@ -17,7 +17,7 @@ export function beginTurn(match: MatchState): TurnState {
   turns[match.activeSide]++;
   return { match: { ...match, turns, players: match.players.map(p =>
     p.side === match.activeSide ? { ...p, used: false } : p) },
-    resources: { blitz: true, pass: true, handoff: true, foul: true }, activation: null };
+    resources: { blitz: true, pass: true, handoff: true, foul: true, teamReroll: true }, activation: null };
 }
 export function beginActivation(t: TurnState, playerId: string, kind: ActivationKind): TurnState {
   if (t.activation) throw new Error("activation already in progress");
@@ -41,3 +41,13 @@ export function finishActivation(t: TurnState): TurnState {
 }
 // This module only models the activation lifecycle. Action legality, turnover,
 // stunned recovery, skill exceptions and half transitions require rule modules.
+
+export function canUseTeamReroll(t: TurnState): boolean {
+  return t.resources.teamReroll === true && t.match.rerolls[t.match.activeSide] > 0;
+}
+export function consumeTeamReroll(t: TurnState): TurnState {
+  if (!canUseTeamReroll(t)) throw new Error("team reroll unavailable");
+  const rerolls: [number, number] = [...t.match.rerolls];
+  rerolls[t.match.activeSide]--;
+  return { ...t, resources: { ...t.resources, teamReroll: false }, match: { ...t.match, rerolls } };
+}
