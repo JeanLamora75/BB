@@ -6,6 +6,7 @@ export type Player = Readonly<{
   id: string; side: Side; position: Position | null; posture: Posture;
   ma: number; st: number; ag: number; av: number;
   skills: readonly string[]; used: boolean;
+  availability?: "reserve" | "ko" | "cas" | "sentOff";
 }>;
 export type Ball =
   | Readonly<{ kind: "loose"; position: Position }>
@@ -34,6 +35,7 @@ export function assertState(s: MatchState): void {
     if (!p.id || ids.has(p.id)) throw new Error("duplicate or empty player id");
     ids.add(p.id);
     if (p.side !== 0 && p.side !== 1) throw new Error("invalid side");
+    if (p.availability && p.position !== null) throw new Error("unavailable player on pitch");
     if (p.position !== null) {
       if (!onPitch(s, p.position)) throw new Error("player outside pitch");
       const key = p.position.x + ":" + p.position.y;
