@@ -41,7 +41,9 @@ export function directFallbackMovement(view:TacticalView,scope:ComputationBudget
  const distance=(a:number,b:number)=>{const [x,y]=coords(a),[u,v]=coords(b);return Math.max(Math.abs(x-u),Math.abs(y-v));};
  const actors=view.players.filter(p=>eligible(view,p)).sort((a,b)=>(anchor===null?0:distance(a.cell!,anchor)-distance(b.cell!,anchor))||a.id-b.id);
  const enemy=view.side===0?1:0;
- const missions=assignTacticalMissions(view);
+ // Preserve fallback checks for path ranking and legal validation.
+ const missionScope=scope.child({checks:Math.floor(scope.remaining('checks')/8)});
+ const missions=(()=>{try{return assignTacticalMissions(view,missionScope);}finally{missionScope.close();}})();
  const targetsFor=(id:number)=>missions.get(id)??[];
  const cache=new DecisionPathCache(scope);
  let best:MoveMacro|null=null,value=0;
