@@ -1,3 +1,5 @@
+import {SKILLS} from '../../index.js';
+import {interceptionThreshold} from '../../match/pass.js';
 import {blockOutcome} from '../../match/block.js';
 import {legalPushSquares,planPush} from '../../match/push.js';
 import {distance,squareThreat} from './context.js';
@@ -69,6 +71,17 @@ export const referenceReactivePolicy:ReactivePolicy={
   }
   d.resolveBlock(pending.plan.chooser,index,choices,follow);
  },
- interception(d){return [...d.interceptionOptions].sort((a,b)=>a-b)[0]??null;},
+ interception(d){
+  let best:number|null=null,probability=-1;
+  for(const id of [...d.interceptionOptions].sort((a,b)=>a-b)){
+   const p=d.player(id);if(p.cell===null)continue;
+   const profile=p.player.profile;
+   const required=interceptionThreshold(profile.ag,d.zone(p.side===0?1:0,p.cell),d.weather);
+   const chance=(7-required)/6;
+   const success=profile.skills.includes(SKILLS.Catch)?1-(1-chance)**2:chance;
+   if(success>probability){best=id;probability=success;}
+  }
+  return best;
+ },
  bribe(){return false;}
 };
