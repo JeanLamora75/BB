@@ -133,3 +133,6 @@ CI source 52523241970 : TS2339 targetCell corrigé 9ef8ebcf. CI 52523480655 : co
 
 ## Journal V3.09.2
 Commit b91c53a1 : énumération des chaînes de poussées légales sans quota, planPush réglementaire pour chaque option avec/sans poursuite (pas de poursuite si attaquant tombe), comparaison sorties terrain, sécurité géométrique porteur, pression sur porteur adverse. Égalité conserve première option sans poursuite. Coefficients provisoires transparents, non extraits des poids LUGL, pas encore évaluation commune complète des choix réactifs. Pas de modification LRB6. Compilation/tests de ce lot et relance blocage à vérifier ensemble; ajouter scénarios dédiés, puis interceptions/relances contextualisées. Distribution toujours non qualifiée.
+
+## Journal V3.09.3
+Commit 1fe964ee : choix intercepteur maximisant probabilité réglementaire interceptionThreshold(AG,zones,météo), relance Catch intégrée, égalité ID stable. Pas de relance collective adverse (Drive l'interdit). Commit 03807377 : trois tests ciblés interception/compétence/priorité relance individuelle, total 28 tests écrits. Relances contextuelles autres jets et tests blocage/poussée encore à faire. Prochain lot : vérifier CI groupée puis compléter politiques réactives. Pas de changement LRB6, pas de quota, pas de recherche externe. Dernière baseline verte 25/25, nouveaux lots non qualifiés.
