@@ -1,0 +1,72 @@
+# V4-HYBRID — livraison autonome puis intégration BB
+29 décembre 2026 — Amelia seule, BMAD. A0 en cours.
+## Mandat
+Livraison A : moteur autonome LUGL/Drefsante, sans dépendance décisionnelle ou réglementaire BB. Livraison B interdite avant qualification A et accord explicite utilisateur. Préserver V1/V2/V2X/V3. Pas de quotas artificiels, fallback silencieux, erreur convertie en EndTurn, recherche externe ou entraînement coûteux sans accord. CI groupée, aucun test intermédiaire demandé sur PC utilisateur.
+## Sources et décisions
+- [Audit LUGL](ai-v2-audit-lugl.md), révision f5c107d8b6dd258f59d4fd98cdb8f2111c04ea31.
+- [Audit Drefsante 0.8](ai-v2-audit-drefsante-0.8.md).
+- [Historique V3](ai-v3-hybrid-delivery-roadmap.md), uniquement enseignements et qualification. Match V3 interrompu après ~29 min en CI et ~42 min sur PC, heap ~4,1 Go; cause précise non profilée.
+- Utilisateur confirme les autorisations des propriétaires pour reprendre tout ou partie du code et des principes. Licences non bloquantes selon cette déclaration, non vérifiées indépendamment; disponibilité des poids et dépendances à établir.
+## Architecture candidate
+Reprendre le socle Rust BB2016 LUGL à la révision auditée, dans un répertoire autonome (emplacement proposé engines/v4-hybrid/), plutôt que réécrire en TypeScript. Conserver état, exécution, Reach, outcomes, évaluateur et boucle native. Ajouter les méthodes Drefsante au niveau de la sélection/préparation tactique, sans second moteur ni double calcul. Aucun import des IA BB. Préserver une référence LUGL non modifiée pour comparaison. Architecture conditionnée à disponibilité des sources, dépendances, poids compatibles et exécution de référence. Stock natif utilisable pour smoke test, non substitut au réseau qualifié. Pas de nouvel évaluateur sans accord. Arbitrage exact hiérarchie Drefsante vs classement global LUGL à spécifier avant implémentation.
+## Matrice initiale de conformité
+Toutes les lignes ci-dessous : étudié via audits, non implémenté dans V4, non testé. Les références de lignes et détails des paramètres figurent dans les audits liés. Les tests sont des recettes proposées, pas des résultats.
+| ID | Mécanisme / source | Reprise et recette | Phase |
+|---|---|---|---|
+| L01 | agents.rs 162–177, game.rs 1898–2009 | boucle réelle, activation complète, état réel distinct des projections; match reproductible | A1 |
+| L02 | actions.rs 25–207 | Reach zones, probabilités locales, couches, prédécesseurs, arrêt ballon/TD, limite mouvement; comparer chemins | A2 |
+| L03 | actions.rs 226–296 | sélection >5%, ballon libre >0, maxima contextuels porteur 99/70/90%, partenaires 99/75%, écran, défense; fixtures par contexte | A3 |
+| L04 | actions.rs 343–377 | blocs adjacents locaux; test sans carte | A3 |
+| L05 | actions.rs 378–414,451–464 | blitz approche probable, pas de frappe réservé, classement p*(2+dés signés)+bonus porteur 3, deux attaquants/cible; test classement | A3 |
+| L06 | actions.rs 299–330,415–450 | passe mobile seuil 60%, bande/pression/probabilité; transmission >5%; tests directs/mobiles | A3 |
+| L07 | game.rs 896–1019 | outcomes ordre natif, epsilon .01, 512 résultats/appel, agrégation des dés de blocage; distributions et coûts | A4 |
+| L08 | mêmes routines | préfixe sans suite admissible : option locale maximale conserve poids; sinon omission des suites sous seuil; normalisation; mesurer masses et biais | A4 |
+| L09 | learn.rs 111–194 | marge TD terminale, marge future réseau, signe camp, espérance commune, EndTurn concurrent; tests symétrie et score | A6 |
+| L10 | learn.rs 61–98 | profondeur 1 tous candidats retenus, profondeur 2 optionnelle largeur 4 seuil normalisé .05; suites propres/adverses et ablations | A9 |
+| L11 | dsets.rs 622–699, game.rs 746–824 | caches individuels/paires par fil et réseau, clés et symétrie; cohérence et mémoire | A6 |
+| L12 | train_auto.rs 172–232, learn.rs 124–146 | Leaves concerne auto-jeu; ne pas inventer cache global match; entraînement hors périmètre sans accord | A6 |
+| L13 | game.rs 588–606,1634–1714 | soutiens Guard, choix dés, relances; comparer politique Drefsante | A5/A8 |
+| L14 | game.rs 1724–1894 | poussées, poursuites, interception, météo, passes/transmissions; recettes réglementaires | A8 |
+| L15 | serve.rs 225–288 | contrôle fin epsilon .0001, plafond 4096; comparer exécution/projection | A4/A10 |
+| D01 | DrefsanteAI.move 176–189, moveActionWhenHasBall 2604–2708 | hiérarchie possession propre/adverse/libre, action déjà choisie; tests d'ordre | A5 |
+| D02 | ActionAndException 56–143 | exclusions temporaires, exceptions bloc/réception, libération; tests d'acteurs | A3/A5 |
+| D03 | movePlayerWithBall 3670–3903 | TD >.60, relance >.50, dernier tour >.01; progression .69 à .99 selon contexte; tests limites | A5 |
+| D04 | moveBallCarrierAtSafeScorablePosition 3910–3961 | temporisation selon score, temps, sûreté; test dernier tour et retard | A5 |
+| D05 | moveActionWhenHasBall, isCanBeDoneBeforeEasyBlitzBlock 2713–2744 | protection, coins, soutiens, arbitrage porteur/combats | A5 |
+| D06 | moveReceiverInSafeTouchDownArea 2227–2399, CatchUtilities 19–74 | préparation receveurs, passe/transmission, sécurité et probabilité | A5 |
+| D07 | moveActionWhenNobodyHasBall, getPlayerWithHighestProbabilityToPickUpBall 4876–4916 | ramasseur réservé, deuxième joueur, nettoyage, seuil .50, protection et replanification | A5 |
+| D08 | moveActionWhenOtherHasBall 751–856, moveWhenOtherIsAboutToScore 861–907 | pression, blitz, marquage receveurs, urgence .40/.30 selon branche | A5 |
+| D09 | movePlayerToImproveDefensivePosition 1541–1579, UtilitiesAI.assessSquaresSafety 45–127 | couverture, menaces, préservation défenseurs; distinguer portée et trajet légal | A5 |
+| D10 | UtilitiesAI.getPlayersAvailableForBlock 366–396, BlockUtilities 270–287 | détection locale, Jump Up et exclusions | A3 |
+| D11 | ProbabilityToBlock$2, getBestProbability 4743–4783 | survie tour, PutKo interne, tolérance .00001, dés et soutiens; ne pas assimiler PutKo à KO | A5 |
+| D12 | getBestBlockOrBlitzAction 4441–4626, moveFreePlayerToImproveBlock 2051–2185, matchAssisterAndSquare 1063–1161 | amélioration rapport force, Guard, exclusion porteur, soutien >.95, ratio final >=1 dans branche auditée; terminaison à probabilité nulle | A5 |
+| D13 | Utilities.getMinMovementToGoToCase 569–599, isSquareCanBeReached 723–744 | filtre géométrique et cache distances; test faux positifs | A2 |
+| D14 | getPathsToGoToSquare 3019–3024, calculatePossibleMoves 822–1043 | calcul à première demande, réutilisation par joueur, terminaison naturelle | A2 |
+| D15 | evaluateNeighbour 1072–1279, PathsToGoToASquare 21–75 | variantes courtes et saut, acceptable vs meilleur; test chemin permettant frappe | A2 |
+| D16 | cleanCached, FFAIProxy.updatePlayer, clearBuffersBecauseOnePlayerHasMoved | invalidations distinctes, comparaison recalcul neuf | A2 |
+| D17 | DialogAI.askForReroll 75–108, askRerollForBlock 170–196 | stock, ballon, tour, choix dés et compétences | A5/A8 |
+| D18 | DialogAI.askOnWhichSquarePushed, askToFollow, askUsingBribe | réactions, poussées, poursuites, agression; vérifier détails interceptions/compétences | A8 |
+| D19 | movePlayerThatHasJustMoved 2749–2843, FFAIProxy.playTurn | continuation blitz, projection spécialisée ramassage, replanification réelle | A5/A8 |
+| D20 | foulPlayerWithoutAskingSupport 542–637, riseUpPlayerBeforeToTakeRiskyAction 4231–4269 | faute, relevage, dégagement, libération exclusions, fin motivée | A8 |
+| D21 | DrefsanteAI.init 93–145, FixedSetupTeam | placement réception/engagement, coup d'envoi; tests phases | A1/A8 |
+## Divergences et risques
+Reach LUGL ne garde pas toujours le trajet court permettant une frappe; reprendre variante Drefsante uniquement si elle change la faisabilité. Probabilités Reach approximatives (Dodge/Sure Feet consommables, blizzard); distinguer filtre et projection. Drefsante peut déclencher cartes pendant tri des soutiens, éviter double génération. LUGL BB2016 ne propose pas toutes les fautes/relevages/post-blitz; compléter via méthodes Drefsante, vérifier support réglementaire. Ponts des deux références peuvent transformer erreurs en fin de tour; ne pas reprendre ce comportement. Garde 4000 actions LUGL : interruption technique explicite, jamais match qualifié. Risque de boucle Drefsante à probabilité nulle et comparateur porteur incohérent : tests ciblés. Aucun gain sportif démontré.
+## Feuille de route A
+- A0 : sources, dépendances, modèle, matrice et architecture définitive; sortie sans mécanisme essentiel oublié ni dépendance BB. En cours.
+- A1 : socle natif autonome, scénario reproductible et actions simples.
+- A2 : Reach, variantes, filtres, cache à la demande; conformité et coût.
+- A3 : génération complète, réduction LUGL et exclusions Drefsante; légalité et absence de doublons.
+- A4 : projection sélective et masses, relances, mémoire; distributions mesurées.
+- A5 : tactique Drefsante et réactions effectivement utilisées.
+- A6 : évaluateur commun, profondeur 1, exécution et replanification; tour complet.
+- A7 : premier match complet dès que possible, deux mi-temps, cible 60–120 s, mémoire stable, aucune interruption. Si cible manquée, profiler avant enrichissement.
+- A8 : complétude règles, compétences, phases, cas rares, derniers tours.
+- A9 : profondeur 2 seulement après qualification profondeur 1; gains et coût mesurés.
+- A10 : tests, séries, benchmarks reproductibles et comparaison références compatibles.
+- A11 : exécutable, lancement, visualisation/traces, statistiques, matrice finale, limites, documentation; STOP avant B.
+## Livraison B (verrouillée)
+B1 adaptateur LRB6; B2 données BB; B3 BB Lab opt-in, replays/statistiques; B4 qualification et comparaison A; B5 spécificités BB uniquement justifiées; B6 qualification finale et CI. Aucun remplacement défaut sans accord.
+## Qualification
+A : zéro interruption, erreur réglementaire connue, blocage ou fin par quota; reproductibilité, mémoire stable, couverture des références. Mesurer candidats générés/retenus, cartes, branches, masse omise/redistribuée, évaluations, temps phase/décision/tour/match, mémoire max, motifs d'arrêt; environnement documenté. Progression action/décision/tour/match/série/benchmark. B : >=80% participation utile (définition à figer), <=5% 0-0, cible 2–3 TD/match, >=80% score sportif contre V1 sur >=200 matchs, score=(V+.5N)/matchs; zéro interruption/erreur/fin injustifiée, CI verte, dette bloquante nulle. Ne pas abaisser objectifs sans accord.
+## Journal et reprise
+A0 lot documentation : identité et configuration Amelia lues, audits récupérés, audit LUGL relu intégralement, matrice initiale établie. Lecture groupée V3/Drefsante tronquée : compléter uniquement sections manquantes nécessaires. Aucun code, test, benchmark ou CI vérifié. Dette : aucune nouvelle dette de code; matrice à affiner au niveau des paramètres et preuves sources. Statuts futurs : non étudié, étudié, non implémenté, partiel, implémenté, testé, qualifié en match, écart justifié, non applicable. Prochaine action exacte : vérifier par lecture directe ciblée du dépôt LUGL épinglé Cargo.toml, README sections lancement/modèles et disponibilité des poids; établir dépendances et procédure native, compléter points Drefsante non vérifiés. Si accès externe nécessite recherche nouvelle, demander accord. Si archive Drefsante indispensable et inaccessible, demander archive. Ne pas commencer A1 avant clôture A0.
