@@ -10,13 +10,15 @@ const sha=createHash("sha256").update(readFileSync(jar)).digest("hex");
 if(sha!=="657bdaff452e605e5a30a9795d247dd90fa6b1a8baf11976a003caa9587f1157")throw new Error("Unexpected Drefsante JAR SHA256: "+sha);
 const temp=mkdtempSync(join(tmpdir(),"dref-oracle-"));
 try {
- if(!captured)execFileSync("javac",["-cp",jar,"-d",temp,...["ReachMultiOracle","ReachOpponentSkillOracle"].map(n=>join(here,n+".java"))],{stdio:"inherit"});
+ if(!captured)execFileSync("javac",["-cp",jar,"-d",temp,...["ReachMultiOracle","ReachOpponentSkillOracle","ReachSkillOracle"].map(n=>join(here,n+".java"))],{stdio:"inherit"});
  const multi=readFileSync(join(here,"../src/drefsante-multi-oracle.test.ts"),"utf8");
  const opponent=readFileSync(join(here,"../src/drefsante-opponent-skill-oracle.test.ts"),"utf8");
- const fixtures={multi:JSON.parse(multi.match(/const groups=(.*?) as const;/s)[1]),...JSON.parse(opponent.match(/const fixtures=(.*?) as const;/s)[1])};
+ const skill=readFileSync(join(here,"../src/drefsante-skill-oracle.test.ts"),"utf8");
+ const active=JSON.parse(skill.match(/const fixtures=(.*?) as const;/s)[1]);
+ const fixtures={...active,multi:JSON.parse(multi.match(/const groups=(.*?) as const;/s)[1]),...JSON.parse(opponent.match(/const fixtures=(.*?) as const;/s)[1])};
  let errors=0;
  for(const [name,groups] of Object.entries(fixtures)){
- const output=captured?readFileSync(join(captured,name+".csv"),"utf8"):execFileSync("java",["-Djava.awt.headless=true","-cp",jar+delimiter+temp,name==="multi"?"ReachMultiOracle":"ReachOpponentSkillOracle",...(name==="multi"?[]:[name])],{encoding:"utf8"});
+ const output=captured?readFileSync(join(captured,name+".csv"),"utf8"):execFileSync("java",["-Djava.awt.headless=true","-cp",jar+delimiter+temp,name==="multi"?"ReachMultiOracle":Object.hasOwn(active,name)?"ReachSkillOracle":"ReachOpponentSkillOracle",...(name==="multi"?[]:name==="BreakTackleST4"?["BreakTackle","4"]:[name])],{encoding:"utf8"});
  const rows=output.split(/\r?\n/).filter(s=>/^\d+,\d+,/.test(s)).map(s=>s.split(",").map(Number));
  const expected=new Map(groups.flatMap(([c,p,ids])=>ids.map(id=>[id,[c,p]])));
  const actual=new Map(rows.map(([id,c,p])=>[id,[c,p]]));
