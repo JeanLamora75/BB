@@ -51,8 +51,13 @@ test("selected Reach node retains native probability beside exact retry projecti
  const t=beginActivation(beginTurn(board),actor.id,"move");
  const node=calculateReach(t.match,actor).destinations.get(7*26+7)!;
  const result=evaluateSelectedReachPath(t,node,{...initial,sureFeet:true},noTeam);
- close(result.nativeProbability,5/6);
+ // LUGL BB2016 includes Sure Feet in its native f32 estimate.
+ assert.ok(Math.abs(result.nativeProbability-35/36)<1e-7);
+ // The physical projection retains exact probability and actual retry availability.
  close(result.projectedProbability,35/36);
+ const consumed=evaluateSelectedReachPath(t,node,initial,noTeam);
+ assert.equal(consumed.nativeProbability,result.nativeProbability);
+ close(consumed.projectedProbability,5/6);
  assert.equal(result.node,node);
  assert.equal(result.path.length,2);
  const other={...actor,position:{x:4,y:7}};
