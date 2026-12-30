@@ -16,13 +16,10 @@ jobs:
       - run: |
           J=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
           echo "657bdaff452e605e5a30a9795d247dd90fa6b1a8baf11976a003caa9587f1157  $J" | sha256sum -c -
-          for C in $(jar tf "$J" | grep '^be/drefsante/bloodbowl/ai/.*\.class be.drefsante.bloodbowl.ai.SquareSafetyWithProbabilityToReachIt be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.Utilities; do
+          jar tf "$J" | grep '^be/drefsante/bloodbowl/ai/.*\.class$' | sed 's/\.class$//;s|/|.|g' > /tmp/classes
+          echo be.drefsante.bloodbowl.model.Player >> /tmp/classes
+          while IFS= read -r C; do
             javap -classpath "$J" -p -c "$C" > /tmp/native.txt
-            awk '/^  [^ ]/ {show=($0 ~ /isSafe\(|isNextBorderAndCanBeReached\(|isOfAllNeighboursAreSafe\(|correctPathToAvoidTD\(|isCanReachTDBeforeEnd|isCanSafelyReachTD|getProbabilityToBeBlocked|getProbabilityOneNextBallCarrierIsBlocked|[Cc]orner|[Dd]istance|[Nn]eighbour|[Tt]urnsTo|[Gg]fiTo|getMinMovementToGoToCase|hasAPlayerInTheDiagonal|isSquareCanBeReached|getNumberTotalOppositeTacklingZone|hasTacklingZone|[Tt]acklingZone|[Ss]afe|isCanReachTheSquare|hasTeamMate|isInOppositeTacklingZone|isOtherTeamCanReachSquareWithoutRisk|getNumberOppositeAt2SquaresOrLess|isInBorder|getNumberTurnsNeeded|getRemainingTurn|lambda\$/)} show' /tmp/native.txt
-          done
-          npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module NodeNext --moduleResolution NodeNext --noEmit engines/v4-hybrid/src/drefsante-carrier-stage.ts
- | sed 's/\.class$//;s|/|.|g') be.drefsante.bloodbowl.model.Player be.drefsante.bloodbowl.ai.SquareSafety be.drefsante.bloodbowl.ai.SquareSafetyWithProbabilityToReachIt be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.Utilities; do
-            javap -classpath "$J" -p -c "$C" > /tmp/native.txt
-            awk '/^  [^ ]/ {show=($0 ~ /isSafe\(|isNextBorderAndCanBeReached\(|isOfAllNeighboursAreSafe\(|correctPathToAvoidTD\(|isCanReachTDBeforeEnd|isCanSafelyReachTD|getProbabilityToBeBlocked|getProbabilityOneNextBallCarrierIsBlocked|[Cc]orner|[Dd]istance|[Nn]eighbour|[Tt]urnsTo|[Gg]fiTo|getMinMovementToGoToCase|hasAPlayerInTheDiagonal|isSquareCanBeReached|getNumberTotalOppositeTacklingZone|hasTacklingZone|[Tt]acklingZone|[Ss]afe|isCanReachTheSquare|hasTeamMate|isInOppositeTacklingZone|isOtherTeamCanReachSquareWithoutRisk|getNumberOppositeAt2SquaresOrLess|isInBorder|getNumberTurnsNeeded|getRemainingTurn|lambda\$/)} show' /tmp/native.txt
-          done
+            awk '/^  [^ ]/ {show=($0 ~ /isOfAllNeighboursAreSafe|correctPathToAvoidTD|hasTacklingZone|getProbabilityToBeBlocked|getProbabilityOneNextBallCarrierIsBlocked|[Nn]eighboursAreSafe/)} show' /tmp/native.txt
+          done < /tmp/classes
           npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module NodeNext --moduleResolution NodeNext --noEmit engines/v4-hybrid/src/drefsante-carrier-stage.ts
