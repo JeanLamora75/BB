@@ -430,3 +430,12 @@ CI native 52785525066, commit c3cd9b57cc6bff4e21d6d258cb22f8a612a0ad43 : succès
 ### R4.4 — qualification de l’élagage ordonné
 
 CI native 52786303399, commit 5cb5c6943cff9455f6812a385eb2c941a1ec6d03 : succès. PRQ 18/18, FNQ 231/231, PRL 45/45, FNL 1115/1115, CAPQ 3/3 : 1412 feuilles ordonnées comparées, aucune divergence supérieure à 1e-6. Les 15 autres familles différentielles restent vertes, dont 778 états conjoints et 19 états marginaux BALL ; 300 lignes f32 exactes sur 80 configurations. Les paramètres de production restent .01/512. Cette qualification ne constitue pas une mesure de performance R4.5 ni une preuve universelle des compétences spécialisées A8.
+
+
+### R4.4 — clôture du périmètre ordinaire qualifié
+
+R4.4 clôturé pour les scénarios ordinaires documentés : 80 configurations, 300 lignes f32 exactes, 20 familles différentielles vertes, dont 1412 feuilles ordonnées d’élagage (CI 52786303399). La divergence connue du ramassage intermédiaire reste explicitement hors équivalence native ; les compétences spécialisées et réactions non couvertes restent à qualifier en A8. Aucune équivalence universelle revendiquée.
+
+### R4.5 — mesures à réaliser
+
+Comparer sur fixtures identiques les modes .01/512, .0001/4096 et une référence fine non saturée lorsque réalisable. Relever temps de projection, mémoire, nombre de feuilles, saturation, masse avant normalisation et distance de variation totale des distributions terminales agrégées. Séparer coût de compilation et coût de projection ; documenter environnement et répétitions. Aucun changement de seuil de production sans résultats. R4.5 ouverte, non qualifiée ; intégration B interdite.
