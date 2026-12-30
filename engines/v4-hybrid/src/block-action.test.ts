@@ -268,3 +268,20 @@ test("native empty approach blitz matches ordinary block physical outcomes",()=>
  for(const [k,p] of x)assert.ok(Math.abs(p-(y.get(k)??0))<1e-6,k);
  assert.ok(Math.abs(b.outcomes.filter(o=>o.state.boundary.kind==="turnEnd").reduce((n,o)=>n+o.probability,0)-1/3)<1e-6);
 });
+
+import {projectLuglBlitz} from "./block-action.js";
+test("composed blitz approach preserves ordinary block distribution and rush failure",()=>{
+ const m:MatchState={...match,rerolls:[0,2],players:[player("a",0,4),player("d",1,6)],ball:{kind:"loose",position:{x:15,y:7}}};
+ const opts={...options,follow:()=>true};
+ const move={facts:()=>options.rushFacts};
+ for(const ma of [6,1]){
+  const t=beginActivation(beginTurn({...m,players:m.players.map(p=>p.id==="a"?{...p,ma}:p)}),"a","blitz");
+  const r=projectLuglBlitz(t,[{destination:{x:5,y:7}}],"d",projectedRolls,move,opts,0,4096);
+  assert.equal(r.capped,false);
+  assert.ok(Math.abs(r.outcomes.reduce((n,o)=>n+o.probability,0)-1)<1e-6);
+  const failed=r.outcomes.filter(o=>!o.state.strike?.blockExecuted).reduce((n,o)=>n+o.probability,0);
+  assert.ok(Math.abs(failed-(ma===1?1/6:0))<1e-6);
+  const turnover=r.outcomes.filter(o=>o.state.strike?.boundary.kind==="turnEnd"||o.state.approach.last?.boundary.kind==="turnEnd").reduce((n,o)=>n+o.probability,0);
+  assert.ok(Math.abs(turnover-(ma===1?1/6+5/6/3:1/3))<1e-6);
+ }
+});
