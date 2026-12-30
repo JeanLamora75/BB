@@ -378,3 +378,12 @@ Bytecode local Utilities, vérifié directement.
 - Ce jalon ne constitue pas une qualification native : ordre des tirages, politiques de relance, géométrie des pushes, réceptions et garde de récursion restent à comparer en R4.4.
 - R4.3 : composer les activations complètes sans normalisation intermédiaire, y compris blitz, passe et transmission.
 - Qualification partagée BB run 52744270970 en échec ; aucun changement des moteurs historiques ni intégration BB autorisé.
+
+
+### R4.3 — point de reprise technique (non clôturé)
+
+- Rejeu des macros ordinaires A3 : déplacement, blocage, blitz, passe, transmission, fin de tour et relevé ordinaire. CI V4 verte jusqu'au commit 871e29c (run 52748225828).
+- Tests d'intégration publiés dans ccaa4cf ; run 52748879498 en cours lors du point de reprise.
+- Jump Up direct et relevé MA inférieur à 3 restent explicitement non résolus. Jump Up ne fait pas partie des douze compétences BB2016 natives de LUGL ; qualifier séparément l'extension Drefsante, sans revendiquer une équivalence LUGL.
+- R4.4 doit vérifier les distributions et états terminaux contre le Rust natif, notamment ordre des tirages, interceptions, réception, relances et poussées. R4.3 reste ouvert ; aucune qualification globale revendiquée.
+- CI commune historique en échec au run 52748225702 ; cause non réexaminée ici. Aucun changement des moteurs historiques ni intégration BB.
