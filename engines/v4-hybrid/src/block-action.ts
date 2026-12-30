@@ -119,7 +119,7 @@ import {enumerateLugl,type SelectiveDraw} from "./lugl-enumeration.js";
 type ReplaySkills=Omit<ProjectedMoveState,"teamRerolls"|"teamRerollUsed">;
 type ReplayBlockOptions=BlockOptions & {blizzard?:boolean;rushFacts:OrdinaryRerollFacts};
 // Native block effect selection; ordinary hybrid rush policy is retained.
-// Ordinary native team reroll on negative block value; Loner remains to qualify.
+// Native BB2016 team reroll has no Loner gate; BB2025 is outside this replay.
 export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initial:ReplaySkills,options:ReplayBlockOptions,draw:SelectiveDraw){
  const a=t.activation;
  if(!a||(a.kind!=="block"&&a.kind!=="blitz")||a.blockSpent)throw new Error("block unavailable");
