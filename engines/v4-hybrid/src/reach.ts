@@ -7,6 +7,8 @@ import {excludesNativeSource} from "./drefsante-exclusion-policy.js";
 import {nativeMinMovement} from "./drefsante-distance.js";
 import {beginNativeWorklistPass} from "./drefsante-worklist.js";
 import {redundantLeapExtension} from "./drefsante-leap-policy.js";
+import {nativeHashSetOrder} from "./drefsante-hash-order.js";
+import {nativePathHash} from "./drefsante-path-hash.js";
 import {nativePathIdentityKey} from "./drefsante-path-identity.js";
 import {compareNativeBest,insertNativePath,type NativeStoredPath} from "./drefsante-path-policy.js";
 import {onPitch,type MatchState,type Position,type Player} from "./state.js";
@@ -90,7 +92,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   const rushes=before<player.ma?0:edge==="leap"&&before===player.ma?2:1;
   return {...facts,attemptsDodge,leap:edge==="leap",skipAgility:edge==="move"&&!grid.zones[grid.index(node.position)],gfi:rushes?grid.rush**rushes:undefined};
  };
- const identity=(node:ReachNode)=>{
+ const pathIdentityFacts=(node:ReachNode)=>{
   const squares:number[]=[];
   let leapDestination:number|null=null;
   for(let n:ReachNode|null=node;n?.previous;n=n.previous){
@@ -98,8 +100,10 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
    squares.push(grid.index(n.previous.position));
    if(n.edge==="leap")leapDestination=square;
   }
-  return nativePathIdentityKey({squares,leapDestination});
+  return {squares,leapDestination};
  };
+ const identity=(node:ReachNode)=>nativePathIdentityKey(pathIdentityFacts(node));
+ const orderedEntries=(entries:readonly Entry[])=>nativeHashSetOrder(entries,e=>{const f=pathIdentityFacts(e.node);return nativePathHash(f.squares,f.leapDestination);});
  const scheduleNeighbours=(position:Position)=>{
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
      if(!dx&&!dy)continue;
@@ -169,25 +173,27 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
     if(node.previous?.previous&&nativeExcluded.has(key))continue;
     scheduleNeighbours(position);
     if(entries.some(e=>identity(e.node)===identity(node)))continue;
-    const result=insertNativePath(facts,entries.map(e=>e.facts));
+    const ordered=orderedEntries(entries);
+    const result=insertNativePath(facts,ordered.map(e=>e.facts));
     if(result.accepted)pass.markChanged();
 
     // Native evaluateNeighbour stores rejected identities too (offsets 744–750).
-    const retained=result.paths.map((f,i)=>({node:i<entries.length?entries[i]!.node:node,facts:f}));
+    const retained=entries.map(e=>({node:e.node,facts:result.paths[ordered.indexOf(e)]!}));
+    if(result.accepted)retained.push({node,facts:result.paths[ordered.length]!});
     if(!result.accepted)retained.push({node,facts:{...facts,acceptable:false,best:false}});
     stored.set(key,retained);
     if(node.previous?.previous&&excludesNativeSource(facts,referenceProbability,
      nativeMinMovement(origin.position,node.position,q=>grid.occupied[grid.index(q)]!==0)))
      nativeExcluded.add(grid.index(node.previous.position));
    }
-   for(const entry of stored.get(key)??[])if(entry.facts.acceptable)expand(entry.node);
+   for(const entry of orderedEntries(stored.get(key)??[]))if(entry.facts.acceptable)expand(entry.node);
   }
   continuePasses=pass.finish(excluded,origin.position,q=>grid.occupied[grid.index(q)]!==0).continuePasses;
  }
  const alternatives=new Map<number,ReachNode[]>();
  const bestPaths=new Map<number,ReachNode>();
  for(const [key,entries] of stored){
-  const nodes=entries.filter(e=>e.facts.acceptable).map(e=>e.node);
+  const nodes=orderedEntries(entries).filter(e=>e.facts.acceptable).map(e=>e.node);
   if(nodes.length)alternatives.set(key,nodes);
   const best=entries.find(e=>e.facts.acceptable&&e.facts.best);
   if(best)bestPaths.set(key,best.node);
@@ -223,7 +229,7 @@ export function reconstructReachEdges(node:ReachNode){
 
 /** Drefsante PathsToGoToASquare.getShortestPath (offsets 0–78).
  * Input contains only retained acceptable paths. Equal costs keep first entry;
- * Java HashSet iteration order is not reproduced.
+ * Input order follows the native ordinary-bucket model when produced by calculateReachAlternatives.
  */
 export function shortestAcceptableReachPath(nodes:readonly ReachNode[]):ReachNode|undefined{
  let shortest:ReachNode|undefined;
