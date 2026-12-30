@@ -233,11 +233,17 @@ test("native carrier knockdown releases ball and preserves total probability",()
  for(const o of down){const b=o.state.turn.match.ball;assert.ok(b.kind!=="carried"||b.playerId!=="d");}
  assert.ok(Math.abs(r.outcomes.reduce((n,o)=>n+o.probability,0)-1)<1e-5);
  const masses=new Map<string,number>();
+ const joint=new Map<string,number>();
  for(const o of r.outcomes){
   const b=o.state.turn.match.ball;
   const key=b.kind==="carried"?(b.playerId==="a"?"attacker":"defender"):b.kind==="loose"?"loose:"+ (b.position.y*26+b.position.x):b.kind;
+  const playerKey=(p:Player)=> (p.availability==="ko"?"ko":p.availability==="cas"?"cas":p.posture)+":"+(p.position?p.position.y*26+p.position.x:"-");
+  const s=o.state.turn.match;
+  const k=[playerKey(s.players[0]!),playerKey(s.players[1]!),key,o.state.boundary.kind==="turnEnd"].join(";");
+  joint.set(k,(joint.get(k)??0)+o.probability);
   masses.set(key,(masses.get(key)??0)+o.probability);
  }
  for(const [key,p] of [...masses].sort(([a],[b])=>a.localeCompare(b)))console.log("BALL|"+key+"|"+p.toFixed(12));
+ for(const [key,p] of joint)console.log("JOINT|"+key+"|"+p.toFixed(12));
 
 });
