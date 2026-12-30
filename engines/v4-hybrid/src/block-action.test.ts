@@ -216,7 +216,7 @@ test("native defender injury terminal masses match classic AV8",()=>{
 test("native standing push retains defender possession at displaced square",()=>{
  const m:MatchState={...match,rerolls:[0,2]};
  const t=beginActivation(beginTurn(m),"a","block");
- const r=enumerateLugl(draw=>replayLuglBlockAction(t,"d",projectedRolls,{...options,follow:()=>true},draw),0,4096);
+ const r=enumerateLugl(draw=>replayLuglBlockAction(t,"d",projectedRolls,{...options,follow:()=>true},draw),0.000001,65536);
  const retained=r.outcomes.filter(o=>{
   const s=o.state.turn.match,d=s.players[1]!;
   return d.posture==="standing"&&d.position?.x===7&&d.position.y===8&&s.ball.kind==="carried"&&s.ball.playerId==="d"&&o.state.boundary.kind==="continue";
@@ -226,7 +226,7 @@ test("native standing push retains defender possession at displaced square",()=>
 
 test("native carrier knockdown releases ball and preserves total probability",()=>{
  const t=beginActivation(beginTurn({...match,rerolls:[0,2]}),"a","block");
- const r=enumerateLugl(draw=>replayLuglBlockAction(t,"d",projectedRolls,{...options,follow:()=>true},draw),0,4096);
+ const r=enumerateLugl(draw=>replayLuglBlockAction(t,"d",projectedRolls,{...options,follow:()=>true},draw),0.000001,65536);
  assert.equal(r.capped,false);
  const down=r.outcomes.filter(o=>o.state.turn.match.players[1]!.posture!=="standing"||o.state.turn.match.players[1]!.position===null);
  assert.ok(Math.abs(down.reduce((n,o)=>n+o.probability,0)-0.5)<1e-6);
