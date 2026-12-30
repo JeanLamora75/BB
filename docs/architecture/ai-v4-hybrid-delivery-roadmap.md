@@ -444,3 +444,16 @@ Comparer sur fixtures identiques les modes .01/512, .0001/4096 et une référenc
 ### R4.5 — premières mesures passes
 
 Commit 661948bd15a3c34facd4d827cf25264571d5ebec, CI V4 52789375025 et oracle 52789375107 : succès. Linux x64 Node v22.24.0, préchauffage et cinq répétitions. Pour les modes .01/512, .0001/4096, .000001/65536 respectivement : passe courte avec relance, 18/231/2092 feuilles, médianes 0.152/1.763/15.524 ms, TV 0.163548/0.023436/0 ; passe longue, 45/1115/1451 feuilles, médianes 0.744/20.294/28.690 ms, TV 0.256004/0.004557/0. Aucun plafond saturé. Masses brutes proches de 1 à 5e-8 près, sans signifier absence de biais : la fusion locale redistribue la masse. TV calculée sur ballon, frontière et stock de relances, référence fine non exhaustive. Les variations heap sont affectées par le GC et ne mesurent pas le pic. Les temps dépendent du runner ; l'oracle confirme les mêmes feuilles et TV. R4.5 reste ouverte : étendre aux blocs, déplacements et blitz, puis mesurer la mémoire isolément. Aucun changement des paramètres natifs de production.
+
+
+### R4.5 — bilan et clôture du périmètre mesuré
+
+CI V4 52789946862 (blocage/blitz), 52790102681 (déplacement), oracle 52791033756 (RSS isolée et régression différentielle) : succès. Modes .01/512, .0001/4096, .000001/65536 respectivement :
+- Blocage porteur : 26/234/657 feuilles ; médianes .229/5.798/6.997 ms ; masse brute .943630/.997273/.999988 ; TV .181867/.006574/0.
+- Blitz rush et relance : 21/75/84 feuilles ; médianes .225/.703/.585 ms ; masse brute .939772/.999405/1.00000004 ; TV .076303/.000595/0.
+- Déplacement rush et ramassage : 12/13/13 feuilles ; médianes .158/.178/.165 ms ; masse brute .992284/1/1 ; TV .007716/0/0.
+- Passes : résultats précédents, 18/231/2092 et 45/1115/1451 feuilles. Aucun plafond saturé sur ces cinq fixtures.
+- RSS maximale en processus séparés, référence sans test puis benchmark complet, KiB : blocage/blitz 56980/79940 ; déplacement 56588/58548 ; transferts 56564/107584. Surcoût observé, non attribution causale par projection ; inclut runtime et trois modes, GC et allocations de test. Temps dépendants du runner, aucune garantie de latence en match.
+- Oracle 52791033756 : 20 familles sans divergence supérieure à 1e-6. CI historique commune 52791033798 en échec, cause non réauditée ; aucune qualification historique revendiquée.
+
+R4.5 clôturé sur le périmètre des cinq fixtures instrumentées. La référence fine n'est pas exhaustive. L'élagage natif peut redistribuer la masse même si la masse brute est proche de 1. Conserver .01/512, conformément à la fidélité LUGL ; ne pas optimiser le biais avant qualification du moteur autonome. Mesures en match complet et compétences A8 restent hors de cette clôture. R4 ordinaire terminé ; prochain jalon R5 selon la feuille de route. Aucune intégration BB ni modification V1–V3.
