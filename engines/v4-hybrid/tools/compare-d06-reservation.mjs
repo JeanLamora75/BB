@@ -73,9 +73,15 @@ console.log('D06 positioning destination '+destinations+'/'+positioning);
 console.log('D06 positioning ordered path '+orderedPaths+'/'+positioning);
 console.log('D06 R2 ordered path at native destination '+reachOrdered+'/'+positioning);
 assert.equal(validPaths,positioning,'missing safe positioning proposal');
+assert.equal(destinations,positioning,'original destination divergence');
+assert.equal(orderedPaths,positioning,'original path divergence');
 assert.equal(total,188);assert.equal(positioning,22);
 assert.equal(exact,total,'stationary reservation divergence');
 assert.equal(positioningMatched,positioning,'positioning classification divergence');
 
 console.log('D06 expanded positioning matrix '+JSON.stringify({extraTotal,extraMove,extraActions,extraDestinations,extraPaths,extraAtNative,extraStationaryMatches}));
 assert.equal(extraTotal,60,'expanded reference matrix incomplete');
+assert.equal(extraActions,extraMove,'expanded action divergence');
+assert.equal(extraDestinations,extraMove,'expanded destination divergence');
+assert.equal(extraPaths,extraMove,'expanded path divergence');
+assert.equal(extraStationaryMatches,extraTotal-extraMove,'expanded no-action divergence');

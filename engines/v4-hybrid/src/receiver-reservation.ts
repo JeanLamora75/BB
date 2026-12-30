@@ -4,7 +4,7 @@ import {ReachCache} from "./reach-cache.js";
 import {reconstructReachEdges,type ReachNode} from "./reach.js";
 import type {MacroAction} from "./lugl-actions.js";
 import {assessNativeSquareSafety} from "./drefsante-square-safety.js";
-import {tackleZones} from "./move-checks.js";
+import {distance,tackleZones} from "./move-checks.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 
 export type ReceiverPreparation=Readonly<
@@ -31,7 +31,11 @@ export function prepareReceiverReservation(t:TurnState,exclusions:DrefsanteDecis
  const receiver=candidates[0];
  if(!receiver?.position)return {kind:"none"};
  const d=distanceToGoal(t,receiver);
- if(d>receiver.ma+2)return {kind:"positioning-required",playerId:receiver.id};
+ if(d>receiver.ma+2){
+  // An adjacent support of the current carrier is not sent forward by this preparation.
+  if(distance(carrier.position,receiver.position)===1)return {kind:"none"};
+  return {kind:"positioning-required",playerId:receiver.id};
+ }
  const reason="receiver scoring preparation";
  if(receiver.posture==="stunned"||
   (d>receiver.ma&&tackleZones(t.match,receiver.side,receiver.position)>0&&threshold>=.95)){
@@ -49,23 +53,30 @@ export type ReceiverPositioningProposal=Readonly<{
  distanceToGoal:number;steps:number;
 }>;
 /** Independent movement proposal for the receiver preparation branch.
- * The four-square scoring band is an observed working hypothesis (not a
- * proven native constant). Prefer reliable progress into that band, avoiding
- * exposure and preserving the receiver's lateral lane. Never import an
- * observed destination/path as a runtime target. */
+ * Seek a two-step scoring reserve, then a reliable fallback band if needed.
+ * Prefer the central lane; in the fallback grade, equal candidates use stable
+ * pitch order rather than a side-specific exception. Derived independently
+ * from ordinary receiver observations, not a proof for threatened boards. */
 export function chooseReceiverPositioning(t:TurnState,preparation:ReceiverPreparation,threshold:number,options:Readonly<{blizzard?:boolean}>={},cache=new ReachCache()):ReceiverPositioningProposal|undefined{
  if(preparation.kind!=="positioning-required"||t.activation)return undefined;
  const p=t.match.players.find(q=>q.id===preparation.playerId);
  if(!p?.position||p.used||p.posture!=="standing"||p.side!==t.match.activeSide||p.distracted)return undefined;
- const here=p.position,dist=(q:ReachNode["position"])=>p.side===0?t.match.width-1-q.x:q.x;
- const band=Math.min(4,p.ma),exposure=assessNativeSquareSafety(t.match,p.side);
+ const dist=(q:ReachNode["position"])=>p.side===0?t.match.width-1-q.x:q.x;
+ const reserve=Math.max(0,p.ma-2),center=(t.match.height-1)/2,exposure=assessNativeSquareSafety(t.match,p.side);
  const safetyRank=(n:ReachNode)=>{
   const e=exposure.get(n.position.y*t.match.width+n.position.x);
   return e?["SAFE","CAN_BE_REACH_WITH_2_GO_FOR_IT","CAN_BE_REACH_WITH_1_GO_FOR_IT","CAN_BE_REACH","IS_IN_CONTACT"].indexOf(e.security):5;
  };
  const routes=cache.drefsante(t.match,p.id,{blizzard:options.blizzard??false}).bestPaths;
- const legal=[...routes.values()].filter(n=>n.steps>0&&n.probability>=threshold&&dist(n.position)<=band&&dist(n.position)<distanceToGoal(t,p));
- legal.sort((a,b)=>b.probability-a.probability||safetyRank(a)-safetyRank(b)||Math.abs(a.position.y-here.y)-Math.abs(b.position.y-here.y)||a.steps-b.steps||dist(a.position)-dist(b.position));
+ const progress=[...routes.values()].filter(n=>n.steps>0&&n.probability>=threshold&&dist(n.position)<distanceToGoal(t,p));
+ if(!progress.length)return undefined;
+ const bestProbability=Math.max(...progress.map(n=>n.probability));
+ const reliable=progress.filter(n=>n.probability>=bestProbability-1e-12);
+ const preferred=reliable.filter(n=>dist(n.position)<=reserve);
+ const closest=Math.min(...reliable.map(n=>dist(n.position)));
+ const legal=preferred.length?preferred:reliable.filter(n=>dist(n.position)<=Math.max(p.ma,closest));
+ const idx=(n:ReachNode)=>n.position.y*t.match.width+n.position.x;
+ legal.sort((a,b)=>b.probability-a.probability||safetyRank(a)-safetyRank(b)||Math.abs(a.position.y-center)-Math.abs(b.position.y-center)||(preferred.length?a.steps-b.steps:0)||idx(a)-idx(b));
  const best=legal[0];
  return best?{action:{kind:"move",playerId:p.id,path:reconstructReachEdges(best)},probability:best.probability,distanceToGoal:dist(best.position),steps:best.steps}:undefined;
 }
