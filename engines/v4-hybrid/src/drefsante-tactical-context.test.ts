@@ -51,3 +51,23 @@ test("D04 excludes last turn, trailing side and fallible activation",()=>{
   assert.equal(canConsiderCarrierStalling(t,risk),turn<8&&!risk&&score[side]>=score[side===0?1:0]);
  }
 });
+
+import {isSafeExecution,acceptsSupportPath,combatInterest,acceptsOrdinaryCombat} from "./drefsante-tactical-context.js";
+test("D22 execution safety requires both path and possession",()=>{
+ assert.equal(isSafeExecution(1,.99),true);
+ assert.equal(isSafeExecution(.9991,.99),true);
+ assert.equal(isSafeExecution(.9989,1),false);
+ assert.equal(isSafeExecution(1,.9899),false);
+ assert.throws(()=>isSafeExecution(1.1,1));
+});
+test("D12 support path threshold is strict",()=>{
+ assert.equal(acceptsSupportPath(.95),false);
+ assert.equal(acceptsSupportPath(.950001),true);
+});
+test("D12 ordinary combat final gate uses native interest ratio",()=>{
+ assert.equal(combatInterest(1,0),999);
+ assert.equal(acceptsOrdinaryCombat(.5,.5),true);
+ assert.equal(acceptsOrdinaryCombat(.5,.499),false);
+ assert.equal(acceptsOrdinaryCombat(.5,.501),true);
+ assert.throws(()=>combatInterest(NaN,.5));
+});
