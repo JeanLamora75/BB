@@ -187,3 +187,14 @@ test("native one-die block retries negative effects once with shared stock",()=>
   }
  }
 });
+
+test("native standing push terminal state has one-third mass without retry",()=>{
+ const m:MatchState={...match,rerolls:[0,2],ball:{kind:"loose",position:{x:15,y:7}}};
+ const t=beginActivation(beginTurn(m),"a","block");
+ const r=enumerateLugl(draw=>replayLuglBlockAction(t,"d",projectedRolls,{...options,follow:()=>true},draw),0,4096);
+ const pushed=r.outcomes.filter(o=>{
+  const s=o.state.turn.match,a=s.players[0]!,d=s.players[1]!;
+  return a.position?.x===6&&a.position.y===7&&d.position?.x===7&&d.position.y===8&&a.posture==="standing"&&d.posture==="standing"&&s.ball.kind==="loose"&&s.ball.position.x===15&&s.ball.position.y===7&&o.state.boundary.kind==="continue";
+ }).reduce((n,o)=>n+o.probability,0);
+ assert.ok(Math.abs(pushed-1/3)<1e-6);
+});
