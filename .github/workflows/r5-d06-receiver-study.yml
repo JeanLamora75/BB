@@ -5,6 +5,9 @@ on:
       - '.github/workflows/r5-d06-receiver-study.yml'
       - 'engines/v4-hybrid/tools/DrefsanteReceiverStudy.java'
       - 'engines/v4-hybrid/tools/compare-d06-handoff.mjs'
+      - 'engines/v4-hybrid/tools/compare-d06-reservation.mjs'
+      - 'engines/v4-hybrid/tools/d06-fixture.mjs'
+      - 'engines/v4-hybrid/src/receiver-reservation.ts'
       - 'engines/v4-hybrid/src/receiver-handoff.ts'
   workflow_dispatch:
 jobs:
@@ -28,8 +31,9 @@ jobs:
           mkdir -p /tmp/r5-java
           javac -cp "$J" -d /tmp/r5-java engines/v4-hybrid/tools/Drefsante{ActionOracle,TacticalOracle,ReceiverStudy}.java
           java -Djava.awt.headless=true -cp "$J:/tmp/r5-java" DrefsanteReceiverStudy "$C" | tee /tmp/d06-observations.txt
-          npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module commonjs --outDir /tmp/r5-receiver engines/v4-hybrid/src/receiver-handoff.ts
+          npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module commonjs --outDir /tmp/r5-receiver engines/v4-hybrid/src/receiver-handoff.ts engines/v4-hybrid/src/receiver-reservation.ts
           node engines/v4-hybrid/tools/compare-d06-handoff.mjs /tmp/d06-observations.txt
+          node engines/v4-hybrid/tools/compare-d06-reservation.mjs /tmp/d06-observations.txt
       - uses: actions/upload-artifact@v4
         with:
           name: d06-reference-observations

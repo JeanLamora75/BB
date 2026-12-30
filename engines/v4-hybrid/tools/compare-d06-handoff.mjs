@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {beginTurn} from '/tmp/r5-receiver/activation.js';
+import {receiverFixture} from './d06-fixture.mjs';
 import {chooseReceiverHandoff,estimateReceiverHandoff} from '/tmp/r5-receiver/receiver-handoff.js';
 import {DrefsanteDecisionExclusions} from '/tmp/r5-receiver/drefsante-action-availability.js';
 // Only the ordinary, unmarked legal handoff subproblem is a conformance gate.
@@ -15,19 +15,7 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  if(method!=='getBestProbabilityToHandoff'||target!=='r')continue;
  const side=Number(sideText),layout=Number(layoutText);
 
- const sign=side===0?1:-1,end=side===0?25:0,y=7,k=layout-12;
- const player=(id,team,x,y,extra={})=>({id,side:team,position:{x,y},posture:'standing',ma:6,st:3,ag:3,av:8,skills:[],used:false,...extra});
- const a=player('a',side,end-(layout>=7?12:8)*sign,y,{skills:layout===10?[]:['Pass']});
- const d=layout<12?(layout===3?0:layout===7?7:layout===9?8:layout===10?1:3):k<10?k+3:7;
- const r=player('r',side,end-d*sign,d===12||layout===4?y+1:y,{ma:k===10?4:k===11?8:6,ag:k===12?2:k===13?4:3,skills:layout===5||layout===9||k===14?['Catch']:k===15?['No Hands']:k===20?['Dodge']:[],posture:k===16?'prone':k===17?'stunned':'standing',used:k===18||layout===4});
- const players=[a,r];
- if(layout===2||layout===9||layout===11||k===19||k===20)players.push(player('e',1-side,end-(layout===11?2:d-1)*sign,y+(layout===11?1:0)));
- if(layout===6)players.push(player('b',side,end-4*sign,y-2,{skills:['Catch']}));
- if(layout===33||layout===34)players.push(player('b',side,end-5*sign,y+2,{skills:layout===33?['Catch']:[]}));
- if(layout===34)players.push(player('c',side,end-3*sign,y-2,{skills:['Catch']}));
- const start=beginTurn({width:26,height:15,half:1,activeSide:side,turns:[0,0],score:[0,0],rerolls:[0,0],players,ball:{kind:'carried',playerId:'a'}});
- const t={...start,match:{...start.match,players}};
- const options={rain:layout===35||layout===11};
+ const {t,a,r,options}=receiverFixture(side,layout);
  const actual=chooseReceiverHandoff(t,'r',options);
  const estimate=estimateReceiverHandoff(t,'r',options);
  const native=Number(result.match(/(?:^|[:,])getProbability=([^,]+)/)?.[1]);
