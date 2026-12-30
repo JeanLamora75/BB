@@ -16,3 +16,23 @@ test("native short pass category order and modified fumble",()=>{
  const q=luglPassDistribution(3,2,1);
  assert.ok(Math.abs(q[0]!-3/6)<1e-6);
 });
+
+import {projectLuglHandoff} from "./lugl-transfer-replay.js";
+import {beginTurn,beginActivation} from "./activation.js";
+import type {MatchState,Player} from "./state.js";
+const a:Player={id:"a",side:0,position:{x:5,y:7},posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false};
+const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,2],players:[a,{...a,id:"b",position:{x:6,y:7}}],ball:{kind:"carried",playerId:"a"}};
+test("native unmarked handoff terminal distribution",()=>{
+ const r=projectLuglHandoff(beginActivation(beginTurn(m),"a","handoff"),"b",false,0,4096);
+ assert.equal(r.capped,false);
+ const received=r.outcomes.filter(o=>o.state.success).reduce((n,o)=>n+o.probability,0);
+ assert.ok(Math.abs(received-2/3)<1e-6);
+ const masses=new Map<string,number>();
+ for(const o of r.outcomes){
+  const b=o.state.turn.match.ball;
+  const ball=b.kind==="carried"?b.playerId:b.kind==="loose"?"loose:"+(b.position.y*26+b.position.x):b.kind;
+  const k=[ball,o.state.boundary.kind==="turnEnd"].join(";");
+  masses.set(k,(masses.get(k)??0)+o.probability);
+ }
+ for(const [k,p] of masses)console.log("HAND|"+k+"|"+p.toFixed(12));
+});
