@@ -26,3 +26,15 @@ export function acceptsCarrierTouchdown(t:TurnState,probability:number):boolean{
  const side=t.match.activeSide;
  return probability>touchdownThreshold(t.match.turns[side],t.resources.teamReroll===true&&t.match.rerolls[side]>0);
 }
+
+/** D03 baseline only; threat adjustment is not yet ported. */
+export function carrierProgressionBaseline(safeTouchdownAccessible:boolean):number{
+ return safeTouchdownAccessible?0.99:0.69;
+}
+/** D04 necessary conditions, not sufficient to choose stalling.
+ * Caller must establish native activation safety, scoring distance and neighbourhood.
+ */
+export function canConsiderCarrierStalling(t:TurnState,activationCanFail:boolean):boolean{
+ const side=t.match.activeSide;
+ return t.match.turns[side]<8&&!activationCanFail&&t.match.score[side]>=t.match.score[side===0?1:0];
+}
