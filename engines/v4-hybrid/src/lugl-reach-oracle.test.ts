@@ -78,3 +78,14 @@ test("LUGL native reach: Sure Feet, Dodge and prone movement budget",()=>{
  assert.equal(result.destinations.has(141),false);
  assert.ok(Math.abs(result.destinations.get(139)!.probability-35/36)<1e-7);
 });
+
+test("LUGL native distracted opponent occupies square without tackle zones",()=>{
+ const actor:Player={id:"p",side:0,position:{x:7,y:5},posture:"standing",ma:2,st:3,ag:3,av:8,skills:[],used:false};
+ const enemy:Player={...actor,id:"e",side:1,position:{x:7,y:6},distracted:true};
+ const match:MatchState={width:26,height:15,half:1,activeSide:0,turns:[1,0],score:[0,0],rerolls:[2,2],players:[actor,enemy],ball:{kind:"offPitch"}};
+ const result=calculateReach(match,actor);
+ assert.equal(result.destinations.has(163),false);
+ assert.equal(result.destinations.get(111)?.probability,1);
+ const alert=calculateReach({...match,players:[actor,{...enemy,distracted:false}]},actor);
+ assert.ok(Math.abs(alert.destinations.get(111)!.probability-2/3)<1e-7);
+});
