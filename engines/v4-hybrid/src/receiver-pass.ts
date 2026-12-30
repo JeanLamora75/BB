@@ -29,6 +29,12 @@ export function scatterReturnEstimate(width:number,height:number,q:Position):num
  }
  return count/512;
 }
+/** Tactical reference estimate at any pitch edge: the observed boundary
+ * coefficient is 10/512, independent of corner/edge orientation. This is
+ * intentionally distinct from the physical three-step return geometry. */
+export function tacticalScatterReturnEstimate(width:number,height:number,q:Position):number{
+ return q.x===0||q.x===width-1||q.y===0||q.y===height-1?10/512:scatterReturnEstimate(width,height,q);
+}
 function actors(t:TurnState,id:string){
  const ball=t.match.ball;
  if(ball.kind!=="carried")return undefined;
@@ -47,7 +53,7 @@ export function estimateReceiverPass(t:TurnState,id:string,options:ReceiverPassO
  const zones=has(receiver,"NervesOfSteel")?0:tackleZones(t.match,receiver.side,target);
  const catchModifier=-zones-Number(options.rain??false)+Number(has(receiver,"ExtraArms"));
  const accurateCatch=retry(probability({target:agilityTarget(receiver.ag),modifier:1+catchModifier}),has(receiver,"Catch"));
- const inaccurateReturnProbability=scatterReturnEstimate(t.match.width,t.match.height,target)*probability({target:agilityTarget(receiver.ag),modifier:catchModifier});
+ const inaccurateReturnProbability=tacticalScatterReturnEstimate(t.match.width,t.match.height,target)*probability({target:agilityTarget(receiver.ag),modifier:catchModifier});
  let best:ReceiverPassEstimate|undefined,bestCost=Infinity;
  const goal=(q:Position)=>carrier.side===0?q.x===t.match.width-1:q.x===0;
  const consider=(origin:Position,path:MacroPath,move:number,cost:number)=>{

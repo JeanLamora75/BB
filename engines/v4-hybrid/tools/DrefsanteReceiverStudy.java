@@ -35,6 +35,16 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
  }
  static void fixture(int side,int layout){
   reset();
+  if(layout>=81){
+   int k=layout-81,sign=side==0?1:-1,end=side==0?25:0;
+   int d=(k==3||k==4||k==6)?1:0,y=(k==2||k==3||k==6)?0:(k==4||k==7)?14:7;
+   put("a",side,end-(d+3)*sign,y,3,k>=6?"-":"Pass");
+   putReceiver(side,end-d*sign,y,6,k==0?2:k==1?4:3,(k==2||k==3)?"Catch":"-");
+   init();board.setSelectedTeam(side==0?a:b);
+   Player carrier=player("a");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+   if(k==4||k==5)board.setWeather(Arrays.stream(Lrb6Rules.Weather.values()).filter(v->v.name().replace("_","").contains("RAIN")).findFirst().orElseThrow());
+   return;
+  }
   if(layout>=69){
    int k=layout-69,d=k/4,y=new int[]{0,1,7,14}[k%4],sign=side==0?1:-1,end=side==0?25:0;
    put("a",side,end-(d+3)*sign,y,3,"Pass");
@@ -177,7 +187,7 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
   Class<?> utilityType=Class.forName(args[0]);
   describe(utilityType);
   for(int side=0;side<2;side++)for(int layout:List.of(1,2,3,4,5,6,7,9,10,11,12,15,18,21,24,25,26,27,28,29,30,31,32,33,34,35))catchProbe(utilityType,side,layout);
-  for(int side=0;side<2;side++)for(int layout=69;layout<81;layout++)catchProbe(utilityType,side,layout);
+  for(int side=0;side<2;side++)for(int layout=69;layout<89;layout++)catchProbe(utilityType,side,layout);
   List<Method> methods=Arrays.stream(DrefsanteAI.class.getDeclaredMethods())
    .filter(m->m.getName().equals("moveReceiverInSafeTouchDownArea")).toList();
   if(methods.isEmpty())throw new IllegalStateException("receiver study entry point unavailable");

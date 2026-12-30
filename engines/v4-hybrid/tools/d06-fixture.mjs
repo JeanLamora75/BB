@@ -2,6 +2,13 @@ import {beginTurn} from '/tmp/r5-receiver/activation.js';
 export function receiverFixture(side,layout){
  const sign=side===0?1:-1,end=side===0?25:0,y=7,k=layout-12;
  const player=(id,team,x,y,extra={})=>({id,side:team,position:{x,y},posture:'standing',ma:6,st:3,ag:3,av:8,skills:[],used:false,...extra});
+ if(layout>=81){
+  const k=layout-81,d=[3,4,6].includes(k)?1:0,ry=[2,3,6].includes(k)?0:[4,7].includes(k)?14:7;
+  const a=player('a',side,end-(d+3)*sign,ry,{skills:k>=6?[]:['Pass']});
+  const r=player('r',side,end-d*sign,ry,{ag:k===0?2:k===1?4:3,skills:[2,3].includes(k)?['Catch']:[]});
+  const t=beginTurn({width:26,height:15,half:1,activeSide:side,turns:[0,0],score:[0,0],rerolls:[0,0],players:[a,r],ball:{kind:'carried',playerId:'a'}});
+  return {t,a,r,options:{rain:k===4||k===5}};
+ }
  if(layout>=69){
   const k=layout-69,d=Math.floor(k/4),ry=[0,1,7,14][k%4];
   const a=player('a',side,end-(d+3)*sign,ry,{skills:['Pass']});

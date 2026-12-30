@@ -30,6 +30,8 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  console.log('D06_PASS '+JSON.stringify({side,layout,method,native,v4,same,edgeCase,estimate}));
 }
 console.log('D06 pass matrix '+JSON.stringify({observations,pass,passMatch,catchTotal,catchMatch,edge,edgeMatch,edgeCatch,edgeCatchMatch}));
-assert.equal(observations,152,'pass and catch matrix incomplete');
+assert.equal(observations,184,'pass and catch matrix incomplete');
 assert.equal(passMatch,pass,'interior pass estimate divergence');
 assert.equal(catchMatch,catchTotal,'interior direct-reception estimate divergence');
+assert.equal(edgeMatch,edge,'boundary pass estimate divergence');
+assert.equal(edgeCatchMatch,edgeCatch,'boundary direct-reception estimate divergence');
