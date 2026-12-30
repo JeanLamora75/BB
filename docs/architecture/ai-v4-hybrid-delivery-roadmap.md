@@ -399,3 +399,7 @@ Bytecode local Utilities, vérifié directement.
 
 - Commit implémentation `0bed220c8e3b4ba5907ab6946b2cc2ea227f2d81`. CI V4 hybrid check #230, run 52755217816, job 163281922143 : compilation stricte et tests réussis ; journal contrôlé : **284/284 tests**, 0 échec, annulé ou ignoré, 2131,533456 ms. Les sept nouveaux tests Jump Up (dont comparaison des 36 jets natifs) sont explicitement verts.
 - **R4.3 clôturé pour la composition des macros ordinaires et la porte Jump Up**. Les limites A8 et l'absence de qualification différentielle complète des distributions restent explicitement documentées ci-dessus. R4.4 est le prochain jalon ; pas de réouverture de R2, pas de modification historique ni d'intégration BB.
+
+### R4.4 — distributions de blocage natives (2026-12-30)
+- Oracle Rust original LUGL f5c107d8, commit V4 `0fbaf801d928f3ee32a0125cd2744b7c5e6c1707`, CI oracle 52758950647 job 163294469491 : 80 configurations (16 masques de compétences, 5 rapports de force), 300 lignes natives et 300 V4, zéro divergence, ordre et bits f32 exacts. CI V4 52758950453 verte. Un dé ne nécessite pas deux choix distincts.
+- Qualification limitée à la distribution de blocage ; transitions physiques, énumération des macros et relances restent à comparer. R4.4 ouvert.
