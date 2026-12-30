@@ -198,3 +198,17 @@ test("native standing push terminal state has one-third mass without retry",()=>
  }).reduce((n,o)=>n+o.probability,0);
  assert.ok(Math.abs(pushed-1/3)<1e-6);
 });
+
+test("native defender injury terminal masses match classic AV8",()=>{
+ const m:MatchState={...match,rerolls:[0,2],ball:{kind:"loose",position:{x:15,y:7}}};
+ const t=beginActivation(beginTurn(m),"a","block");
+ const r=enumerateLugl(draw=>replayLuglBlockAction(t,"d",projectedRolls,{...options,follow:()=>true},draw),0,4096);
+ const expected=[0.5*26/36,0.5*10/36*21/36,0.5*10/36*9/36,0.5*10/36*6/36];
+ const masses=[0,0,0,0];
+ for(const o of r.outcomes){
+  const d=o.state.turn.match.players[1]!;
+  const k=d.availability==="ko"?2:d.availability==="cas"?3:d.posture==="stunned"?1:d.posture==="prone"?0:-1;
+  if(k>=0)masses[k]!+=o.probability;
+ }
+ for(let i=0;i<4;i++)assert.ok(Math.abs(masses[i]!-expected[i]!)<1e-6,"injury category "+i);
+});
