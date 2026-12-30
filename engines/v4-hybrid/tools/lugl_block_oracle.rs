@@ -55,6 +55,20 @@ fn main(){
   assert!(blitz.len()<4096);
   let blitz_turnover:f64=blitz.iter().filter(|(s,_)|s.active!=0).map(|(_,p)|*p).sum();
   assert!((blitz_turnover-turnover).abs()<1e-6,"native empty approach blitz turnover {blitz_turnover}");
+  // Approach one square from outside the defender tackle zone; MA1 requires a rush to strike.
+  for ma in [6,1] {
+   let mut approach=no_retry.clone();
+   approach.grid[a.idx()]=-1;
+   let start=Pos::new(4,7);
+   approach.players[0].pos=Some(start);
+   approach.players[0].ma=ma;
+   approach.grid[start.idx()]=0;
+   let branches=approach.outcomes(&Action::Blitz{pid:0,path:vec![a],target:11},0.0,4096);
+   assert!(branches.len()<4096);
+   let turnover:f64=branches.iter().filter(|(s,_)|s.active!=0).map(|(_,p)|*p).sum();
+   let expected=if ma==1 {1.0/6.0+5.0/6.0/3.0} else {1.0/3.0};
+   assert!((turnover-expected).abs()<1e-6,"native approach MA{ma} turnover {turnover}");
+  }
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");
