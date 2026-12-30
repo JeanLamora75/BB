@@ -1,10 +1,13 @@
 import {readFileSync,mkdtempSync,rmSync} from "node:fs";
+import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {tmpdir} from "node:os";
 import {join,dirname,resolve,delimiter} from "node:path";
 import {fileURLToPath} from "node:url";
 const here=dirname(fileURLToPath(import.meta.url)),jar=resolve(process.argv[2]);
 const captured=process.argv[3];
+const sha=createHash("sha256").update(readFileSync(jar)).digest("hex");
+if(sha!=="657bdaff452e605e5a30a9795d247dd90fa6b1a8baf11976a003caa9587f1157")throw new Error("Unexpected Drefsante JAR SHA256: "+sha);
 const temp=mkdtempSync(join(tmpdir(),"dref-oracle-"));
 try {
  if(!captured)execFileSync("javac",["-cp",jar,"-d",temp,...["ReachMultiOracle","ReachOpponentSkillOracle"].map(n=>join(here,n+".java"))],{stdio:"inherit"});
