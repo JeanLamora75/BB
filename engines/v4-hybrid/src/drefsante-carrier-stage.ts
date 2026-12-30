@@ -46,6 +46,14 @@ export function nativeCarrierScoringProjection(
  }
  return {distanceToScore,turnsToScore,gfiToScore,canScoreBeforeEnd:turnsToScore<9-state.turns[carrier.side]};
 }
+/** Native border exposure: an inward teammate protects each edge independently. */
+export function nativeCarrierInBorder(state:MatchState,carrier:Player,square:Position):boolean{
+ if(carrier.skills.some(s=>["Stand Firm","StandFirm","Side Step","SideStep"].includes(s)))return false;
+ const teammate=(x:number,y:number)=>state.players.some(p=>p.id!==carrier.id&&p.side===carrier.side&&p.position?.x===x&&p.position?.y===y);
+ const {x,y}=square;
+ return (x===0&&!teammate(x+1,y))||(x===state.width-1&&!teammate(x-1,y))
+ ||(y===0&&!teammate(x,y+1))||(y===state.height-1&&!teammate(x,y-1));
+}
 type CarrierGeometryKeys="friendlyNeighbours"|"standingCorners"|"usedStandingCorners"|"opponentDistance"|"opponentDistanceIncludingStunned"|"absoluteOpponentDistanceIncludingStunned";
 /** Build candidate geometry from the board rather than accepting caller estimates.
  * Remaining tactical metrics are still explicit inputs until native qualification.
@@ -53,13 +61,13 @@ type CarrierGeometryKeys="friendlyNeighbours"|"standingCorners"|"usedStandingCor
 export function buildBoardCarrierCandidate(
  state:MatchState,carrier:Player,square:Position,
  candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd"|"contacts"|"inTouchdown"|"safe"|"opponentsWithinTwo">,
- safety:Omit<NativeCarrierSafetyInputs,"destinationSafe">,checkDiagonal:boolean,
+ safety:Omit<NativeCarrierSafetyInputs,"destinationSafe"|"inBorder">,checkDiagonal:boolean,
  movementSpent:number,remainingGfi:number,exposure:NativeSquareSafety
 ):CarrierCandidate{
  if(exposure.square.x!==square.x||exposure.square.y!==square.y)throw new Error("carrier exposure square mismatch");
  return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,opponentsWithinTwo:state.players.filter(p=>p.side!==carrier.side&&p.posture!=="stunned"&&p.position!==null&&Math.max(Math.abs(p.position.x-square.x),Math.abs(p.position.y-square.y))<=2).length,safe:exposure.security==="SAFE",inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
  ...nativeCarrierOpponentDistance(state,carrier,square,checkDiagonal),
- ...nativeCarrierScoringProjection(state,carrier,square,true,movementSpent,remainingGfi)},{...safety,destinationSafe:exposure.security==="SAFE"});
+ ...nativeCarrierScoringProjection(state,carrier,square,true,movementSpent,remainingGfi)},{...safety,inBorder:nativeCarrierInBorder(state,carrier,square),destinationSafe:exposure.security==="SAFE"});
 }
 export type CarrierAssessment=Readonly<{
  movement:number;activationCanFail:boolean;lastTeamToPlay:boolean;
