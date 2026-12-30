@@ -1,0 +1,56 @@
+import type {TurnState} from "./activation.js";
+import type {NativeDecisionState,NativeDecisionStage} from "./drefsante-dispatch.js";
+import type {NativeStallingCandidate} from "./drefsante-carrier-stalling.js";
+import {selectNativeStallingSquare} from "./drefsante-carrier-stalling.js";
+import {selectNativeProgressionSquare,type NativeCarrierThreat} from "./drefsante-carrier-progression.js";
+import type {NativeCarrierSquare} from "./drefsante-carrier-comparator.js";
+import type {NativeTouchdownProposal} from "./drefsante-touchdown.js";
+import {acceptsCarrierTouchdown} from "./drefsante-tactical-context.js";
+import type {MacroAction} from "./lugl-actions.js";
+
+export type CarrierCandidate=NativeStallingCandidate&Readonly<{action:MacroAction}>;
+export type CarrierAssessment=Readonly<{
+ movement:number;activationCanFail:boolean;lastTeamToPlay:boolean;
+ candidates:readonly CarrierCandidate[];current:NativeCarrierSquare;
+ threat:NativeCarrierThreat;touchdown:NativeTouchdownProposal|undefined;
+}>;
+export type CarrierStageDependencies=Readonly<{
+ assess:(t:TurnState)=>CarrierAssessment|undefined;
+ prepareThrall:(t:TurnState,s:NativeDecisionState,a:MacroAction)=>NativeDecisionState;
+ prepareRisk:(t:TurnState,s:NativeDecisionState,clearExceptions:boolean)=>NativeDecisionState;
+ correctStallingPath:(t:TurnState,a:MacroAction)=>MacroAction;
+ throwCarrier:(t:TurnState,s:NativeDecisionState,tdProbability:number|undefined)=>NativeDecisionState;
+ lastTurnPass:NativeDecisionStage;
+ finishTouchdown:(t:TurnState,s:NativeDecisionState,p:NativeTouchdownProposal)=>NativeDecisionState;
+}>;
+/** Native movePlayerWithBall composition. Dependencies are mandatory:
+ * incomplete native helpers must not silently become no-op implementations. */
+export function createNativeCarrierStage(d:CarrierStageDependencies):NativeDecisionStage{
+ return (t,s)=>{
+  if(s.action)return s;
+  const a=d.assess(t);
+  if(!a)return s;
+  const stall=selectNativeStallingSquare(t,a.movement,a.activationCanFail,false,a.candidates);
+  if(stall){
+   const prepared=d.prepareThrall(t,s,stall.action);
+   if(prepared.action)return prepared;
+   return {...prepared,action:d.correctStallingPath(t,stall.action),movingCarrierToSafeScore:true};
+  }
+  let state=d.throwCarrier(t,s,a.touchdown?.probability);
+  if(state.action)return state;
+  if(a.touchdown&&acceptsCarrierTouchdown(t,a.touchdown.probability)){
+   state=d.prepareThrall(t,state,a.touchdown.action);
+   if(state.action)return state;
+   if(a.touchdown.probability<1)state=d.prepareRisk(t,state,true);
+   if(state.action)return state;
+   return d.finishTouchdown(t,state,a.touchdown);
+  }
+  state=d.lastTurnPass(t,state);
+  if(state.action)return state;
+  const move=selectNativeProgressionSquare(a.candidates,a.current,a.threat,a.lastTeamToPlay,false);
+  if(!move)return state;
+  state=d.prepareThrall(t,state,move.action);
+  if(!move.safeExecution)state=d.prepareRisk(t,state,false);
+  return state.action?state:{...state,action:move.action};
+ };
+}
