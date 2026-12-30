@@ -399,6 +399,10 @@ test("D05 budgeted prone supporter and activation risk are respected",()=>{
  assert.equal(chooseCarrierProtectionMove(riskyTurn,new DrefsanteDecisionExclusions(),{...opts,supporterActivationProbability:()=>5/6}),undefined);
  const allowed=chooseCarrierProtectionMove(riskyTurn,new DrefsanteDecisionExclusions(),{...opts,supporterActivationProbability:()=>1});
  assert.ok(allowed);
+ const conditional=chooseCarrierProtectionMove(riskyTurn,new DrefsanteDecisionExclusions(),{...opts,supporterActivationProbability:()=>5/6,minimumSupporterActivationProbability:5/6});
+ assert.ok(conditional);
+ assert.equal(conditional.probability,5/6);
+ assert.equal(chooseCarrierProtectionMove(riskyTurn,new DrefsanteDecisionExclusions(),{...opts,supporterActivationProbability:()=>5/6,minimumSupporterActivationProbability:.9}),undefined);
 });
 
 test("D05 chosen ordinary support and a forecast blitz replay through the physical V4 macro engine",()=>{
@@ -497,4 +501,15 @@ test("D05 compact flank screen is symmetric and never increases baseline exposur
   assert.ok(decision.after.reachableApproaches<=decision.before.reachableApproaches);
   assert.equal(decision.after.protectedCorners,decision.before.protectedCorners+1);
  }
+});
+
+
+test("D05 prefers a shorter support route when two guards provide safe equivalent strike protection",()=>{
+ const farther:Player={...protectionSupport,id:"farther",position:{x:7,y:8}};
+ const turn=beginTurn({...m,players:[protectionCarrier,protectionSupport,farther,distantThreat]});
+ const decision=chooseCarrierProtectionMove(turn,new DrefsanteDecisionExclusions(),protectionOptions);
+ assert.ok(decision);
+ assert.equal(decision.action.playerId,protectionSupport.id);
+ assert.ok(decision.after.immediateBlockThreat<=decision.before.immediateBlockThreat);
+ assert.ok(decision.after.blitzThreat<=decision.before.blitzThreat);
 });

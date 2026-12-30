@@ -15,6 +15,8 @@ export type CarrierProtectionOptions=Readonly<{
  supporterEligible:(p:Player)=>boolean;
  /** Required when allowing an activation-risk player to reposition. */
  supporterActivationProbability?:(p:Player)=>number|undefined;
+ /** Optional separate activation gate. When absent, the path threshold applies to joint activation and movement success. */
+ minimumSupporterActivationProbability?:number;
  opponentEligible:(p:Player)=>boolean;
  /** Optional minimum probability for a forecast route to shape protection. */
  minimumThreatPathProbability?:number;
@@ -148,6 +150,14 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
  const carrier=ownCarrier(t),s=t.match;
  if(!carrier?.position)return undefined;
  const before=assessCarrierProtection(t,carrier,options,cache);
+ const activationFloor=options.minimumSupporterActivationProbability;
+ if(activationFloor!==undefined&&(!Number.isFinite(activationFloor)||activationFloor<0||activationFloor>1))throw new Error("invalid supporter activation threshold");
+ // A maximum alone can hide a second attacker whose direct strike could
+ // be weakened. This sum is an exposure index, not a joint probability.
+ const directExposure=(board:TurnState)=>opponents(board.match,carrier,options)
+  .filter(e=>distance(e.position!,carrier.position!)===1)
+  .reduce((sum,e)=>sum+estimateNativeCombat(board,e,carrier,e.position!,false,options.blockOptions(e)).putKo,0);
+ const beforeDirectExposure=directExposure(t);
  if(before.immediateBlockThreat===0&&before.blitzThreat===0&&before.uncoveredApproaches===0)return undefined;
  const here=carrier.position;
  // Screen the dominant approach axis of nearby eligible threats. Normalizing
@@ -175,13 +185,14 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
  const noExtraExposure=(m:CarrierProtectionMetrics)=>safeScreen(m)&&m.uncoveredApproaches<=before.uncoveredApproaches&&m.reachableApproaches<=before.reachableApproaches;
  const squares=neighbours(s,here).filter(q=>!s.players.some(p=>p.position?.x===q.x&&p.position?.y===q.y));
  let best:CarrierProtectionMove|undefined;
+ let bestDirectExposure=Infinity;
  for(const p of s.players){
   if(p.side!==s.activeSide||p.id===carrier.id||p.used||!p.position||p.posture==="stunned"||skill(p,"BallAndChain")||!exclusions.allows(p.id,"move")||!options.supporterEligible(p))continue;
   const activationRisk=p.distracted||["BoneHead","ReallyStupid","WildAnimal","TakeRoot","BloodLust"].some(k=>skill(p,k));
   const activation=options.supporterActivationProbability?.(p)??(activationRisk?undefined:1);
   if(activation===undefined)continue;
   if(!Number.isFinite(activation)||activation<0||activation>1)throw new Error("invalid supporter activation probability");
-  if(activation<options.minimumPathProbability)continue;
+  if(activation<(activationFloor??options.minimumPathProbability))continue;
   const spent=standCost(p);
   if(spent>p.ma+(p.skills.includes("Sprint")?3:2))continue;
   const standing:Player={...p,posture:"standing",distracted:false};
@@ -190,15 +201,17 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
   for(const q of squares){
    const path=paths.get(q.y*s.width+q.x);
    const probability=(path?.probability??0)*activation;
-   if(!path||probability<options.minimumPathProbability)continue;
+   if(!path||(activationFloor===undefined?probability:path.probability)<options.minimumPathProbability)continue;
    const projected:TurnState={...t,match:{...s,players:s.players.map(a=>a.id===p.id?{...standing,position:q,used:true}:a)}};
    const after=assessCarrierProtection(projected,carrier,options,cache);
+   const afterDirectExposure=directExposure(projected);
+   const improvesSecondaryStrike=safeScreen(after)&&afterDirectExposure<beforeDirectExposure-1e-9;
    const improvesRisk=(before.immediateBlockThreat-after.immediateBlockThreat||before.blitzThreat-after.blitzThreat||before.uncoveredApproaches-after.uncoveredApproaches||before.reachableApproaches-after.reachableApproaches)>0;
    // Structural reinforcement is also useful if an existing guard has
    // already reduced the attack metrics as far as a second guard can.
    // Do not exchange greater measurable exposure for an extra corner.
    const reinforces=safeScreen(after)&&after.uncoveredApproaches<=before.uncoveredApproaches&&after.reachableApproaches<=before.reachableApproaches&&after.protectedCorners>before.protectedCorners;
-   const improves=improvesRisk||reinforces;
+   const improves=improvesRisk||reinforces||improvesSecondaryStrike;
    if(!improves)continue;
    const candidate:CarrierProtectionMove={action:{kind:"move",playerId:p.id,path:reconstructReachEdges(path)},before,after,probability};
    // A diagonal guard closes a corner and covers neighbouring approaches.
@@ -209,6 +222,7 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
    const otherDestination=best?.action.path.at(-1)?.destination;
    const preference=best?(
     best.after.immediateBlockThreat-after.immediateBlockThreat||
+    (safePair?bestDirectExposure-afterDirectExposure:0)||
     (safePair?after.protectedCorners-best.after.protectedCorners:0)||
     (safePair&&otherDestination&&after.protectedCorners>before.protectedCorners?frontage(q)-frontage(otherDestination):0)||
     // Only prefer a compact flank over distributed coverage when both
@@ -216,9 +230,13 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
     // and weighted blitz risk, and increase the number of guarded corners.
     (otherDestination&&noExtraExposure(after)&&noExtraExposure(best.after)&&after.blitzThreat===best.after.blitzThreat&&after.protectedCorners===best.after.protectedCorners&&after.protectedCorners>before.protectedCorners?
      flankPair(q,p.id)-flankPair(otherDestination,best.action.playerId):0)||
+    // Between two guards achieving equivalent strike risk and a safe
+    // formation, prefer the lower movement cost; use spatial exposure
+    // as the remaining discriminator when movement costs tie.
+    (best.action.playerId!==p.id&&noExtraExposure(after)&&noExtraExposure(best.after)&&after.blitzThreat===best.after.blitzThreat&&afterDirectExposure===bestDirectExposure&&after.protectedCorners===best.after.protectedCorners&&candidate.probability===best.probability?best.action.path.length-candidate.action.path.length:0)||
     compareCarrierProtection(after,best.after)
    ):1;
-   if(!best||preference>0||(preference===0&&candidate.probability>best.probability))best=candidate;
+   if(!best||preference>0||(preference===0&&candidate.probability>best.probability)){best=candidate;bestDirectExposure=afterDirectExposure;}
   }
  }
  return best;

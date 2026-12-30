@@ -18,7 +18,7 @@ assert.equal(native.size,56,'incomplete reference matrix');
 const options={minimumPathProbability:.95,supporterEligible:hasNativeTackleZone,opponentEligible:hasNativeTackleZone,blockOptions:()=>({})};
 const stage=createCarrierProtectionStage(options);
 const totals=Array.from({length:6},()=>({agreement:0,exact:0,actorKnown:0,actorExact:0,pathExact:0,roles:0,direct:0}));
-const labels=['baseline','translated','reservations','threats','support arbitration','skills'];
+const labels=['baseline','translated','reservations','threats','support arbitration','skills (explicit activation policy for BoneHead)'];
 for(const variant of [0,1,2,3,4,5])for(const side of [0,1])for(let layout=0;layout<(variant<2?6:4);layout++){
  const count=totals[variant];
  const x=(side===0?10:15)+(variant===1?1:0),sign=side===0?1:-1,y=variant===1?5:7;
@@ -50,7 +50,16 @@ for(const variant of [0,1,2,3,4,5])for(const side of [0,1])for(let layout=0;layo
   else if(layout===2)exclusions.addExceptionButNotForReceive(reserved,'fixture');
   else exclusions.addException(reserved,'fixture');
  }
- const decision=stage(fixture,{context:tacticalContext(fixture),exclusions});
+ const isActivationCase=variant===5&&layout===3;
+ if(isActivationCase){
+  const strict=stage(fixture,{context:tacticalContext(fixture),exclusions:new DrefsanteDecisionExclusions()});
+  assert.equal(strict.action,undefined,'strict default must retain activation gate');
+ }
+ // The reference decision can be observed independently of the actual
+ // activation roll. Compare this skill with an explicit conditional path
+ // policy and retain the physically correct activation probability.
+ const policy=isActivationCase?createCarrierProtectionStage({...options,supporterActivationProbability:p=>p.skills.includes('BoneHead')?5/6:1,minimumSupporterActivationProbability:5/6}):stage;
+ const decision=policy(fixture,{context:tacticalContext(fixture),exclusions});
  const q=decision.action?.kind==='move'?decision.action.path.at(-1)?.destination:undefined;
  const dest=q?String(q.y*26+q.x):'-';
  const observed=native.get(variant+':'+side+':'+layout);
