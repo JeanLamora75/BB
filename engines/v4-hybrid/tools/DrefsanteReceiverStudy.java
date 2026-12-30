@@ -43,7 +43,7 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
    int ma=k==10?4:k==11?8:6;
    int ag=k==12?2:k==13?4:3;
    String skills=k==14?"Catch":k==15?"No Hands":k==20?"Dodge":"-";
-   putReceiver(side,end-d*sign,y,ma,ag,skills);
+   putReceiver(side,end-d*sign,d==12?y+1:y,ma,ag,skills);
    if(k==16)player("r").setStatus(Player.Status.KNOCKED_DOWN);
    if(k==17)player("r").setStatus(Player.Status.STUNNED);
    if(k==18)player("r").setMoveStatus(Player.Move.DONE);
