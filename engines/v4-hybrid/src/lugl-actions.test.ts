@@ -93,7 +93,7 @@ test("native both modes are deterministic, no duplicate macro actions, cached sn
 test("Drefsante decision exclusions are role-specific and explicit; no implicit persistence",()=>{
  const t=turn([p("a",0,7,5),p("b",0,8,5),p("e",1,7,6)],{kind:"carried",playerId:"a"});
  const exclusions=new DrefsanteDecisionExclusions(),actions=generateLuglCandidates(t);
- exclusions.exclude("a",{block:true});exclusions.exclude("b",{receive:true});
+ exclusions.exclude(t.match.players[0]!,{block:true});exclusions.exclude(t.match.players[1]!,{receive:true});
  const filtered=filterDrefsanteCandidates(actions,exclusions);
  assert.deepEqual(filtered.map(c=>c.action.kind),["endTurn","block"]);
  exclusions.release("a");
@@ -104,8 +104,8 @@ test("Drefsante decision exclusions are role-specific and explicit; no implicit 
 });
 test("Drefsante availability includes Jump Up, filters target skill phase and started players",()=>{
  const t=turn([p("a",0,7,5,{posture:"prone",skills:["Jump Up"]}),p("b",0,8,6),p("c",0,8,4,{posture:"prone"}),p("e",1,8,5)]);
- const exclusions=new DrefsanteDecisionExclusions();exclusions.exclude("a",{block:true});exclusions.exclude("b");
- assert.deepEqual(drefsanteLocalBlockOpportunities(t,{phase:"play",exclusions,targetId:"e",requiredSkill:"Jump Up"}),[{playerId:"a",targetId:"e",requiresJumpUp:true}]);
+ const exclusions=new DrefsanteDecisionExclusions();exclusions.exclude(t.match.players[0]!,{block:true});exclusions.exclude(t.match.players[1]!);
+ assert.deepEqual(drefsanteLocalBlockOpportunities(t,{phase:"play",exclusions,targetIds:new Set(["e"])}),[{playerId:"a",targetId:"e",requiresJumpUp:true}]);
  assert.deepEqual(drefsanteLocalBlockOpportunities(t,{phase:"blitzStarting",exclusions,startedPlayerIds:new Set(["a"])}),[]);
  assert.deepEqual(drefsanteLocalBlockOpportunities(t,{phase:"other"}),[]);
 });
@@ -117,7 +117,7 @@ test("decision exclusions act before two-blitzer reduction; reserved actors do n
  assert.equal(native.length,2);
  const removed=native[0]!.action;
  if(removed.kind!=="blitz")throw Error("expected blitz");
- const reservations=new DrefsanteDecisionExclusions();reservations.exclude(removed.playerId);
+ const reservations=new DrefsanteDecisionExclusions();reservations.exclude(t.match.players.find(p=>p.id===removed.playerId)!);
  class CountingCache extends ReachCache{
   readonly queried:string[]=[];
   override lugl(s:MatchState,id:string){this.queried.push(id);return super.lugl(s,id);}
@@ -168,11 +168,28 @@ test("generated macro path geometry, reserved blitz cost and receiver eligibilit
   if(a.kind==="move")continue;
   const target=players.find(p=>p.id===a.targetId)!;
   assert.equal(target.posture,"standing");
-  if(a.kind==="block"||a.kind==="blitz"){assert.notEqual(target.side,actor.side);assert.equal(distance(pos,target.position!),1);}
+  if(a.kind==="block"||a.kind==="jumpUpBlock"||a.kind==="blitz"){assert.notEqual(target.side,actor.side);assert.equal(distance(pos,target.position!),1);}
   else{
    assert.equal(target.side,actor.side);assert.equal(actor.id,"a");
    if(a.kind==="handoff")assert.equal(distance(pos,target.position!),1);
    else assert.equal(luglCanPass(pos,target.position!),true);
   }
  }
+});
+test("ordinary blitz shares native block exception; movement stays reserved",()=>{
+ const a=p("a",0,3,5,{ma:5}),e=p("e",1,7,5),t=turn([a,e]);
+ const reservations=new DrefsanteDecisionExclusions();reservations.exclude(a,{block:true});
+ const hybrid=generateHybridCandidates(t,{allows:(id,role)=>reservations.allows(id,role),shortBlitzAlternatives:true});
+ assert.equal(byKind(hybrid,"move").length,0);
+ assert.equal(byKind(hybrid,"blitz").length,1);
+ assert.deepEqual(filterDrefsanteCandidates(hybrid,reservations),hybrid);
+});
+test("hybrid exposes Jump Up as a distinct unexecuted macro and excludes Ball and Chain from ordinary blocks",()=>{
+ const a=p("a",0,7,5,{posture:"prone",skills:["Jump Up"]}),
+ b=p("b",0,9,5,{skills:["Ball and Chain"]}),e=p("e",1,8,5),t=turn([a,b,e]);
+ const hybrid=generateHybridCandidates(t,{allows:()=>true,shortBlitzAlternatives:true});
+ assert.deepEqual(byKind(hybrid,"jumpUpBlock"),[{action:{kind:"jumpUpBlock",playerId:"a",targetId:"e"},pMove:1}]);
+ assert.ok(!hybrid.some(c=>c.action.kind==="block"&&c.action.playerId==="b"));
+ assert.equal(byKind(generateLuglCandidates(t),"jumpUpBlock").length,0);
+ assert.equal(byKind(generateHybridCandidates(t,{allows:()=>false,shortBlitzAlternatives:true}),"jumpUpBlock").length,0);
 });

@@ -1,0 +1,67 @@
+# P|id|side|x|y|ma|legacyAG|posture|moveStatus|skill names|activationCheck
+# Fixture roster order deliberately differs from board square order.
+P|a|0|7|5|4|3|standing|NOT_DONE|-|0
+P|j|0|8|6|4|3|prone|NOT_DONE|Jump Up|0
+P|p|0|6|5|4|3|prone|NOT_DONE|-|0
+P|s|0|9|5|4|3|standing|NOT_DONE|Stab|0
+P|c|0|10|6|4|3|standing|NOT_DONE|Ball and Chain,Stab|0
+P|done|0|7|7|4|3|standing|DONE|-|0
+P|started|0|6|7|4|3|standing|MOVING|-|0
+P|declared|0|5|6|4|3|standing|BLOCK|-|0
+P|checked|0|5|4|4|3|standing|NOT_DONE|-|1
+P|stunned|0|8|7|4|3|stunned|NOT_DONE|Jump Up|0
+P|reserve|0|-1|-1|4|3|standing|NOT_DONE|-|0
+P|e2|1|8|5|4|3|standing|NOT_DONE|-|0
+P|e1|1|7|4|4|3|standing|NOT_DONE|-|0
+P|e5|1|10|5|4|3|standing|NOT_DONE|-|0
+P|e3|1|7|6|4|3|prone|NOT_DONE|-|0
+P|e4|1|6|6|4|3|standing|DONE|-|0
+P|e6|1|5|5|4|3|standing|NOT_DONE|-|0
+P|e7|1|9|6|4|3|stunned|DONE|-|0
+I
+# X|label|context|operation|actor/other context|reason
+X|initial|main|reset|-|-
+X|new|main|add|a|first
+X|repeat|main|add|a|second
+X|block|main|block|a|block
+X|receive|main|receive|a|receive
+X|plain_keeps_roles|main|add|a|plain
+X|done_add|main|add|done|ignored
+X|done_block|main|block|done|ignored
+X|done_receive|main|receive|done|ignored
+X|null_add|main|add|~|null
+X|other_init|other|reset|-|-
+X|other_block|other|block|s|sblock
+X|other_receive|other|receive|j|jreceive
+X|other_repeat|other|add|a|mergereason
+X|merge|main|merge|other|-
+X|alias|alias|fork|main|-
+X|alias_add|alias|add|p|aliasreason
+X|main_sees_alias|main|inspect|-|-
+X|raw_remove|main|rawRemove|a|-
+X|readd_keeps_roles|main|add|a|afterraw
+X|release_all_roles|main|release|a|-
+X|readd_no_roles|main|add|a|afterrelease
+X|collection|main|addAll|done,p,~|many
+X|collection_block|main|blockAll|a,j,done|blockmany
+X|copy_difference|main|clearBlockSnapshot|-|-
+X|clear_alias|alias|clear|-|-
+X|main_sees_clear|main|inspect|-|-
+X|main_clear|main|clear|-|-
+# B|label|phase|stabOnly|targets(*=null, -=empty)|context|side
+B|play|play|0|*|main|0
+B|blitz_phase|blitzStarting|0|*|main|0
+B|setup|setup|0|*|main|0
+B|quick_snap|other|0|*|main|0
+B|stab_only|play|1|*|main|0
+B|target|play|0|e2|main|0
+B|targets|play|0|e2,e1|main|0
+B|empty_targets|play|0|-|main|0
+B|opposite_side|play|0|*|main|1
+X|reserve_a|main|add|a|reserved
+X|reserve_j_block_allowed|main|block|j|reservedblock
+X|reserve_s_receive_only|main|receive|s|reservedreceive
+B|reserved|play|0|*|main|0
+B|reserved_stab|play|1|*|main|0
+X|release_s|main|release|s|-
+B|released_stab|play|1|*|main|0

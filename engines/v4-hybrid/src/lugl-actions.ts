@@ -1,8 +1,9 @@
 import type {TurnState} from "./activation.js";
 import {distance} from "./move-checks.js";
+import {drefsanteCanBlockTargets,selectDrefsanteBlitzPath} from "./drefsante-action-availability.js";
 import {luglNativeRush} from "./lugl-native-probability.js";
 import {ReachCache} from "./reach-cache.js";
-import {reconstructReachEdges,shortestAcceptableReachPath,type ReachNode} from "./reach.js";
+import {reconstructReachEdges,type ReachNode} from "./reach.js";
 import {onPitch,type MatchState,type Player,type Position} from "./state.js";
 
 /** BB2016 macro actions; the path omits the starting square. Projection and
@@ -11,7 +12,7 @@ export type MacroPath=ReadonlyArray<Readonly<{destination:Position;kind:"move"|"
 export type MacroAction=
  | Readonly<{kind:"endTurn"}>
  | Readonly<{kind:"move";playerId:string;path:MacroPath}>
- | Readonly<{kind:"block";playerId:string;targetId:string}>
+ | Readonly<{kind:"block"|"jumpUpBlock";playerId:string;targetId:string}>
  | Readonly<{kind:"blitz"|"pass"|"handoff";playerId:string;targetId:string;path:MacroPath}>;
 export type MacroCandidate=Readonly<{action:MacroAction;pMove:number;pathSource?:"drefsante-short"}>;
 type Reach=ReturnType<ReachCache["lugl"]>;
@@ -156,7 +157,7 @@ export function generateLuglCandidates(t:TurnState,options:GenerationOptions={},
  return generateCandidates(t,options,cache);
 }
 /** V4 composition of already selected decision reservations with native LUGL
- * reduction. A shorter Drefsante variant is considered only when the LUGL
+ * reduction. A feasible Drefsante variant is considered only when the LUGL
  * paths reach an approach square, but none leaves movement for the hit.
  * Native oracle mode above never invokes this composition. */
 export function generateHybridCandidates(t:TurnState,policy:HybridPolicy,options:GenerationOptions={},cache=new ReachCache()):readonly MacroCandidate[]{
@@ -171,20 +172,31 @@ function generateCandidates(t:TurnState,options:GenerationOptions,cache:ReachCac
  for(const p of s.players){
   if(!activatable(s,p))continue;
   const here=p.position!;
-  const mayMove=policy?.allows(p.id,"move")??true,mayBlock=policy?.allows(p.id,"block")??true;
-  const r=mayMove?cache.lugl(s,p.id):undefined;
-  if(r){
+  const mayMove=policy?.allows(p.id,"move")??true;
+  // Drefsante UtilitiesAI excludes BallAndChain from normal local blocks
+  // and normal blitzes; dedicated movement/skill handling remains A8.
+  const mayBlock=(policy?.allows(p.id,"block")??true)&&(!policy||!p.skills.includes("Ball and Chain"));
+  // Block exceptions also admit ordinary blitzes (native blockOrBlitzAction).
+  // Delay Reach if only a local block is allowed and blitz is spent.
+  const r=mayMove||(mayBlock&&t.resources.blitz)?cache.lugl(s,p.id):undefined;
+  if(r&&mayMove){
    const reach=all?ordered(r).filter(n=>n.probability>0):selectLuglMoveNodes(s,p,r);
    for(const n of reach)out.push(candidate({kind:"move",playerId:p.id,path:path(n)},n.probability));
   }
   if(!all&&mayBlock)out.push(...luglLocalBlocks(s,p));
+  if(policy&&mayBlock&&p.posture==="prone"&&p.skills.includes("Jump Up")){
+   for(const o of drefsanteCanBlockTargets(t,p,{phase:"play"}))
+    // Separate kind: an ordinary block resolver must never execute it
+    // without the native Jump Up check/rise transition (A4/A8).
+    out.push(candidate({kind:"jumpUpBlock",playerId:p.id,targetId:o.id}));
+  }
   const budget=Math.max(0,p.ma-(p.posture==="prone"?3:0)),limit=Math.min(12,budget+(p.skills.includes("Sprint")?3:2));
   for(const [target,o] of s.players.entries()){
    if(!standing(o)||o.id===p.id)continue;
    const there=o.position!,dist=distance(here,there);
    if(o.side!==p.side){
     if(all&&mayBlock&&standing(p)&&dist===1)out.push(block(p,o));
-    if(!r||!t.resources.blitz||dist<=1||dist>limit+1)continue;
+    if(!r||!mayBlock||!t.resources.blitz||dist<=1||dist>limit+1)continue;
     let best:ReachNode|undefined,bestP=0,nativeFeasible=false;
     const tooLong:Position[]=[];
     for(const q of adj(s,there)){
@@ -200,7 +212,9 @@ function generateCandidates(t:TurnState,options:GenerationOptions,cache:ReachCac
     if(!nativeFeasible&&policy?.shortBlitzAlternatives&&tooLong.length&&standing(p)){
      const variants=cache.drefsante(s,p.id,{blizzard:options.blizzard});
      for(const q of tooLong){
-      const n=shortestAcceptableReachPath(variants.alternatives.get(idx(s,q))??[]);
+      if(s.ball.kind==="loose"&&distance(s.ball.position,q)===0)continue;
+      const key=idx(s,q);
+      const n=selectDrefsanteBlitzPath(variants.bestPaths.get(key),variants.alternatives.get(key)??[],limit);
       if(!n||n.steps<1||n.steps+1>limit||n.probability<=0)continue;
       const probability=n.steps+1>budget?f(f(n.probability)*luglNativeRush(p.skills.includes("Sure Feet"))):f(n.probability);
       const c={...candidate({kind:"blitz",playerId:p.id,targetId:o.id,path:path(n)},probability),pathSource:"drefsante-short" as const};
@@ -213,7 +227,7 @@ function generateCandidates(t:TurnState,options:GenerationOptions,cache:ReachCac
      blitzes.push({target,score:f(f(bestP*f(2+dice))+(held?.id===o.id?3:0)),
       candidate:{...candidate({kind:"blitz",playerId:p.id,targetId:o.id,path:path(best)},bestP),...(alternative?{pathSource:"drefsante-short" as const}:{})}});
     }
-   }else if(r&&held?.id===p.id&&(policy?.allows(o.id,"receive")??true)){
+   }else if(r&&mayMove&&held?.id===p.id&&(policy?.allows(o.id,"receive")??true)){
     if(t.resources.pass){
      if(standing(p)&&luglCanPass(here,there,options.blizzard))out.push(candidate({kind:"pass",playerId:p.id,targetId:o.id,path:[]}));
      const n=selectLuglPassOrigin(s,p,r,there,options.blizzard);
