@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p src/bin ../lugl-block-results
           cp ../engines/v4-hybrid/tools/lugl_block_oracle.rs src/bin/
-          cargo run --locked --bin lugl_block_oracle > ../lugl-block-results/blocks.txt 2> ../lugl-block-results/native.log
+          cargo run --locked --bin lugl_block_oracle > ../lugl-block-results/blocks.txt 2> >(tee ../lugl-block-results/native.log >&2)
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
