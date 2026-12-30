@@ -29,6 +29,13 @@ fn main(){
   // A turnover can reset turn flags; stock remains the consumption witness.
   let retry:f64=outcomes.iter().filter(|(s,_)|s.teams[0].rerolls_left==1).map(|(_,p)|*p).sum();
   assert!((retry-1.0/3.0).abs()<1e-6,"native retry mass {retry}");
+  let turnover:f64=outcomes.iter().filter(|(s,_)|s.active!=0).map(|(_,p)|*p).sum();
+  assert!((turnover-1.0/9.0).abs()<1e-6,"native turnover mass {turnover}");
+  let mut no_retry=g.clone();
+  no_retry.teams[0].rerolls_left=0;
+  let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.0,4096);
+  let turnover:f64=outcomes.iter().filter(|(s,_)|s.active!=0).map(|(_,p)|*p).sum();
+  assert!((turnover-1.0/3.0).abs()<1e-6,"native turnover without retry {turnover}");
  }
  for ((ad,dd,push),p) in g.block_dist(0,a,11) {println!("{mask}|{st}|{ds}|{}|{}|{}|{:08x}",ad as u8,dd as u8,push as u8,p.to_bits());}
  }}
