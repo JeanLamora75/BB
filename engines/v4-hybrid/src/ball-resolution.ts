@@ -124,7 +124,7 @@ import type {SelectiveDraw} from "./lugl-enumeration.js";
 import {luglPmf2d6} from "./lugl-injury-replay.js";
 // Reuse physical geometry and catch modifiers from A1, but preserve each draw.
 // Native depth fallback is isolated from A1's diagnostic guard.
-export function replayLuglBallArrival(s:MatchState,from:Position,draw:SelectiveDraw,rain=false,initialKind:Pending["kind"]="arrive"):Ball{
+export function replayLuglBallArrival(s:MatchState,from:Position,draw:SelectiveDraw,rain=false,initialKind:Pending["kind"]="arrive",catchModifier=0):Ball{
  const occupant=(at:Position)=>s.players.find(p=>p.position?.x===at.x&&p.position?.y===at.y);
  const fallback=(at:Position):Ball=>{
   const q={x:Math.max(0,Math.min(s.width-1,at.x)),y:Math.max(0,Math.min(s.height-1,at.y))};
@@ -140,7 +140,8 @@ export function replayLuglBallArrival(s:MatchState,from:Position,draw:SelectiveD
   const p=occupant(at);
   if(!p)return {kind:"loose",position:at};
   if(p.posture==="standing"){
-   const chance=Math.fround(probability(catchCheck(s,p,at,rain)));
+   const check=catchCheck(s,p,at,rain);
+   const chance=Math.fround(probability({...check,modifier:check.modifier+(depth===0?catchModifier:0)}));
    const roll=()=>draw([Math.fround(1-chance),chance])===1;
    if(roll()||(p.skills.includes("Catch")&&roll()))return {kind:"carried",playerId:p.id};
   }
@@ -157,6 +158,6 @@ export function replayLuglBallArrival(s:MatchState,from:Position,draw:SelectiveD
   const next=throwInDestination(s,at,direction,distance,occupant);
   return next.kind==="throwIn"?throwIn(next.at,depth+1):next.kind==="bounce"?bounce(next.at,depth+1):arrive(next.at,depth+1);
  };
- if(!onPitch(s,from))throw new Error("bounce origin outside pitch");
+ if(!onPitch(s,from)&&initialKind!=="arrive")throw new Error("bounce origin outside pitch");
  return initialKind==="bounce"?bounce(from,0):initialKind==="throwIn"?throwIn(from,0):arrive(from,0);
 }

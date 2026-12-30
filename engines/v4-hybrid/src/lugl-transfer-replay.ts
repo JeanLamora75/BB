@@ -44,3 +44,33 @@ export function replayLuglPassRoll(t:TurnState,pa:number,band:number,tz:number,d
  }
  return {turn,result:(["fumble","inaccurate","accurate"] as const)[result]!};
 }
+
+import {replayLuglPath,type PathStep} from "./lugl-path-replay.js";
+import type {LuglMoveOptions} from "./movement.js";
+import type {ProjectedMoveState} from "./move-resolution.js";
+type TransferSkills=Omit<ProjectedMoveState,"teamRerolls"|"teamRerollUsed">;
+// Post-interception pass resolution. Interception selection must precede this entry point.
+export function replayLuglUninterceptedPass(t:TurnState,targetId:string,pa:number,band:number,draw:SelectiveDraw,rain=false,sunny=false){
+ const p=t.match.players.find(p=>p.id===t.activation?.playerId),r=t.match.players.find(p=>p.id===targetId);
+ if(!p?.position||!r?.position||p.side!==r.side||p.id===r.id||p.posture!=="standing"||r.posture!=="standing")throw new Error("invalid pass actors");
+ const roll=replayLuglPassRoll(t,pa,band,tackleZones(t.match,p.side,p.position)+Number(sunny),draw);
+ const match={...roll.turn.match,ball:{kind:"loose" as const,position:p.position}};
+ let at=r.position;
+ if(roll.result==="inaccurate"){
+  const dirs=[-1,0,1].flatMap(x=>[-1,0,1].filter(y=>x!==0||y!==0).map(y=>({x,y})));
+  for(let i=0;i<3;i++){const d=dirs[draw(Array(8).fill(0.125))]!;at={x:at.x+d.x,y:at.y+d.y};}
+ }
+ const ball=roll.result==="fumble"?replayLuglBallArrival(match,p.position,draw,rain,"bounce"):replayLuglBallArrival(match,at,draw,rain,"arrive",Number(roll.result==="accurate"));
+ const success=ball.kind==="carried"&&match.players.some(q=>q.id===ball.playerId&&q.side===p.side);
+ const boundary=resolveActionBoundary(finishActivation({...roll.turn,match:{...match,ball}}),!success);
+ return {turn:boundary.turn,boundary,result:roll.result,success};
+}
+export function projectLuglMobileHandoff(t:TurnState,path:readonly PathStep[],targetId:string,skills:TransferSkills,options:LuglMoveOptions,epsilon=0.01,maxOut=512){
+ if(t.activation?.kind!=="handoff")throw new Error("handoff activation required");
+ return enumerateLugl(draw=>{
+  const approach=replayLuglPath(t,path,skills,options,draw);
+  if(!approach.turn.activation||approach.last?.failure)return {approach,transfer:null,turn:approach.turn};
+  const transfer=replayLuglHandoff(approach.turn,targetId,draw,options.rain);
+  return {approach,transfer,turn:transfer.turn};
+ },epsilon,maxOut);
+}
