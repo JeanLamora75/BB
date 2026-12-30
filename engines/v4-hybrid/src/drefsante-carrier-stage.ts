@@ -8,7 +8,7 @@ import type {NativeSquareSafety} from "./drefsante-square-safety.js";
 import type {MatchState,Player,Position} from "./state.js";
 import {nativeCarrierSupport,nativeCarrierOpponentDistance} from "./drefsante-carrier-support.js";
 import type {TurnState} from "./activation.js";
-import type {NativeDecisionState,NativeDecisionStage} from "./drefsante-dispatch.js";
+import {composeNativeDecisionStages,dispatchNativeTactics,type NativeDecisionState,type NativeDecisionStage,type NativeDispatchStages} from "./drefsante-dispatch.js";
 import type {NativeStallingCandidate} from "./drefsante-carrier-stalling.js";
 import {selectNativeStallingSquare} from "./drefsante-carrier-stalling.js";
 import {selectNativeProgressionSquare,type NativeCarrierThreat} from "./drefsante-carrier-progression.js";
@@ -160,11 +160,12 @@ export function assessBoardCarrierThreat(
 }
 /** Board-backed assessment at an activation boundary. Tactical checks remain
  * explicit; callers may supply a precomputed threat or derive it from the board. */
-export function assessBoardCarrier(
- t:TurnState,inputs:Readonly<{
+export type BoardCarrierAssessmentInputs=Readonly<{
  activationCanFail:boolean;lastTeamToPlay:boolean;threat:NativeCarrierThreat|BoardCarrierThreatInputs;
  blizzard?:boolean;checkDiagonal:boolean;
- }>,cache=new ReachCache()
+}>;
+export function assessBoardCarrier(
+ t:TurnState,inputs:BoardCarrierAssessmentInputs,cache=new ReachCache()
 ):CarrierAssessment|undefined{
  const s=t.match,b=s.ball;
  if(t.activation||b.kind!=="carried")return undefined;
@@ -185,7 +186,7 @@ export function assessBoardCarrier(
  threat:"blockProbability" in inputs.threat?inputs.threat:assessBoardCarrierThreat(t,p,inputs.threat),candidates,current,touchdown:nativeCarrierTouchdownProposal(t,{blizzard:inputs.blizzard??false},cache)};
 }
 export type CarrierStageDependencies=Readonly<{
- assess:(t:TurnState)=>CarrierAssessment|undefined;
+ assess:(t:TurnState,s:NativeDecisionState)=>CarrierAssessment|undefined;
  prepareThrall:(t:TurnState,s:NativeDecisionState,a:MacroAction)=>NativeDecisionState;
  prepareRisk:(t:TurnState,s:NativeDecisionState,clearExceptions:boolean)=>NativeDecisionState;
  throwCarrier:(t:TurnState,s:NativeDecisionState,tdProbability:number|undefined)=>NativeDecisionState;
@@ -197,7 +198,7 @@ export type CarrierStageDependencies=Readonly<{
 export function createNativeCarrierStage(d:CarrierStageDependencies):NativeDecisionStage{
  return (t,s)=>{
   if(s.action)return s;
-  const a=d.assess(t);
+  const a=d.assess(t,s);
   if(!a)return s;
   const stall=selectNativeStallingSquare(t,a.movement,a.activationCanFail,false,a.candidates);
   if(stall){
@@ -223,4 +224,34 @@ export function createNativeCarrierStage(d:CarrierStageDependencies):NativeDecis
   if(!move.safeExecution)state=d.prepareRisk(t,state,false);
   return state.action?state:{...state,action:move.action};
  };
+}
+
+export type BoardCarrierStageDependencies=Omit<CarrierStageDependencies,"assess">&Readonly<{
+ /** The tactical policy can decline this branch or use current exclusions. */
+ boardInputs:(t:TurnState,s:NativeDecisionState)=>BoardCarrierAssessmentInputs|undefined;
+}>;
+/** Concrete board assessor for the carrier stage. Active continuations and
+ * opponent possession are left to their own decision stages. */
+export function createBoardCarrierStage(d:BoardCarrierStageDependencies,cache=new ReachCache()):NativeDecisionStage{
+ return createNativeCarrierStage({...d,assess:(t,s)=>{
+  if(t.activation||s.context.possession!=="own")return undefined;
+  const ball=t.match.ball;
+  if(ball.kind!=="carried")return undefined;
+  const carrier=t.match.players.find(p=>p.id===ball.playerId);
+  if(!carrier?.position||carrier.side!==t.match.activeSide||carrier.used||carrier.posture!=="standing")return undefined;
+  const inputs=d.boardInputs(t,s);
+  return inputs?assessBoardCarrier(t,inputs,cache):undefined;
+ }});
+}
+export type BoardCarrierDispatchDependencies=Omit<NativeDispatchStages,"own">&Readonly<{
+ ownBeforeCarrier:readonly NativeDecisionStage[];
+ ownAfterCarrier:readonly NativeDecisionStage[];
+ carrier:BoardCarrierStageDependencies;
+}>;
+/** End-to-end dispatch entry point with R5 board-backed carrier selection.
+ * The caller orders other possession stages and must implement the remaining
+ * preparation, opponent, fallback and final-transformation policies. */
+export function createBoardCarrierDispatcher(d:BoardCarrierDispatchDependencies,cache=new ReachCache()):(t:TurnState)=>MacroAction{
+ const own=composeNativeDecisionStages([...d.ownBeforeCarrier,createBoardCarrierStage(d.carrier,cache),...d.ownAfterCarrier]);
+ return t=>dispatchNativeTactics(t,{...d,own,cleanCache:()=>{cache.clear();d.cleanCache();}});
 }

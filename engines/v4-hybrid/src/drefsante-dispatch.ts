@@ -30,3 +30,17 @@ export function dispatchNativeTactics(t:TurnState,stages:NativeDispatchStages):M
  if(!current.action)throw new Error("Drefsante dispatch reached no explicit action");
  return stages.modifyForBloodLust(t,{...current,action:current.action});
 }
+
+/** Compose explicitly ordered decision stages. A preparation is itself a
+ * decision: later stages must not overwrite it or clear its exclusions. */
+export function composeNativeDecisionStages(stages:readonly NativeDecisionStage[]):NativeDecisionStage{
+ const ordered=[...stages];
+ return (t,s)=>{
+  let state=s;
+  for(const stage of ordered){
+   if(state.action)break;
+   state=stage(t,state);
+  }
+  return state;
+ };
+}

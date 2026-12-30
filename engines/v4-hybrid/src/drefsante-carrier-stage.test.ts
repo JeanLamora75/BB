@@ -1,11 +1,11 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {beginTurn} from "./activation.js";
+import {beginTurn,beginActivation} from "./activation.js";
 import {estimateNativeCombat,hasNativeTackleZone} from "./drefsante-block-metrics.js";
 import type {MatchState,Player} from "./state.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {tacticalContext} from "./drefsante-tactical-context.js";
-import {createNativeCarrierStage,buildCarrierCandidate,nativeCorrectStallingPath,assessBoardCarrier,assessBoardCarrierThreat,nativeCarrierBlockThreat,nativeNextCarrierBlockThreat,type CarrierAssessment,type CarrierStageDependencies} from "./drefsante-carrier-stage.js";
+import {createNativeCarrierStage,buildCarrierCandidate,nativeCorrectStallingPath,assessBoardCarrier,assessBoardCarrierThreat,nativeCarrierBlockThreat,nativeNextCarrierBlockThreat,createBoardCarrierDispatcher,type BoardCarrierDispatchDependencies,type CarrierAssessment,type CarrierStageDependencies} from "./drefsante-carrier-stage.js";
 const a:Player={id:"a",side:0,position:{x:5,y:7},posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false};
 const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],players:[a],ball:{kind:"carried",playerId:"a"}};
 const t=beginTurn(m);
@@ -106,4 +106,70 @@ test("D03 board threat aggregates eligible adjacent opponents and receiver threa
  assert.deepEqual(assessBoardCarrier(turn,{...boardInputs,threat:inputs})?.threat,threat);
  const noZones=beginTurn({...m,players:[a,prone]});
  assert.equal(assessBoardCarrierThreat(noZones,a,boardThreat).inOpposingTackleZone,false);
+});
+
+function carrierDispatcherFixture(){
+ const calls:string[]=[];
+ const deps:BoardCarrierDispatchDependencies={
+  availableActorIds:t=>t.match.players.filter(p=>p.side===t.match.activeSide&&!p.used&&p.position&&p.posture!=="stunned").map(p=>p.id),
+  cleanCache:()=>{calls.push("clean");},
+  ownBeforeCarrier:[(_t,s)=>{calls.push("before");s.exclusions.addException(null,"test reservation");return s;}],
+  ownAfterCarrier:[(_t,s)=>{calls.push("after");assert.equal(s.exclusions.reason(null),"test reservation");return s;}],
+  carrier:{
+   boardInputs:(_t,s)=>{calls.push("assess");assert.equal(s.exclusions.reason(null),"test reservation");return boardInputs;},
+   prepareThrall:(_t,s)=>{calls.push("thrall");return s;},
+   prepareRisk:(_t,s)=>{calls.push("risk");return s;},
+   throwCarrier:(_t,s)=>{calls.push("throw");return s;},
+   lastTurnPass:(_t,s)=>{calls.push("pass");return s;},
+   finishTouchdown:(_t,s,p)=>{calls.push("score");return {...s,action:p.action};},
+  },
+  opponent:(_t,s)=>{calls.push("opponent");return s;},
+  fallback:(_t,s)=>{calls.push("fallback");return {...s,action:{kind:"endTurn"}};},
+  modifyForBloodLust:(_t,s)=>{calls.push("final");return s.action;},
+ };
+ return {deps,calls};
+}
+
+test("D01/D04 board carrier dispatch chooses a real stalling path before lower priorities",()=>{
+ const {deps,calls}=carrierDispatcherFixture();
+ const runner:Player={...a,position:{x:20,y:7}};
+ const move=createBoardCarrierDispatcher(deps)(beginTurn({...m,players:[runner]}));
+ assert.equal(move.kind,"move");
+ if(move.kind!=="move")throw new Error("expected move");
+ assert.equal(move.playerId,a.id);
+ assert.ok(move.path.length>0);
+ assert.ok(move.path.every(e=>e.destination.x<25));
+ assert.deepEqual(calls,["clean","before","assess","thrall","final"]);
+});
+
+test("D01/D03 board carrier dispatch scores on the last turn",()=>{
+ const {deps,calls}=carrierDispatcherFixture();
+ const runner:Player={...a,position:{x:20,y:7}};
+ const move=createBoardCarrierDispatcher(deps)(beginTurn({...m,turns:[7,7],players:[runner]}));
+ assert.equal(move.kind,"move");
+ if(move.kind!=="move")throw new Error("expected move");
+ assert.equal(move.path.at(-1)?.destination.x,25);
+ assert.deepEqual(calls,["clean","before","assess","throw","thrall","score","final"]);
+});
+
+test("D01 an earlier action prevents board evaluation and a continuation falls through",()=>{
+ const {deps,calls}=carrierDispatcherFixture();
+ const earlier:BoardCarrierDispatchDependencies={...deps,ownBeforeCarrier:[(_t,s)=>({...s,action:{kind:"endTurn"}})]};
+ assert.deepEqual(createBoardCarrierDispatcher(earlier)(t),{kind:"endTurn"});
+ assert.deepEqual(calls,["clean","final"]);
+ calls.length=0;
+ const continuation=beginActivation(t,a.id,"move");
+ assert.deepEqual(createBoardCarrierDispatcher(deps)(continuation),{kind:"endTurn"});
+ assert.deepEqual(calls,["clean","before","after","opponent","fallback","final"]);
+});
+
+test("D01 opponent and loose possession bypass board carrier evaluation",()=>{
+ const {deps,calls}=carrierDispatcherFixture();
+ const decide=createBoardCarrierDispatcher(deps);
+ const opponent:Player={...a,id:"opp",side:1,position:{x:10,y:7}};
+ assert.deepEqual(decide(beginTurn({...m,players:[a,opponent],ball:{kind:"carried",playerId:opponent.id}})),{kind:"endTurn"});
+ assert.deepEqual(calls,["clean","opponent","fallback","final"]);
+ calls.length=0;
+ assert.deepEqual(decide(beginTurn({...m,ball:{kind:"loose",position:{x:6,y:7}}})),{kind:"endTurn"});
+ assert.deepEqual(calls,["clean","opponent","fallback","final"]);
 });
