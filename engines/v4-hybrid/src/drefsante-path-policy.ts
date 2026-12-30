@@ -49,22 +49,27 @@ export function compareNativeBest(candidate:NativePathFacts,current:NativePathFa
 /** evaluateNeighbour offsets 141–680, before terminal and range guards.
  * The native acceptability predicate is conditional, not a universal gate.
  */
-export function insertNativePath(candidate:NativePathFacts,existing:readonly NativeStoredPath[]){
- const current=existing.find(p=>p.best);
- if(!current)return {accepted:true,paths:[...existing.map(p=>({...p,best:false})),{...candidate,acceptable:true,best:true}]};
+export function insertNativePathWithSelection(candidate:NativePathFacts,existing:readonly NativeStoredPath[],current:NativePathFacts|undefined,linkedIndex?:number){
+ if(!current)return {accepted:true,replace:true,paths:[...existing.map(p=>({...p})),{...candidate,acceptable:true,best:true}]};
  const near=Math.abs(candidate.probability-current.probability)<DREFSANTE_BEST_TOLERANCE;
  const shorter=candidate.sizeWithLeap<current.sizeWithLeap;
  const savesLeap=current.containsLeap&&!candidate.containsLeap;
  const comparison=compareNativeBest(candidate,current);
  const conditional=near&&!shorter?savesLeap:!comparison.replace&&(shorter||savesLeap);
  const result=conditional?potentiallyBestPath(candidate,existing):{accepted:comparison.replace,paths:existing.map(p=>({...p}))};
- if(!result.accepted)return result;
- if(comparison.replace){
-  for(let i=0;i<existing.length;i++)if(existing[i]!.best){
-   result.paths[i]!.best=false;
-   if(comparison.discardCurrent)result.paths[i]!.acceptable=false;
-  }
+ if(!result.accepted)return {...result,replace:false};
+ if(comparison.replace&&linkedIndex!==undefined){
+  result.paths[linkedIndex]!.best=false;
+  if(comparison.discardCurrent)result.paths[linkedIndex]!.acceptable=false;
  }
  result.paths.push({...candidate,acceptable:true,best:comparison.replace});
- return result;
+ return {...result,replace:comparison.replace};
+}
+/** Single-step compatibility helper when the remembered best aliases its stored path.
+ * Reach propagation instead tracks the remembered copy separately.
+ */
+export function insertNativePath(candidate:NativePathFacts,existing:readonly NativeStoredPath[]){
+ const linked=existing.findIndex(p=>p.best);
+ const {accepted,paths}=insertNativePathWithSelection(candidate,existing,existing[linked],linked<0?undefined:linked);
+ return {accepted,paths};
 }

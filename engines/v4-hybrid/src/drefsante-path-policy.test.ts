@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import {strict as assert} from "node:assert";
-import {insertNativePath,compareNativeBest,potentiallyBestPath,type NativeStoredPath,type NativePathFacts} from "./drefsante-path-policy.js";
+import {insertNativePath,insertNativePathWithSelection,compareNativeBest,potentiallyBestPath,type NativeStoredPath,type NativePathFacts} from "./drefsante-path-policy.js";
 const stored=(sizeWithLeap:number,probability:number,containsLeap=false):NativeStoredPath=>({sizeWithLeap,probability,containsLeap,acceptable:true,best:true});
 const candidate=(sizeWithLeap:number,probability:number,containsLeap=false):NativePathFacts=>({sizeWithLeap,probability,containsLeap});
 test("path predicate replaces weaker equal or longer ordinary path",()=>{
@@ -91,4 +91,16 @@ test("near-equal longer Leap-saving path is acceptable without replacing best",(
  const old=stored(3,.8,true),c=candidate(4,.799995);
  assert.deepEqual(insertNativePath(c,[old]),{accepted:true,paths:[old,{...c,acceptable:true,best:false}]});
  assert.deepEqual(insertNativePath(candidate(4,.799995,true),[old]),{accepted:false,paths:[old]});
+});
+
+test("native remembered best is an independent copy after replacement",()=>{
+ const old=stored(4,.6),better=candidate(4,.9);
+ // First remembered best aliases the stored entry.
+ const linked=insertNativePathWithSelection(better,[old],old,0);
+ assert.equal(linked.paths[0]!.acceptable,false);
+ // A later remembered copy is not the stored object's mutable flags.
+ const detached=insertNativePathWithSelection(better,[old],old);
+ assert.equal(detached.replace,true);
+ assert.equal(detached.paths[0]!.acceptable,true);
+ assert.equal(detached.paths[0]!.best,true);
 });

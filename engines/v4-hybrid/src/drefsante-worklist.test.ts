@@ -27,7 +27,8 @@ test("continuation is explicit and resets for every pass",()=>{
  assert.equal(next.continuePasses,true);
  assert.equal(beginNativeWorklistPass(next.destinations,index).finish(new Set(),origin,free).continuePasses,false);
 });
-test("worklist uses obstacle-adjusted distance and stable ties",()=>{
+test("worklist uses obstacle-adjusted distance and stable HashSet ties",()=>{
  const pass=beginNativeWorklistPass([b,c,a],index);
- assert.deepEqual(pass.finish(new Set(),origin,p=>p.x===5&&p.y===5).destinations,[a,b,c]);
+ // HashSet bucket order breaks the equal-distance tie (IDs 162 and 111).
+ assert.deepEqual(pass.finish(new Set(),origin,p=>p.x===5&&p.y===5).destinations,[a,c,b]);
 });

@@ -7,10 +7,10 @@ import {excludesNativeSource} from "./drefsante-exclusion-policy.js";
 import {nativeMinMovement} from "./drefsante-distance.js";
 import {beginNativeWorklistPass} from "./drefsante-worklist.js";
 import {redundantLeapExtension} from "./drefsante-leap-policy.js";
-import {nativeHashSetOrder} from "./drefsante-hash-order.js";
+import {NativeHashSet} from "./drefsante-hash-order.js";
 import {nativePathHash} from "./drefsante-path-hash.js";
 import {nativePathIdentityKey} from "./drefsante-path-identity.js";
-import {compareNativeBest,insertNativePath,type NativeStoredPath} from "./drefsante-path-policy.js";
+import {compareNativeBest,insertNativePathWithSelection,type NativeStoredPath} from "./drefsante-path-policy.js";
 import {onPitch,type MatchState,type Position,type Player} from "./state.js";
 import {prepareReachGrid} from "./reach-grid.js";
 import {leapDestinations,prepareLeapChecks} from "./leap-checks.js";
@@ -61,7 +61,8 @@ export function reconstructReachPath(node:ReachNode):readonly Position[]{
  return path.reverse();
 }
 
-/** Destination-ordered pass approximation of Drefsante propagation with Leap availability. */
+/** Source-ordered Drefsante-style propagation with Leap availability.
+ * Qualified on documented reference scenarios; not a universal equivalence claim. */
 export type DrefsanteReachOptions={spent?:number;blizzard?:boolean;leapUsed?:boolean;excludedDestinations?:readonly Position[];dodgeUsed?:boolean;sureFeetUsed?:boolean;proUsed?:boolean;dodgeAttempted?:boolean};
 export function calculateReachAlternatives(match:MatchState,player:Player,options:DrefsanteReachOptions={}){
  const grid=prepareReachGrid(match,player,options.blizzard);
@@ -69,16 +70,27 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  if(!Number.isInteger(spent)||spent<0||spent>limit)throw new Error("invalid movement spent");
  const origin:ReachNode={position:{...player.position!},steps:0,probability:1,previous:null};
  type Entry={node:ReachNode;facts:NativeStoredPath};
- const stored=new Map<number,Entry[]>();
+ const stored=new Map<number,NativeHashSet<Entry>>();
+ // Native first addition aliases the stored object; later best replacements
+ // are independent copies. Best flags on stored alternatives can remain true.
+ const remembered=new Map<number,{entry:Entry;linked:boolean}>();
  const originKey=grid.index(origin.position);
  const excluded=new Set((options.excludedDestinations??[]).map(position=>{
   if(!onPitch(match,position))throw new Error("invalid excluded reach destination");
   return grid.index(position);
  }));
- let pending=new Map<string,ReachNode>();
- const seen=new Set<string>();
- const nativeExcluded=new Set<number>();
- const reinspect=new Map<number,Position>();
+ const nativeExcluded=new Set<number>(excluded);
+ nativeExcluded.add(originKey);
+ const occupied=(q:Position)=>grid.occupied[grid.index(q)]!==0;
+ const canLeap=player.skills.includes("Leap")&&!options.leapUsed&&limit-spent>=2;
+ for(let y=0;y<match.height;y++)for(let x=0;x<match.width;x++){
+  const q={x,y};if(occupied(q)||nativeMinMovement(origin.position,q,occupied,!canLeap)>limit-spent)nativeExcluded.add(grid.index(q));
+ }
+ const initial=new Map<number,Position>();
+ let schedule:(position:Position)=>void=(position)=>initial.set(grid.index(position),position);
+ let markChanged=()=>{};
+ let referenceProbability=0;
+ let seeding=true;
  const probabilitySteps=new WeakMap<ReachNode,NativeMovementProbabilityStep[]>();
  const dodgeAttempted=new WeakSet<ReachNode>();
  if(options.dodgeAttempted)dodgeAttempted.add(origin);
@@ -102,19 +114,35 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   }
   return {squares,leapDestination};
  };
- const identity=(node:ReachNode)=>nativePathIdentityKey(pathIdentityFacts(node));
- const orderedEntries=(entries:readonly Entry[])=>nativeHashSetOrder(entries,e=>{const f=pathIdentityFacts(e.node);return nativePathHash(f.squares,f.leapDestination);});
- const scheduleNeighbours=(position:Position)=>{
-    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-     if(!dx&&!dy)continue;
-     const q={x:position.x+dx,y:position.y+dy};
-     if(onPitch(match,q)&&!excluded.has(grid.index(q)))reinspect.set(grid.index(q),q);
-    }
+ const identities=new Map<number,Set<string>>();
+ const newEntries=()=>new NativeHashSet<Entry>(e=>{const f=pathIdentityFacts(e.node);return nativePathHash(f.squares,f.leapDestination);});
+ // Native initialized board neighbour IDs: row-major (observed oracle).
+ // Leap targets: neighbours first,
+ // then unique reachable second-ring squares in the same traversal order.
+ const neighbours=(position:Position)=>[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].map(([dx,dy])=>({x:position.x+dx!,y:position.y+dy!})).filter(q=>onPitch(match,q));
+ const scheduleNeighbours=(position:Position)=>{for(const q of neighbours(position))schedule(q);};
+ const leapOrder=(position:Position,remaining:number,used:boolean)=>{
+  const allowed=new Map(leapDestinations(match,player,position,remaining,used).map(q=>[grid.index(q),q]));
+  const near=neighbours(position),order:Position[]=[];
+  for(const q of [...near,...near.flatMap(neighbours)]){
+   const key=grid.index(q),legal=allowed.get(key);if(legal){order.push(legal);allowed.delete(key);}
+  }
+  return order;
  };
  const offer=(node:ReachNode,position:Position,cost:number,edge:"move"|"leap",p:number)=>{
   const key=grid.index(position),steps=node.steps+cost;
-  if(steps>limit-spent||key===originKey||excluded.has(key)||nativeExcluded.has(key)||p<=0)return;
+  if(steps>limit-spent||nativeExcluded.has(key)||p<=0)return;
   for(let n:ReachNode|null=node;n;n=n.previous)if(grid.index(n.position)===key){scheduleNeighbours(position);return;}
+  scheduleNeighbours(position);
+  // Native equality is checked before evaluating probabilities, including
+  // identities of paths rejected in earlier passes.
+  const pathFacts=pathIdentityFacts(node);
+  pathFacts.squares.push(grid.index(node.position));
+  if(edge==="leap")pathFacts.leapDestination=key;
+  const identity=nativePathIdentityKey(pathFacts);
+  const known=identities.get(key)??new Set<string>();
+  if(known.has(identity))return;
+  known.add(identity);identities.set(key,known);
   const containsLeap=!!node.containsLeap||edge==="leap";
   const stepFacts=nativeStep(node,position,edge);
   const stepsForProbability=[...(probabilitySteps.get(node)??[]),stepFacts];
@@ -123,19 +151,38 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   const candidate:ReachNode={position,steps,probability,previous:node,edge,containsLeap};
   probabilitySteps.set(candidate,stepsForProbability);
   if(dodgeAttempted.has(node)||stepFacts.attemptsDodge)dodgeAttempted.add(candidate);
-  const k=JSON.stringify([key,identity(candidate)]);
-  if(!seen.has(k)){seen.add(k);pending.set(k,candidate);}
-  else scheduleNeighbours(position);
+  const entries=stored.get(key)??newEntries(),ordered=entries.values();
+  const facts={sizeWithLeap:candidate.steps,probability:candidate.probability,containsLeap:!!candidate.containsLeap};
+  const current=remembered.get(key);
+  const linkedIndex=current?.linked?ordered.indexOf(current.entry):undefined;
+  if(seeding){
+   if(edge==="move"){
+    referenceProbability=Math.max(referenceProbability,candidate.probability);
+    if(candidate.probability>0.99)nativeExcluded.add(key);
+   }
+   const best=!current||candidate.probability>current.entry.facts.probability+0.00001;
+   if(best&&current?.linked)current.entry.facts={...current.entry.facts,best:false};
+   const entry={node:candidate,facts:{...facts,acceptable:best,best}};entries.add(entry);
+   if(best)remembered.set(key,{entry:current?{node:candidate,facts:{...entry.facts}}:entry,linked:!current});
+  }else{
+   const result=insertNativePathWithSelection(facts,ordered.map(e=>e.facts),current?.entry.facts,linkedIndex);
+   if(result.accepted)markChanged();
+   for(const [i,e] of ordered.entries())e.facts=result.paths[i]!;
+   const entry={node:candidate,facts:result.accepted?result.paths[ordered.length]!:{...facts,acceptable:false,best:false}};entries.add(entry);
+   if(result.replace)remembered.set(key,{entry:current?{node:candidate,facts:{...entry.facts}}:entry,linked:!current});
+   if(excludesNativeSource(facts,referenceProbability,nativeMinMovement(origin.position,position,occupied,!containsLeap)))
+    nativeExcluded.add(grid.index(node.position));
+  }
+  stored.set(key,entries);
  };
  const expand=(node:ReachNode)=>{
   if(node.steps>0&&grid.terminal(node.position))return;
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-   if(!dx&&!dy)continue;
-   const position={x:node.position.x+dx,y:node.position.y+dy};
-   if(onPitch(match,position))offer(node,position,1,"move",grid.stepProbability(node.position,position,spent+node.steps));
+  for(const position of neighbours(node.position)){
+   if(seeding)scheduleNeighbours(position);
+   offer(node,position,1,"move",grid.stepProbability(node.position,position,spent+node.steps));
   }
   const used=!!options.leapUsed||!!node.containsLeap;
-  for(const position of leapDestinations(match,player,node.position,limit-spent-node.steps,used)){
+  for(const position of leapOrder(node.position,limit-spent-node.steps,used)){
    if(node.previous&&redundantLeapExtension(node.position,position,{
     onPitch:q=>onPitch(match,q),
     occupied:q=>grid.occupied[grid.index(q)]!==0,
@@ -147,56 +194,31 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   }
  };
  expand(origin);
- let referenceProbability=0;
- for(const node of pending.values())if(node.edge==="move"){
-  referenceProbability=Math.max(referenceProbability,node.probability);
-  if(node.probability>0.99)nativeExcluded.add(grid.index(node.position));
- }
- // Destination-ordered passes. Newly generated candidates enter the next pass.
- let continuePasses=true;
- while(continuePasses&&(pending.size||reinspect.size)){
-  const current=pending;
-  pending=new Map();
-  const byDestination=new Map<number,ReachNode[]>();
-  const pass=beginNativeWorklistPass([...reinspect.values()],grid.index);
-  reinspect.clear();
-  for(const node of current.values()){
-   const key=grid.index(node.position),nodes=byDestination.get(key)??[];
-   nodes.push(node);byDestination.set(key,nodes);pass.addDestination(node.position);
-  }
-  const ordered=pass.finish(excluded,origin.position,q=>grid.occupied[grid.index(q)]!==0);
-  for(const position of ordered.destinations){
-   const key=grid.index(position),nodes=byDestination.get(key)??[];
-   for(const node of nodes){
-    const entries=stored.get(key)??[];
-    const facts={sizeWithLeap:node.steps,probability:node.probability,containsLeap:!!node.containsLeap};
-    if(node.previous?.previous&&nativeExcluded.has(key))continue;
-    scheduleNeighbours(position);
-    if(entries.some(e=>identity(e.node)===identity(node)))continue;
-    const ordered=orderedEntries(entries);
-    const result=insertNativePath(facts,ordered.map(e=>e.facts));
-    if(result.accepted)pass.markChanged();
-
-    // Native evaluateNeighbour stores rejected identities too (offsets 744–750).
-    const retained=entries.map(e=>({node:e.node,facts:result.paths[ordered.indexOf(e)]!}));
-    if(result.accepted)retained.push({node,facts:result.paths[ordered.length]!});
-    if(!result.accepted)retained.push({node,facts:{...facts,acceptable:false,best:false}});
-    stored.set(key,retained);
-    if(node.previous?.previous&&excludesNativeSource(facts,referenceProbability,
-     nativeMinMovement(origin.position,node.position,q=>grid.occupied[grid.index(q)]!==0)))
-     nativeExcluded.add(grid.index(node.previous.position));
+ seeding=false;
+ // Each pass scans source squares in its current snapshot. Insertions are
+ // immediately visible to later sources; only the worklist is deferred.
+ let current=[...initial.values()];
+ while(current.length){
+  const pass=beginNativeWorklistPass(current,grid.index);
+  schedule=(position)=>pass.addDestination(position);
+  markChanged=()=>pass.markChanged();
+  for(const position of current){
+   for(const entry of stored.get(grid.index(position))?.values()??[]){
+    if(entry.facts.acceptable&&entry.node.steps<limit-spent)expand(entry.node);
    }
-   for(const entry of orderedEntries(stored.get(key)??[]))if(entry.facts.acceptable)expand(entry.node);
   }
-  continuePasses=pass.finish(excluded,origin.position,q=>grid.occupied[grid.index(q)]!==0).continuePasses;
+  const next=pass.finish(nativeExcluded,origin.position,occupied);
+  if(!next.continuePasses)break;
+  current=next.destinations;
  }
  const alternatives=new Map<number,ReachNode[]>();
  const bestPaths=new Map<number,ReachNode>();
  for(const [key,entries] of stored){
-  const nodes=orderedEntries(entries).filter(e=>e.facts.acceptable).map(e=>e.node);
+  const ordered=entries.values();
+  const nodes=ordered.filter(e=>e.facts.acceptable).map(e=>e.node);
   if(nodes.length)alternatives.set(key,nodes);
-  const best=entries.find(e=>e.facts.acceptable&&e.facts.best);
-  if(best)bestPaths.set(key,best.node);
+  const best=remembered.get(key)?.entry;
+  if(best?.facts.acceptable)bestPaths.set(key,best.node);
  }
  return {origin,alternatives,bestPaths};
 }
@@ -229,7 +251,7 @@ export function reconstructReachEdges(node:ReachNode){
 
 /** Drefsante PathsToGoToASquare.getShortestPath (offsets 0–78).
  * Input contains only retained acceptable paths. Equal costs keep first entry;
- * Input order follows the native ordinary-bucket model when produced by calculateReachAlternatives.
+ * Input order follows the native bucket and tree-bin model when produced by calculateReachAlternatives.
  */
 export function shortestAcceptableReachPath(nodes:readonly ReachNode[]):ReachNode|undefined{
  let shortest:ReachNode|undefined;
