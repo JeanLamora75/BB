@@ -212,3 +212,14 @@ test("native defender injury terminal masses match classic AV8",()=>{
  }
  for(let i=0;i<4;i++)assert.ok(Math.abs(masses[i]!-expected[i]!)<1e-6,"injury category "+i);
 });
+
+test("native standing push retains defender possession at displaced square",()=>{
+ const m:MatchState={...match,rerolls:[0,2]};
+ const t=beginActivation(beginTurn(m),"a","block");
+ const r=enumerateLugl(draw=>replayLuglBlockAction(t,"d",projectedRolls,{...options,follow:()=>true},draw),0,4096);
+ const retained=r.outcomes.filter(o=>{
+  const s=o.state.turn.match,d=s.players[1]!;
+  return d.posture==="standing"&&d.position?.x===7&&d.position.y===8&&s.ball.kind==="carried"&&s.ball.playerId==="d"&&o.state.boundary.kind==="continue";
+ }).reduce((n,o)=>n+o.probability,0);
+ assert.ok(Math.abs(retained-1/3)<1e-6);
+});
