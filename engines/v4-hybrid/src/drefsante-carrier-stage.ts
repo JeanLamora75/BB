@@ -1,3 +1,4 @@
+import {hasNativeTackleZone} from "./drefsante-block-metrics.js";
 import {nativeMinMovement} from "./drefsante-distance.js";
 import type {NativeSquareSafety} from "./drefsante-square-safety.js";
 import type {MatchState,Player,Position} from "./state.js";
@@ -59,7 +60,7 @@ export function nativeCarrierInBorder(state:MatchState,carrier:Player,square:Pos
 export function nativeCarrierUnreachableWithoutRisk(
  state:MatchState,carrier:Player,square:Position
 ):boolean{
- const inOppositeTackleZone=(player:Player)=>state.players.some(q=>q.side!==player.side&&q.posture==="standing"&&!q.distracted&&q.position!==null&&player.position!==null&&Math.max(Math.abs(q.position.x-player.position.x),Math.abs(q.position.y-player.position.y))===1);
+ const inOppositeTackleZone=(player:Player)=>state.players.some(q=>q.side!==player.side&&hasNativeTackleZone(q)&&q.position!==null&&player.position!==null&&Math.max(Math.abs(q.position.x-player.position.x),Math.abs(q.position.y-player.position.y))===1);
  const occupied=(q:Position)=>state.players.some(p=>p.position?.x===q.x&&p.position?.y===q.y);
  return !state.players.some(p=>p.side!==carrier.side&&p.position!==null
   &&p.posture!=="stunned"&&!inOppositeTackleZone(p)
@@ -100,6 +101,13 @@ export function buildBoardCarrierCandidate(
  ...nativeCarrierOpponentDistance(state,carrier,square,checkDiagonal),
  ...nativeCarrierScoringProjection(state,carrier,square,true,movementSpent,remainingGfi)},{...safety,inBorder:nativeCarrierInBorder(state,carrier,square),destinationSafe:exposure.security==="SAFE"});
 }
+export function correctNativeCarrierStallingAction(t:TurnState,action:MacroAction):MacroAction{
+ if(action.kind!=="move")throw new Error("stalling requires a move action");
+ const carrier=t.match.players.find(p=>p.id===action.playerId);
+ if(!carrier)throw new Error("missing stalling carrier");
+ const destinations=nativeCorrectStallingPath(t.match,carrier,action.path.map(e=>e.destination));
+ return {...action,path:action.path.map((e,i)=>({...e,destination:destinations[i]!}))};
+}
 export type CarrierAssessment=Readonly<{
  movement:number;activationCanFail:boolean;lastTeamToPlay:boolean;
  candidates:readonly CarrierCandidate[];current:NativeCarrierSquare;
@@ -109,7 +117,6 @@ export type CarrierStageDependencies=Readonly<{
  assess:(t:TurnState)=>CarrierAssessment|undefined;
  prepareThrall:(t:TurnState,s:NativeDecisionState,a:MacroAction)=>NativeDecisionState;
  prepareRisk:(t:TurnState,s:NativeDecisionState,clearExceptions:boolean)=>NativeDecisionState;
- correctStallingPath:(t:TurnState,a:MacroAction)=>MacroAction;
  throwCarrier:(t:TurnState,s:NativeDecisionState,tdProbability:number|undefined)=>NativeDecisionState;
  lastTurnPass:NativeDecisionStage;
  finishTouchdown:(t:TurnState,s:NativeDecisionState,p:NativeTouchdownProposal)=>NativeDecisionState;
@@ -125,7 +132,7 @@ export function createNativeCarrierStage(d:CarrierStageDependencies):NativeDecis
   if(stall){
    const prepared=d.prepareThrall(t,s,stall.action);
    if(prepared.action)return prepared;
-   return {...prepared,action:d.correctStallingPath(t,stall.action),movingCarrierToSafeScore:true};
+   return {...prepared,action:correctNativeCarrierStallingAction(t,stall.action),movingCarrierToSafeScore:true};
   }
   let state=d.throwCarrier(t,s,a.touchdown?.probability);
   if(state.action)return state;
