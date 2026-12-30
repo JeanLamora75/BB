@@ -4,19 +4,21 @@ import {tmpdir} from "node:os";
 import {join,dirname,resolve,delimiter} from "node:path";
 import {fileURLToPath} from "node:url";
 const here=dirname(fileURLToPath(import.meta.url)),jar=resolve(process.argv[2]);
+const captured=process.argv[3];
 const temp=mkdtempSync(join(tmpdir(),"dref-oracle-"));
 try {
- execFileSync("javac",["-cp",jar,"-d",temp,...["ReachMultiOracle","ReachOpponentSkillOracle"].map(n=>join(here,n+".java"))],{stdio:"inherit"});
+ if(!captured)execFileSync("javac",["-cp",jar,"-d",temp,...["ReachMultiOracle","ReachOpponentSkillOracle"].map(n=>join(here,n+".java"))],{stdio:"inherit"});
  const multi=readFileSync(join(here,"../src/drefsante-multi-oracle.test.ts"),"utf8");
  const opponent=readFileSync(join(here,"../src/drefsante-opponent-skill-oracle.test.ts"),"utf8");
  const fixtures={multi:JSON.parse(multi.match(/const groups=(.*?) as const;/s)[1]),...JSON.parse(opponent.match(/const fixtures=(.*?) as const;/s)[1])};
  let errors=0;
  for(const [name,groups] of Object.entries(fixtures)){
- const output=execFileSync("java",["-Djava.awt.headless=true","-cp",jar+delimiter+temp,name==="multi"?"ReachMultiOracle":"ReachOpponentSkillOracle",...(name==="multi"?[]:[name])],{encoding:"utf8"});
+ const output=captured?readFileSync(join(captured,name+".csv"),"utf8"):execFileSync("java",["-Djava.awt.headless=true","-cp",jar+delimiter+temp,name==="multi"?"ReachMultiOracle":"ReachOpponentSkillOracle",...(name==="multi"?[]:[name])],{encoding:"utf8"});
  const rows=output.split(/\r?\n/).filter(s=>/^\d+,\d+,/.test(s)).map(s=>s.split(",").map(Number));
  const expected=new Map(groups.flatMap(([c,p,ids])=>ids.map(id=>[id,[c,p]])));
  const actual=new Map(rows.map(([id,c,p])=>[id,[c,p]]));
- let differences=rows.length-actual.size;
+ let differences=rows.length-actual.size+groups.reduce((n,g)=>n+g[2].length,0)-expected.size;
+ if(!rows.length||!expected.size)differences++;
  for(const id of new Set([...expected.keys(),...actual.keys()])){
  const a=actual.get(id),e=expected.get(id);
  if(!a||!e||a[0]!==e[0]||!Number.isFinite(a[1])||Math.abs(a[1]-e[1])>1e-12){differences++;console.error(name,id,e,a);}
