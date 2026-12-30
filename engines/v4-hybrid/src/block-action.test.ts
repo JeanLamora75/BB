@@ -310,4 +310,13 @@ test("composed rush and block share exactly one team retry",()=>{
  assert.ok(Math.abs(spent-4/9)<1e-6);
  const turnover=r.outcomes.filter(o=>o.state.strike?.boundary.kind==="turnEnd"||o.state.approach.last?.boundary.kind==="turnEnd").reduce((n,o)=>n+o.probability,0);
  assert.ok(Math.abs(turnover-1/6)<1e-6);
+ const joint=new Map<string,number>();
+ for(const o of r.outcomes){
+  const s=(o.state.strike?.turn??o.state.approach.turn).match;
+  const playerKey=(p:Player)=>(p.availability==="ko"?"ko":p.availability==="cas"?"cas":p.posture)+":"+(p.position?p.position.y*26+p.position.x:"-");
+  const ended=o.state.strike?.boundary.kind==="turnEnd"||o.state.approach.last?.boundary.kind==="turnEnd";
+  const k=[playerKey(s.players[0]!),playerKey(s.players[1]!),ended,s.rerolls[0]].join(";");
+  joint.set(k,(joint.get(k)??0)+o.probability);
+ }
+ for(const [k,p] of joint)console.log("BLITZ|"+k+"|"+p.toFixed(12));
 });
