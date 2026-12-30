@@ -1,3 +1,4 @@
+import {luglNativeRush,luglNativeDodge,luglNativeStep,luglNativeImproves} from "./lugl-native-probability.js";
 import {distance} from "./move-checks.js";
 import {assessNativeTackleOrLeap} from "./drefsante-tackle-probability.js";
 import {nativeMovementProbabilityChecks,type NativeMovementProbabilityStep} from "./drefsante-probability-checks.js";
@@ -15,12 +16,15 @@ import {probability as checkProbability} from "./dice.js";
 export type ReachNode=Readonly<{edge?:"move"|"leap";containsLeap?:boolean;position:Position;steps:number;probability:number;previous:ReachNode|null}>;
 export const REACH_IMPROVEMENT=0.000001;
 export function calculateReach(match:MatchState,player:Player,options:{spent?:number;blizzard?:boolean}={}){
- const grid=prepareReachGrid(match,player,options.blizzard);
+ if(!player.position||player.posture==="stunned")throw new Error("invalid reach actor");
+ const grid=prepareReachGrid(match,{...player,posture:"standing"});
  const spent=options.spent??0;
- const limit=player.ma+(player.skills.includes("Sprint")?3:2);
+ const budget=Math.max(0,player.ma-(player.posture==="prone"?3:0));
+ const limit=Math.min(12,budget+(player.skills.includes("Sprint")?3:2));
  if(!Number.isInteger(spent)||spent<0||spent>limit)throw new Error("invalid movement spent");
- const origin:ReachNode={position:{...player.position!},steps:0,probability:1,previous:null};
+ const origin:ReachNode={position:{...player.position},steps:0,probability:1,previous:null};
  const best=new Map<number,ReachNode>([[grid.index(origin.position),origin]]);
+ const rush=luglNativeRush(player.skills.includes("Sure Feet"));
  let frontier=[origin];
  for(let step=0;step<limit-spent&&frontier.length;step++){
   const layer=new Map<number,ReachNode>();
@@ -31,8 +35,10 @@ export function calculateReach(match:MatchState,player:Player,options:{spent?:nu
     const position={x:node.position.x+dx,y:node.position.y+dy};
     if(!onPitch(match,position))continue;
     const key=grid.index(position);
-    const probability=node.probability*grid.stepProbability(node.position,position,spent+step);
-    if(probability<=0||probability<=(best.get(key)?.probability??0)+REACH_IMPROVEMENT)continue;
+    if(grid.occupied[key])continue;
+    const dodge=grid.zones[grid.index(node.position)]?luglNativeDodge(player.ag,grid.zones[key]!,player.skills.includes("Dodge")):1;
+    const probability=luglNativeStep(node.probability,spent+step>=budget?rush:1,dodge);
+    if(!luglNativeImproves(probability,best.get(key)?.probability??0))continue;
     if(probability<=(layer.get(key)?.probability??0))continue;
     layer.set(key,{position,steps:step+1,probability,previous:node});
    }
@@ -43,8 +49,7 @@ export function calculateReach(match:MatchState,player:Player,options:{spent?:nu
  best.delete(grid.index(origin.position));
  return {origin,destinations:best};
 }
-// Ordinary standing movement only. No jump, skill retries, pickup probability,
-// or Drefsante shorter alternatives yet. No arbitrary search budget.
+// Native BB2016 estimates: weather and actual reroll consumption belong to execution.
 
 export function reconstructReachPath(node:ReachNode):readonly Position[]{
  const path:Position[]=[];
