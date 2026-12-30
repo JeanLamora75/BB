@@ -1,6 +1,11 @@
 name: V4 LUGL native oracle
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/v4-lugl-oracle.yml'
+      - 'engines/v4-hybrid/tools/lugl_reach_oracle.rs'
 permissions:
   contents: read
 jobs:
