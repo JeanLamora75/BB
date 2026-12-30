@@ -141,6 +141,16 @@ fn main(){
    *hand_masses.entry(key).or_insert(0.0)+=p;
   }
   for (key,p) in hand_masses {eprintln!("HAND|{key}|{p:.12}");}
+  // Unmarked quick pass between adjacent teammates.
+  let passes=hand.outcomes(&Action::Pass{pid:0,path:vec![],target:1},0.000001,65536);
+  assert!(passes.len()<65536);
+  let mut pass_masses=std::collections::BTreeMap::new();
+  for (s,p) in &passes {
+   let ball=match s.ball {Ball::Held(0)=>"a".to_string(),Ball::Held(1)=>"b".to_string(),Ball::Loose(pos)=>format!("loose:{}",pos.idx()),_=>panic!("unexpected pass ball")};
+   let key=format!("{};{}",ball,s.active!=0);
+   *pass_masses.entry(key).or_insert(0.0)+=p;
+  }
+  for (key,p) in pass_masses {eprintln!("PASS|{key}|{p:.12}");}
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");
