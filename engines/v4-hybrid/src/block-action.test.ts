@@ -223,3 +223,13 @@ test("native standing push retains defender possession at displaced square",()=>
  }).reduce((n,o)=>n+o.probability,0);
  assert.ok(Math.abs(retained-1/3)<1e-6);
 });
+
+test("native carrier knockdown releases ball and preserves total probability",()=>{
+ const t=beginActivation(beginTurn({...match,rerolls:[0,2]}),"a","block");
+ const r=enumerateLugl(draw=>replayLuglBlockAction(t,"d",projectedRolls,{...options,follow:()=>true},draw),0,4096);
+ assert.equal(r.capped,false);
+ const down=r.outcomes.filter(o=>o.state.turn.match.players[1]!.posture!=="standing"||o.state.turn.match.players[1]!.position===null);
+ assert.ok(Math.abs(down.reduce((n,o)=>n+o.probability,0)-0.5)<1e-6);
+ for(const o of down){const b=o.state.turn.match.ball;assert.ok(b.kind!=="carried"||b.playerId!=="d");}
+ assert.ok(Math.abs(r.outcomes.reduce((n,o)=>n+o.probability,0)-1)<1e-6);
+});
