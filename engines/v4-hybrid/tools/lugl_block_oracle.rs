@@ -56,7 +56,12 @@ fn main(){
    s.players[11].status==Status::Standing && s.players[11].pos==Some(Pos::new(7,8)) &&
    s.ball==Ball::Held(11) && s.active==0
   ).map(|(_,p)|*p).sum();
-  assert!((retained-1.0/3.0).abs()<1e-6,"native ball retention {retained}");
+  if (retained-1.0/3.0).abs()>=1e-6 {
+   for (s,p) in outcomes.iter().filter(|(s,_)|s.players[11].status==Status::Standing).take(12) {
+    eprintln!("retention diagnostic: p={p} active={} pos={:?} ball={:?}",s.active,s.players[11].pos,s.ball);
+   }
+   panic!("native ball retention {retained}");
+  }
   let mut down=0.0;
   for (s,p) in &outcomes {
    if s.players[11].status!=Status::Standing {
