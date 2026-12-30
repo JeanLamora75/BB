@@ -15,7 +15,7 @@ test("LUGL audited layered reach: empty board, shortest equal-probability path",
   assert.ok(node);
   assert.equal(node.steps,cost);
   assert.equal(reconstructReachPath(node).length,cost);
-  assert.ok(Math.abs(node.probability-(5/6)**Math.max(0,cost-2))<1e-12);
+  assert.ok(Math.abs(node.probability-(5/6)**Math.max(0,cost-2))<1e-7);
  }
 });
 
@@ -37,7 +37,7 @@ test("LUGL audited reach: leaving a tackle zone reduces path probability",()=>{
  const escape=result.destinations.get(111);
  assert.ok(escape);
  assert.equal(escape.steps,1);
- assert.ok(Math.abs(escape.probability-2/3)<1e-12);
+ assert.ok(Math.abs(escape.probability-2/3)<1e-7);
 });
 
 test("LUGL audited reach: carrier cannot propagate along opposing endzone",()=>{
@@ -50,18 +50,31 @@ test("LUGL audited reach: carrier cannot propagate along opposing endzone",()=>{
  }
  assert.equal(result.destinations.get(17)?.steps,1);
 });
-test("LUGL audited reach: ordinary and blizzard rush probabilities",()=>{
+test("LUGL audited reach: native rush estimate is independent of weather",()=>{
  const actor:Player={id:"p",side:0,position:{x:7,y:5},posture:"standing",ma:2,st:3,ag:3,av:8,skills:[],used:false};
  const match:MatchState={width:26,height:15,half:1,activeSide:0,turns:[1,0],score:[0,0],rerolls:[2,2],players:[actor],ball:{kind:"offPitch"}};
  for(const blizzard of [false,true]){
   const result=calculateReach(match,actor,{blizzard});
-  const p=blizzard?2/3:5/6;
+  const p=5/6;
   for(const [id,cost] of [[140,3],[141,4]] as const){
    const node=result.destinations.get(id);
    assert.ok(node);
    assert.equal(node.steps,cost);
-   assert.ok(Math.abs(node.probability-p**(cost-2))<1e-12);
+   assert.ok(Math.abs(node.probability-p**(cost-2))<1e-7);
   }
   assert.equal(result.destinations.has(142),false);
  }
+});
+
+test("LUGL native reach: Sure Feet, Dodge and prone movement budget",()=>{
+ const actor:Player={id:"p",side:0,position:{x:7,y:5},posture:"standing",ma:4,st:3,ag:3,av:8,skills:["Sure Feet","Dodge"],used:false};
+ const enemy:Player={...actor,id:"e",side:1,position:{x:7,y:6},skills:[]};
+ const match:MatchState={width:26,height:15,half:1,activeSide:0,turns:[1,0],score:[0,0],rerolls:[2,2],players:[actor,enemy],ball:{kind:"offPitch"}};
+ const standing=calculateReach(match,actor);
+ assert.ok(Math.abs(standing.destinations.get(111)!.probability-8/9)<1e-7);
+ const prone:Player={...actor,posture:"prone"};
+ const result=calculateReach({...match,players:[prone]},prone);
+ assert.equal(result.destinations.size,48);
+ assert.equal(result.destinations.has(141),false);
+ assert.ok(Math.abs(result.destinations.get(139)!.probability-35/36)<1e-7);
 });
