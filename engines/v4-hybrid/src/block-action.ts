@@ -106,3 +106,49 @@ export function projectBlitzBlockWithRush(t:BlockActionTurn,defenderId:string,
  }
  return {branches,unresolvedProbability};
 }
+
+import {replayLuglBlockEffect} from "./block-transition.js";
+import {luglBlockDistribution} from "./lugl-block-distribution.js";
+import {replayMoveChecks} from "./move-resolution.js";
+import {canUseTeamReroll,consumeTeamReroll} from "./activation.js";
+import {wantsOrdinaryTeamReroll} from "./ordinary-reroll-policy.js";
+import {replayLuglPath,type PathStep} from "./lugl-path-replay.js";
+import type {LuglMoveOptions} from "./movement.js";
+import {enumerateLugl,type SelectiveDraw} from "./lugl-enumeration.js";
+type ReplaySkills=Omit<ProjectedMoveState,"teamRerolls"|"teamRerollUsed">;
+type ReplayBlockOptions=BlockOptions & {blizzard?:boolean;rushFacts:OrdinaryRerollFacts};
+// Native block effect selection; ordinary hybrid rush policy is retained.
+// Native block reroll parity is a separate qualification requirement.
+export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initial:ReplaySkills,options:ReplayBlockOptions,draw:SelectiveDraw){
+ const a=t.activation;
+ if(!a||(a.kind!=="block"&&a.kind!=="blitz")||a.blockSpent)throw new Error("block unavailable");
+ const p=t.match.players.find(p=>p.id===a.playerId),d=t.match.players.find(p=>p.id===defenderId);
+ if(!p||!d||p.side!==t.match.activeSide)throw new Error("invalid block actors");
+ const dice=blockDice(t.match,p,d);
+ let turn=t,skills=initial;
+ if(a.kind==="blitz"&&a.movementSpent>=p.ma){
+  if(a.movementSpent>=p.ma+(p.skills.includes("Sprint")?3:2))throw new Error("movement exhausted");
+  const rush=replayMoveChecks([{kind:"rush",check:rushCheck(options.blizzard??false)}],{...skills,teamRerolls:t.match.rerolls[t.match.activeSide],teamRerollUsed:!canUseTeamReroll(t)},()=>wantsOrdinaryTeamReroll(t,options.rushFacts),draw);
+  if(rush.state.teamRerolls<t.match.rerolls[t.match.activeSide])turn=consumeTeamReroll(t);
+  const {dodge,sureFeet,sureHands}=rush.state;skills={dodge,sureFeet,sureHands};
+  if(rush.failure){
+   const physical=replayLuglBlockEffect(turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},draw,options.rain,options.follow);
+   const boundary=resolveActionBoundary({...turn,match:physical.match},true);
+   return {turn:boundary.turn,boundary,skills,blockExecuted:false};
+  }
+ }
+ const dist=luglBlockDistribution(p,d,dice.count,dice.attackerChooses);
+ const effect=dist[draw(dist.map(x=>x.probability))]!.effect;
+ const physical=replayLuglBlockEffect(turn.match,p.id,d.id,effect,draw,options.rain,options.follow);
+ const boundary=finishBlockBoundary(turn,physical.match,physical.turnover);
+ return {turn:boundary.turn,boundary,skills,blockExecuted:true};
+}
+export function projectLuglBlitz(t:BlockActionTurn,path:readonly PathStep[],defenderId:string,initial:ReplaySkills,moveOptions:LuglMoveOptions,blockOptions:ReplayBlockOptions,epsilon=0.01,maxOut=512){
+ if(t.activation?.kind!=="blitz")throw new Error("blitz activation required");
+ return enumerateLugl(draw=>{
+  const approach=replayLuglPath(t,path,initial,moveOptions,draw);
+  if(!approach.turn.activation||approach.last?.failure)return {approach,strike:null,turn:approach.turn};
+  const strike=replayLuglBlockAction(approach.turn,defenderId,approach.skills,blockOptions,draw);
+  return {approach,strike,turn:strike.turn};
+ },epsilon,maxOut);
+}
