@@ -73,8 +73,8 @@ export function combatMetrics(turnoverRisk:number,putKo:number,pathProbability=1
 export function compareCombatPrimary(a:CombatMetrics,b:CombatMetrics):number{
  for(const key of ["turnSurvival","putKo"] as const){
   assertProbability(a[key]);assertProbability(b[key]);
-  const difference=b[key]-a[key];
-  if(Math.abs(difference)>0.00001)return Math.sign(difference);
+  if(a[key]+0.00001<b[key])return 1;
+  if(a[key]>b[key]+0.00001)return -1;
  }
  return 0;
 }
@@ -90,3 +90,4 @@ export function ordinaryCombatLeaders(candidates:readonly OrdinaryCombatCandidat
  // Pairwise tolerance is not transitive: retain candidates not beaten by another.
  return eligible.filter(c=>!eligible.some(other=>other!==c&&compareCombatPrimary(other.metrics,c.metrics)<0));
 }
+

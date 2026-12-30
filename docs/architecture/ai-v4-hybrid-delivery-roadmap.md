@@ -457,3 +457,12 @@ CI V4 52789946862 (blocage/blitz), 52790102681 (déplacement), oracle 5279103375
 - Oracle 52791033756 : 20 familles sans divergence supérieure à 1e-6. CI historique commune 52791033798 en échec, cause non réauditée ; aucune qualification historique revendiquée.
 
 R4.5 clôturé sur le périmètre des cinq fixtures instrumentées. La référence fine n'est pas exhaustive. L'élagage natif peut redistribuer la masse même si la masse brute est proche de 1. Conserver .01/512, conformément à la fidélité LUGL ; ne pas optimiser le biais avant qualification du moteur autonome. Mesures en match complet et compétences A8 restent hors de cette clôture. R4 ordinaire terminé ; prochain jalon R5 selon la feuille de route. Aucune intégration BB ni modification V1–V3.
+
+
+### R5 — qualification tactique intermédiaire (2026-12-30)
+
+- Référence Drefsante AI 0.8 fournie par l'utilisateur, JAR SHA256 `657bdaff452e605e5a30a9795d247dd90fa6b1a8baf11976a003caa9587f1157`. Oracles Java exécutés localement contre ce JAR ; le runtime V4 reste TypeScript autonome.
+- D11 : 1 040 configurations natives de blocage/Blitz, force signée, différence de force, sortie de terrain, turnover, PutKo interne et push, tolérance 1e-12 pour les valeurs flottantes ; aucune divergence sur cette matrice. Classement et porte ordinaires D11/D12 : tests unitaires V4 uniquement à ce stade. Correction explicite du comparateur natif pour deux candidats du même porteur (contrat antisymétrique), et progression en présence d'un candidat de survie nulle.
+- D09 : 1 560 cases (deux plateaux, deux équipes), distance au TD, exposition cumulative et contact, membership identique au natif ; ordre des listes de menace non qualifié. Ce n'est pas encore la décision défensive.
+- D12 : six configurations de matching de soutien comparées au natif, avec les chemins R2 réels et une action de préparation ; gain, contraintes Guard, exclusions et seuil strict >.95. La correspondance n'est pas un matching maximal et les préparations sont à replanifier après le premier mouvement. La liste de cases d'amélioration reste fournie par la branche appelante.
+- D01/D03/D04/D22 : primitives de contexte et seuils déjà présentes, pas de qualification end-to-end. Les préparations propres à D05/D06/D07/D08/D09, la génération/réduction complète des combats/blitz et leur support géométrique D11/D12, ainsi que D17/D19 et l'arbitrage réel, restent à terminer et confronter au natif. Aucun fallback EndTurn en cas d'erreur. Pas d'équivalence complète revendiquée ni de clôture R5. Aucune modification V1–V3 ou phase B.
