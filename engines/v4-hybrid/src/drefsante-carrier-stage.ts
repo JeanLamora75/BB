@@ -51,11 +51,13 @@ type CarrierGeometryKeys="friendlyNeighbours"|"standingCorners"|"usedStandingCor
  */
 export function buildBoardCarrierCandidate(
  state:MatchState,carrier:Player,square:Position,
- candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable">,
- safety:NativeCarrierSafetyInputs,checkDiagonal:boolean
+ candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd">,
+ safety:NativeCarrierSafetyInputs,checkDiagonal:boolean,
+ movementSpent:number,remainingGfi:number
 ):CarrierCandidate{
  return buildCarrierCandidate({...candidate,...nativeCarrierSupport(state,carrier,square),
- ...nativeCarrierOpponentDistance(state,carrier,square,checkDiagonal)},safety);
+ ...nativeCarrierOpponentDistance(state,carrier,square,checkDiagonal),
+ ...nativeCarrierScoringProjection(state,carrier,square,true,movementSpent,remainingGfi)},safety);
 }
 export type CarrierAssessment=Readonly<{
  movement:number;activationCanFail:boolean;lastTeamToPlay:boolean;
