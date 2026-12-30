@@ -42,6 +42,14 @@ fn main(){
    s.ball==Ball::Loose(Pos::new(15,7)) && s.active==0
   ).map(|(_,p)|*p).sum();
   assert!((pushed-1.0/3.0).abs()<1e-6,"native standing push state {pushed}");
+  // Three of six faces knock down the defender; AV9 breaks on 9+.
+  let expected=[0.5*26.0/36.0,0.5*10.0/36.0*21.0/36.0,0.5*10.0/36.0*9.0/36.0,0.5*10.0/36.0*6.0/36.0];
+  let mut masses=[0.0;4];
+  for (s,p) in &outcomes {
+   let k=match s.players[11].status {Status::Prone=>0,Status::Stunned(_)=>1,Status::Ko=>2,Status::Cas=>3,_=>continue};
+   masses[k]+=p;
+  }
+  for i in 0..4 {assert!((masses[i]-expected[i]).abs()<1e-6,"native injury category {i}: {}",masses[i]);}
  }
  for ((ad,dd,push),p) in g.block_dist(0,a,11) {println!("{mask}|{st}|{ds}|{}|{}|{}|{:08x}",ad as u8,dd as u8,push as u8,p.to_bits());}
  }}
