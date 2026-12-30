@@ -191,6 +191,7 @@ test("D05 selects a reachable support position that reduces exposure on the proj
  assert.ok(compareCarrierProtection(decision.after,decision.before)>0);
  assert.ok(decision.after.blitzThreat<=decision.before.blitzThreat);
  assert.equal(decision.after.immediateBlockThreat,0);
+ assert.equal(decision.after.protectedCorners,decision.before.protectedCorners+1);
  const destination=decision.action.path.at(-1)?.destination;
  assert.ok(destination);
  assert.equal(Math.max(Math.abs(destination.x-10),Math.abs(destination.y-7)),1);

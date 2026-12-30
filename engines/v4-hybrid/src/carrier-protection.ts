@@ -172,7 +172,16 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
    const improves=(before.immediateBlockThreat-after.immediateBlockThreat||before.blitzThreat-after.blitzThreat||before.uncoveredApproaches-after.uncoveredApproaches||before.reachableApproaches-after.reachableApproaches)>0;
    if(!improves)continue;
    const candidate:CarrierProtectionMove={action:{kind:"move",playerId:p.id,path:reconstructReachEdges(path)},before,after,probability};
-   const preference=best?compareCarrierProtection(after,best.after):1;
+   // A diagonal guard closes a corner and covers neighbouring approaches.
+   // Prefer forming that screen over purely orthogonal coverage when both
+   // candidates keep immediate and forecast strike risk at or below baseline.
+   // The general progression/combat risk comparator is deliberately unchanged.
+   const safeScreen=(m:CarrierProtectionMetrics)=>m.immediateBlockThreat<=before.immediateBlockThreat&&m.blitzThreat<=before.blitzThreat;
+   const preference=best?(
+    best.after.immediateBlockThreat-after.immediateBlockThreat||
+    (safeScreen(after)&&safeScreen(best.after)?after.protectedCorners-best.after.protectedCorners:0)||
+    compareCarrierProtection(after,best.after)
+   ):1;
    if(!best||preference>0||(preference===0&&candidate.probability>best.probability))best=candidate;
   }
  }
