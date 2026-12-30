@@ -1,3 +1,4 @@
+import type {NativeSquareSafety} from "./drefsante-square-safety.js";
 import type {MatchState,Player,Position} from "./state.js";
 import {nativeCarrierSupport,nativeCarrierOpponentDistance} from "./drefsante-carrier-support.js";
 import type {TurnState} from "./activation.js";
@@ -51,11 +52,12 @@ type CarrierGeometryKeys="friendlyNeighbours"|"standingCorners"|"usedStandingCor
  */
 export function buildBoardCarrierCandidate(
  state:MatchState,carrier:Player,square:Position,
- candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd">,
+ candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd"|"contacts"|"inTouchdown">,
  safety:NativeCarrierSafetyInputs,checkDiagonal:boolean,
- movementSpent:number,remainingGfi:number
+ movementSpent:number,remainingGfi:number,exposure:NativeSquareSafety
 ):CarrierCandidate{
- return buildCarrierCandidate({...candidate,...nativeCarrierSupport(state,carrier,square),
+ if(exposure.square.x!==square.x||exposure.square.y!==square.y)throw new Error("carrier exposure square mismatch");
+ return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
  ...nativeCarrierOpponentDistance(state,carrier,square,checkDiagonal),
  ...nativeCarrierScoringProjection(state,carrier,square,true,movementSpent,remainingGfi)},safety);
 }
