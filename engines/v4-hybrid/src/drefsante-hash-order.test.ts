@@ -1,0 +1,25 @@
+import {test} from "node:test";
+import {strict as assert} from "node:assert";
+import {nativePathHash,javaHashSpread} from "./drefsante-path-hash.js";
+import {nativeHashSetOrder} from "./drefsante-hash-order.js";
+test("native path hash sums unique squares and leap contribution",()=>{
+ assert.equal(nativePathHash([4,7,4],null),11);
+ assert.equal(nativePathHash([4,7],9),321);
+ assert.equal(javaHashSpread(65536),65537);
+});
+test("HashSet visits buckets rather than insertion order",()=>{
+ assert.deepEqual(nativeHashSetOrder([7,3,1,0],x=>x),[0,1,3,7]);
+});
+test("HashSet preserves collision chain order",()=>{
+ assert.deepEqual(nativeHashSetOrder([33,1,17,2],x=>x),[33,1,17,2]);
+});
+test("HashSet resize splits chains without reversing them",()=>{
+ const values=[33,17,1, ...Array.from({length:10},(_,i)=>i+2)];
+ assert.deepEqual(nativeHashSetOrder(values,x=>x),[33,1,2,3,4,5,6,7,8,9,10,11,17]);
+});
+test("HashSet spreads negative hashes",()=>{
+ assert.deepEqual(nativeHashSetOrder([-1,-2,0,1],x=>x),[-1,0,-2,1]);
+});
+test("HashSet refuses unqualified tree bins",()=>{
+ assert.throws(()=>nativeHashSetOrder(Array.from({length:12},(_,i)=>i*64),x=>x),/tree bin/);
+});
