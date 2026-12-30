@@ -151,7 +151,7 @@ fn main(){
    *pass_masses.entry(key).or_insert(0.0)+=p;
   }
   for (key,p) in pass_masses {eprintln!("PASS|{key}|{p:.12}");}
-  // Quick pass with an opponent between passer and receiver.
+  // Short pass with an opponent between passer and receiver.
   let mut intercept=hand.clone();
   intercept.grid[d.idx()]=-1;
   let receiver=Pos::new(9,7);
@@ -170,6 +170,30 @@ fn main(){
    *masses.entry(key).or_insert(0.0)+=p;
   }
   for (key,p) in masses {eprintln!("INTERCEPT|{key}|{p:.12}");}
+  // Long/bomb ranges and retry priority; preserve joint ball/turnover/stock.
+  for (label,x,stock,pass,catch) in [
+   ("LONG",13,0,false,false),("BOMB",16,0,false,false),
+   ("RETRYTEAM",6,2,false,false),("RETRYSKILL",6,2,true,true)
+  ] {
+   let mut fixture=hand.clone();
+   fixture.grid[d.idx()]=-1;
+   let receiver=Pos::new(x,7);
+   fixture.players[1].pos=Some(receiver);
+   fixture.grid[receiver.idx()]=1;
+   fixture.teams[0].rerolls_left=stock;
+   fixture.teams[0].reroll_used=false;
+   if pass {fixture.players[0].skills|=skill::PASS;}
+   if catch {fixture.players[1].skills|=skill::CATCH;}
+   let branches=fixture.outcomes(&Action::Pass{pid:0,path:vec![],target:1},0.000001,65536);
+   assert!(branches.len()<65536,"{label} capped");
+   let mut masses=std::collections::BTreeMap::new();
+   for (s,p) in &branches {
+    let ball=match s.ball {Ball::Held(0)=>"a".to_string(),Ball::Held(1)=>"b".to_string(),Ball::Loose(pos)=>format!("loose:{}",pos.idx()),_=>panic!("unexpected pass ball")};
+    let key=format!("{};{};{}",ball,s.active!=0,s.teams[0].rerolls_left);
+    *masses.entry(key).or_insert(0.0)+=p;
+   }
+   for (key,p) in masses {eprintln!("{label}|{key}|{p:.12}");}
+  }
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");

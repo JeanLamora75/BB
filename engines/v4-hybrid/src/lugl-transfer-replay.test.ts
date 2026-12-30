@@ -68,3 +68,26 @@ test("native pass with interception candidate",()=>{
  }
  for(const [k,p] of masses)console.log("INTERCEPT|"+k+"|"+p.toFixed(12));
 });
+
+for(const [label,x,band,stock,pass,catchSkill] of [
+ ["LONG",13,2,0,false,false],["BOMB",16,3,0,false,false],
+ ["RETRYTEAM",6,0,2,false,false],["RETRYSKILL",6,0,2,true,true]
+] as const){
+ test("native pass terminal distribution "+label,()=>{
+  const match:MatchState={...m,rerolls:[stock,2],players:[
+   {...a,skills:pass?["Pass"]:[]},
+   {...a,id:"b",position:{x,y:7},skills:catchSkill?["Catch"]:[]}
+  ]};
+  const t=beginActivation(beginTurn(match),"a","pass");
+  const r=enumerateLugl(draw=>replayLuglPass(t,"b",3,band,draw),0.000001,65536);
+  assert.equal(r.capped,false);
+  const masses=new Map<string,number>();
+  for(const o of r.outcomes){
+   const b=o.state.turn.match.ball;
+   const ball=b.kind==="carried"?b.playerId:b.kind==="loose"?"loose:"+(b.position.y*26+b.position.x):b.kind;
+   const k=[ball,o.state.boundary.kind==="turnEnd",o.state.turn.match.rerolls[0]].join(";");
+   masses.set(k,(masses.get(k)??0)+o.probability);
+  }
+  for(const [k,p] of masses)console.log(label+"|"+k+"|"+p.toFixed(12));
+ });
+}
