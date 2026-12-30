@@ -1,0 +1,40 @@
+name: R5 D05 comparative protection
+on:
+  push:
+    paths:
+      - '.github/workflows/r5-d05-comparative.yml'
+      - 'engines/v4-hybrid/src/carrier-protection.ts'
+      - 'engines/v4-hybrid/src/drefsante-carrier-stage.test.ts'
+      - 'engines/v4-hybrid/tools/DrefsanteProtectionOracle.java'
+      - 'engines/v4-hybrid/tools/compare-d05-protection.mjs'
+  workflow_dispatch:
+jobs:
+  v4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module NodeNext --moduleResolution NodeNext --noEmit engines/v4-hybrid/src/carrier-protection.ts
+          npx --yes tsx --test engines/v4-hybrid/src/drefsante-carrier-stage.test.ts
+  comparative:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          J=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          echo "657bdaff452e605e5a30a9795d247dd90fa6b1a8baf11976a003caa9587f1157  $J" | sha256sum -c -
+          mkdir -p /tmp/r5-java
+          javac -cp "$J" -d /tmp/r5-java engines/v4-hybrid/tools/Drefsante{Action,Tactical,Protection}Oracle.java
+          java -Djava.awt.headless=true -cp "$J:/tmp/r5-java" DrefsanteProtectionOracle | tee /tmp/protection-reference.txt
+          npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module commonjs --outDir /tmp/r5-protection engines/v4-hybrid/src/carrier-protection.ts
+          node engines/v4-hybrid/tools/compare-d05-protection.mjs /tmp/protection-reference.txt

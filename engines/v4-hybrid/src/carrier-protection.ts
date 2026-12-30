@@ -16,6 +16,8 @@ export type CarrierProtectionOptions=Readonly<{
  /** Required when allowing an activation-risk player to reposition. */
  supporterActivationProbability?:(p:Player)=>number|undefined;
  opponentEligible:(p:Player)=>boolean;
+ /** Optional minimum probability for a forecast route to shape protection. */
+ minimumThreatPathProbability?:number;
  /** Optional future-turn policy may admit prone players with a legal rise. */
  blitzOpponentEligible?:(p:Player)=>boolean;
  blockOptions:(p:Player)=>NativeCombatOptions;
@@ -62,6 +64,8 @@ export type CarrierBlitzThreat=Readonly<{
 export function enumerateCarrierBlitzThreats(t:TurnState,carrier:Player,options:CarrierProtectionOptions,cache=new ReachCache()):readonly CarrierBlitzThreat[]{
  const s=t.match,here=carrier.position;
  if(!here||!opponentHasTurn(s,carrier))return [];
+ const minimum=options.minimumThreatPathProbability??0;
+ if(!Number.isFinite(minimum)||minimum<0||minimum>1)throw new Error("invalid threat path threshold");
  const out:CarrierBlitzThreat[]=[];
  const empty=(q:Position)=>!s.players.some(p=>p.position?.x===q.x&&p.position?.y===q.y);
  for(const enemy of s.players){
@@ -89,7 +93,7 @@ export function enumerateCarrierBlitzThreats(t:TurnState,carrier:Player,options:
    const projected:TurnState={...t,match:{...s,players:s.players.map(p=>p.id===enemy.id?attacker:p)}};
    let best:CarrierBlitzThreat|undefined;
    for(const node of nodes){
-    if(spent+node.steps+1>limit||node.probability<=0)continue;
+    if(spent+node.steps+1>limit||node.probability<=0||node.probability<minimum)continue;
     const strike=estimateNativeCombat(projected,attacker,carrier,q,true,{...combat,blizzard,
      gfi:spent+node.steps+1>enemy.ma,sureFeetUsed:combat.sureFeetUsed||spent+node.steps>enemy.ma}).putKo;
     const threat:CarrierBlitzThreat={attackerId:enemy.id,approach:q,path:reconstructReachEdges(node),
@@ -122,6 +126,18 @@ export function assessCarrierProtection(t:TurnState,carrier:Player,options:Carri
  * weighted blitz risk, uncovered/total approaches and standing corners. */
 export function compareCarrierProtection(a:CarrierProtectionMetrics,b:CarrierProtectionMetrics):number{
  return b.immediateBlockThreat-a.immediateBlockThreat||b.blitzThreat-a.blitzThreat||b.uncoveredApproaches-a.uncoveredApproaches||b.reachableApproaches-a.reachableApproaches||a.protectedCorners-b.protectedCorners;
+}
+/** Preserve standing diagonal guards while the carrier is exposed. An existing
+ * reservation is never relaxed, and ordinary combat remains available. */
+export function reserveCarrierCornerGuards(t:TurnState,carrier:Player,exclusions:DrefsanteDecisionExclusions,options:CarrierProtectionOptions,cache=new ReachCache()):void{
+ if(!carrier.position||!opponentHasTurn(t.match,carrier))return;
+ const metrics=assessCarrierProtection(t,carrier,options,cache);
+ if(metrics.immediateBlockThreat===0&&metrics.blitzThreat===0)return;
+ const diagonal=corners(t.match,carrier.position);
+ for(const p of t.match.players){
+  if(p.side!==carrier.side||p.used||!p.position||!hasNativeTackleZone(p)||!exclusions.allows(p.id,"move"))continue;
+  if(diagonal.some(q=>distance(q,p.position!)===0))exclusions.addExceptionButNotForBlock(p,"carrier corner guard");
+ }
 }
 /** Search every reachable unoccupied neighbouring square for every eligible
  * eligible teammate, including a budgeted rise. Evaluate a projected immutable board, not the current
@@ -201,6 +217,7 @@ export function createCarrierProtectionStage(options:CarrierProtectionStageOptio
   if(s.action||t.activation||s.context.possession!=="own")return s;
   const carrier=ownCarrier(t);
   if(!carrier?.position)return s;
+  reserveCarrierCornerGuards(t,carrier,s.exclusions,options,cache);
   const combat=chooseProtectiveCombat(t,s,carrier,options,cache);
   if(combat)return {...s,action:combat};
   const support=chooseCarrierProtectionMove(t,s.exclusions,options,cache);
@@ -219,6 +236,7 @@ export function prepareCarrierProtectionBeforeProgression(t:TurnState,s:NativeDe
  const projected:TurnState={...t,match:{...t.match,players:t.match.players.map(p=>p.id===carrier.id?advanced:p)}};
  const progression=assessCarrierProtection(projected,advanced,options,cache);
  if(move.safeExecution&&progression.immediateBlockThreat===0&&progression.blitzThreat===0)return s;
+ reserveCarrierCornerGuards(t,carrier,s.exclusions,options,cache);
  const support=chooseCarrierProtectionMove(t,s.exclusions,options,cache);
  if(support&&compareCarrierProtection(support.after,progression)>0)return {...s,action:support.action};
  // An admissible local strike may clear an immediate threat before a risky

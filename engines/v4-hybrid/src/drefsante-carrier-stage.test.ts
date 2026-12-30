@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {beginTurn,beginActivation} from "./activation.js";
 import {estimateNativeCombat,hasNativeTackleZone} from "./drefsante-block-metrics.js";
 import {projectLuglMacro,type MacroProjectionOptions} from "./lugl-macro-projection.js";
-import {assessCarrierProtection,chooseCarrierProtectionMove,createCarrierProtectionStage,compareCarrierProtection,enumerateCarrierBlitzThreats,createProtectedCarrierDispatcher,prepareCarrierProtectionBeforeProgression,type CarrierProtectionOptions} from "./carrier-protection.js";
+import {reserveCarrierCornerGuards,assessCarrierProtection,chooseCarrierProtectionMove,createCarrierProtectionStage,compareCarrierProtection,enumerateCarrierBlitzThreats,createProtectedCarrierDispatcher,prepareCarrierProtectionBeforeProgression,type CarrierProtectionOptions} from "./carrier-protection.js";
 import type {MatchState,Player} from "./state.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {tacticalContext} from "./drefsante-tactical-context.js";
@@ -417,4 +417,31 @@ test("D05 chosen ordinary support and a forecast blitz replay through the physic
  assert.ok(strike.outcomes.length>0);
  assert.ok(Math.abs(strike.outcomes.reduce((sum,o)=>sum+o.probability,0)-1)<1e-8);
  assert.ok(strike.outcomes.some(o=>o.state.turn.match.ball.kind!=="carried"||o.state.turn.match.ball.playerId!==protectionCarrier.id));
+});
+
+test("D05 threatened diagonal guards stay in formation but may block; prior exclusions are preserved",()=>{
+ const corner:Player={...protectionSupport,id:"corner",position:{x:9,y:6}};
+ const other:Player={...protectionSupport,id:"other",position:{x:9,y:8}};
+ const turn=beginTurn({...m,players:[protectionCarrier,corner,other,distantThreat]});
+ const excluded=new DrefsanteDecisionExclusions();
+ excluded.addException(other,"prior");
+ reserveCarrierCornerGuards(turn,protectionCarrier,excluded,protectionOptions);
+ assert.equal(excluded.allows(corner.id,"move"),false);
+ assert.equal(excluded.allows(corner.id,"block"),true);
+ assert.equal(excluded.allows(corner.id,"receive"),false);
+ assert.equal(excluded.allows(other.id,"block"),false);
+ assert.equal(excluded.reason(other.id),"prior");
+ const done=beginTurn({...m,turns:[7,8],players:[protectionCarrier,corner,distantThreat]});
+ const fresh=new DrefsanteDecisionExclusions();
+ reserveCarrierCornerGuards(done,protectionCarrier,fresh,protectionOptions);
+ assert.equal(fresh.allows(corner.id,"move"),true);
+});
+
+test("D05 optional threat route threshold filters risky approaches without changing the route estimate",()=>{
+ const opponent:Player={...distantThreat,ma:2};
+ const turn=beginTurn({...m,players:[protectionCarrier,opponent]});
+ const all=enumerateCarrierBlitzThreats(turn,protectionCarrier,protectionOptions);
+ assert.ok(all.length>0);
+ const strict=enumerateCarrierBlitzThreats(turn,protectionCarrier,{...protectionOptions,minimumThreatPathProbability:1});
+ assert.deepEqual(strict,all.filter(b=>b.pathProbability>=1));
 });
