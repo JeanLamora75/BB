@@ -20,6 +20,6 @@ jobs:
           echo be.drefsante.bloodbowl.model.Player >> /tmp/classes
           while IFS= read -r C; do
             javap -classpath "$J" -p -c "$C" > /tmp/native.txt
-            awk '/^  [^ ]/ {show=($0 ~ /[Pp]rotect|[Cc]age|[Ss]ecure|[Ss]upport|[Bb]allCarrier/)} show' /tmp/native.txt
+            awk '/^  [^ ]/ {show=($0 ~ /addSquareIdIfCanBeReachedByOpposite|movePlayerToCorner|isOppositeTeamCanStillScoreThisHalf|isBallCarrierCanSafelyScore|lambda.*movePlayerNextPlayerWithBallToProtect|compare\(/)} show' /tmp/native.txt
           done < /tmp/classes
           npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module NodeNext --moduleResolution NodeNext --noEmit engines/v4-hybrid/src/drefsante-carrier-stage.ts
