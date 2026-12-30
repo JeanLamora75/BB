@@ -7,7 +7,7 @@ import {enumerateLugl,type SelectiveDraw} from "./lugl-enumeration.js";
 export function replayLuglHandoff(t:TurnState,targetId:string,draw:SelectiveDraw,rain=false){
  const a=t.activation,p=t.match.players.find(p=>p.id===a?.playerId),r=t.match.players.find(p=>p.id===targetId);
  if(a?.kind!=="handoff"||!p?.position||!r?.position||p.posture!=="standing"||r.posture!=="standing"||p.side!==r.side||p.side!==t.match.activeSide||Math.max(Math.abs(p.position.x-r.position.x),Math.abs(p.position.y-r.position.y))!==1||t.match.ball.kind!=="carried"||t.match.ball.playerId!==p.id)throw new Error("invalid handoff");
- const chance=Math.fround(probability({target:agilityTarget(r.ag),modifier:-tackleZones(t.match,r.side,r.position)-(rain?1:0)}));
+ const chance=Math.fround(probability({target:agilityTarget(r.ag),modifier:1-tackleZones(t.match,r.side,r.position)-(rain?1:0)}));
  const roll=()=>draw([Math.fround(1-chance),chance])===1;
  let success=roll(),turn=t;
  if(!success){
