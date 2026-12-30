@@ -108,13 +108,13 @@ fn main(){
   for (s,_) in &branches {
    assert!(s.ball==Ball::Loose(Pos::new(15,7)));
   }
-  // Two-step movement with pickup on the first square, no team retry.
+  // Two-step movement with pickup on the final square, no team retry.
   let mut pickup=no_retry.clone();
   pickup.players[11].pos=None;
   pickup.players[11].status=Status::Reserve;
   pickup.grid[d.idx()]=-1;
-  pickup.ball=Ball::Loose(d);
   let finish=Pos::new(7,7);
+  pickup.ball=Ball::Loose(finish);
   let moves=pickup.outcomes(&Action::Move{pid:0,path:vec![d,finish]},0.0,4096);
   assert!(moves.len()<4096);
   let mut move_masses=std::collections::BTreeMap::new();
