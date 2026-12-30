@@ -78,3 +78,15 @@ export function compareCombatPrimary(a:CombatMetrics,b:CombatMetrics):number{
  }
  return 0;
 }
+
+export type OrdinaryCombatCandidate=Readonly<{playerId:string;targetId:string;kind:"block"|"blitz";metrics:CombatMetrics}>;
+/** Return the admissible primary leaders, not an arbitrary winner.
+ * Native secondary tie-breaks and preparatory actions remain separate.
+ * Caller supplies legal, role-filtered ordinary candidates.
+ */
+export function ordinaryCombatLeaders(candidates:readonly OrdinaryCombatCandidate[]):readonly OrdinaryCombatCandidate[]{
+ const eligible=candidates.filter(c=>acceptsOrdinaryCombat(c.metrics.turnSurvival,c.metrics.putKo));
+ if(!eligible.length)return [];
+ // Pairwise tolerance is not transitive: retain candidates not beaten by another.
+ return eligible.filter(c=>!eligible.some(other=>other!==c&&compareCombatPrimary(other.metrics,c.metrics)<0));
+}
