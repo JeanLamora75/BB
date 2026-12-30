@@ -146,3 +146,24 @@ test("selective safe move is deterministic",()=>{
  assert.equal(r.outcomes[0]!.probability,1);
  assert.deepEqual(r.outcomes[0]!.state.turn,stepWithoutRoll(t,dest));
 });
+
+import {projectLuglPath} from "./lugl-path-replay.js";
+test("macro path preserves movement allowance and initial state",()=>{
+ const t=beginActivation(beginTurn(s),"a","move");
+ const before=JSON.stringify(t);
+ const r=projectLuglPath(t,[{destination:dest},{destination:{x:7,y:7}}],resources,options);
+ assert.equal(r.outcomes.length,1);
+ assert.equal(r.outcomes[0]!.state.completed,2);
+ assert.equal(r.outcomes[0]!.state.turn.activation?.movementSpent,2);
+ assert.equal(JSON.stringify(t),before);
+});
+test("macro path stops on failed pickup and preserves raw branch mass",()=>{
+ const t=beginActivation(beginTurn({...s,ball:{kind:"loose",position:dest}}),"a","move");
+ const r=projectLuglPath(t,[{destination:dest},{destination:{x:7,y:7}}],resources,options,0,4096);
+ assert.equal(r.capped,false);
+ const failed=r.outcomes.filter(o=>o.state.last?.failure==="pickup");
+ assert.ok(failed.length>0);
+ assert.ok(failed.every(o=>o.state.completed===0&&o.state.turn.activation===null));
+ assert.ok(Math.abs(failed.reduce((a,o)=>a+o.probability,0)-1/3)<1e-6);
+ assert.ok(r.outcomes.some(o=>o.state.completed===2));
+});
