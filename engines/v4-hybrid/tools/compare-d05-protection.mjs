@@ -36,7 +36,15 @@ for(const variant of [0,1])for(const side of [0,1])for(let layout=0;layout<6;lay
  const ref=observed.dest;
  const actor=decision.action?.kind==='move'?decision.action.playerId:'-';
  const actualPath=q?decision.action.path.map(e=>e.destination.y*26+e.destination.x).join(","):"-";
- const samePath=actualPath===observed.path;
+ // Reference paths include the actor origin; V4 edges encode destinations only.
+ const origin=players.find(p=>p.id===observed.actor)?.position;
+ const normalizedReference=observed.path==="-"?"-":(()=>{
+  assert.ok(origin,"reference actor origin unavailable");
+  const squares=observed.path.split(",");
+  assert.equal(squares.shift(),String(origin.y*26+origin.x),"reference path origin mismatch");
+  return squares.join(",");
+ })();
+ const samePath=actualPath===normalizedReference;
  if(samePath)count.pathExact++;
  const sameActor=observed.actor==='?'?null:actor===observed.actor;
  if(sameActor!==null)count.actorKnown++;if(sameActor===true)count.actorExact++;
