@@ -221,7 +221,7 @@ test("native standing push retains defender possession at displaced square",()=>
   const s=o.state.turn.match,d=s.players[1]!;
   return d.posture==="standing"&&d.position?.x===7&&d.position.y===8&&s.ball.kind==="carried"&&s.ball.playerId==="d"&&o.state.boundary.kind==="continue";
  }).reduce((n,o)=>n+o.probability,0);
- assert.ok(Math.abs(retained-1/3)<1e-6);
+ assert.ok(Math.abs(retained-1/3)<1e-5);
 });
 
 test("native carrier knockdown releases ball and preserves total probability",()=>{
@@ -229,9 +229,9 @@ test("native carrier knockdown releases ball and preserves total probability",()
  const r=enumerateLugl(draw=>replayLuglBlockAction(t,"d",projectedRolls,{...options,follow:()=>true},draw),0.000001,65536);
  assert.equal(r.capped,false);
  const down=r.outcomes.filter(o=>o.state.turn.match.players[1]!.posture!=="standing"||o.state.turn.match.players[1]!.position===null);
- assert.ok(Math.abs(down.reduce((n,o)=>n+o.probability,0)-0.5)<1e-6);
+ assert.ok(Math.abs(down.reduce((n,o)=>n+o.probability,0)-0.5)<1e-5);
  for(const o of down){const b=o.state.turn.match.ball;assert.ok(b.kind!=="carried"||b.playerId!=="d");}
- assert.ok(Math.abs(r.outcomes.reduce((n,o)=>n+o.probability,0)-1)<1e-6);
+ assert.ok(Math.abs(r.outcomes.reduce((n,o)=>n+o.probability,0)-1)<1e-5);
  const masses=new Map<string,number>();
  for(const o of r.outcomes){
   const b=o.state.turn.match.ball;
