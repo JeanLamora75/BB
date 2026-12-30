@@ -425,3 +425,8 @@ CI native 52782613852, commit c999764e2c25a5e71355db4755a93c18ac793b8e : succès
 ### R4.4 — qualification du ramassage et des transferts mobiles
 
 CI native 52785525066, commit c3cd9b57cc6bff4e21d6d258cb22f8a612a0ad43 : succès ; MOVETHROUGH 1/1, MOVEFALL 13/13, MOBILEH 60/60, MOBILEP 93/93, cumul 778 états conjoints qualifiés, 19 états marginaux BALL et 300 lignes f32 exactes sur 80 configurations. CI V4 52785525042 verte. La divergence de ramassage intermédiaire est résolue pour les macros LUGL sur les fixtures testées ; les transferts mobiles avec rush et stock partagé sont désormais qualifiés. Les transitions unitaires génériques restent distinctes. Les nouveaux tests ordonnés PRQ/FNQ/PRL/FNL/CAPQ comparent l'élagage normal (.01/512), fin (.0001/4096) et un plafond forcé (0/3) sur des passes avec relance, avant les mesures R4.5 ; qualification en attente. R4.4 ouverte.
+
+
+### R4.4 — qualification de l’élagage ordonné
+
+CI native 52786303399, commit 5cb5c6943cff9455f6812a385eb2c941a1ec6d03 : succès. PRQ 18/18, FNQ 231/231, PRL 45/45, FNL 1115/1115, CAPQ 3/3 : 1412 feuilles ordonnées comparées, aucune divergence supérieure à 1e-6. Les 15 autres familles différentielles restent vertes, dont 778 états conjoints et 19 états marginaux BALL ; 300 lignes f32 exactes sur 80 configurations. Les paramètres de production restent .01/512. Cette qualification ne constitue pas une mesure de performance R4.5 ni une preuve universelle des compétences spécialisées A8.
