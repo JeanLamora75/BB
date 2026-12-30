@@ -134,6 +134,13 @@ fn main(){
   assert!(branches.len()<4096);
   let received:f64=branches.iter().filter(|(s,_)|s.ball==Ball::Held(1)&&s.active==0).map(|(_,p)|*p).sum();
   assert!((received-2.0/3.0).abs()<1e-6,"native handoff success {received}");
+  let mut hand_masses=std::collections::BTreeMap::new();
+  for (s,p) in &branches {
+   let ball=match s.ball {Ball::Held(0)=>"a".to_string(),Ball::Held(1)=>"b".to_string(),Ball::Loose(pos)=>format!("loose:{}",pos.idx()),_=>panic!("unexpected handoff ball")};
+   let key=format!("{};{}",ball,s.active!=0);
+   *hand_masses.entry(key).or_insert(0.0)+=p;
+  }
+  for (key,p) in hand_masses {eprintln!("HAND|{key}|{p:.12}");}
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");
