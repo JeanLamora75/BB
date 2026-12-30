@@ -102,7 +102,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   // Native evaluateMoveOneSquare offsets 110–169: check spent before the edge.
   const before=spent+node.steps;
   const rushes=before<player.ma?0:edge==="leap"&&before===player.ma?2:1;
-  return {...facts,attemptsDodge,leap:edge==="leap",skipAgility:edge==="move"&&!grid.zones[grid.index(node.position)],gfi:rushes?grid.rush**rushes:undefined};
+  return {...facts,attemptsDodge,leap:edge==="leap",skipAgility:edge==="move"&&!grid.zones[grid.index(node.position)],...(rushes?{gfi:grid.rush**rushes}:{})};
  };
  const pathIdentityFacts=(node:ReachNode)=>{
   const squares:number[]=[];
