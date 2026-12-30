@@ -21,3 +21,26 @@ export function replayLuglHandoff(t:TurnState,targetId:string,draw:SelectiveDraw
 export function projectLuglHandoff(t:TurnState,targetId:string,rain=false,epsilon=0.01,maxOut=512){
  return enumerateLugl(draw=>replayLuglHandoff(t,targetId,draw,rain),epsilon,maxOut);
 }
+
+// BB2016 exec_pass: categorical f32 accumulation in face order.
+// PA is the native passing target, band is the native range index.
+export function luglPassDistribution(pa:number,band:number,tz:number){
+ if(!Number.isInteger(pa)||pa<2||pa>6||!Number.isInteger(band)||band<0||band>3||!Number.isInteger(tz)||tz<0)throw new Error("invalid pass parameters");
+ const pr=[0,0,0],unit=Math.fround(1/6);
+ for(let r=1;r<=6;r++){
+  const k=r===6?2:r===1||r+1-band-tz<=1?0:r-band-tz>=pa?2:1;
+  pr[k]=Math.fround(pr[k]!+unit);
+ }
+ return pr;
+}
+export function replayLuglPassRoll(t:TurnState,pa:number,band:number,tz:number,draw:SelectiveDraw){
+ const a=t.activation,p=t.match.players.find(p=>p.id===a?.playerId);
+ if(a?.kind!=="pass"||!p||t.match.ball.kind!=="carried"||t.match.ball.playerId!==p.id)throw new Error("invalid pass activation");
+ const pr=luglPassDistribution(pa,band,tz);
+ let result=draw(pr),turn=t;
+ if(result<2){
+  if(p.skills.includes("Pass"))result=draw(pr);
+  else if(canUseTeamReroll(turn)){turn=consumeTeamReroll(turn);result=draw(pr);}
+ }
+ return {turn,result:(["fumble","inaccurate","accurate"] as const)[result]!};
+}
