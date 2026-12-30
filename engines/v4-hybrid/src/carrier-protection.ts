@@ -13,6 +13,8 @@ import type {MacroAction} from "./lugl-actions.js";
 export type CarrierProtectionOptions=Readonly<{
  minimumPathProbability:number;
  supporterEligible:(p:Player)=>boolean;
+ /** Required when allowing an activation-risk player to reposition. */
+ supporterActivationProbability?:(p:Player)=>number|undefined;
  opponentEligible:(p:Player)=>boolean;
  /** Optional future-turn policy may admit prone players with a legal rise. */
  blitzOpponentEligible?:(p:Player)=>boolean;
@@ -45,6 +47,9 @@ const ownCarrier=(t:TurnState)=>{
  const b=t.match.ball;
  return b.kind==="carried"?t.match.players.find(p=>p.id===b.playerId&&p.side===t.match.activeSide&&p.position&&p.posture==="standing"):undefined;
 };
+const opponentHasTurn=(s:MatchState,p:Player)=>s.activeSide!==p.side||s.turns[p.side===0?1:0]<8;
+const skill=(p:Player,name:string)=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()===name.toLowerCase());
+const standCost=(p:Player)=>p.posture==="prone"&&!skill(p,"JumpUp")?3:0;
 const opponents=(s:MatchState,p:Player,options:CarrierProtectionOptions)=>s.players.filter(q=>q.side!==p.side&&hasNativeTackleZone(q)&&options.opponentEligible(q));
 export type CarrierBlitzThreat=Readonly<{
  attackerId:string;approach:Position;path:Extract<MacroAction,{kind:"move"}>["path"];
@@ -56,25 +61,26 @@ export type CarrierBlitzThreat=Readonly<{
  * This is a tactical estimate, not the physical joint knockout projection. */
 export function enumerateCarrierBlitzThreats(t:TurnState,carrier:Player,options:CarrierProtectionOptions,cache=new ReachCache()):readonly CarrierBlitzThreat[]{
  const s=t.match,here=carrier.position;
- if(!here)return [];
+ if(!here||!opponentHasTurn(s,carrier))return [];
  const out:CarrierBlitzThreat[]=[];
  const empty=(q:Position)=>!s.players.some(p=>p.position?.x===q.x&&p.position?.y===q.y);
  for(const enemy of s.players){
   if(enemy.side===carrier.side||!enemy.position||enemy.posture==="stunned"||!(options.blitzOpponentEligible??options.opponentEligible)(enemy))continue;
-  const spent=enemy.posture==="prone"&&!enemy.skills.some(k=>k==="Jump Up"||k==="JumpUp")?3:0;
+  const spent=standCost(enemy);
   const limit=enemy.ma+(enemy.skills.includes("Sprint")?3:2);
   if(spent+1>limit||distance(enemy.position,here)>limit-spent)continue;
   const standing:Player={...enemy,posture:"standing",distracted:false};
   const board:MatchState=enemy.posture==="standing"&&!enemy.distracted?s:{...s,players:s.players.map(p=>p.id===enemy.id?standing:p)};
   let reach:ReturnType<ReachCache["drefsante"]>|undefined;
   const combat=options.blockOptions(enemy);
+  const blizzard=options.blizzard??combat.blizzard??false;
   for(const q of neighbours(s,here)){
    const same=distance(enemy.position,q)===0;
    if(!same&&(!empty(q)||distance(enemy.position,q)+spent+1>limit))continue;
    let nodes:readonly ReachNode[];
    if(same)nodes=[{position:q,steps:0,probability:1,previous:null}];
    else{
-    reach??=cache.drefsante(board,enemy.id,{spent,blizzard:options.blizzard??false,sureFeetUsed:combat.sureFeetUsed,proUsed:combat.proUsed});
+    reach??=cache.drefsante(board,enemy.id,{spent,blizzard,sureFeetUsed:combat.sureFeetUsed,proUsed:combat.proUsed});
     const key=q.y*s.width+q.x,best=reach.bestPaths.get(key);
     nodes=[...(best?[best]:[]),...(reach.alternatives.get(key)??[])];
    }
@@ -84,7 +90,7 @@ export function enumerateCarrierBlitzThreats(t:TurnState,carrier:Player,options:
    let best:CarrierBlitzThreat|undefined;
    for(const node of nodes){
     if(spent+node.steps+1>limit||node.probability<=0)continue;
-    const strike=estimateNativeCombat(projected,attacker,carrier,q,true,{...combat,blizzard:options.blizzard??combat.blizzard,
+    const strike=estimateNativeCombat(projected,attacker,carrier,q,true,{...combat,blizzard,
      gfi:spent+node.steps+1>enemy.ma,sureFeetUsed:combat.sureFeetUsed||spent+node.steps>enemy.ma}).putKo;
     const threat:CarrierBlitzThreat={attackerId:enemy.id,approach:q,path:reconstructReachEdges(node),
      pathProbability:node.probability,strikeEstimate:strike,weightedThreat:node.probability*strike};
@@ -101,7 +107,7 @@ export function enumerateCarrierBlitzThreats(t:TurnState,carrier:Player,options:
 export function assessCarrierProtection(t:TurnState,carrier:Player,options:CarrierProtectionOptions,cache=new ReachCache()):CarrierProtectionMetrics{
  const s=t.match,here=carrier.position;
  if(!here)throw new Error("carrier protection requires a positioned carrier");
- const enemies=opponents(s,carrier,options);
+ const enemies=opponentHasTurn(s,carrier)?opponents(s,carrier,options):[];
  const allies=s.players.filter(p=>p.id!==carrier.id&&p.side===carrier.side&&hasNativeTackleZone(p));
  const empty=(q:Position)=>!s.players.some(p=>p.position?.x===q.x&&p.position?.y===q.y);
  const blitzes=enumerateCarrierBlitzThreats(t,carrier,options,cache);
@@ -118,7 +124,7 @@ export function compareCarrierProtection(a:CarrierProtectionMetrics,b:CarrierPro
  return b.immediateBlockThreat-a.immediateBlockThreat||b.blitzThreat-a.blitzThreat||b.uncoveredApproaches-a.uncoveredApproaches||b.reachableApproaches-a.reachableApproaches||a.protectedCorners-b.protectedCorners;
 }
 /** Search every reachable unoccupied neighbouring square for every eligible
- * standing teammate. Evaluate a projected immutable board, not the current
+ * eligible teammate, including a budgeted rise. Evaluate a projected immutable board, not the current
  * geometry alone. Only direct risk/approach improvement justifies moving. */
 export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDecisionExclusions,options:CarrierProtectionOptions,cache=new ReachCache()):CarrierProtectionMove|undefined{
  if(t.activation)return undefined;
@@ -130,16 +136,26 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
  const squares=neighbours(s,carrier.position).filter(q=>!s.players.some(p=>p.position?.x===q.x&&p.position?.y===q.y));
  let best:CarrierProtectionMove|undefined;
  for(const p of s.players){
-  if(p.side!==s.activeSide||p.id===carrier.id||p.used||!hasNativeTackleZone(p)||!exclusions.allows(p.id,"move")||!options.supporterEligible(p))continue;
-  const paths=cache.drefsante(s,p.id,{blizzard:options.blizzard??false}).bestPaths;
+  if(p.side!==s.activeSide||p.id===carrier.id||p.used||!p.position||p.posture==="stunned"||skill(p,"BallAndChain")||!exclusions.allows(p.id,"move")||!options.supporterEligible(p))continue;
+  const activationRisk=p.distracted||["BoneHead","ReallyStupid","WildAnimal","TakeRoot","BloodLust"].some(k=>skill(p,k));
+  const activation=options.supporterActivationProbability?.(p)??(activationRisk?undefined:1);
+  if(activation===undefined)continue;
+  if(!Number.isFinite(activation)||activation<0||activation>1)throw new Error("invalid supporter activation probability");
+  if(activation<options.minimumPathProbability)continue;
+  const spent=standCost(p);
+  if(spent>p.ma+(p.skills.includes("Sprint")?3:2))continue;
+  const standing:Player={...p,posture:"standing",distracted:false};
+  const board=p.posture==="standing"&&!p.distracted?s:{...s,players:s.players.map(a=>a.id===p.id?standing:a)};
+  const paths=cache.drefsante(board,p.id,{spent,blizzard:options.blizzard??false}).bestPaths;
   for(const q of squares){
    const path=paths.get(q.y*s.width+q.x);
-   if(!path||path.probability<options.minimumPathProbability)continue;
-   const projected:TurnState={...t,match:{...s,players:s.players.map(a=>a.id===p.id?{...a,position:q,used:true}:a)}};
+   const probability=(path?.probability??0)*activation;
+   if(!path||probability<options.minimumPathProbability)continue;
+   const projected:TurnState={...t,match:{...s,players:s.players.map(a=>a.id===p.id?{...standing,position:q,used:true}:a)}};
    const after=assessCarrierProtection(projected,carrier,options,cache);
    const improves=(before.immediateBlockThreat-after.immediateBlockThreat||before.blitzThreat-after.blitzThreat||before.uncoveredApproaches-after.uncoveredApproaches||before.reachableApproaches-after.reachableApproaches)>0;
    if(!improves)continue;
-   const candidate:CarrierProtectionMove={action:{kind:"move",playerId:p.id,path:reconstructReachEdges(path)},before,after,probability:path.probability};
+   const candidate:CarrierProtectionMove={action:{kind:"move",playerId:p.id,path:reconstructReachEdges(path)},before,after,probability};
    const preference=best?compareCarrierProtection(after,best.after):1;
    if(!best||preference>0||(preference===0&&candidate.probability>best.probability))best=candidate;
   }
@@ -153,7 +169,7 @@ export type CarrierProtectionStageOptions=CarrierProtectionOptions&Readonly<{
  combat?:Readonly<{options:LocalCombatOptions;attackerEligible:(p:Player)=>boolean}>;
 }>;
 function chooseProtectiveCombat(t:TurnState,s:NativeDecisionState,carrier:Player,options:CarrierProtectionStageOptions,cache:ReachCache):MacroAction|undefined{
- if(!carrier.position)return undefined;
+ if(!carrier.position||!opponentHasTurn(t.match,carrier))return undefined;
   if(options.combat){
    const here=carrier.position;
    const targetIds=new Set(opponents(t.match,carrier,options).filter(p=>distance(p.position!,here)===1&&(!options.combat?.options.targetIds||options.combat.options.targetIds.has(p.id))).map(p=>p.id));

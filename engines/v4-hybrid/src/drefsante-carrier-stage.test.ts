@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {beginTurn,beginActivation} from "./activation.js";
 import {estimateNativeCombat,hasNativeTackleZone} from "./drefsante-block-metrics.js";
+import {projectLuglMacro,type MacroProjectionOptions} from "./lugl-macro-projection.js";
 import {assessCarrierProtection,chooseCarrierProtectionMove,createCarrierProtectionStage,compareCarrierProtection,enumerateCarrierBlitzThreats,createProtectedCarrierDispatcher,prepareCarrierProtectionBeforeProgression,type CarrierProtectionOptions} from "./carrier-protection.js";
 import type {MatchState,Player} from "./state.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
@@ -305,4 +306,115 @@ test("D05 arbitration compares protection against the actual progression destina
  assert.equal(prep.action?.kind,"move");
  if(prep.action?.kind==="move")assert.equal(prep.action.playerId,protectionSupport.id);
  assert.equal(prepareCarrierProtectionBeforeProgression(protectionTurn,state,safe,protectionOptions),state);
+});
+
+/** Independent breadth-first route-existence oracle for ordinary adjacent
+ * movement. It uses no Reach, probability, ranking or combat implementation. */
+function independentApproaches(board:MatchState,carrier:Player,enemy:Player):string[]{
+ const from=enemy.position!,goal=carrier.position!,spent=enemy.posture==="prone"&&!enemy.skills.includes("Jump Up")?3:0;
+ const limit=enemy.ma+(enemy.skills.includes("Sprint")?3:2)-spent-1;
+ if(limit<0)return [];
+ const key=(x:number,y:number)=>x+":"+y;
+ const occupied=new Set(board.players.filter(p=>p.id!==enemy.id&&p.position).map(p=>key(p.position!.x,p.position!.y)));
+ const pending=[{...from,cost:0}],seen=new Set([key(from.x,from.y)]),out:string[]=[];
+ for(let i=0;i<pending.length;i++){
+  const q=pending[i]!;
+  if(Math.max(Math.abs(q.x-goal.x),Math.abs(q.y-goal.y))===1)out.push(key(q.x,q.y));
+  if(q.cost===limit)continue;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   if(!dx&&!dy)continue;
+   const x=q.x+dx,y=q.y+dy,k=key(x,y);
+   if(x<0||y<0||x>=board.width||y>=board.height||occupied.has(k)||seen.has(k))continue;
+   seen.add(k);pending.push({x,y,cost:q.cost+1});
+  }
+ }
+ return out.sort();
+}
+test("D05 independent ordinary route-existence matrix: both orientations, occupancy, budget, Sprint and rise",()=>{
+ const layouts=[[],[{x:4,y:3}],[{x:4,y:2},{x:4,y:3},{x:4,y:4}],Array.from({length:7},(_,y)=>({x:4,y}))];
+ const profiles:Pick<Player,"ma"|"posture"|"skills">[]=[
+  {ma:1,posture:"standing",skills:[]},{ma:2,posture:"standing",skills:[]},
+  {ma:3,posture:"standing",skills:["Sprint"]},{ma:4,posture:"prone",skills:[]},
+  {ma:2,posture:"prone",skills:["Jump Up"]},
+ ];
+ let cases=0;
+ for(const side of [0,1] as const)for(const [layout,obstacles] of layouts.entries())for(const [profile,stats] of profiles.entries()){
+  const other=side===0?1:0;
+  const pos=(x:number,y:number)=>({x:side===0?x:6-x,y});
+  const carrier:Player={...a,side,position:pos(2,3)};
+  const enemy:Player={...distantThreat,...stats,side:other,position:pos(5,3),used:true};
+  const wall:Player[]=obstacles.map((p,i)=>({...a,id:"w"+i,side,position:pos(p.x,p.y)}));
+  const turn=beginTurn({...m,width:7,height:7,activeSide:side,players:[carrier,enemy,...wall]});
+  const threats=enumerateCarrierBlitzThreats(turn,carrier,{...protectionOptions,blitzOpponentEligible:()=>true});
+  const actual=threats.map(b=>b.approach.x+":"+b.approach.y).sort();
+  assert.deepEqual(actual,independentApproaches(turn.match,carrier,enemy),"orientation "+side+" layout "+layout+" profile "+profile);
+  for(const threat of threats){
+   assert.ok(threat.weightedThreat>=0&&threat.weightedThreat<=1);
+   let from=enemy.position!;
+   const occupied=new Set(turn.match.players.filter(p=>p.id!==enemy.id&&p.position).map(p=>p.position!.x+":"+p.position!.y));
+   for(const step of threat.path){
+    assert.equal(step.kind,"move");
+    assert.equal(step.movementCost,1);
+    assert.equal(Math.max(Math.abs(from.x-step.destination.x),Math.abs(from.y-step.destination.y)),1);
+    assert.ok(!occupied.has(step.destination.x+":"+step.destination.y));
+    from=step.destination;
+   }
+   assert.deepEqual(from,threat.approach);
+  }
+  cases++;
+ }
+ assert.equal(cases,40);
+});
+
+test("D05 consistent weather on movement and strike; opponent with no turn remaining cannot threaten",()=>{
+ const opponent:Player={...distantThreat,ma:2};
+ const live=beginTurn({...m,players:[protectionCarrier,protectionSupport,opponent]});
+ const normal=enumerateCarrierBlitzThreats(live,protectionCarrier,protectionOptions);
+ const snow=enumerateCarrierBlitzThreats(live,protectionCarrier,{...protectionOptions,blockOptions:()=>({blizzard:true})});
+ assert.ok(normal.length>0&&snow.length===normal.length);
+ for(const b of snow){
+  const before=normal.find(p=>p.approach.x===b.approach.x&&p.approach.y===b.approach.y);
+  assert.ok(before);
+  assert.ok(b.weightedThreat<before.weightedThreat);
+ }
+ const done=beginTurn({...m,turns:[7,8],players:[protectionCarrier,protectionSupport,{...opponent,position:{x:11,y:7}}]});
+ const metrics=assessCarrierProtection(done,protectionCarrier,protectionOptions);
+ assert.equal(metrics.immediateBlockThreat,0);
+ assert.equal(metrics.blitzThreat,0);
+ assert.equal(chooseCarrierProtectionMove(done,new DrefsanteDecisionExclusions(),protectionOptions),undefined);
+});
+
+test("D05 budgeted prone supporter and activation risk are respected",()=>{
+ const prone:Player={...protectionSupport,posture:"prone",skills:["Jump Up"]};
+ const turn=beginTurn({...m,players:[protectionCarrier,prone,distantThreat]});
+ const opts={...protectionOptions,supporterEligible:()=>true};
+ const move=chooseCarrierProtectionMove(turn,new DrefsanteDecisionExclusions(),opts);
+ assert.ok(move);
+ assert.equal(move.action.playerId,prone.id);
+ const risky:Player={...protectionSupport,skills:["Bone Head"]};
+ const riskyTurn=beginTurn({...m,players:[protectionCarrier,risky,distantThreat]});
+ assert.equal(chooseCarrierProtectionMove(riskyTurn,new DrefsanteDecisionExclusions(),opts),undefined);
+ assert.equal(chooseCarrierProtectionMove(riskyTurn,new DrefsanteDecisionExclusions(),{...opts,supporterActivationProbability:()=>5/6}),undefined);
+ const allowed=chooseCarrierProtectionMove(riskyTurn,new DrefsanteDecisionExclusions(),{...opts,supporterActivationProbability:()=>1});
+ assert.ok(allowed);
+});
+
+test("D05 chosen ordinary support and a forecast blitz replay through the physical V4 macro engine",()=>{
+ const facts=()=>({onBall:false,nextBall:false,context:"ordinary" as const,throwTeamMate:false});
+ const options:MacroProjectionOptions={facts,rushFacts:facts(),surf:true,follow:()=>true};
+ const decision=chooseCarrierProtectionMove(protectionTurn,new DrefsanteDecisionExclusions(),protectionOptions);
+ assert.ok(decision);
+ const before=JSON.stringify(protectionTurn);
+ const support=projectLuglMacro(protectionTurn,decision.action,options);
+ assert.ok(support.outcomes.length>0);
+ assert.ok(Math.abs(support.outcomes.reduce((sum,o)=>sum+o.probability,0)-1)<1e-8);
+ assert.ok(support.outcomes.some(o=>o.state.turn.match.players.find(p=>p.id===protectionSupport.id)?.position?.x===decision.action.path.at(-1)?.destination.x));
+ assert.equal(JSON.stringify(protectionTurn),before);
+ const threat=enumerateCarrierBlitzThreats(protectionTurn,protectionCarrier,protectionOptions)[0];
+ assert.ok(threat);
+ const future=beginTurn({...protectionTurn.match,activeSide:1});
+ const strike=projectLuglMacro(future,{kind:"blitz",playerId:threat.attackerId,targetId:protectionCarrier.id,path:threat.path},options);
+ assert.ok(strike.outcomes.length>0);
+ assert.ok(Math.abs(strike.outcomes.reduce((sum,o)=>sum+o.probability,0)-1)<1e-8);
+ assert.ok(strike.outcomes.some(o=>o.state.turn.match.ball.kind!=="carried"||o.state.turn.match.ball.playerId!==protectionCarrier.id));
 });
