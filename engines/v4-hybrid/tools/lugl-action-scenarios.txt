@@ -1,0 +1,76 @@
+# S|name|activeSide|ball(out/held/loose)|holder/x|- or y|blizzard|gameOver|blitzUsed|passUsed|handoffUsed
+# P|id|x|y|ma|st|legacyAg|posture|used|distracted|skills
+# IDs 0..10 side 0, 11..21 side 1. E terminates scenario.
+S|empty|0|out|-|-|0|0|0|0|0
+P|0|7|5|3|3|3|standing|0|0|-
+E
+S|loose|0|loose|10|7|0|0|0|0|0
+P|0|7|5|4|3|2|standing|0|0|-
+P|1|5|5|3|3|4|standing|0|0|Dodge
+P|11|8|5|4|3|3|standing|0|0|-
+P|12|9|6|4|3|3|standing|0|0|-
+P|13|10|6|4|3|3|standing|0|0|-
+E
+S|offense|0|held|0|-|0|0|0|0|0
+P|0|21|7|4|3|4|standing|0|0|Dodge,Sure Feet
+P|1|20|6|5|3|3|standing|0|0|Guard
+P|2|18|8|5|3|3|standing|0|0|-
+P|3|22|8|4|3|3|standing|1|0|-
+P|11|23|6|4|3|3|standing|0|0|-
+P|12|22|7|4|4|3|standing|0|0|-
+E
+S|defense|0|held|11|-|0|0|0|0|0
+P|0|7|3|5|3|3|standing|0|0|-
+P|1|6|5|4|4|3|standing|0|0|Sure Feet
+P|2|9|9|5|2|3|standing|0|0|Sprint
+P|3|7|7|4|3|3|standing|0|0|Guard
+P|4|8|8|4|3|3|standing|0|0|-
+P|11|8|6|4|3|3|standing|0|0|-
+P|12|9|5|4|3|3|standing|0|0|-
+P|13|8|7|4|3|3|standing|0|0|-
+E
+S|transfer|0|held|0|-|0|0|0|0|0
+P|0|7|5|6|3|3|standing|0|0|Sure Feet
+P|1|8|5|5|3|3|standing|0|0|-
+P|2|13|5|5|3|3|standing|1|0|-
+P|3|20|7|5|3|3|standing|1|0|-
+P|4|12|4|5|3|3|prone|0|0|-
+P|11|7|6|4|3|3|standing|0|0|-
+E
+S|blizzard|0|held|0|-|1|0|0|0|0
+P|0|7|5|6|3|3|standing|0|0|-
+P|1|14|5|5|3|3|standing|1|0|-
+P|2|12|10|5|3|3|standing|1|0|-
+P|3|20|5|5|3|3|standing|1|0|-
+E
+S|spent|0|held|0|-|0|0|1|1|1
+P|0|7|5|3|3|3|standing|0|0|-
+P|1|8|5|3|3|3|standing|0|0|-
+P|11|7|6|3|3|3|standing|0|0|-
+E
+S|prone|0|out|-|-|0|0|0|0|0
+P|0|7|5|5|3|3|prone|0|0|Sure Feet
+P|1|3|5|5|3|3|stunned|0|0|-
+P|2|8|4|5|3|3|standing|0|0|Guard
+P|11|10|5|4|3|3|standing|0|0|-
+P|12|8|5|4|3|3|standing|0|1|-
+P|13|9|6|4|3|3|standing|0|0|-
+E
+S|side1|1|held|11|-|0|0|0|0|0
+P|0|6|7|5|3|3|standing|0|0|-
+P|1|5|8|5|4|3|standing|0|0|-
+P|11|5|6|4|3|3|standing|0|0|Dodge
+P|12|7|5|4|3|3|standing|0|0|-
+P|13|5|7|5|3|3|standing|1|0|Guard
+E
+S|edge|0|loose|0|2|0|0|0|0|0
+P|0|0|0|2|3|3|standing|0|0|Sprint
+P|11|1|1|3|3|3|standing|0|0|-
+E
+S|gameover|0|out|-|-|0|1|0|0|0
+P|0|7|5|4|3|3|standing|0|0|-
+E
+S|noavailable|0|out|-|-|0|0|0|0|0
+P|0|7|5|4|3|3|standing|1|0|-
+P|11|7|6|4|3|3|standing|0|0|-
+E

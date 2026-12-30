@@ -1,0 +1,47 @@
+name: V4 LUGL action oracle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/v4-lugl-actions-oracle.yml'
+      - 'engines/v4-hybrid/src/lugl-actions.ts'
+      - 'engines/v4-hybrid/tools/lugl_actions_oracle.rs'
+      - 'engines/v4-hybrid/tools/lugl-action-scenarios.txt'
+      - 'engines/v4-hybrid/tools/compare-lugl-actions.mjs'
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ssamot/LUGL-bloodbowl
+          ref: f5c107d8b6dd258f59d4fd98cdb8f2111c04ea31
+          path: lugl-upstream
+          persist-credentials: false
+      - name: Compile and export original BB2016 actions
+        working-directory: lugl-upstream
+        run: |
+          mkdir -p src/bin ../lugl-action-results
+          cp ../engines/v4-hybrid/tools/lugl_actions_oracle.rs src/bin/
+          cargo build --locked --bin lugl_actions_oracle
+          git rev-parse HEAD > ../lugl-action-results/revision.txt
+          rustc --version > ../lugl-action-results/rustc.txt
+          target/debug/lugl_actions_oracle ../engines/v4-hybrid/tools/lugl-action-scenarios.txt > ../lugl-action-results/actions.txt
+          test -s ../lugl-action-results/actions.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile V4 and compare order, paths and f32 probabilities
+        run: |
+          npx --yes --package typescript@5.9.3 tsc engines/v4-hybrid/src/lugl-actions.ts --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --outDir lugl-v4-build
+          node engines/v4-hybrid/tools/compare-lugl-actions.mjs lugl-v4-build/lugl-actions.js engines/v4-hybrid/tools/lugl-action-scenarios.txt lugl-action-results/actions.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lugl-native-actions
+          path: lugl-action-results/
