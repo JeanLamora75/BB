@@ -52,3 +52,18 @@ test("native quick pass terminal distribution",()=>{
  }
  for(const [k,p] of masses)console.log("PASS|"+k+"|"+p.toFixed(12));
 });
+
+test("native pass with interception candidate",()=>{
+ const match:MatchState={...m,players:[a,{...a,id:"b",position:{x:9,y:7}},{...a,id:"i",side:1,position:{x:7,y:7}}]};
+ const t=beginActivation(beginTurn(match),"a","pass");
+ const r=enumerateLugl(draw=>replayLuglPass(t,"b",3,0,draw),0.000001,65536);
+ assert.equal(r.capped,false);
+ const masses=new Map<string,number>();
+ for(const o of r.outcomes){
+  const b=o.state.turn.match.ball;
+  const ball=b.kind==="carried"?b.playerId:b.kind==="loose"?"loose:"+(b.position.y*26+b.position.x):b.kind;
+  const k=[ball,o.state.boundary.kind==="turnEnd"].join(";");
+  masses.set(k,(masses.get(k)??0)+o.probability);
+ }
+ for(const [k,p] of masses)console.log("INTERCEPT|"+k+"|"+p.toFixed(12));
+});
