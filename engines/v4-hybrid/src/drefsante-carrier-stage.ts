@@ -1,3 +1,4 @@
+import {nativeMinMovement} from "./drefsante-distance.js";
 import type {NativeSquareSafety} from "./drefsante-square-safety.js";
 import type {MatchState,Player,Position} from "./state.js";
 import {nativeCarrierSupport,nativeCarrierOpponentDistance} from "./drefsante-carrier-support.js";
@@ -58,12 +59,12 @@ export function nativeCarrierInBorder(state:MatchState,carrier:Player,square:Pos
  * it is not equivalent to the geometric exposure map or a probabilistic path. */
 export function nativeCarrierUnreachableWithoutRisk(
  state:MatchState,carrier:Player,square:Position,
- inOppositeTackleZone:(player:Player)=>boolean,
- canReachSquare:(player:Player,square:Position,movement:number)=>boolean
+ inOppositeTackleZone:(player:Player)=>boolean
 ):boolean{
+ const occupied=(q:Position)=>state.players.some(p=>p.position?.x===q.x&&p.position?.y===q.y);
  return !state.players.some(p=>p.side!==carrier.side&&p.position!==null
   &&p.posture!=="stunned"&&!inOppositeTackleZone(p)
-  &&canReachSquare(p,square,p.ma-(p.posture==="prone"?3:0)));
+  &&nativeMinMovement(p.position,square,occupied,true)<=p.ma-(p.posture==="prone"?3:0));
 }
 type CarrierGeometryKeys="friendlyNeighbours"|"standingCorners"|"usedStandingCorners"|"opponentDistance"|"opponentDistanceIncludingStunned"|"absoluteOpponentDistanceIncludingStunned";
 /** Build candidate geometry from the board rather than accepting caller estimates.
@@ -74,11 +75,10 @@ export function buildBoardCarrierCandidate(
  candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd"|"contacts"|"inTouchdown"|"safe"|"opponentsWithinTwo"|"unreachableWithoutRisk">,
  safety:Omit<NativeCarrierSafetyInputs,"destinationSafe"|"inBorder">,checkDiagonal:boolean,
  movementSpent:number,remainingGfi:number,exposure:NativeSquareSafety,
- inOppositeTackleZone:(player:Player)=>boolean,
- canReachSquare:(player:Player,square:Position,movement:number)=>boolean
+ inOppositeTackleZone:(player:Player)=>boolean
 ):CarrierCandidate{
  if(exposure.square.x!==square.x||exposure.square.y!==square.y)throw new Error("carrier exposure square mismatch");
- return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,unreachableWithoutRisk:nativeCarrierUnreachableWithoutRisk(state,carrier,square,inOppositeTackleZone,canReachSquare),opponentsWithinTwo:state.players.filter(p=>p.side!==carrier.side&&p.posture!=="stunned"&&p.position!==null&&Math.max(Math.abs(p.position.x-square.x),Math.abs(p.position.y-square.y))<=2).length,safe:exposure.security==="SAFE",inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
+ return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,unreachableWithoutRisk:nativeCarrierUnreachableWithoutRisk(state,carrier,square,inOppositeTackleZone),opponentsWithinTwo:state.players.filter(p=>p.side!==carrier.side&&p.posture!=="stunned"&&p.position!==null&&Math.max(Math.abs(p.position.x-square.x),Math.abs(p.position.y-square.y))<=2).length,safe:exposure.security==="SAFE",inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
  ...nativeCarrierOpponentDistance(state,carrier,square,checkDiagonal),
  ...nativeCarrierScoringProjection(state,carrier,square,true,movementSpent,remainingGfi)},{...safety,inBorder:nativeCarrierInBorder(state,carrier,square),destinationSafe:exposure.security==="SAFE"});
 }
