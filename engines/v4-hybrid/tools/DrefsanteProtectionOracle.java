@@ -37,7 +37,8 @@ public class DrefsanteProtectionOracle extends DrefsanteTacticalOracle {
      }catch(NoSuchMethodException ignored){}
     }
    }
-   System.out.println("PROTECTION|"+variant+"|"+side+"|"+layout+"|"+dest+"|"+actor);
+   String path=dest.equals("-")?"-":action.getPath().stream().map(Object::toString).collect(java.util.stream.Collectors.joining(","));
+   System.out.println("PROTECTION|"+variant+"|"+side+"|"+layout+"|"+dest+"|"+actor+"|"+path);
   }
  }
 }

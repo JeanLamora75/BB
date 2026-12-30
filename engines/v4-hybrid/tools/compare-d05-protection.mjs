@@ -9,15 +9,15 @@ import {ReachCache} from '/tmp/r5-protection/reach-cache.js';
 const native=new Map();
 for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  if(!line.startsWith('PROTECTION|'))continue;
- const [,variant,side,layout,dest,actor]=line.split('|');
+ const [,variant,side,layout,dest,actor,path]=line.split('|');
  assert.ok(dest==='-'||/^\d+$/.test(dest),'unexpected reference destination '+dest);
  const key=variant+':'+side+':'+layout;
- assert.ok(!native.has(key));native.set(key,{dest,actor});
+ assert.ok(!native.has(key));native.set(key,{dest,actor,path});
 }
 assert.equal(native.size,24,'incomplete reference matrix');
 const options={minimumPathProbability:.95,supporterEligible:hasNativeTackleZone,opponentEligible:hasNativeTackleZone,blockOptions:()=>({})};
 const stage=createCarrierProtectionStage(options);
-const totals=[{agreement:0,exact:0,actorKnown:0,actorExact:0},{agreement:0,exact:0,actorKnown:0,actorExact:0}];
+const totals=[{agreement:0,exact:0,actorKnown:0,actorExact:0,pathExact:0},{agreement:0,exact:0,actorKnown:0,actorExact:0,pathExact:0}];
 for(const variant of [0,1])for(const side of [0,1])for(let layout=0;layout<6;layout++){
  const count=totals[variant];
  const x=(side===0?10:15)+variant,sign=side===0?1:-1,y=variant===0?7:5;
@@ -35,11 +35,14 @@ for(const variant of [0,1])for(const side of [0,1])for(let layout=0;layout<6;lay
  const observed=native.get(variant+':'+side+':'+layout);
  const ref=observed.dest;
  const actor=decision.action?.kind==='move'?decision.action.playerId:'-';
+ const actualPath=q?decision.action.path.map(e=>e.destination.y*26+e.destination.x).join(","):"-";
+ const samePath=actualPath===observed.path;
+ if(samePath)count.pathExact++;
  const sameActor=observed.actor==='?'?null:actor===observed.actor;
  if(sameActor!==null)count.actorKnown++;if(sameActor===true)count.actorExact++;
  const sameDecision=(dest==='-')===(ref==='-'),sameDestination=dest===ref;
  if(sameDecision)count.agreement++;if(sameDestination)count.exact++;
- console.log(JSON.stringify({variant,side,layout,reference:ref,v4:dest,referenceActor:observed.actor,v4Actor:actor,sameDecision,sameDestination,sameActor}));
+ console.log(JSON.stringify({variant,side,layout,reference:ref,v4:dest,referenceActor:observed.actor,v4Actor:actor,sameDecision,sameDestination,sameActor,samePath,referencePath:observed.path,v4Path:actualPath}));
  if(!sameDestination&&q&&ref!=='-'&&decision.action?.kind==='move'){
   const refKey=Number(ref),refQ={x:refKey%26,y:Math.floor(refKey/26)};
   const carrier=players[0],cache=new ReachCache();
@@ -48,9 +51,11 @@ for(const variant of [0,1])for(const side of [0,1])for(let layout=0;layout<6;lay
   console.log('D05 diagnostic '+JSON.stringify({variant,side,layout,before:assessCarrierProtection(fixture,carrier,options,cache),v4:{actor:decision.action.playerId,metrics:metrics(decision.action.playerId,q)},hypotheticalReference}));
  }
 }
-for(const [variant,count] of totals.entries())console.log('D05 comparative variant '+variant+': decision presence '+count.agreement+'/12; exact destination/no-move '+count.exact+'/12; actor '+count.actorExact+'/'+count.actorKnown+' observable');
+for(const [variant,count] of totals.entries())console.log('D05 comparative variant '+variant+': decision presence '+count.agreement+'/12; exact destination/no-move '+count.exact+'/12; actor '+count.actorExact+'/'+count.actorKnown+' observable; exact path '+count.pathExact+'/12');
 for(const count of totals){
  assert.equal(count.agreement,12,'D05 decision presence divergence');
  assert.equal(count.exact,12,'D05 destination divergence');
- assert.equal(count.actorExact,count.actorKnown,'D05 observable actor divergence');
+ assert.equal(count.actorKnown,12,'D05 unobserved actor');
+ assert.equal(count.actorExact,12,'D05 observable actor divergence');
+ assert.equal(count.pathExact,12,'D05 exact path divergence');
 }
