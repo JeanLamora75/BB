@@ -57,3 +57,11 @@ test("pass interception precedes pass and transfers possession",()=>{
  assert.ok(r.outcomes.some(o=>o.state.turn.match.ball.kind==="carried"&&o.state.turn.match.ball.playerId==="i"&&o.state.boundary?.kind==="turnEnd"));
  assert.ok(r.outcomes.every(o=>o.state.turn.activation===null));
 });
+
+test("native low-MA stand-up consumes activation without an extra roll",()=>{
+ const t=beginTurn({...s,players:[{...p,ma:2,posture:"prone"}]});
+ const r=projectLuglMacro(t,{kind:"move",playerId:"a",path:[]},options);
+ assert.equal(r.outcomes.length,1);
+ assert.equal(r.outcomes[0]?.state.turn.match.players[0]?.posture,"standing");
+ assert.equal(r.outcomes[0]?.state.turn.match.players[0]?.used,true);
+});

@@ -18,7 +18,7 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
  if(!p||p.posture==="stunned")throw new Error("ineligible macro actor");
  let start=beginActivation(t,p.id,action.kind);
  if(p.posture==="prone"){
-  if(p.ma<3&&!p.skills.includes("Jump Up"))throw new Error("low-MA stand-up resolver required");
+  // Native BB2016 exec_move stands up unconditionally and subtracts three MA.
   start={...start,activation:{...start.activation!,movementSpent:p.skills.includes("Jump Up")?0:3},match:{...start.match,players:start.match.players.map(q=>q.id===p.id?{...q,posture:"standing" as const}:q)}};
  }
  const skills={dodge:p.skills.includes("Dodge"),sureFeet:p.skills.includes("Sure Feet"),sureHands:p.skills.includes("Sure Hands")};
