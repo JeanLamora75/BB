@@ -151,6 +151,25 @@ fn main(){
    *pass_masses.entry(key).or_insert(0.0)+=p;
   }
   for (key,p) in pass_masses {eprintln!("PASS|{key}|{p:.12}");}
+  // Quick pass with an opponent between passer and receiver.
+  let mut intercept=hand.clone();
+  intercept.grid[d.idx()]=-1;
+  let receiver=Pos::new(9,7);
+  let marker=Pos::new(7,7);
+  intercept.players[1].pos=Some(receiver);
+  intercept.grid[receiver.idx()]=1;
+  intercept.players[11].pos=Some(marker);
+  intercept.players[11].status=Status::Standing;
+  intercept.grid[marker.idx()]=11;
+  let passes=intercept.outcomes(&Action::Pass{pid:0,path:vec![],target:1},0.000001,65536);
+  assert!(passes.len()<65536);
+  let mut masses=std::collections::BTreeMap::new();
+  for (s,p) in &passes {
+   let ball=match s.ball {Ball::Held(0)=>"a".to_string(),Ball::Held(1)=>"b".to_string(),Ball::Held(11)=>"i".to_string(),Ball::Loose(pos)=>format!("loose:{}",pos.idx()),_=>panic!("unexpected pass ball")};
+   let key=format!("{};{}",ball,s.active!=0);
+   *masses.entry(key).or_insert(0.0)+=p;
+  }
+  for (key,p) in masses {eprintln!("INTERCEPT|{key}|{p:.12}");}
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");
