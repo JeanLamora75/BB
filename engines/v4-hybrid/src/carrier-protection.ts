@@ -141,7 +141,7 @@ export function reserveCarrierCornerGuards(t:TurnState,carrier:Player,exclusions
 }
 /** Search every reachable unoccupied neighbouring square for every eligible
  * eligible teammate, including a budgeted rise. Evaluate a projected immutable board, not the current
- * geometry alone. Only direct risk/approach improvement justifies moving. */
+ * geometry alone. Only risk/approach improvement or a safe structural reinforcement justifies moving. */
 export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDecisionExclusions,options:CarrierProtectionOptions,cache=new ReachCache()):CarrierProtectionMove|undefined{
  if(t.activation)return undefined;
  if(!Number.isFinite(options.minimumPathProbability)||options.minimumPathProbability<=0||options.minimumPathProbability>1)throw new Error("invalid protection path threshold");
@@ -182,7 +182,12 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
    if(!path||probability<options.minimumPathProbability)continue;
    const projected:TurnState={...t,match:{...s,players:s.players.map(a=>a.id===p.id?{...standing,position:q,used:true}:a)}};
    const after=assessCarrierProtection(projected,carrier,options,cache);
-   const improves=(before.immediateBlockThreat-after.immediateBlockThreat||before.blitzThreat-after.blitzThreat||before.uncoveredApproaches-after.uncoveredApproaches||before.reachableApproaches-after.reachableApproaches)>0;
+   const improvesRisk=(before.immediateBlockThreat-after.immediateBlockThreat||before.blitzThreat-after.blitzThreat||before.uncoveredApproaches-after.uncoveredApproaches||before.reachableApproaches-after.reachableApproaches)>0;
+   // Structural reinforcement is also useful if an existing guard has
+   // already reduced the attack metrics as far as a second guard can.
+   // Do not exchange greater measurable exposure for an extra corner.
+   const reinforces=safeScreen(after)&&after.uncoveredApproaches<=before.uncoveredApproaches&&after.reachableApproaches<=before.reachableApproaches&&after.protectedCorners>before.protectedCorners;
+   const improves=improvesRisk||reinforces;
    if(!improves)continue;
    const candidate:CarrierProtectionMove={action:{kind:"move",playerId:p.id,path:reconstructReachEdges(path)},before,after,probability};
    // A diagonal guard closes a corner and covers neighbouring approaches.

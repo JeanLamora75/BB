@@ -461,3 +461,17 @@ test("D05 safe frontage follows the threat in the opposite orientation",()=>{
  assert.ok(decision.after.blitzThreat<=decision.before.blitzThreat);
  assert.equal(decision.action.path.at(-1)?.destination.x,14);
 });
+
+
+test("D05 supplements an existing corner guard without moving the reserved guard",()=>{
+ const guard:Player={...protectionSupport,id:"guard",position:{x:9,y:6}};
+ const turn=beginTurn({...m,players:[protectionCarrier,protectionSupport,guard,distantThreat]});
+ const exclusions=new DrefsanteDecisionExclusions();
+ reserveCarrierCornerGuards(turn,protectionCarrier,exclusions,protectionOptions);
+ const decision=chooseCarrierProtectionMove(turn,exclusions,protectionOptions);
+ assert.ok(decision);
+ assert.equal(decision.action.playerId,protectionSupport.id);
+ assert.ok(decision.after.protectedCorners>decision.before.protectedCorners);
+ assert.ok(decision.after.immediateBlockThreat<=decision.before.immediateBlockThreat);
+ assert.ok(decision.after.blitzThreat<=decision.before.blitzThreat);
+});
