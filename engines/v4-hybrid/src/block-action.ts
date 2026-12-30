@@ -108,6 +108,7 @@ export function projectBlitzBlockWithRush(t:BlockActionTurn,defenderId:string,
 }
 
 import {replayLuglBlockEffect} from "./block-transition.js";
+import {blockValue} from "./block.js";
 import {luglBlockDistribution} from "./lugl-block-distribution.js";
 import {replayMoveChecks} from "./move-resolution.js";
 import {canUseTeamReroll,consumeTeamReroll} from "./activation.js";
@@ -118,7 +119,7 @@ import {enumerateLugl,type SelectiveDraw} from "./lugl-enumeration.js";
 type ReplaySkills=Omit<ProjectedMoveState,"teamRerolls"|"teamRerollUsed">;
 type ReplayBlockOptions=BlockOptions & {blizzard?:boolean;rushFacts:OrdinaryRerollFacts};
 // Native block effect selection; ordinary hybrid rush policy is retained.
-// Native block reroll parity is a separate qualification requirement.
+// Ordinary native team reroll on negative block value; Loner remains to qualify.
 export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initial:ReplaySkills,options:ReplayBlockOptions,draw:SelectiveDraw){
  const a=t.activation;
  if(!a||(a.kind!=="block"&&a.kind!=="blitz")||a.blockSpent)throw new Error("block unavailable");
@@ -138,7 +139,12 @@ export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initia
   }
  }
  const dist=luglBlockDistribution(p,d,dice.count,dice.attackerChooses);
- const effect=dist[draw(dist.map(x=>x.probability))]!.effect;
+ const pick=()=>dist[draw(dist.map(x=>x.probability))]!.effect;
+ let effect=pick();
+ if(blockValue(effect)<0&&canUseTeamReroll(turn)){
+  turn=consumeTeamReroll(turn);
+  effect=pick();
+ }
  const physical=replayLuglBlockEffect(turn.match,p.id,d.id,effect,draw,options.rain,options.follow);
  const boundary=finishBlockBoundary(turn,physical.match,physical.turnover);
  return {turn:boundary.turn,boundary,skills,blockExecuted:true};
