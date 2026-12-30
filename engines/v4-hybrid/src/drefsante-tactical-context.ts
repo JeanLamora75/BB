@@ -38,3 +38,25 @@ export function canConsiderCarrierStalling(t:TurnState,activationCanFail:boolean
  const side=t.match.activeSide;
  return t.match.turns[side]<8&&!activationCanFail&&t.match.score[side]>=t.match.score[side===0?1:0];
 }
+
+function assertProbability(p:number):void{
+ if(!Number.isFinite(p)||p<0||p>1)throw new Error("invalid tactical probability");
+}
+/** D22 isSafe: execution safety, not opponent exposure. */
+export function isSafeExecution(pathProbability:number,ballProbability:number):boolean{
+ assertProbability(pathProbability);assertProbability(ballProbability);
+ return Math.abs(1-pathProbability)<0.001&&ballProbability>=0.99;
+}
+/** D12 matchAssisterAndSquare: strict native support path gate. */
+export function acceptsSupportPath(probability:number):boolean{
+ assertProbability(probability);
+ return probability>0.95;
+}
+/** D12 final ordinary combat branch; PutKo is the native internal metric, not KO probability. */
+export function combatInterest(turnSurvival:number,putKo:number):number{
+ assertProbability(turnSurvival);assertProbability(putKo);
+ return turnSurvival===1?999:putKo/(1-turnSurvival);
+}
+export function acceptsOrdinaryCombat(turnSurvival:number,putKo:number):boolean{
+ return combatInterest(turnSurvival,putKo)>=1;
+}
