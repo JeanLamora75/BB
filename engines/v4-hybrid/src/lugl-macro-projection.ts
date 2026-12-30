@@ -5,17 +5,24 @@ import {replayLuglPath} from "./lugl-path-replay.js";
 import {replayLuglBlockAction} from "./block-action.js";
 import {replayLuglPass,replayLuglHandoff} from "./lugl-transfer-replay.js";
 import {luglPassBand,type MacroAction} from "./lugl-actions.js";
+import {replayDrefsanteJumpUp} from "./drefsante-jump-up.js";
 import {agilityTarget} from "./dice.js";
 import type {LuglMoveOptions} from "./movement.js";
 import type {OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
 import type {FollowDecision} from "./block-transition.js";
-export type MacroProjectionOptions=LuglMoveOptions & {sunny?:boolean;surf:boolean;follow:FollowDecision;rushFacts:OrdinaryRerollFacts};
+export type MacroProjectionOptions=LuglMoveOptions & {sunny?:boolean;surf:boolean;follow:FollowDecision;rushFacts:OrdinaryRerollFacts;jumpUpFacts?:OrdinaryRerollFacts};
 export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroProjectionOptions,epsilon=0.01,maxOut=512){
  if(t.activation)throw new Error("macro requires inactive turn");
  if(action.kind==="endTurn")return enumerateLugl(()=>{const boundary=resolveActionBoundary(t,true);return {turn:boundary.turn,boundary};},epsilon,maxOut);
- if(action.kind==="jumpUpBlock")throw new Error("macro requires dedicated Jump Up block resolver");
+
  const p=t.match.players.find(p=>p.id===action.playerId);
  if(!p||p.posture==="stunned")throw new Error("ineligible macro actor");
+ if(action.kind==="jumpUpBlock")return enumerateLugl(draw=>{
+  const gate=replayDrefsanteJumpUp(t,p.id,action.targetId,options.jumpUpFacts,draw);
+  if(!gate.success)return {turn:gate.turn,boundary:gate.boundary};
+  const strike=replayLuglBlockAction(gate.turn,action.targetId,{dodge:p.skills.includes("Dodge"),sureFeet:p.skills.includes("Sure Feet"),sureHands:p.skills.includes("Sure Hands")},options,draw);
+  return {turn:strike.turn,boundary:strike.boundary};
+ },epsilon,maxOut);
  let start=beginActivation(t,p.id,action.kind);
  if(p.posture==="prone"){
   // Native BB2016 exec_move stands up unconditionally and subtracts three MA.
