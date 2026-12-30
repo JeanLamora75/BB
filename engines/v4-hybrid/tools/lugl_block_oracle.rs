@@ -72,6 +72,7 @@ fn main(){
   }
   assert!((down-0.5).abs()<1e-5,"native carrier knockdown {down}");
   let mut ball_masses=std::collections::BTreeMap::new();
+  let mut joint=std::collections::BTreeMap::new();
   for (s,p) in &outcomes {
    let key=match s.ball {
     Ball::Held(0)=>"attacker".to_string(),
@@ -79,9 +80,17 @@ fn main(){
     Ball::Loose(pos)=>format!("loose:{}",pos.idx()),
     _=>panic!("unexpected ball state")
    };
+   let player_key=|id:usize| {
+    let q=&s.players[id];
+    let status=match q.status {Status::Standing=>"standing",Status::Prone=>"prone",Status::Stunned(_)=>"stunned",Status::Ko=>"ko",Status::Cas=>"cas",_=>"other"};
+    format!("{}:{}",status,q.pos.map(|p|p.idx().to_string()).unwrap_or("-".into()))
+   };
+   let k=format!("{};{};{};{}",player_key(0),player_key(11),key,s.active!=0);
+   *joint.entry(k).or_insert(0.0)+=p;
    *ball_masses.entry(key).or_insert(0.0)+=p;
   }
   for (key,p) in ball_masses {eprintln!("BALL|{key}|{p:.12}");}
+  for (key,p) in joint {eprintln!("JOINT|{key}|{p:.12}");}
   assert!((outcomes.iter().map(|(_,p)|p).sum::<f64>()-1.0).abs()<1e-5);
  }
  for ((ad,dd,push),p) in g.block_dist(0,a,11) {println!("{mask}|{st}|{ds}|{}|{}|{}|{:08x}",ad as u8,dd as u8,push as u8,p.to_bits());}
