@@ -55,8 +55,7 @@ export function nativeCarrierInBorder(state:MatchState,carrier:Player,square:Pos
  return (x===0&&!teammate(x+1,y))||(x===state.width-1&&!teammate(x-1,y))
  ||(y===0&&!teammate(x,y+1))||(y===state.height-1&&!teammate(x,y-1));
 }
-/** Native risk-free reach: the reach predicate is supplied separately because
- * it uses native minimum movement and total opposing tackle zones. */
+/** Native risk-free reach using minimum movement and total opposing tackle zones. */
 export function nativeCarrierUnreachableWithoutRisk(
  state:MatchState,carrier:Player,square:Position
 ):boolean{
@@ -66,18 +65,38 @@ export function nativeCarrierUnreachableWithoutRisk(
   &&p.posture!=="stunned"&&!inOppositeTackleZone(p)
   &&nativeMinMovement(p.position,square,occupied,true)<=p.ma-(p.posture==="prone"?3:0));
 }
+/** Only empty neighbours present in the native reachable candidate list
+ * participate in the stalling safety gate. Missing neighbours are ignored. */
+export function nativeCarrierAllNeighboursSafe(
+ state:MatchState,exposure:NativeSquareSafety,reachable:readonly NativeSquareSafety[]
+):boolean{
+ if(exposure.security!=="SAFE")return false;
+ const square=exposure.square;
+ return !reachable.some(e=>e.security!=="SAFE"
+  &&Math.max(Math.abs(e.square.x-square.x),Math.abs(e.square.y-square.y))===1
+  &&!state.players.some(p=>p.position?.x===e.square.x&&p.position?.y===e.square.y));
+}
+/** Native stalling correction substitutes an unoccupied inward square for TD. */
+export function nativeCorrectStallingPath(state:MatchState,carrier:Player,path:readonly Position[]):Position[]{
+ const end=carrier.side===0?state.width-1:0;
+ return path.map(p=>{
+  if(p.x!==end)return p;
+  const inward={x:end===0?1:state.width-2,y:p.y};
+  return state.players.some(q=>q.position?.x===inward.x&&q.position?.y===inward.y)?p:inward;
+ });
+}
 type CarrierGeometryKeys="friendlyNeighbours"|"standingCorners"|"usedStandingCorners"|"opponentDistance"|"opponentDistanceIncludingStunned"|"absoluteOpponentDistanceIncludingStunned";
 /** Build candidate geometry from the board rather than accepting caller estimates.
  * Remaining tactical metrics are still explicit inputs until native qualification.
  */
 export function buildBoardCarrierCandidate(
  state:MatchState,carrier:Player,square:Position,
- candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd"|"contacts"|"inTouchdown"|"safe"|"opponentsWithinTwo"|"unreachableWithoutRisk">,
+ candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd"|"contacts"|"inTouchdown"|"safe"|"opponentsWithinTwo"|"unreachableWithoutRisk"|"allNeighboursSafe">,
  safety:Omit<NativeCarrierSafetyInputs,"destinationSafe"|"inBorder">,checkDiagonal:boolean,
- movementSpent:number,remainingGfi:number,exposure:NativeSquareSafety
+ movementSpent:number,remainingGfi:number,exposure:NativeSquareSafety,reachable:readonly NativeSquareSafety[]
 ):CarrierCandidate{
  if(exposure.square.x!==square.x||exposure.square.y!==square.y)throw new Error("carrier exposure square mismatch");
- return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,unreachableWithoutRisk:nativeCarrierUnreachableWithoutRisk(state,carrier,square),opponentsWithinTwo:state.players.filter(p=>p.side!==carrier.side&&p.posture!=="stunned"&&p.position!==null&&Math.max(Math.abs(p.position.x-square.x),Math.abs(p.position.y-square.y))<=2).length,safe:exposure.security==="SAFE",inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
+ return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,allNeighboursSafe:nativeCarrierAllNeighboursSafe(state,exposure,reachable),unreachableWithoutRisk:nativeCarrierUnreachableWithoutRisk(state,carrier,square),opponentsWithinTwo:state.players.filter(p=>p.side!==carrier.side&&p.posture!=="stunned"&&p.position!==null&&Math.max(Math.abs(p.position.x-square.x),Math.abs(p.position.y-square.y))<=2).length,safe:exposure.security==="SAFE",inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
  ...nativeCarrierOpponentDistance(state,carrier,square,checkDiagonal),
  ...nativeCarrierScoringProjection(state,carrier,square,true,movementSpent,remainingGfi)},{...safety,inBorder:nativeCarrierInBorder(state,carrier,square),destinationSafe:exposure.security==="SAFE"});
 }
