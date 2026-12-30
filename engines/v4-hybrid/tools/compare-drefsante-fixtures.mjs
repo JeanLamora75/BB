@@ -17,7 +17,7 @@ try {
  const rows=output.split(/\r?\n/).filter(s=>/^\d+,\d+,/.test(s)).map(s=>s.split(",").map(Number));
  const expected=new Map(groups.flatMap(([c,p,ids])=>ids.map(id=>[id,[c,p]])));
  const actual=new Map(rows.map(([id,c,p])=>[id,[c,p]]));
- let differences=rows.length-actual.size+groups.reduce((n,g)=>n+g[2].length,0)-expected.size;
+ let differences=rows.filter(([id,c,p])=>!Number.isInteger(id)||!Number.isInteger(c)||c<1||p<0||p>1||!Number.isFinite(p)).length+rows.length-actual.size+groups.reduce((n,g)=>n+g[2].length,0)-expected.size;
  if(!rows.length||!expected.size)differences++;
  for(const id of new Set([...expected.keys(),...actual.keys()])){
  const a=actual.get(id),e=expected.get(id);
