@@ -86,3 +86,14 @@ test("D11 primary comparison prioritises survival then PutKo",()=>{
  assert.equal(compareCombatPrimary(a,{turnSurvival:.900001,putKo:.2}),1);
  assert.equal(compareCombatPrimary(a,{turnSurvival:.900001,putKo:.100001}),0);
 });
+
+import {ordinaryCombatLeaders,type OrdinaryCombatCandidate} from "./drefsante-tactical-context.js";
+test("ordinary combat leaders reject poor interest and preserve unresolved ties",()=>{
+ const a:OrdinaryCombatCandidate={playerId:"a",targetId:"b",kind:"block",metrics:{turnSurvival:.9,putKo:.2}};
+ const tie:OrdinaryCombatCandidate={...a,kind:"blitz"};
+ const inferior:OrdinaryCombatCandidate={...a,playerId:"c",metrics:{turnSurvival:.8,putKo:.8}};
+ const rejected:OrdinaryCombatCandidate={...a,metrics:{turnSurvival:.5,putKo:.1}};
+ assert.deepEqual(ordinaryCombatLeaders([inferior,a,rejected,tie]),[a,tie]);
+ assert.deepEqual(ordinaryCombatLeaders([rejected]),[]);
+ assert.deepEqual(ordinaryCombatLeaders([]),[]);
+});
