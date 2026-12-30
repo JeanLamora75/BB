@@ -244,6 +244,23 @@ fn main(){
    }
    for (key,p) in masses {eprintln!("{label}|{key}|{p:.12}");}
   }
+  // Compare ordered normalized leaf sequences for real production controls.
+  // Three leaves force truncation and verify the reweighting on a tight cap.
+  for (label,x,eps,cap) in [("PRQ",6,0.01,512),("FNQ",6,0.0001,4096),("PRL",13,0.01,512),("FNL",13,0.0001,4096),("CAPQ",6,0.0,3)] {
+   let mut fixture=hand.clone();
+   fixture.grid[d.idx()]=-1;
+   let receiver=Pos::new(x,7);
+   fixture.players[1].pos=Some(receiver);
+   fixture.grid[receiver.idx()]=1;
+   fixture.teams[0].rerolls_left=2;
+   fixture.teams[0].reroll_used=false;
+   let branches=fixture.outcomes(&Action::Pass{pid:0,path:vec![],target:1},eps,cap);
+   if label=="CAPQ" {assert_eq!(branches.len(),cap);} else {assert!(branches.len()<cap);}
+   for (index,(s,p)) in branches.iter().enumerate() {
+    let ball=match s.ball {Ball::Held(0)=>"a".to_string(),Ball::Held(1)=>"b".to_string(),Ball::Loose(pos)=>format!("loose:{}",pos.idx()),_=>panic!("unexpected pruned pass ball")};
+    eprintln!("{label}|{index};{ball};{};{}|{p:.12}",s.active!=0,s.teams[0].rerolls_left);
+   }
+  }
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");

@@ -120,3 +120,22 @@ for(const [label,kind,receiverX] of [["MOBILEH","handoff",8],["MOBILEP","pass",1
   for(const [k,p] of masses)console.log(label+"|"+k+"|"+p.toFixed(12));
  });
 }
+
+for(const [label,x,band,epsilon,cap] of [
+ ["PRQ",6,0,0.01,512],["FNQ",6,0,0.0001,4096],
+ ["PRL",13,2,0.01,512],["FNL",13,2,0.0001,4096],["CAPQ",6,0,0,3]
+] as const){
+ test("native ordered pass replay with pruning "+label,()=>{
+  const match:MatchState={...m,rerolls:[2,2],players:[a,{...a,id:"b",position:{x,y:7}}]};
+  const t=beginActivation(beginTurn(match),"a","pass");
+  const r=enumerateLugl(draw=>replayLuglPass(t,"b",3,band,draw),epsilon,cap);
+  assert.equal(r.capped,label==="CAPQ");
+  assert.ok(label==="CAPQ"?r.outcomes.length===cap:r.outcomes.length<cap);
+  for(const [index,o] of r.outcomes.entries()){
+   const b=o.state.turn.match.ball;
+   const ball=b.kind==="carried"?b.playerId:b.kind==="loose"?"loose:"+(b.position.y*26+b.position.x):b.kind;
+   const k=[index,ball,o.state.boundary.kind==="turnEnd",o.state.turn.match.rerolls[0]].join(";");
+   console.log(label+"|"+k+"|"+o.probability.toFixed(12));
+  }
+ });
+}
