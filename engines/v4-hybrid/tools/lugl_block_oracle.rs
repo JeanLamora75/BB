@@ -108,6 +108,22 @@ fn main(){
   for (s,_) in &branches {
    assert!(s.ball==Ball::Loose(Pos::new(15,7)));
   }
+  // Two-step movement with pickup on the first square, no team retry.
+  let mut pickup=no_retry.clone();
+  pickup.players[11].pos=None;
+  pickup.players[11].status=Status::Reserve;
+  pickup.grid[d.idx()]=-1;
+  pickup.ball=Ball::Loose(d);
+  let finish=Pos::new(7,7);
+  let moves=pickup.outcomes(&Action::Move{pid:0,path:vec![d,finish]},0.0,4096);
+  assert!(moves.len()<4096);
+  let mut move_masses=std::collections::BTreeMap::new();
+  for (s,p) in &moves {
+   let ball=match s.ball {Ball::Held(0)=>"attacker".to_string(),Ball::Loose(pos)=>format!("loose:{}",pos.idx()),_=>panic!("unexpected pickup ball")};
+   let key=format!("{};{};{}",s.players[0].pos.unwrap().idx(),ball,s.active!=0);
+   *move_masses.entry(key).or_insert(0.0)+=p;
+  }
+  for (key,p) in move_masses {eprintln!("MOVE|{key}|{p:.12}");}
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");
