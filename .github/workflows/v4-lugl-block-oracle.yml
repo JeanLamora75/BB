@@ -44,17 +44,18 @@ jobs:
           python3 - <<'PY'
           import re
           from pathlib import Path
-          def load(path):
-              rows = re.findall(r'BALL\|([^|\r\n]+)\|([0-9.]+)', Path(path).read_text())
+          def load(path, kind):
+              rows = re.findall(kind+r'\|([^|\r\n]+)\|([0-9.]+)', Path(path).read_text())
               assert rows, f"No terminal ball rows: {path}"
               assert len(dict(rows)) == len(rows), f"Duplicate keys: {path}"
               return {k: float(v) for k,v in rows}
-          a=load('lugl-block-results/native.log')
-          b=load('lugl-block-results/v4.log')
-          assert abs(sum(a.values())-1)<1e-6 and abs(sum(b.values())-1)<1e-6
-          errors=[(k,a.get(k,0),b.get(k,0)) for k in sorted(a.keys()|b.keys()) if abs(a.get(k,0)-b.get(k,0))>1e-6]
-          print(f"Terminal ball states: native={len(a)}, V4={len(b)}, differences={errors}")
-          assert not errors
+          for kind in ('BALL','JOINT'):
+              a=load('lugl-block-results/native.log',kind)
+              b=load('lugl-block-results/v4.log',kind)
+              assert abs(sum(a.values())-1)<1e-6 and abs(sum(b.values())-1)<1e-6
+              errors=[(k,a.get(k,0),b.get(k,0)) for k in sorted(a.keys()|b.keys()) if abs(a.get(k,0)-b.get(k,0))>1e-6]
+              print(f"Terminal {kind} states: native={len(a)}, V4={len(b)}, differences={errors}")
+              assert not errors
           PY
       - uses: actions/upload-artifact@v4
         if: always()
