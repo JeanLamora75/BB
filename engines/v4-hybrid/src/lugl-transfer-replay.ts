@@ -57,7 +57,7 @@ export function replayLuglUninterceptedPass(t:TurnState,targetId:string,pa:numbe
  const match={...roll.turn.match,ball:{kind:"loose" as const,position:p.position}};
  let at=r.position;
  if(roll.result==="inaccurate"){
-  const dirs=[-1,0,1].flatMap(x=>[-1,0,1].filter(y=>x!==0||y!==0).map(y=>({x,y})));
+  const dirs=luglDirs;
   for(let i=0;i<3;i++){const d=dirs[draw(Array(8).fill(0.125))]!;at={x:at.x+d.x,y:at.y+d.y};}
  }
  const ball=roll.result==="fumble"?replayLuglBallArrival(match,p.position,draw,rain,"bounce"):replayLuglBallArrival(match,at,draw,rain,"arrive",Number(roll.result==="accurate"));
@@ -71,6 +71,30 @@ export function projectLuglMobileHandoff(t:TurnState,path:readonly PathStep[],ta
   const approach=replayLuglPath(t,path,skills,options,draw);
   if(!approach.turn.activation||approach.last?.failure)return {approach,transfer:null,turn:approach.turn};
   const transfer=replayLuglHandoff(approach.turn,targetId,draw,options.rain);
+  return {approach,transfer,turn:transfer.turn};
+ },epsilon,maxOut);
+}
+
+import {luglDirs,luglInterceptor} from "./lugl-pass-geometry.js";
+export function replayLuglPass(t:TurnState,targetId:string,pa:number,band:number,draw:SelectiveDraw,rain=false,sunny=false){
+ const p=t.match.players.find(p=>p.id===t.activation?.playerId),r=t.match.players.find(p=>p.id===targetId);
+ if(t.activation?.kind!=="pass"||!p?.position||!r?.position||p.side!==r.side||p.id===r.id||p.posture!=="standing"||r.posture!=="standing"||t.match.ball.kind!=="carried"||t.match.ball.playerId!==p.id)throw new Error("invalid pass");
+ const i=luglInterceptor(t.match,p.position,r.position,1-p.side);
+ if(i){
+  const chance=Math.fround((7-Math.min(6,i.target+Number(rain)))/6);
+  if(draw([Math.fround(1-chance),chance])===1){
+   const boundary=resolveActionBoundary(finishActivation({...t,match:{...t.match,ball:{kind:"carried",playerId:i.player.id}}}),true);
+   return {turn:boundary.turn,boundary,result:"intercepted" as const,success:false};
+  }
+ }
+ return replayLuglUninterceptedPass(t,targetId,pa,band,draw,rain,sunny);
+}
+export function projectLuglMobilePass(t:TurnState,path:readonly PathStep[],targetId:string,pa:number,band:number,skills:TransferSkills,options:LuglMoveOptions,sunny=false,epsilon=0.01,maxOut=512){
+ if(t.activation?.kind!=="pass")throw new Error("pass activation required");
+ return enumerateLugl(draw=>{
+  const approach=replayLuglPath(t,path,skills,options,draw);
+  if(!approach.turn.activation||approach.last?.failure)return {approach,transfer:null,turn:approach.turn};
+  const transfer=replayLuglPass(approach.turn,targetId,pa,band,draw,options.rain,sunny);
   return {approach,transfer,turn:transfer.turn};
  },epsilon,maxOut);
 }

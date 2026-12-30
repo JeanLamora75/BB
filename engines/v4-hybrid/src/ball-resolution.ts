@@ -121,6 +121,7 @@ export function projectBallArrival(s:MatchState,from:Position,rain=false,initial
 }
 
 import type {SelectiveDraw} from "./lugl-enumeration.js";
+import {luglDirs} from "./lugl-pass-geometry.js";
 import {luglPmf2d6} from "./lugl-injury-replay.js";
 // Reuse physical geometry and catch modifiers from A1, but preserve each draw.
 // Native depth fallback is isolated from A1's diagnostic guard.
@@ -148,7 +149,7 @@ export function replayLuglBallArrival(s:MatchState,from:Position,draw:SelectiveD
   return bounce(at,depth+1);
  };
  const bounce=(at:Position,depth:number):Ball=>{
-  const to=add(at,dirs[draw(Array(8).fill(0.125))]!);
+  const to=add(at,luglDirs[draw(Array(8).fill(0.125))]!);
   return !onPitch(s,to)&&depth<=12?throwIn(at,depth):arrive(to,depth);
  };
  const throwIn=(at:Position,depth:number):Ball=>{
