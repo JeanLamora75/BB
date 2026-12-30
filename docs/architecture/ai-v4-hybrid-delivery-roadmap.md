@@ -403,3 +403,7 @@ Bytecode local Utilities, vérifié directement.
 ### R4.4 — distributions de blocage natives (2026-12-30)
 - Oracle Rust original LUGL f5c107d8, commit V4 `0fbaf801d928f3ee32a0125cd2744b7c5e6c1707`, CI oracle 52758950647 job 163294469491 : 80 configurations (16 masques de compétences, 5 rapports de force), 300 lignes natives et 300 V4, zéro divergence, ordre et bits f32 exacts. CI V4 52758950453 verte. Un dé ne nécessite pas deux choix distincts.
 - Qualification limitée à la distribution de blocage ; transitions physiques, énumération des macros et relances restent à comparer. R4.4 ouvert.
+
+### R4.4 — qualification différentielle du ballon après blocage
+
+CI native 52772897991 et V4 52772897996, commit 2d88fb5a1a2742cc29da0bee6e56cd397e7bb243 : succès. 80 configurations de blocage, 300/300 lignes f32 identiques ; scénario isolé ST3/ST3 sans compétences ni relance, défenseur porteur : 19 états terminaux du ballon dans chaque moteur, aucune divergence supérieure à 1e-6. Énumération de qualification epsilon 1e-6, plafond 65536, assertions théoriques récursives à 1e-5 pour la normalisation. Paramètres de production inchangés. Les tests de relance, turnover, poussée et blessure sont également verts. Cette preuve ne couvre pas encore les distributions conjointes complètes ni les activations composées ; R4.4 reste ouverte.
