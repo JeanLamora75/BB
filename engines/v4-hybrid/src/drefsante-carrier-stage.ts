@@ -1,3 +1,7 @@
+import {ReachCache} from "./reach-cache.js";
+import {reconstructReachEdges} from "./reach.js";
+import {assessNativeSquareSafety} from "./drefsante-square-safety.js";
+import {nativeCarrierTouchdownProposal} from "./drefsante-touchdown.js";
 import {hasNativeTackleZone} from "./drefsante-block-metrics.js";
 import {nativeMinMovement} from "./drefsante-distance.js";
 import type {NativeSquareSafety} from "./drefsante-square-safety.js";
@@ -113,6 +117,32 @@ export type CarrierAssessment=Readonly<{
  candidates:readonly CarrierCandidate[];current:NativeCarrierSquare;
  threat:NativeCarrierThreat;touchdown:NativeTouchdownProposal|undefined;
 }>;
+/** Board-backed assessment at an activation boundary. Threat and activation
+ * checks remain mandatory native inputs, not guessed defaults. */
+export function assessBoardCarrier(
+ t:TurnState,inputs:Readonly<{
+ activationCanFail:boolean;lastTeamToPlay:boolean;threat:NativeCarrierThreat;
+ blizzard?:boolean;checkDiagonal:boolean;
+ }>,cache=new ReachCache()
+):CarrierAssessment|undefined{
+ const s=t.match,b=s.ball;
+ if(t.activation||b.kind!=="carried")return undefined;
+ const p=s.players.find(q=>q.id===b.playerId);
+ if(!p?.position||p.side!==s.activeSide||p.used||p.posture!=="standing")return undefined;
+ const here=p.position,gfi=p.skills.includes("Sprint")?3:2;
+ const index=(q:Position)=>q.y*s.width+q.x;
+ const exposure=assessNativeSquareSafety(s,p.side);
+ const paths=[...cache.drefsante(s,p.id,{blizzard:inputs.blizzard??false}).bestPaths].sort((a,b)=>a[0]-b[0]);
+ const reachable=paths.map(([i])=>exposure.get(i)!);
+ const candidates=paths.filter(([i])=>i!==index(here)).map(([i,n])=>buildBoardCarrierCandidate(
+ s,p,n.position,{probability:n.probability,action:{kind:"move",playerId:p.id,path:reconstructReachEdges(n)}},
+ {movementSafe:Math.abs(1-n.probability)<.001,catchSafe:true},inputs.checkDiagonal,0,gfi,exposure.get(i)!,reachable));
+ const current={...buildBoardCarrierCandidate(s,p,here,{probability:1,action:{kind:"move",playerId:p.id,path:[]}},
+ {movementSafe:true,catchSafe:true},inputs.checkDiagonal,0,gfi,exposure.get(index(here))!,reachable),
+ ...nativeCarrierScoringProjection(s,p,here,false,0,gfi)};
+ return {movement:p.ma,activationCanFail:inputs.activationCanFail,lastTeamToPlay:inputs.lastTeamToPlay,
+ threat:inputs.threat,candidates,current,touchdown:nativeCarrierTouchdownProposal(t,{blizzard:inputs.blizzard??false},cache)};
+}
 export type CarrierStageDependencies=Readonly<{
  assess:(t:TurnState)=>CarrierAssessment|undefined;
  prepareThrall:(t:TurnState,s:NativeDecisionState,a:MacroAction)=>NativeDecisionState;
