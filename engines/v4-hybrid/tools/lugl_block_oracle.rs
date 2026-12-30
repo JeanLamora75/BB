@@ -93,6 +93,17 @@ fn main(){
   let turnover:f64=branches.iter().filter(|(s,_)|s.active!=0).map(|(_,p)|*p).sum();
   assert!((spent-4.0/9.0).abs()<1e-6,"native shared retry {spent}");
   assert!((turnover-1.0/6.0).abs()<1e-6,"native shared turnover {turnover}");
+  let mut composed=std::collections::BTreeMap::new();
+  for (s,p) in &branches {
+   let player_key=|id:usize| {
+    let q=&s.players[id];
+    let status=match q.status {Status::Standing=>"standing",Status::Prone=>"prone",Status::Stunned(_)=>"stunned",Status::Ko=>"ko",Status::Cas=>"cas",_=>"other"};
+    format!("{}:{}",status,q.pos.map(|p|p.idx().to_string()).unwrap_or("-".into()))
+   };
+   let key=format!("{};{};{};{}",player_key(0),player_key(11),s.active!=0,s.teams[0].rerolls_left);
+   *composed.entry(key).or_insert(0.0)+=p;
+  }
+  for (key,p) in composed {eprintln!("BLITZ|{key}|{p:.12}");}
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");
