@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/v4-lugl-oracle.yml'
       - 'engines/v4-hybrid/tools/lugl_reach_oracle.rs'
+      - 'engines/v4-hybrid/tools/compare-lugl-reach.mjs'
 permissions:
   contents: read
 jobs:
@@ -36,7 +37,15 @@ jobs:
             target/debug/lugl_reach_oracle "$scenario" > "../lugl-oracle-results/$scenario.csv"
             test -s "../lugl-oracle-results/$scenario.csv"
           done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile V4 Reach and compare native results
+        run: |
+          npx --yes --package typescript@5.8.3 tsc engines/v4-hybrid/src/reach.ts --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --outDir lugl-v4-build
+          node engines/v4-hybrid/tools/compare-lugl-reach.mjs lugl-v4-build/reach.js lugl-oracle-results
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: lugl-native-reach
           path: lugl-oracle-results/
