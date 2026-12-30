@@ -218,6 +218,32 @@ fn main(){
    }
    for (key,p) in masses {eprintln!("{label}|{key}|{p:.12}");}
   }
+  // A carrier rushes before the transfer, using at most one team reroll.
+  for (label,x,pass) in [("MOBILEH",8,false),("MOBILEP",10,true)] {
+   let mut fixture=hand.clone();
+   fixture.grid[d.idx()]=-1;
+   let receiver=Pos::new(x,7);
+   fixture.players[1].pos=Some(receiver);
+   fixture.grid[receiver.idx()]=1;
+   fixture.players[0].ma=1;
+   fixture.teams[0].rerolls_left=2;
+   fixture.teams[0].reroll_used=false;
+   let path=vec![d,finish];
+   let action=if pass {Action::Pass{pid:0,path,target:1}} else {Action::HandOff{pid:0,path,target:1}};
+   let branches=fixture.outcomes(&action,0.000001,65536);
+   assert!(branches.len()<65536,"{label} capped");
+   let mut masses=std::collections::BTreeMap::new();
+   for (s,p) in &branches {
+    let q=&s.players[0];
+    let status=match q.status {Status::Standing=>"standing",Status::Prone=>"prone",Status::Stunned(_)=>"stunned",Status::Ko=>"ko",Status::Cas=>"cas",_=>panic!("unexpected carrier status")};
+    let pos=q.pos.map(|p|p.idx().to_string()).unwrap_or("-".into());
+    let ball=match s.ball {Ball::Held(0)=>"a".to_string(),Ball::Held(1)=>"b".to_string(),Ball::Loose(pos)=>format!("loose:{}",pos.idx()),_=>panic!("unexpected mobile transfer ball")};
+    assert!(s.teams[0].rerolls_left>=1);
+    let key=format!("{status}:{pos};{ball};{};{}",s.active!=0,s.teams[0].rerolls_left);
+    *masses.entry(key).or_insert(0.0)+=p;
+   }
+   for (key,p) in masses {eprintln!("{label}|{key}|{p:.12}");}
+  }
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");

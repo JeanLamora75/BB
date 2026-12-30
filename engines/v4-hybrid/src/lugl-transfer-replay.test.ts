@@ -91,3 +91,32 @@ for(const [label,x,band,stock,pass,catchSkill] of [
   for(const [k,p] of masses)console.log(label+"|"+k+"|"+p.toFixed(12));
  });
 }
+
+import {projectLuglMobileHandoff,projectLuglMobilePass} from "./lugl-transfer-replay.js";
+for(const [label,kind,receiverX] of [["MOBILEH","handoff",8],["MOBILEP","pass",10]] as const){
+ test("native composed rush and "+kind+" with shared retry",()=>{
+  const match:MatchState={...m,rerolls:[2,2],players:[{...a,ma:1},{...a,id:"b",position:{x:receiverX,y:7}}]};
+  const t=beginActivation(beginTurn(match),"a",kind);
+  const path=[{destination:{x:6,y:7}},{destination:{x:7,y:7}}];
+  const skills={dodge:false,sureFeet:false,sureHands:false};
+  const options={facts:()=>({onBall:true,nextBall:false,context:"ordinary" as const,throwTeamMate:false})};
+  const r=kind==="handoff"?projectLuglMobileHandoff(t,path,"b",skills,options,0.000001,65536):
+   projectLuglMobilePass(t,path,"b",3,0,skills,options,false,0.000001,65536);
+  assert.equal(r.capped,false);
+  const masses=new Map<string,number>();
+  for(const o of r.outcomes){
+   const {turn,approach,transfer}=o.state;
+   const q=turn.match.players[0]!,b=turn.match.ball;
+   const pos=q.position?(q.position.y*26+q.position.x).toString():"-";
+   const ball=b.kind==="carried"?b.playerId:b.kind==="loose"?"loose:"+(b.position.y*26+b.position.x):b.kind;
+   const boundary=transfer?.boundary??approach.last?.boundary;
+   assert.ok(boundary);
+   assert.ok(turn.match.rerolls[0]>=1);
+   const k=[(q.availability??q.posture)+":"+pos,ball,boundary.kind==="turnEnd",turn.match.rerolls[0]].join(";");
+   masses.set(k,(masses.get(k)??0)+o.probability);
+  }
+  assert.ok(r.outcomes.some(o=>o.state.transfer===null));
+  assert.ok(r.outcomes.some(o=>o.state.transfer!==null));
+  for(const [k,p] of masses)console.log(label+"|"+k+"|"+p.toFixed(12));
+ });
+}

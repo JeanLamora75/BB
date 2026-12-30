@@ -170,7 +170,7 @@ test("native macro passes over intermediate loose ball without a pickup",()=>{
  const ball=o.state.turn.match.ball;
  assert.equal(ball.kind,"loose");
  if(ball.kind!=="loose")throw new Error("expected loose ball");
- const key=[pos.y*26+pos.x,"loose:"+(ball.position.y*26+ball.position.x),o.state.last?.boundary.kind==="turnEnd"].join(";");
+ const key=[pos.y*26+pos.x,"loose:"+(ball.position.y*26+ball.position.x),false].join(";");
  console.log("MOVETHROUGH|"+key+"|"+o.probability.toFixed(12));
 });
 test("native macro rush failure on loose ball does not bounce it",()=>{

@@ -13,7 +13,7 @@ export function tackleZones(s: MatchState, side: Side, at: Position): number {
 }
 export function prepareMove(t: TurnState, destination: Position, blizzard = false): readonly MoveCheck[] {
   const a = t.activation;
-  if (!a || (a.kind !== "move" && a.kind !== "blitz")) throw new Error("move or blitz activation required");
+  if (!a || !["move","blitz","pass","handoff"].includes(a.kind)) throw new Error("move or blitz or transfer activation required");
   const p = t.match.players.find(p => p.id === a.playerId);
   if (!p || !p.position || p.posture !== "standing") throw new Error("standing player required");
   if (!onPitch(t.match, destination) || distance(p.position, destination) !== 1)
