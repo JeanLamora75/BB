@@ -60,3 +60,21 @@ export function combatInterest(turnSurvival:number,putKo:number):number{
 export function acceptsOrdinaryCombat(turnSurvival:number,putKo:number):boolean{
  return combatInterest(turnSurvival,putKo)>=1;
 }
+
+export type CombatMetrics=Readonly<{turnSurvival:number;putKo:number}>;
+/** SquareBlockProbability 96–101,130,144: conditional block metrics
+ * weighted by approach success; ordinary stationary block uses path=1.
+ */
+export function combatMetrics(turnoverRisk:number,putKo:number,pathProbability=1):CombatMetrics{
+ assertProbability(turnoverRisk);assertProbability(putKo);assertProbability(pathProbability);
+ return {turnSurvival:(1-turnoverRisk)*pathProbability,putKo:putKo*pathProbability};
+}
+/** D11 primary comparison only. Zero delegates to the remaining native tie-breaks. */
+export function compareCombatPrimary(a:CombatMetrics,b:CombatMetrics):number{
+ for(const key of ["turnSurvival","putKo"] as const){
+  assertProbability(a[key]);assertProbability(b[key]);
+  const difference=b[key]-a[key];
+  if(Math.abs(difference)>0.00001)return Math.sign(difference);
+ }
+ return 0;
+}
