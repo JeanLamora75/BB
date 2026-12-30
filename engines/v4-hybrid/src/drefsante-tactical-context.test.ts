@@ -38,3 +38,16 @@ test("D03 touchdown gate is strict and last turn overrides retry",()=>{
  assert.equal(acceptsCarrierTouchdown({...t,resources:{...t.resources,teamReroll:false}},.55),false);
  assert.throws(()=>acceptsCarrierTouchdown(t,NaN));
 });
+
+import {carrierProgressionBaseline,canConsiderCarrierStalling} from "./drefsante-tactical-context.js";
+test("D03 progression baseline distinguishes safe scoring access",()=>{
+ assert.equal(carrierProgressionBaseline(false),.69);
+ assert.equal(carrierProgressionBaseline(true),.99);
+});
+test("D04 excludes last turn, trailing side and fallible activation",()=>{
+ for(const side of [0,1] as const)for(const turn of [1,7,8])for(const score of [[0,0],[1,0],[0,1]] as const)for(const risk of [false,true]){
+  const turns:[number,number]=[0,0];turns[side]=turn-1;
+  const t=beginTurn({...m,activeSide:side,turns,score});
+  assert.equal(canConsiderCarrierStalling(t,risk),turn<8&&!risk&&score[side]>=score[side===0?1:0]);
+ }
+});
