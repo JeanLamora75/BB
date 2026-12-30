@@ -109,7 +109,8 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
   Object utility=getUtility(type);
   if(utility==null){System.out.println("D06_CATCH_BINDING_REQUIRED|"+type.getName());return;}
   for(String name:List.of("getProbabilityToCatchBall","getBestProbabilityToPass","getBestProbabilityToHandoff","getBestProbabilityToPassThenHandoff","getBestProbabilityToHandoffThenPass")){
-   Method method=type.getMethod(name,Player.class);
+   Method method=type.getDeclaredMethod(name,Player.class);
+   method.setAccessible(true);
    for(String target:List.of("a","r")){
     if(!players.containsKey(target))continue;
     try{
