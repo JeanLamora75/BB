@@ -52,14 +52,14 @@ type CarrierGeometryKeys="friendlyNeighbours"|"standingCorners"|"usedStandingCor
  */
 export function buildBoardCarrierCandidate(
  state:MatchState,carrier:Player,square:Position,
- candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd"|"contacts"|"inTouchdown">,
- safety:NativeCarrierSafetyInputs,checkDiagonal:boolean,
+ candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd"|"contacts"|"inTouchdown"|"safe">,
+ safety:Omit<NativeCarrierSafetyInputs,"destinationSafe">,checkDiagonal:boolean,
  movementSpent:number,remainingGfi:number,exposure:NativeSquareSafety
 ):CarrierCandidate{
  if(exposure.square.x!==square.x||exposure.square.y!==square.y)throw new Error("carrier exposure square mismatch");
- return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
+ return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,safe:exposure.security==="SAFE",inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
  ...nativeCarrierOpponentDistance(state,carrier,square,checkDiagonal),
- ...nativeCarrierScoringProjection(state,carrier,square,true,movementSpent,remainingGfi)},safety);
+ ...nativeCarrierScoringProjection(state,carrier,square,true,movementSpent,remainingGfi)},{...safety,destinationSafe:exposure.security==="SAFE"});
 }
 export type CarrierAssessment=Readonly<{
  movement:number;activationCanFail:boolean;lastTeamToPlay:boolean;
