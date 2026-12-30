@@ -16,3 +16,26 @@ for(const [scenario,match] of Object.entries(cases))for(const [engine,compute] o
  cache.invalidate(match);if(cache[engine](match,actor.id)===expected)throw Error("invalidation failed");
  console.log(JSON.stringify({scenario,engine,uncached,cached,heapUsedBytes:process.memoryUsage().heapUsed}));
 }
+
+const squad=Array.from({length:11},(_,i)=>({...actor,id:"home"+i,position:{x:3+i%4,y:2+Math.floor(i/4)*4},ma:4}));
+const opponents=Array.from({length:11},(_,i)=>enemy(10+i%4,2+Math.floor(i/4)*4,i));
+const full={...board,players:[...squad,...opponents]};
+for(const engine of ["lugl","drefsante"]){
+ const cache=new ReachCache();
+ const samples=[];
+ const heaps=[];
+ for(let batch=0;batch<6;batch++){
+  const t=performance.now();
+  for(let turn=0;turn<3;turn++){
+   const snapshot={...full,turns:[turn,0]};
+   for(const p of squad){
+    const first=cache[engine](snapshot,p.id);
+    if(cache[engine](snapshot,p.id)!==first)throw Error("multi-player cache miss");
+   }
+   cache.invalidate(snapshot);
+  }
+  samples.push(performance.now()-t);
+  if(global.gc){global.gc();heaps.push(process.memoryUsage().heapUsed);}
+ }
+ console.log(JSON.stringify({scenario:"snapshot-churn",engine,players:11,snapshots:18,calculations:198,batchMs:samples,postGcHeapBytes:heaps}));
+}
