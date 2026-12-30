@@ -4,11 +4,11 @@ import {agilityTarget,probability} from "./dice.js";
 import {distance,tackleZones} from "./move-checks.js";
 import {ReachCache} from "./reach-cache.js";
 import {reconstructReachEdges} from "./reach.js";
-import type {MacroAction,MacroPath} from "./lugl-actions.js";
+import type {MacroPath} from "./lugl-actions.js";
 
 export type ReceiverHandoffOptions=Readonly<{rain?:boolean;blizzard?:boolean}>;
 export type ReceiverHandoff=Readonly<{
- action:Extract<MacroAction,{kind:"handoff"}>;
+ action:Readonly<{kind:"handoff";playerId:string;targetId:string;path:MacroPath}>;
  movementProbability:number;
  catchProbability:number;
  probability:number;
