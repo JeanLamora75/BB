@@ -1,0 +1,41 @@
+name: R5 progression qualification
+on:
+  push:
+    paths:
+      - '.github/workflows/r5-progression-unit.yml'
+      - 'engines/v4-hybrid/src/drefsante-carrier-*.ts'
+  workflow_dispatch:
+jobs:
+  progression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module NodeNext --moduleResolution NodeNext --outDir .r5-build engines/v4-hybrid/src/drefsante-carrier-progression.ts
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {nativeProgressionThreshold as threshold,selectNativeProgressionSquare as select} from './.r5-build/drefsante-carrier-progression.js';
+          const t={safeTouchdownAccessible:false,inOpposingTackleZone:false,blockProbability:0,nextOpposingCarrierBlockProbability:0};
+          assert.equal(threshold(t),.69);
+          assert.equal(threshold({...t,safeTouchdownAccessible:true}),.99);
+          assert.equal(threshold({...t,inOpposingTackleZone:true,blockProbability:.5,nextOpposingCarrierBlockProbability:.5}),.5);
+          assert.equal(threshold({...t,inOpposingTackleZone:true,blockProbability:.5,nextOpposingCarrierBlockProbability:.50001}),.69);
+          assert.equal(threshold({...t,inOpposingTackleZone:true,blockProbability:.49999}),.69);
+          assert.equal(threshold({...t,inOpposingTackleZone:true,blockProbability:.75,safeTouchdownAccessible:true}),.25);
+          const a={probability:1,nextBorderReachable:false,contacts:0,canScoreBeforeEnd:true,turnsToScore:1,gfiToScore:0,distanceToScore:4,safe:true,unreachableWithoutRisk:true,usedStandingCorners:0,standingCorners:0,friendlyNeighbours:0,opponentDistance:9,opponentsWithinTwo:0,opponentDistanceIncludingStunned:9,absoluteOpponentDistanceIncludingStunned:9};
+          const current={...a,distanceToScore:5};
+          assert.equal(select([a],current,t,false,false),a);
+          assert.equal(select([a],a,t,false,false),undefined);
+          assert.equal(select([a],current,t,true,false),undefined);
+          assert.equal(select([a],current,t,false,true),undefined);
+          assert.equal(select([],current,t,false,false),undefined);
+          assert.equal(select([{...a,probability:.69}],current,t,false,false),undefined);
+          const worse={...a,distanceToScore:6};
+          assert.equal(select([worse,a],current,t,false,false),a);
+          const tied={...a};
+          assert.equal(select([tied,a],current,t,false,false),tied);
+          console.log('14 progression assertions passed');
+          JS
