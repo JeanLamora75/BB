@@ -33,7 +33,7 @@ jobs:
           mkdir -p ../lugl-oracle-results
           git rev-parse HEAD > ../lugl-oracle-results/revision.txt
           rustc --version > ../lugl-oracle-results/rustc.txt
-          for scenario in empty marked dodge distracted surefeet prone loose; do
+          for scenario in empty marked dodge distracted surefeet prone loose dense sprint edge; do
             target/debug/lugl_reach_oracle "$scenario" > "../lugl-oracle-results/$scenario.csv"
             test -s "../lugl-oracle-results/$scenario.csv"
           done
