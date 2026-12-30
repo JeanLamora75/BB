@@ -194,3 +194,61 @@ export function projectBlock(s:MatchState,attackerId:string,defenderId:string,ef
  for(const b of branches)assertState(b.match);
  return {branches,unresolvedProbability};
 }
+
+import type {SelectiveDraw} from "./lugl-enumeration.js";
+import {enumerateLugl} from "./lugl-enumeration.js";
+import {replayLuglBallArrival} from "./ball-resolution.js";
+import {replayLuglInjury,luglP2d6Ge} from "./lugl-injury-replay.js";
+import {luglBlockDistribution} from "./lugl-block-distribution.js";
+// Physical A1 push geometry with native categorical draws; native action parity remains to qualify.
+export function replayLuglBlockEffect(s:MatchState,attackerId:string,defenderId:string,effect:BlockEffect,draw:SelectiveDraw,rain=false,follow:FollowDecision=()=>true){
+  let match=s,turnover=false;const events:string[]=[];
+  const player=(id:string)=>{const p=match.players.find(p=>p.id===id);if(!p)throw new Error("unknown player");return p;};
+  const patch=(id:string,changes:Partial<Player>)=>{match=patchBlockPlayer(match,id,changes);};
+  const holds=(id:string)=>blockHolds(match,id);
+  const looseAt=(p:Position)=>blockLooseAt(match,p);
+  function bounce(at:Position,crowd=false){
+    match={...match,ball:replayLuglBallArrival(match,at,draw,rain,crowd?"throwIn":"bounce")};
+  }
+  const att=player(attackerId),def=player(defenderId);
+  blockDice(match,att,def);
+  if(att.side!==match.activeSide)throw new Error("inactive attacker");
+  if(effect.push){
+    const steps=planPush(match,att.position!,defenderId);
+    for(const step of steps){
+      if(step.crowd){
+        const had=holds(step.playerId);
+        const cas=luglP2d6Ge(10),stun=Math.fround(1-luglP2d6Ge(8));
+        const injury=(["stunned","ko","cas"] as const)[draw([stun,Math.fround(Math.fround(1-stun)-cas),cas])]!;
+        patch(step.playerId,crowdPatch(injury));
+        events.push("crowd:"+step.playerId+":"+injury);
+        if(had){match={...match,ball:{kind:"offPitch"}};bounce(step.from,true);}
+      }else{
+        patch(step.playerId,{position:step.to});events.push("push:"+step.playerId);
+        if(looseAt(step.to))bounce(step.to);
+      }
+    }
+    if(steps.length&&shouldFollowBlock(s,match,attackerId,defenderId,def.position!,effect,follow)){
+      patch(attackerId,{position:def.position});events.push("followUp");
+      if(looseAt(def.position!))bounce(def.position!);
+    }
+  }
+  function knockDown(id:string,mightyBlow=false){
+    const p=player(id);if(!p.position)return;
+    const had=holds(id),outcome=replayLuglInjury(p.av,p.skills.includes("Thick Skull"),mightyBlow,draw);
+    patch(id,blockInjuryPatch(outcome));
+    if(p.side===match.activeSide)turnover=true;
+    events.push("knockDown:"+id+":"+outcome);
+    if(had){match={...match,ball:{kind:"loose",position:p.position}};bounce(p.position);}
+  }
+  if(effect.defenderDown)knockDown(defenderId,att.skills.includes("Mighty Blow"));
+  if(effect.attackerDown)knockDown(attackerId);
+  assertState(match);return {match,turnover,events};
+}
+
+export function projectLuglPhysicalBlock(s:MatchState,attackerId:string,defenderId:string,rain=false,follow:FollowDecision=()=>true,epsilon=0.01,maxOut=512){
+ const att=s.players.find(p=>p.id===attackerId),def=s.players.find(p=>p.id===defenderId);
+ if(!att||!def)throw new Error("unknown player");
+ const dice=blockDice(s,att,def),dist=luglBlockDistribution(att,def,dice.count,dice.attackerChooses);
+ return enumerateLugl(draw=>replayLuglBlockEffect(s,attackerId,defenderId,dist[draw(dist.map(d=>d.probability))]!.effect,draw,rain,follow),epsilon,maxOut);
+}
