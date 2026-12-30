@@ -62,8 +62,8 @@ export function prepareNativeAssisters(t:TurnState,attackerId:string,squares:rea
  const s=t.match;
  const actorList=s.players.filter(p=>p.side===s.activeSide&&p.position!==null&&!p.used&&p.posture!=="stunned"&&p.id!==attackerId&&(!options.eligiblePlayerIds||options.eligiblePlayerIds.has(p.id))&&exclusions.allows(p.id,"move")&&(!options.excludeCarrier||s.ball.kind!=="carried"||s.ball.playerId!==p.id));
  const snapshots=new Map(actorList.map(p=>[p.id,p.posture==="prone"?{...s,players:s.players.map(q=>q.id===p.id?{...q,posture:"standing" as const}:q)}:s]));
- const path=(p:Player,square:number)=>cache.drefsante(snapshots.get(p.id)!,p.id,{blizzard:options.blizzard,spent:p.posture==="prone"&&!skill(p,"JumpUp")?3:0}).bestPaths.get(square);
- const assignments=matchNativeAssisters(s,squares,actorList.map(player=>({player,experience:options.experience?.get(player.id)})),(p,q)=>path(p,q)?.probability??0,options.bestBlitzer);
+ const path=(p:Player,square:number)=>cache.drefsante(snapshots.get(p.id)!,p.id,{...(options.blizzard===undefined?{}:{blizzard:options.blizzard}),spent:p.posture==="prone"&&!skill(p,"JumpUp")?3:0}).bestPaths.get(square);
+ const assignments=matchNativeAssisters(s,squares,actorList.map(player=>{const experience=options.experience?.get(player.id);return experience===undefined?{player}:{player,experience};}),(p,q)=>path(p,q)?.probability??0,options.bestBlitzer);
  return assignments.map(a=>{
   const p=actorList.find(p=>p.id===a.playerId)!,node=path(p,a.square);
   if(!node)throw new Error("native support path missing");

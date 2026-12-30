@@ -84,7 +84,7 @@ export function enumerateCarrierBlitzThreats(t:TurnState,carrier:Player,options:
    let nodes:readonly ReachNode[];
    if(same)nodes=[{position:q,steps:0,probability:1,previous:null}];
    else{
-    reach??=cache.drefsante(board,enemy.id,{spent,blizzard,sureFeetUsed:combat.sureFeetUsed,proUsed:combat.proUsed});
+    reach??=cache.drefsante(board,enemy.id,{spent,blizzard,...(combat.sureFeetUsed===undefined?{}:{sureFeetUsed:combat.sureFeetUsed}),...(combat.proUsed===undefined?{}:{proUsed:combat.proUsed})});
     const key=q.y*s.width+q.x,best=reach.bestPaths.get(key);
     nodes=[...(best?[best]:[]),...(reach.alternatives.get(key)??[])];
    }

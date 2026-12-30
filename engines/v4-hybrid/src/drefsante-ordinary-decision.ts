@@ -58,15 +58,15 @@ export function collectNativeLocalCombat(t:TurnState,exclusions:DrefsanteDecisio
  blizzard?:boolean;experience?:ReadonlyMap<string,number>;
 }>,cache=new ReachCache()):readonly NativeRankedCombat[]{
  const ball=t.match.ball;
- const candidates=drefsanteLocalBlockOpportunities(t,{phase:options.phase??"play",exclusions,targetIds:options.targetIds});
+ const candidates=drefsanteLocalBlockOpportunities(t,{phase:options.phase??"play",exclusions,...(options.targetIds===undefined?{}:{targetIds:options.targetIds})});
  return candidates.map(c=>{
   const a=t.match.players.find(p=>p.id===c.playerId)!,b=t.match.players.find(p=>p.id===c.targetId)!;
-  const {turnSurvival,putKo,difference}=estimateNativeCombat(t,a,b,a.position!,false,{blizzard:options.blizzard,...options.blockOptions?.(a.id,b.id)});
+  const {turnSurvival,putKo,difference}=estimateNativeCombat(t,a,b,a.position!,false,{...(options.blizzard===undefined?{}:{blizzard:options.blizzard}),...options.blockOptions?.(a.id,b.id)});
   const action:Strike={kind:c.requiresJumpUp?"jumpUpBlock":"block",playerId:a.id,targetId:b.id};
   return {action,metrics:{turnSurvival,putKo},strengthDifference:difference,pathProbability:1,carrier:ball.kind==="carried"&&ball.playerId===a.id,prone:c.requiresJumpUp,supportGain:()=>{
    if(options.supportGain)return options.supportGain(a.id,b.id);
    const squares=[...nativeBlockImprovementMap(t.match,a,b,a.position!,false,false)].map(([index,gain])=>({index,gain,guardOnly:false}));
-   return nativeAssistGain(prepareNativeAssisters(t,a.id,squares,exclusions,{blizzard:options.blizzard,experience:options.experience},cache));
+   return nativeAssistGain(prepareNativeAssisters(t,a.id,squares,exclusions,{...(options.blizzard===undefined?{}:{blizzard:options.blizzard}),...(options.experience===undefined?{}:{experience:options.experience})},cache));
   }};
  });
 }
