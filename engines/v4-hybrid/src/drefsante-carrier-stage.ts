@@ -20,6 +20,31 @@ export function buildCarrierCandidate(
 ):CarrierCandidate{
  return {...candidate,...nativeCarrierSafety(safety)};
 }
+/** Native scoring projection for a standing carrier. A candidate destination
+ * consumes this activation; the current square can retain its remaining movement.
+ * Counters are explicit to preserve native movement/GFI state.
+ */
+export function nativeCarrierScoringProjection(
+ state:MatchState,carrier:Player,square:Position,
+ activationDone:boolean,movementSpent:number,remainingGfi:number
+):Readonly<{distanceToScore:number;turnsToScore:number;gfiToScore:number;canScoreBeforeEnd:boolean}>{
+ if(carrier.posture!=="standing"||carrier.ma<=0)throw new Error("invalid standing carrier");
+ const distanceToScore=carrier.side===0?state.width-1-square.x:square.x;
+ const done=activationDone||carrier.used||carrier.position?.x!==square.x||carrier.position?.y!==square.y;
+ const normal=done?0:carrier.ma-movementSpent;
+ const total=done?0:normal+remainingGfi;
+ const future=carrier.ma+(carrier.skills.includes("Sprint")?3:2);
+ let turnsToScore=0,gfiToScore=0;
+ if(distanceToScore>0){
+  if(total>=distanceToScore)gfiToScore=Math.max(0,distanceToScore-normal);
+  else{
+   const normalDistance=distanceToScore-Math.max(0,normal);
+   turnsToScore=Math.ceil((distanceToScore-Math.max(0,total))/future);
+   if(turnsToScore<Math.ceil(normalDistance/carrier.ma))gfiToScore=normalDistance-turnsToScore*carrier.ma;
+  }
+ }
+ return {distanceToScore,turnsToScore,gfiToScore,canScoreBeforeEnd:turnsToScore<9-state.turns[carrier.side]};
+}
 type CarrierGeometryKeys="friendlyNeighbours"|"standingCorners"|"usedStandingCorners"|"opponentDistance"|"opponentDistanceIncludingStunned"|"absoluteOpponentDistanceIncludingStunned";
 /** Build candidate geometry from the board rather than accepting caller estimates.
  * Remaining tactical metrics are still explicit inputs until native qualification.
