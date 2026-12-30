@@ -1,5 +1,9 @@
 import type {TurnState} from "./activation.js";
 import type {Player} from "./state.js";
+import {ReachCache} from "./reach-cache.js";
+import {reconstructReachEdges,type ReachNode} from "./reach.js";
+import type {MacroAction} from "./lugl-actions.js";
+import {assessNativeSquareSafety} from "./drefsante-square-safety.js";
 import {tackleZones} from "./move-checks.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 
@@ -38,4 +42,30 @@ export function prepareReceiverReservation(t:TurnState,exclusions:DrefsanteDecis
   exclusions.exclude(receiver,{},reason);
  }
  return {kind:"reserved",playerId:receiver.id};
+}
+
+export type ReceiverPositioningProposal=Readonly<{
+ action:Extract<MacroAction,{kind:"move"}>;probability:number;
+ distanceToGoal:number;steps:number;
+}>;
+/** Independent movement proposal for the receiver preparation branch.
+ * The four-square scoring band is an observed working hypothesis (not a
+ * proven native constant). Prefer reliable progress into that band, avoiding
+ * exposure and preserving the receiver's lateral lane. Never import an
+ * observed destination/path as a runtime target. */
+export function chooseReceiverPositioning(t:TurnState,preparation:ReceiverPreparation,threshold:number,options:Readonly<{blizzard?:boolean}>={},cache=new ReachCache()):ReceiverPositioningProposal|undefined{
+ if(preparation.kind!=="positioning-required"||t.activation)return undefined;
+ const p=t.match.players.find(q=>q.id===preparation.playerId);
+ if(!p?.position||p.used||p.posture!=="standing"||p.side!==t.match.activeSide||p.distracted)return undefined;
+ const here=p.position,dist=(q:ReachNode["position"])=>p.side===0?t.match.width-1-q.x:q.x;
+ const band=Math.min(4,p.ma),exposure=assessNativeSquareSafety(t.match,p.side);
+ const safetyRank=(n:ReachNode)=>{
+  const e=exposure.get(n.position.y*t.match.width+n.position.x);
+  return e?["SAFE","CAN_BE_REACH_WITH_2_GO_FOR_IT","CAN_BE_REACH_WITH_1_GO_FOR_IT","CAN_BE_REACH","IS_IN_CONTACT"].indexOf(e.security):5;
+ };
+ const routes=cache.drefsante(t.match,p.id,{blizzard:options.blizzard??false}).bestPaths;
+ const legal=[...routes.values()].filter(n=>n.steps>0&&n.probability>=threshold&&dist(n.position)<=band&&dist(n.position)<distanceToGoal(t,p));
+ legal.sort((a,b)=>b.probability-a.probability||safetyRank(a)-safetyRank(b)||Math.abs(a.position.y-here.y)-Math.abs(b.position.y-here.y)||a.steps-b.steps||dist(a.position)-dist(b.position));
+ const best=legal[0];
+ return best?{action:{kind:"move",playerId:p.id,path:reconstructReachEdges(best)},probability:best.probability,distanceToGoal:dist(best.position),steps:best.steps}:undefined;
 }
