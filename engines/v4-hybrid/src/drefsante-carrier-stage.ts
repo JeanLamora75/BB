@@ -54,18 +54,31 @@ export function nativeCarrierInBorder(state:MatchState,carrier:Player,square:Pos
  return (x===0&&!teammate(x+1,y))||(x===state.width-1&&!teammate(x-1,y))
  ||(y===0&&!teammate(x,y+1))||(y===state.height-1&&!teammate(x,y-1));
 }
+/** Native risk-free reach: the reach predicate is supplied separately because
+ * it is not equivalent to the geometric exposure map or a probabilistic path. */
+export function nativeCarrierUnreachableWithoutRisk(
+ state:MatchState,carrier:Player,square:Position,
+ inOppositeTackleZone:(player:Player)=>boolean,
+ canReachSquare:(player:Player,square:Position,movement:number)=>boolean
+):boolean{
+ return !state.players.some(p=>p.side!==carrier.side&&p.position!==null
+  &&p.posture!=="stunned"&&!inOppositeTackleZone(p)
+  &&canReachSquare(p,square,p.ma-(p.posture==="prone"?3:0)));
+}
 type CarrierGeometryKeys="friendlyNeighbours"|"standingCorners"|"usedStandingCorners"|"opponentDistance"|"opponentDistanceIncludingStunned"|"absoluteOpponentDistanceIncludingStunned";
 /** Build candidate geometry from the board rather than accepting caller estimates.
  * Remaining tactical metrics are still explicit inputs until native qualification.
  */
 export function buildBoardCarrierCandidate(
  state:MatchState,carrier:Player,square:Position,
- candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd"|"contacts"|"inTouchdown"|"safe"|"opponentsWithinTwo">,
+ candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd"|"contacts"|"inTouchdown"|"safe"|"opponentsWithinTwo"|"unreachableWithoutRisk">,
  safety:Omit<NativeCarrierSafetyInputs,"destinationSafe"|"inBorder">,checkDiagonal:boolean,
- movementSpent:number,remainingGfi:number,exposure:NativeSquareSafety
+ movementSpent:number,remainingGfi:number,exposure:NativeSquareSafety,
+ inOppositeTackleZone:(player:Player)=>boolean,
+ canReachSquare:(player:Player,square:Position,movement:number)=>boolean
 ):CarrierCandidate{
  if(exposure.square.x!==square.x||exposure.square.y!==square.y)throw new Error("carrier exposure square mismatch");
- return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,opponentsWithinTwo:state.players.filter(p=>p.side!==carrier.side&&p.posture!=="stunned"&&p.position!==null&&Math.max(Math.abs(p.position.x-square.x),Math.abs(p.position.y-square.y))<=2).length,safe:exposure.security==="SAFE",inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
+ return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,unreachableWithoutRisk:nativeCarrierUnreachableWithoutRisk(state,carrier,square,inOppositeTackleZone,canReachSquare),opponentsWithinTwo:state.players.filter(p=>p.side!==carrier.side&&p.posture!=="stunned"&&p.position!==null&&Math.max(Math.abs(p.position.x-square.x),Math.abs(p.position.y-square.y))<=2).length,safe:exposure.security==="SAFE",inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
  ...nativeCarrierOpponentDistance(state,carrier,square,checkDiagonal),
  ...nativeCarrierScoringProjection(state,carrier,square,true,movementSpent,remainingGfi)},{...safety,inBorder:nativeCarrierInBorder(state,carrier,square),destinationSafe:exposure.security==="SAFE"});
 }
