@@ -58,3 +58,18 @@ test("selective full block normalizes once and retains turnover branches",()=>{
  assert.ok(r.outcomes.some(o=>o.state.turnover));
  assert.ok(r.outcomes.some(o=>!o.state.turnover));
 });
+
+test("LUGL BB2016 push prefers the empty square nearest the sideline",()=>{
+ const s:MatchState={...initial,ball:{kind:"loose",position:{x:15,y:7}}};
+ const r=enumerateLugl(draw=>replayLuglBlockEffect(s,"a","d",push,draw),0,4096);
+ assert.equal(r.outcomes.length,1);
+ assert.deepEqual(r.outcomes[0]!.state.match.players[1]!.position,{x:7,y:8});
+ assert.deepEqual(r.outcomes[0]!.state.match.players[0]!.position,{x:6,y:7});
+});
+test("LUGL BB2016 chain push stops at Stand Firm without following",()=>{
+ const s:MatchState={...initial,players:[...initial.players,...[6,7,8].map((y,i)=>({...player("wall"+i,1,7),position:{x:7,y},skills:["Stand Firm"] as Player["skills"]}))],ball:{kind:"loose",position:{x:15,y:7}}};
+ const r=enumerateLugl(draw=>replayLuglBlockEffect(s,"a","d",push,draw),0,4096);
+ assert.equal(r.outcomes.length,1);
+ assert.deepEqual(r.outcomes[0]!.state.match,s);
+ assert.equal(r.outcomes[0]!.state.turnover,false);
+});
