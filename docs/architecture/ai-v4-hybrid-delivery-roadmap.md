@@ -434,7 +434,7 @@ CI native 52786303399, commit 5cb5c6943cff9455f6812a385eb2c941a1ec6d03 : succès
 
 ### R4.4 — clôture du périmètre ordinaire qualifié
 
-R4.4 clôturé pour les scénarios ordinaires documentés : 80 configurations, 300 lignes f32 exactes, 20 familles différentielles vertes, dont 1412 feuilles ordonnées d’élagage (CI 52786303399). La divergence connue du ramassage intermédiaire reste explicitement hors équivalence native ; les compétences spécialisées et réactions non couvertes restent à qualifier en A8. Aucune équivalence universelle revendiquée.
+R4.4 clôturé pour les scénarios ordinaires documentés : 80 configurations, 300 lignes f32 exactes, 20 familles différentielles vertes, dont 1412 feuilles ordonnées d’élagage (CI 52786303399). La divergence du ramassage intermédiaire est résolue pour les macros LUGL sur les fixtures MOVETHROUGH et MOVEFALL ; les transitions unitaires génériques restent distinctes ; les compétences spécialisées et réactions non couvertes restent à qualifier en A8. Aucune équivalence universelle revendiquée.
 
 ### R4.5 — mesures à réaliser
 
