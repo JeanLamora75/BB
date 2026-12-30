@@ -69,6 +69,16 @@ fn main(){
    let expected=if ma==1 {1.0/6.0+5.0/6.0/3.0} else {1.0/3.0};
    assert!((turnover-expected).abs()<1e-6,"native approach MA{ma} turnover {turnover}");
   }
+  // Dodge from one defender tackle zone into another, then strike.
+  let mut dodge=no_retry.clone();
+  dodge.grid[a.idx()]=-1;
+  let start=Pos::new(5,6);
+  dodge.players[0].pos=Some(start);
+  dodge.grid[start.idx()]=0;
+  let branches=dodge.outcomes(&Action::Blitz{pid:0,path:vec![a],target:11},0.0,4096);
+  assert!(branches.len()<4096);
+  let turnover:f64=branches.iter().filter(|(s,_)|s.active!=0).map(|(_,p)|*p).sum();
+  assert!((turnover-2.0/3.0).abs()<1e-6,"native dodge blitz turnover {turnover}");
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");
