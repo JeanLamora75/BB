@@ -14,6 +14,7 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  const [,sideText,layoutText,method,target,result]=line.split('|');
  if(method!=='getBestProbabilityToHandoff'||target!=='r')continue;
  const side=Number(sideText),layout=Number(layoutText);
+ if(layout>=69)continue;
 
  const {t,a,r,options}=receiverFixture(side,layout);
  const actual=chooseReceiverHandoff(t,'r',options);

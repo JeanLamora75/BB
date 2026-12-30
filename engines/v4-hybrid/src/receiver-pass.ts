@@ -1,0 +1,81 @@
+import type {TurnState} from "./activation.js";
+import type {Player,Position} from "./state.js";
+import {agilityTarget,probability} from "./dice.js";
+import {tackleZones} from "./move-checks.js";
+import {ReachCache} from "./reach-cache.js";
+import {reconstructReachEdges} from "./reach.js";
+import {luglPassBand,type MacroPath} from "./lugl-actions.js";
+import {luglDirs} from "./lugl-pass-geometry.js";
+import {estimateReceiverHandoff,type ReceiverHandoffOptions} from "./receiver-handoff.js";
+
+export type ReceiverPassOptions=ReceiverHandoffOptions&Readonly<{sunny?:boolean}>;
+export type ReceiverPassEstimate=Readonly<{
+ action:Readonly<{kind:"pass";playerId:string;targetId:string;path:MacroPath}>;
+ probability:number;movementProbability:number;accurateProbability:number;
+ catchProbability:number;inaccurateReturnProbability:number;band:number;
+}>;
+const has=(p:Player,name:string)=>p.skills.some(skill=>skill.replace(/ /g,"").toLowerCase()===name.toLowerCase());
+const unsupportedThrower=(p:Player)=>["BoneHead","ReallyStupid","WildAnimal","TakeRoot","BloodLust","BallAndChain","HailMaryPass"].some(k=>has(p,k));
+const retry=(p:number,enabled:boolean)=>enabled?1-(1-p)*(1-p):p;
+/** Count three independent scatter steps that return to the target without
+ * crossing the pitch boundary. The native edge approximation is still studied;
+ * this is an independent geometric contribution, not a physical fumble model. */
+export function scatterReturnEstimate(width:number,height:number,q:Position):number{
+ let count=0;
+ const inside=(x:number,y:number)=>x>=0&&x<width&&y>=0&&y<height;
+ for(const a of luglDirs)for(const b of luglDirs)for(const c of luglDirs){
+  if(a.x+b.x+c.x!==0||a.y+b.y+c.y!==0)continue;
+  if(inside(q.x+a.x,q.y+a.y)&&inside(q.x+a.x+b.x,q.y+a.y+b.y))count++;
+ }
+ return count/512;
+}
+function actors(t:TurnState,id:string){
+ const ball=t.match.ball;
+ if(ball.kind!=="carried")return undefined;
+ const carrier=t.match.players.find(p=>p.id===ball.playerId),receiver=t.match.players.find(p=>p.id===id);
+ if(!carrier?.position||!receiver?.position||carrier.id===receiver.id||carrier.side!==t.match.activeSide||receiver.side!==carrier.side||carrier.used||carrier.posture!=="standing"||receiver.posture!=="standing"||carrier.distracted||unsupportedThrower(carrier))return undefined;
+ return {carrier,receiver};
+}
+/** Tactical ordinary pass evaluation. The failed-accuracy contribution models
+ * return-to-target only; interceptors, team rerolls, fumbles and full ball
+ * resolution belong to separate layers. No Hands is deliberately not a tactical
+ * estimate gate, but is enforced before emitting an executable candidate. */
+export function estimateReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions={},cache=new ReachCache()):ReceiverPassEstimate|undefined{
+ const pair=actors(t,id);
+ if(!pair)return undefined;
+ const {carrier,receiver}=pair,here=carrier.position!,target=receiver.position!;
+ const zones=has(receiver,"NervesOfSteel")?0:tackleZones(t.match,receiver.side,target);
+ const catchModifier=-zones-Number(options.rain??false)+Number(has(receiver,"ExtraArms"));
+ const accurateCatch=retry(probability({target:agilityTarget(receiver.ag),modifier:1+catchModifier}),has(receiver,"Catch"));
+ const inaccurateReturnProbability=scatterReturnEstimate(t.match.width,t.match.height,target)*probability({target:agilityTarget(receiver.ag),modifier:catchModifier});
+ let best:ReceiverPassEstimate|undefined,bestCost=Infinity;
+ const goal=(q:Position)=>carrier.side===0?q.x===t.match.width-1:q.x===0;
+ const consider=(origin:Position,path:MacroPath,move:number,cost:number)=>{
+  const band=luglPassBand(origin,target);
+  if(band===undefined||options.blizzard&&band>1||path.some(e=>goal(e.destination)))return;
+  const tz=has(carrier,"NervesOfSteel")?0:tackleZones(t.match,carrier.side,origin);
+  const modifier=1-band-tz-Number(options.sunny??false)+Number(has(carrier,"Accurate"))+Number(band>0&&has(carrier,"StrongArm"));
+  const accurateProbability=retry(probability({target:agilityTarget(carrier.ag),modifier}),has(carrier,"Pass"));
+  const joint=move*(accurateProbability*accurateCatch+(1-accurateProbability)*inaccurateReturnProbability);
+  if(!best||joint>best.probability+1e-12||Math.abs(joint-best.probability)<=1e-12&&cost<bestCost){
+   best={action:{kind:"pass",playerId:carrier.id,targetId:receiver.id,path},probability:joint,movementProbability:move,accurateProbability,catchProbability:accurateCatch,inaccurateReturnProbability,band};bestCost=cost;
+  }
+ };
+ consider(here,[],1,0);
+ for(const node of cache.drefsante(t.match,carrier.id,{blizzard:options.blizzard??false}).bestPaths.values())
+  consider(node.position,reconstructReachEdges(node),node.probability,node.steps);
+ return best;
+}
+/** Candidate gate, independent from physical projection. */
+export function chooseReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions={},cache=new ReachCache()):ReceiverPassEstimate|undefined{
+ if(t.activation||!t.resources.pass)return undefined;
+ const pair=actors(t,id);
+ if(!pair||has(pair.carrier,"NoHands")||has(pair.receiver,"NoHands")||options.exclusions?.allows(pair.carrier.id,"move")===false||options.exclusions?.allows(id,"receive")===false)return undefined;
+ return estimateReceiverPass(t,id,options,cache);
+}
+/** Direct-reception estimate only. A later stage adds relayed alternatives. */
+export function estimateDirectReceiverCatch(t:TurnState,id:string,options:ReceiverPassOptions={},cache=new ReachCache()):number{
+ const receiver=t.match.players.find(p=>p.id===id);
+ if(!receiver?.position||receiver.posture!=="standing"||has(receiver,"NoHands"))return 0;
+ return Math.max(estimateReceiverPass(t,id,options,cache)?.probability??0,estimateReceiverHandoff(t,id,options,cache));
+}
