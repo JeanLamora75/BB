@@ -2,7 +2,7 @@ import {ReachCache} from "./reach-cache.js";
 import {reconstructReachEdges} from "./reach.js";
 import {assessNativeSquareSafety} from "./drefsante-square-safety.js";
 import {nativeCarrierTouchdownProposal} from "./drefsante-touchdown.js";
-import {hasNativeTackleZone} from "./drefsante-block-metrics.js";
+import {hasNativeTackleZone,estimateNativeCombat,type NativeCombatOptions} from "./drefsante-block-metrics.js";
 import {nativeMinMovement} from "./drefsante-distance.js";
 import type {NativeSquareSafety} from "./drefsante-square-safety.js";
 import type {MatchState,Player,Position} from "./state.js";
@@ -119,6 +119,28 @@ export type CarrierAssessment=Readonly<{
 }>;
 /** Board-backed assessment at an activation boundary. Threat and activation
  * checks remain mandatory native inputs, not guessed defaults. */
+/** Native threat aggregation uses maximum PutKo, not turnover or physical KO.
+ * Eligibility is explicit pending qualification of the native filter lambdas. */
+export function nativeCarrierBlockThreat(
+ t:TurnState,defender:Player,eligible:(attacker:Player)=>boolean,
+ options:(attacker:Player)=>NativeCombatOptions
+):number{
+ if(!defender.position)return 0;
+ const target=defender.position;
+ let maximum=0;
+ for(const attacker of t.match.players){
+  if(attacker.side===defender.side||!attacker.position||!eligible(attacker))continue;
+  if(Math.max(Math.abs(attacker.position.x-target.x),Math.abs(attacker.position.y-target.y))!==1)continue;
+  maximum=Math.max(maximum,estimateNativeCombat(t,attacker,defender,attacker.position,false,options(attacker)).putKo);
+ }
+ return maximum;
+}
+export function nativeNextCarrierBlockThreat(
+ t:TurnState,receivers:readonly Player[],eligible:(attacker:Player)=>boolean,
+ options:(attacker:Player)=>NativeCombatOptions
+):number{
+ return receivers.reduce((maximum,p)=>Math.max(maximum,nativeCarrierBlockThreat(t,p,eligible,options)),0);
+}
 export function assessBoardCarrier(
  t:TurnState,inputs:Readonly<{
  activationCanFail:boolean;lastTeamToPlay:boolean;threat:NativeCarrierThreat;
