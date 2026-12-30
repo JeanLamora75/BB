@@ -8,7 +8,16 @@ import type {NativeTouchdownProposal} from "./drefsante-touchdown.js";
 import {acceptsCarrierTouchdown} from "./drefsante-tactical-context.js";
 import type {MacroAction} from "./lugl-actions.js";
 
+import {nativeCarrierSafety,type NativeCarrierSafetyInputs} from "./drefsante-carrier-safety.js";
+
 export type CarrierCandidate=NativeStallingCandidate&Readonly<{action:MacroAction}>;
+/** Construct candidate safety fields from the native predicate inputs. */
+export function buildCarrierCandidate(
+ candidate:Omit<CarrierCandidate,"safeExecution"|"nextBorderReachable">,
+ safety:NativeCarrierSafetyInputs
+):CarrierCandidate{
+ return {...candidate,...nativeCarrierSafety(safety)};
+}
 export type CarrierAssessment=Readonly<{
  movement:number;activationCanFail:boolean;lastTeamToPlay:boolean;
  candidates:readonly CarrierCandidate[];current:NativeCarrierSquare;
