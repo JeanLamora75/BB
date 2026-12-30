@@ -1,0 +1,53 @@
+name: R5 carrier unit qualification
+on:
+  push:
+    paths:
+      - '.github/workflows/r5-carrier-unit.yml'
+      - 'engines/v4-hybrid/src/drefsante-carrier-*.ts'
+  workflow_dispatch:
+jobs:
+  carrier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module NodeNext --moduleResolution NodeNext --outDir .r5-build engines/v4-hybrid/src/drefsante-carrier-comparator.ts engines/v4-hybrid/src/drefsante-carrier-stalling.ts
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {compareNativeCarrierSquares as compare} from './.r5-build/drefsante-carrier-comparator.js';
+          import {selectNativeStallingSquare as select} from './.r5-build/drefsante-carrier-stalling.js';
+          const a={probability:1,nextBorderReachable:false,contacts:0,canScoreBeforeEnd:true,turnsToScore:1,gfiToScore:0,distanceToScore:4,safe:true,unreachableWithoutRisk:true,usedStandingCorners:0,standingCorners:0,friendlyNeighbours:0,opponentDistance:9,opponentsWithinTwo:0,opponentDistanceIncludingStunned:9,absoluteOpponentDistanceIncludingStunned:9,safeExecution:true,inTouchdown:false,allNeighboursSafe:true};
+          const cases=[
+            [{probability:.6},{probability:.5},0],
+            [{probability:.68994},{},-1],
+            [{probability:.68996},{probability:.69},0],
+            [{nextBorderReachable:true},{},-1],
+            [{contacts:1},{},-1],
+            [{canScoreBeforeEnd:false},{},-1],
+            [{turnsToScore:2},{},-1],
+            [{gfiToScore:1},{},-1],
+            [{distanceToScore:5},{},-1],
+            [{safe:false},{},-1],
+            [{safe:false,unreachableWithoutRisk:false},{safe:false},-1],
+            [{safe:false,unreachableWithoutRisk:false,standingCorners:1},{safe:false,unreachableWithoutRisk:false},1],
+            [{opponentDistanceIncludingStunned:10},{},1],
+            [{absoluteOpponentDistanceIncludingStunned:10},{},1]
+          ];
+          for(const [x,y,expected] of cases){
+            assert.equal(compare({...a,...x},{...a,...y},.69),expected);
+            assert.equal(compare({...a,...y},{...a,...x},.69),-expected||0);
+          }
+          const t={match:{activeSide:0,turns:[7,7],score:[1,1]}};
+          assert.equal(select(t,6,false,false,[a]),a);
+          for(const patch of [{safeExecution:false},{inTouchdown:true},{allNeighboursSafe:false},{distanceToScore:7}]){
+            assert.equal(select(t,6,false,false,[{...a,...patch}]),undefined);
+          }
+          assert.equal(select(t,6,true,false,[a]),undefined);
+          assert.equal(select(t,6,false,true,[a]),undefined);
+          assert.equal(select({match:{...t.match,turns:[8,7]}},6,false,false,[a]),undefined);
+          assert.equal(select({match:{...t.match,score:[0,1]}},6,false,false,[a]),undefined);
+          console.log('Carrier comparator: 28 assertions; stalling: 9 assertions');
+          JS
