@@ -36,3 +36,24 @@ test("adjacent handoff projects normalized terminal activations",()=>{
  assert.ok(r.outcomes.some(o=>o.state.turn.match.ball.kind==="carried"&&o.state.turn.match.ball.playerId==="b"));
  assert.ok(r.outcomes.every(o=>o.state.turn.activation===null));
 });
+
+test("ordinary block projects normalized terminal activations",()=>{
+ const t=beginTurn({...s,players:[p,{...p,id:"b",side:1,position:{x:6,y:7}}]});
+ const r=projectLuglMacro(t,{kind:"block",playerId:"a",targetId:"b"},options);
+ assert.ok(Math.abs(r.outcomes.reduce((sum,o)=>sum+o.probability,0)-1)<1e-10);
+ assert.ok(r.outcomes.every(o=>o.state.turn.activation===null));
+ assert.ok(r.outcomes.some(o=>o.state.boundary?.kind==="turnEnd"));
+});
+test("ordinary blitz closes activation after approach and strike",()=>{
+ const t=beginTurn({...s,players:[p,{...p,id:"b",side:1,position:{x:7,y:7}}]});
+ const r=projectLuglMacro(t,{kind:"blitz",playerId:"a",targetId:"b",path:[{destination:{x:6,y:7},kind:"move",movementCost:1}]},options);
+ assert.ok(Math.abs(r.outcomes.reduce((sum,o)=>sum+o.probability,0)-1)<1e-10);
+ assert.ok(r.outcomes.every(o=>o.state.turn.activation===null&&!o.state.turn.resources.blitz));
+});
+test("pass interception precedes pass and transfers possession",()=>{
+ const t=beginTurn({...s,players:[p,{...p,id:"b",position:{x:9,y:7}},{...p,id:"i",side:1,position:{x:7,y:7}}],ball:{kind:"carried",playerId:"a"}});
+ const r=projectLuglMacro(t,{kind:"pass",playerId:"a",targetId:"b",path:[]},options);
+ assert.ok(Math.abs(r.outcomes.reduce((sum,o)=>sum+o.probability,0)-1)<1e-10);
+ assert.ok(r.outcomes.some(o=>o.state.turn.match.ball.kind==="carried"&&o.state.turn.match.ball.playerId==="i"&&o.state.boundary?.kind==="turnEnd"));
+ assert.ok(r.outcomes.every(o=>o.state.turn.activation===null));
+});
