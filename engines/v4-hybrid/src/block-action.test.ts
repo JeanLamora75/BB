@@ -179,6 +179,8 @@ test("native one-die block retries negative effects once with shared stock",()=>
   assert.equal(r.capped,false);
   const retry=r.outcomes.filter(o=>o.state.turn.match.rerolls[0]<stock).reduce((n,o)=>n+o.probability,0);
   assert.ok(Math.abs(retry-(stock?1/3:0))<1e-6);
+  const turnover=r.outcomes.filter(o=>o.state.boundary.kind==="turnEnd").reduce((n,o)=>n+o.probability,0);
+  assert.ok(Math.abs(turnover-(stock?1/9:1/3))<1e-6);
   for(const o of r.outcomes){
    assert.equal(o.state.turn.activation,null);
    assert.ok(o.state.turn.match.rerolls[0]>=Math.max(0,stock-1));
