@@ -139,3 +139,44 @@ for(const [label,x,band,epsilon,cap] of [
   }
  });
 }
+
+test("R4.5 pass projection cost and terminal bias",()=>{
+ for(const [x,band] of [[6,0],[13,2]] as const){
+  const match:MatchState={...m,rerolls:[2,2],players:[a,{...a,id:"b",position:{x,y:7}}]};
+  const t=beginActivation(beginTurn(match),"a","pass");
+  const run=(epsilon:number,cap:number)=>enumerateLugl(draw=>replayLuglPass(t,"b",3,band,draw),epsilon,cap);
+  const aggregate=(r:ReturnType<typeof run>)=>{
+   const masses=new Map<string,number>();
+   for(const o of r.outcomes){
+    const b=o.state.turn.match.ball;
+    const k=JSON.stringify([b,o.state.boundary.kind,o.state.turn.match.rerolls[0]]);
+    masses.set(k,(masses.get(k)??0)+o.probability);
+   }
+   return masses;
+  };
+  const reference=run(0.000001,65536);
+  assert.equal(reference.capped,false);
+  const baseline=aggregate(reference);
+  for(const [epsilon,cap] of [[0.01,512],[0.0001,4096],[0.000001,65536]] as const){
+   run(epsilon,cap);
+   const times:number[]=[];
+   const heapDeltas:number[]=[];
+   let r=run(epsilon,cap);
+   for(let i=0;i<5;i++){
+    const heap=process.memoryUsage().heapUsed;
+    const start=performance.now();
+    r=run(epsilon,cap);
+    times.push(performance.now()-start);
+    heapDeltas.push(process.memoryUsage().heapUsed-heap);
+   }
+   const masses=aggregate(r);
+   const keys=new Set([...baseline.keys(),...masses.keys()]);
+   const tv=[...keys].reduce((sum,k)=>sum+Math.abs((baseline.get(k)??0)-(masses.get(k)??0)),0)/2;
+   assert.ok(Number.isFinite(tv)&&tv>=0&&tv<=1+1e-9);
+   assert.ok(r.rawMass>0);
+   assert.ok(Math.abs(r.outcomes.reduce((s,o)=>s+o.probability,0)-1)<1e-9);
+   times.sort((a,b)=>a-b);
+   console.log("R45 "+JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,band,epsilon,cap,leaves:r.outcomes.length,referenceLeaves:reference.outcomes.length,capped:r.capped,rawMass:r.rawMass,referenceRawMass:reference.rawMass,tv,medianMs:times[2],minMs:times[0],maxMs:times[4],heapDeltas}));
+  }
+ }
+});
