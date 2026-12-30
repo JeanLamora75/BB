@@ -109,10 +109,10 @@ import {wantsOrdinaryTeamReroll} from "./ordinary-reroll-policy.js";
 import {replayLuglInjury} from "./lugl-injury-replay.js";
 import {replayLuglBallArrival} from "./ball-resolution.js";
 import {enumerateLugl,type SelectiveDraw} from "./lugl-enumeration.js";
-export type LuglMoveOptions={blizzard?:boolean;rain?:boolean;leap?:boolean;facts:(check:MoveCheck,state:ProjectedMoveState)=>OrdinaryRerollFacts};
+export type LuglMoveOptions={blizzard?:boolean;rain?:boolean;leap?:boolean;nativePathPickup?:"intermediate"|"final";facts:(check:MoveCheck,state:ProjectedMoveState)=>OrdinaryRerollFacts};
 export function replayLuglMoveStep(t:TurnState,destination:Position,
  initial:Omit<ProjectedMoveState,"teamRerolls"|"teamRerollUsed">,options:LuglMoveOptions,draw:SelectiveDraw){
- const checks=moveStepChecks(t,destination,options),p=t.match.players.find(q=>q.id===t.activation!.playerId)!;
+ const checks=moveStepChecks(t,destination,options).filter(c=>options.nativePathPickup!=="intermediate"||c.kind!=="pickup"),p=t.match.players.find(q=>q.id===t.activation!.playerId)!;
  const rolls=replayMoveChecks(checks,{...initial,teamRerolls:t.match.rerolls[t.match.activeSide],teamRerollUsed:!canUseTeamReroll(t)},
  (check,state)=>wantsOrdinaryTeamReroll(t,options.facts(check,state)),draw);
  const turn=rolls.state.teamRerolls<t.match.rerolls[t.match.activeSide]?consumeTeamReroll(t):t;
@@ -120,7 +120,8 @@ export function replayLuglMoveStep(t:TurnState,destination:Position,
  const bounce=()=>{match={...match,ball:replayLuglBallArrival(match,destination,draw,options.rain,"bounce")};};
  if(rolls.failure==="rush"||rolls.failure==="dodge"||rolls.failure==="leap"){
   match=patchPlayer(match,p.id,injuryPatch(replayLuglInjury(p.av,p.skills.includes("Thick Skull"),false,draw)));
-  if(ballAtFall(match,p.id,destination))bounce();
+  // Native macro knock_down bounces only a previously carried ball.
+  if(options.nativePathPickup ? match.ball.kind==="carried"&&match.ball.playerId===p.id : ballAtFall(match,p.id,destination))bounce();
  }else if(rolls.failure==="pickup")bounce();
  else if(checks.some(c=>c.kind==="pickup"))match={...match,ball:{kind:"carried",playerId:p.id}};
  const boundary=moveBoundary(turn,match,rolls.failure!==null,options.leap);

@@ -124,6 +124,30 @@ fn main(){
    *move_masses.entry(key).or_insert(0.0)+=p;
   }
   for (key,p) in move_masses {eprintln!("MOVE|{key}|{p:.12}");}
+  // Passing over a loose ball does not attempt a pickup until the final square.
+  let mut through=pickup.clone();
+  through.ball=Ball::Loose(d);
+  let branches=through.outcomes(&Action::Move{pid:0,path:vec![d,finish]},0.0,4096);
+  assert_eq!(branches.len(),1);
+  for (s,p) in &branches {
+   assert!(s.ball==Ball::Loose(d));
+   eprintln!("MOVETHROUGH|{};loose:{};{}|{p:.12}",s.players[0].pos.unwrap().idx(),d.idx(),s.active!=0);
+  }
+  // Failure of the last rush before picking up leaves the loose ball untouched.
+  let mut fall=pickup.clone();
+  fall.players[0].ma=1;
+  let branches=fall.outcomes(&Action::Move{pid:0,path:vec![d,finish]},0.0,4096);
+  assert!(branches.len()<4096);
+  let mut masses=std::collections::BTreeMap::new();
+  for (s,p) in &branches {
+   let q=&s.players[0];
+   let status=match q.status {Status::Standing=>"standing",Status::Prone=>"prone",Status::Stunned(_)=>"stunned",Status::Ko=>"ko",Status::Cas=>"cas",_=>panic!("unexpected mover status")};
+   let pos=q.pos.map(|p|p.idx().to_string()).unwrap_or("-".into());
+   let ball=match s.ball {Ball::Held(0)=>"attacker".to_string(),Ball::Loose(pos)=>format!("loose:{}",pos.idx()),_=>panic!("unexpected fall ball")};
+   let key=format!("{status}:{pos};{ball};{}",s.active!=0);
+   *masses.entry(key).or_insert(0.0)+=p;
+  }
+  for (key,p) in masses {eprintln!("MOVEFALL|{key}|{p:.12}");}
   // Adjacent unmarked teammate handoff, no team retry.
   let mut hand=pickup.clone();
   hand.players[1].pos=Some(d);

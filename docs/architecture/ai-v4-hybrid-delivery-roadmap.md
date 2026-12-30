@@ -415,3 +415,8 @@ Oracle natif 52773537320 : 231 états conjoints de blocage porteur, 19 états du
 ### R4.4 — qualification différentielle des transferts et déplacements
 
 CI native 52779824185 : 300 lignes de distribution de blocage exactes, BALL 19/19, JOINT 231/231, BLITZ 30/30, MOVE 9/9, HAND 14/14, PASS 49/49, aucune divergence supérieure à 1e-6. Les cinq distributions conjointes représentent 333 états dans leurs fixtures respectives. Correctif de production 7dbd960 : bonus +1 de réception de transmission BB2016. CI 52779495937 verte. Divergence connue : LUGL exec_move ramasse uniquement à destination finale, V4 ramasse à chaque entrée sur la case du ballon. CI 52777315059 démontre cette différence (1 contre 9 états). La fixture finale commune est qualifiée, mais la divergence intermédiaire n'est pas résolue. Ne pas revendiquer une équivalence globale : interceptions, passes longues, relances et autres configurations restent à qualifier. R4.4 ouverte.
+
+
+### R4.4 — qualification des passes et relances
+
+CI native 52782613852, commit c999764e2c25a5e71355db4755a93c18ac793b8e : succès, INTERCEPT 54/54, LONG 57/57, BOMB 57/57, RETRYTEAM 61/61, RETRYSKILL 49/49 ; 611 états conjoints au cumul, hors marginale BALL 19/19, et 300 lignes f32 exactes sur 80 configurations. CI V4 52782614329 verte. Les nouveaux scénarios de passage sur ballon intermédiaire et de rush raté avant ramassage sont ajoutés pour qualifier le correctif du rejeu de macro LUGL (destination seulement, chute sans ballon porté ne déclenche pas de rebond) ; la CI de ces deux scénarios reste à confirmer. Les transitions unitaires génériques sont inchangées. R4.4 ouverte.

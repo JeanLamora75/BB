@@ -157,15 +157,38 @@ test("macro path preserves movement allowance and initial state",()=>{
  assert.equal(r.outcomes[0]!.state.turn.activation?.movementSpent,2);
  assert.equal(JSON.stringify(t),before);
 });
-test("macro path stops on failed pickup and preserves raw branch mass",()=>{
- const t=beginActivation(beginTurn({...s,ball:{kind:"loose",position:dest}}),"a","move");
+test("native macro passes over intermediate loose ball without a pickup",()=>{
+ const t=beginActivation(beginTurn({...s,rerolls:[0,2],ball:{kind:"loose",position:dest}}),"a","move");
  const r=projectLuglPath(t,[{destination:dest},{destination:{x:7,y:7}}],resources,options,0,4096);
  assert.equal(r.capped,false);
- const failed=r.outcomes.filter(o=>o.state.last?.failure==="pickup");
- assert.ok(failed.length>0);
- assert.ok(failed.every(o=>o.state.completed===0&&o.state.turn.activation===null));
- assert.ok(Math.abs(failed.reduce((a,o)=>a+o.probability,0)-1/3)<1e-6);
- assert.ok(r.outcomes.some(o=>o.state.completed===2));
+ assert.equal(r.outcomes.length,1);
+ const o=r.outcomes[0]!;
+ assert.equal(o.state.completed,2);
+ assert.equal(o.state.last?.boundary.kind,"continue");
+ assert.deepEqual(o.state.turn.match.ball,{kind:"loose",position:dest});
+ const pos=o.state.turn.match.players[0]!.position!;
+ const ball=o.state.turn.match.ball;
+ assert.equal(ball.kind,"loose");
+ if(ball.kind!=="loose")throw new Error("expected loose ball");
+ const key=[pos.y*26+pos.x,"loose:"+(ball.position.y*26+ball.position.x),o.state.last?.boundary.kind==="turnEnd"].join(";");
+ console.log("MOVETHROUGH|"+key+"|"+o.probability.toFixed(12));
+});
+test("native macro rush failure on loose ball does not bounce it",()=>{
+ const finish={x:7,y:7};
+ const t=beginActivation(beginTurn({...s,players:[{...p,ma:1}],rerolls:[0,2],ball:{kind:"loose",position:finish}}),"a","move");
+ const r=projectLuglPath(t,[{destination:dest},{destination:finish}],resources,options,0,4096);
+ assert.equal(r.capped,false);
+ const masses=new Map<string,number>();
+ for(const o of r.outcomes){
+  const m=o.state.turn.match,q=m.players[0]!,b=m.ball;
+  if(o.state.last?.failure==="rush")assert.deepEqual(b,{kind:"loose",position:finish});
+  const ball=b.kind==="carried"?"attacker":b.kind==="loose"?"loose:"+(b.position.y*26+b.position.x):b.kind;
+  const status=q.availability??q.posture;
+  const pos=q.position?(q.position.y*26+q.position.x).toString():"-";
+  const k=[status+":"+pos,ball,o.state.last?.boundary.kind==="turnEnd"].join(";");
+  masses.set(k,(masses.get(k)??0)+o.probability);
+ }
+ for(const [k,p] of masses)console.log("MOVEFALL|"+k+"|"+p.toFixed(12));
 });
 
 test("native differential two-step pickup terminal distribution",()=>{

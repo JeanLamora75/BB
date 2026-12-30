@@ -6,13 +6,14 @@ import type {ProjectedMoveState} from "./move-resolution.js";
 export type PathStep={destination:Position;leap?:boolean};
 type Skills=Omit<ProjectedMoveState,"teamRerolls"|"teamRerollUsed">;
 // One replay for the entire path, preserving activation resources.
+// Native exec_move attempts pickup only at its final destination.
 // A failed check or scoring boundary stops the remaining path.
 export function replayLuglPath(t:TurnState,path:readonly PathStep[],initial:Skills,options:LuglMoveOptions,draw:SelectiveDraw){
  let turn=t,skills=initial,completed=0;
  let last:ReturnType<typeof replayLuglMoveStep>|null=null;
- for(const step of path){
+ for(const [i,step] of path.entries()){
   if(!turn.activation)break;
-  last=replayLuglMoveStep(turn,step.destination,skills,{...options,leap:step.leap},draw);
+  last=replayLuglMoveStep(turn,step.destination,skills,{...options,leap:step.leap,nativePathPickup:i===path.length-1?"final":"intermediate"},draw);
   turn=last.turn;
   const {dodge,sureFeet,sureHands}=last.state;
   skills={dodge,sureFeet,sureHands};
