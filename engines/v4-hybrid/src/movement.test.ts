@@ -204,3 +204,37 @@ test("native differential two-step pickup terminal distribution",()=>{
  }
  for(const [k,p] of masses)console.log("MOVE|"+k+"|"+p.toFixed(12));
 });
+
+test("R4.5 movement rush and pickup projection cost",()=>{
+ const finish={x:7,y:7};
+ const t=beginActivation(beginTurn({...s,players:[{...p,ma:1}],rerolls:[0,2],ball:{kind:"loose",position:finish}}),"a","move");
+ const run=(epsilon:number,cap:number)=>projectLuglPath(t,[{destination:dest},{destination:finish}],resources,options,epsilon,cap);
+ const aggregate=(r:ReturnType<typeof run>)=>{
+  const masses=new Map<string,number>();
+  for(const o of r.outcomes){
+   const m=o.state.turn.match;
+   const k=JSON.stringify([m.players.map(q=>[q.position,q.posture,q.availability]),m.ball,m.rerolls,o.state.last?.boundary.kind]);
+   masses.set(k,(masses.get(k)??0)+o.probability);
+  }
+  return masses;
+ };
+ const reference=run(0.000001,65536);
+ assert.equal(reference.capped,false);
+ const baseline=aggregate(reference);
+ for(const [epsilon,cap] of [[0.01,512],[0.0001,4096],[0.000001,65536]] as const){
+  let r=run(epsilon,cap);
+  const times:number[]=[],heapDeltas:number[]=[];
+  for(let i=0;i<5;i++){
+   const heap=process.memoryUsage().heapUsed,start=performance.now();
+   r=run(epsilon,cap);
+   times.push(performance.now()-start);
+   heapDeltas.push(process.memoryUsage().heapUsed-heap);
+  }
+  const masses=aggregate(r),keys=new Set([...baseline.keys(),...masses.keys()]);
+  const tv=[...keys].reduce((n,k)=>n+Math.abs((baseline.get(k)??0)-(masses.get(k)??0)),0)/2;
+  assert.ok(Number.isFinite(tv)&&tv>=0&&tv<=1+1e-9);
+  assert.ok(Math.abs(r.outcomes.reduce((n,o)=>n+o.probability,0)-1)<1e-9);
+  times.sort((a,b)=>a-b);
+  console.log("R45 "+JSON.stringify({label:"rush-pickup",node:process.version,platform:process.platform,arch:process.arch,epsilon,cap,leaves:r.outcomes.length,referenceLeaves:reference.outcomes.length,capped:r.capped,rawMass:r.rawMass,referenceRawMass:reference.rawMass,tv,medianMs:times[2],minMs:times[0],maxMs:times[4],heapDeltas}));
+ }
+});
