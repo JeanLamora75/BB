@@ -3,7 +3,7 @@ import be.drefsante.bloodbowl.model.*;
 import be.drefsante.bloodbowl.model.utilities.*;
 import be.drefsante.bloodbowl.presenter.Lrb6Rules.Weather;
 public class ReachBoardCollisionOracle {
- public static void main(String[] args){
+ public static void main(String[] args) throws Exception {
  var race=StartingRoster.RosterTeam.HUMAN;
  var p=new Player("Human","Lineman","Oracle",1,5,3,3,8,"G","ASP",race);
  var e=new Player("Human","Lineman","Enemy",2,2,3,3,8,"G","ASP",race);
@@ -14,8 +14,12 @@ public class ReachBoardCollisionOracle {
  var board=new FullBoardModel();board.setLeftTeam(a);board.setRightTeam(b);board.setSelectedTeam(a);board.setMode(FullBoardModel.Mode.PLAY);board.setWeather(Weather.GOOD);board.removeBallFromPitch();
  var u=new Utilities(board);board.addPawn(p,u.getSquareId(5,7));board.addPawn(e,u.getSquareId(6,7));board.addPawn(f,u.getSquareId(5,8));
  if(args.length>0){p.addSkill(Skills.Skill.Leap);p.resetSkillNotUsed();}
+ // Run with -Djava.awt.headless=true --add-opens java.base/java.util=ALL-UNNAMED
+ var mapField=HashSet.class.getDeclaredField("map");mapField.setAccessible(true);
+ var tableField=HashMap.class.getDeclaredField("table");tableField.setAccessible(true);
+ int trees=0,sets=0;
  var moves=u.getPossibleMoves(p);int max=0,collisions=0,large=0;
- for(var m:moves){var paths=u.getPathsToGoToSquare(p,m.caseId);var counts=new HashMap<Integer,Integer>();for(var path:paths)counts.merge(path.hashCode(),1,Integer::sum);for(int n:counts.values()){max=Math.max(max,n);if(n>1)collisions++;if(n>=9)large++;}}
- System.out.println("destinations="+moves.size()+" collisionGroups="+collisions+" maxSameHash="+max+" groupsAtLeast9="+large);
+ for(var m:moves){var paths=u.getPathsToGoToSquare(p,m.caseId);var table=(Object[])tableField.get(mapField.get(paths.getParcours()));sets++;if(table!=null)for(var bucket:table)if(bucket!=null && bucket.getClass().getName().endsWith("$TreeNode"))trees++;var counts=new HashMap<Integer,Integer>();for(var path:paths)counts.merge(path.hashCode(),1,Integer::sum);for(int n:counts.values()){max=Math.max(max,n);if(n>1)collisions++;if(n>=9)large++;}}
+ System.out.println("destinations="+moves.size()+" collisionGroups="+collisions+" maxSameHash="+max+" groupsAtLeast9="+large+" sets="+sets+" treeBins="+trees);
  }
 }
