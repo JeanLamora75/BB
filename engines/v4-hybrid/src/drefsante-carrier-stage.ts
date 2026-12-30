@@ -1,3 +1,5 @@
+import type {MatchState,Player,Position} from "./state.js";
+import {nativeCarrierSupport,nativeCarrierOpponentDistance} from "./drefsante-carrier-support.js";
 import type {TurnState} from "./activation.js";
 import type {NativeDecisionState,NativeDecisionStage} from "./drefsante-dispatch.js";
 import type {NativeStallingCandidate} from "./drefsante-carrier-stalling.js";
@@ -17,6 +19,18 @@ export function buildCarrierCandidate(
  safety:NativeCarrierSafetyInputs
 ):CarrierCandidate{
  return {...candidate,...nativeCarrierSafety(safety)};
+}
+type CarrierGeometryKeys="friendlyNeighbours"|"standingCorners"|"usedStandingCorners"|"opponentDistance"|"opponentDistanceIncludingStunned"|"absoluteOpponentDistanceIncludingStunned";
+/** Build candidate geometry from the board rather than accepting caller estimates.
+ * Remaining tactical metrics are still explicit inputs until native qualification.
+ */
+export function buildBoardCarrierCandidate(
+ state:MatchState,carrier:Player,square:Position,
+ candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable">,
+ safety:NativeCarrierSafetyInputs,checkDiagonal:boolean
+):CarrierCandidate{
+ return buildCarrierCandidate({...candidate,...nativeCarrierSupport(state,carrier,square),
+ ...nativeCarrierOpponentDistance(state,carrier,square,checkDiagonal)},safety);
 }
 export type CarrierAssessment=Readonly<{
  movement:number;activationCanFail:boolean;lastTeamToPlay:boolean;
