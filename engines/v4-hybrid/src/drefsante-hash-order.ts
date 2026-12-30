@@ -3,6 +3,12 @@ import {javaHashSpread} from "./drefsante-path-hash.js";
  * Tree bins deliberately rejected until their native ordering is qualified.
  * Input must contain unique entries in insertion order.
  */
+export class NativeTreeBinNotQualified extends Error {
+ constructor(readonly capacity:number,readonly bucketIndex:number,readonly bucketSize:number){
+  super(`native HashSet tree bin not qualified: capacity=${capacity}, bucket=${bucketIndex}, size=${bucketSize}`);
+  this.name="NativeTreeBinNotQualified";
+ }
+}
 export function nativeHashSetOrder<T>(entries:readonly T[],hash:(entry:T)=>number):T[]{
  let capacity=16;
  let buckets:T[][]=Array.from({length:capacity},()=>[]);
@@ -18,7 +24,7 @@ export function nativeHashSetOrder<T>(entries:readonly T[],hash:(entry:T)=>numbe
   bucket.push(entry);size++;
   if(bucket.length>=9){
    if(capacity<64)resize();
-   else throw new Error("native HashSet tree bin not qualified");
+   else throw new NativeTreeBinNotQualified(capacity,javaHashSpread(hash(entry))&(capacity-1),bucket.length);
   }
   if(size>capacity*0.75)resize();
  }
