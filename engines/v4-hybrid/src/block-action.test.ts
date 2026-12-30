@@ -285,3 +285,14 @@ test("composed blitz approach preserves ordinary block distribution and rush fai
   assert.ok(Math.abs(turnover-(ma===1?1/6+5/6/3:1/3))<1e-6);
  }
 });
+
+test("composed blitz with marked approach stops on failed dodge",()=>{
+ const m:MatchState={...match,rerolls:[0,2],players:[{...player("a",0,5),position:{x:5,y:6}},player("d",1,6)],ball:{kind:"loose",position:{x:15,y:7}}};
+ const t=beginActivation(beginTurn(m),"a","blitz");
+ const r=projectLuglBlitz(t,[{destination:{x:5,y:7}}],"d",projectedRolls,{facts:()=>options.rushFacts},{...options,follow:()=>true},0,4096);
+ assert.equal(r.capped,false);
+ const failed=r.outcomes.filter(o=>!o.state.strike?.blockExecuted).reduce((n,o)=>n+o.probability,0);
+ assert.ok(Math.abs(failed-0.5)<1e-6);
+ const turnover=r.outcomes.filter(o=>o.state.strike?.boundary.kind==="turnEnd"||o.state.approach.last?.boundary.kind==="turnEnd").reduce((n,o)=>n+o.probability,0);
+ assert.ok(Math.abs(turnover-2/3)<1e-6);
+});
