@@ -321,3 +321,38 @@ test("composed rush and block share exactly one team retry",()=>{
  }
  for(const [k,p] of joint)console.log("BLITZ|"+k+"|"+p.toFixed(12));
 });
+
+test("R4.5 block and blitz projection cost and terminal bias",()=>{
+ const blockTurn=beginActivation(beginTurn({...match,rerolls:[0,2]}),"a","block");
+ const blitzTurn=beginActivation(beginTurn({...match,players:[{...player("a",0,4),ma:1},player("d",1,6)],ball:{kind:"loose",position:{x:15,y:7}}}),"a","blitz");
+ const opts={...options,follow:()=>true};
+ const key=(s:MatchState,ended:boolean)=>JSON.stringify([s.players.map(p=>[p.position,p.posture,p.availability]),s.ball,s.rerolls,ended]);
+ function measure<T>(label:string,run:(epsilon:number,cap:number)=>{outcomes:{state:T;probability:number}[];rawMass:number;capped:boolean},canonical:(s:T)=>string){
+  const aggregate=(r:ReturnType<typeof run>)=>{
+   const m=new Map<string,number>();
+   for(const o of r.outcomes){const k=canonical(o.state);m.set(k,(m.get(k)??0)+o.probability);}
+   return m;
+  };
+  const reference=run(0.000001,65536);
+  assert.equal(reference.capped,false);
+  const baseline=aggregate(reference);
+  for(const [epsilon,cap] of [[0.01,512],[0.0001,4096],[0.000001,65536]] as const){
+   let r=run(epsilon,cap);
+   const times:number[]=[],heapDeltas:number[]=[];
+   for(let i=0;i<5;i++){
+    const heap=process.memoryUsage().heapUsed,start=performance.now();
+    r=run(epsilon,cap);
+    times.push(performance.now()-start);
+    heapDeltas.push(process.memoryUsage().heapUsed-heap);
+   }
+   const masses=aggregate(r),keys=new Set([...baseline.keys(),...masses.keys()]);
+   const tv=[...keys].reduce((n,k)=>n+Math.abs((baseline.get(k)??0)-(masses.get(k)??0)),0)/2;
+   assert.ok(Number.isFinite(tv)&&tv>=0&&tv<=1+1e-9);
+   assert.ok(Math.abs(r.outcomes.reduce((n,o)=>n+o.probability,0)-1)<1e-9);
+   times.sort((a,b)=>a-b);
+   console.log("R45 "+JSON.stringify({label,node:process.version,platform:process.platform,arch:process.arch,epsilon,cap,leaves:r.outcomes.length,referenceLeaves:reference.outcomes.length,capped:r.capped,rawMass:r.rawMass,referenceRawMass:reference.rawMass,tv,medianMs:times[2],minMs:times[0],maxMs:times[4],heapDeltas}));
+  }
+ }
+ measure("carrier-block",(epsilon,cap)=>enumerateLugl(draw=>replayLuglBlockAction(blockTurn,"d",projectedRolls,opts,draw),epsilon,cap),s=>key(s.turn.match,s.boundary.kind==="turnEnd"));
+ measure("rush-blitz",(epsilon,cap)=>projectLuglBlitz(blitzTurn,[{destination:{x:5,y:7}}],"d",projectedRolls,{facts:()=>options.rushFacts},{...opts,rushFacts:{...options.rushFacts,onBall:true}},epsilon,cap),s=>key((s.strike?.turn??s.approach.turn).match,s.strike?.boundary.kind==="turnEnd"||s.approach.last?.boundary.kind==="turnEnd"));
+});
