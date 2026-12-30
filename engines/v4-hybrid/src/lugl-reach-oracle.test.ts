@@ -39,3 +39,29 @@ test("LUGL audited reach: leaving a tackle zone reduces path probability",()=>{
  assert.equal(escape.steps,1);
  assert.ok(Math.abs(escape.probability-2/3)<1e-12);
 });
+
+test("LUGL audited reach: carrier cannot propagate along opposing endzone",()=>{
+ const actor:Player={id:"p",side:0,position:{x:4,y:2},posture:"standing",ma:3,st:3,ag:3,av:8,skills:[],used:false};
+ const match:MatchState={width:6,height:5,half:1,activeSide:0,turns:[1,0],score:[0,0],rerolls:[2,2],players:[actor],ball:{kind:"carried",playerId:"p"}};
+ const result=calculateReach(match,actor);
+ for(const node of result.destinations.values()){
+  const path=reconstructReachPath(node);
+  assert.ok(path.slice(0,-1).every(p=>p.x!==5));
+ }
+ assert.equal(result.destinations.get(17)?.steps,1);
+});
+test("LUGL audited reach: ordinary and blizzard rush probabilities",()=>{
+ const actor:Player={id:"p",side:0,position:{x:7,y:5},posture:"standing",ma:2,st:3,ag:3,av:8,skills:[],used:false};
+ const match:MatchState={width:26,height:15,half:1,activeSide:0,turns:[1,0],score:[0,0],rerolls:[2,2],players:[actor],ball:{kind:"offPitch"}};
+ for(const blizzard of [false,true]){
+  const result=calculateReach(match,actor,{blizzard});
+  const p=blizzard?2/3:5/6;
+  for(const [id,cost] of [[140,3],[141,4]] as const){
+   const node=result.destinations.get(id);
+   assert.ok(node);
+   assert.equal(node.steps,cost);
+   assert.ok(Math.abs(node.probability-p**(cost-2))<1e-12);
+  }
+  assert.equal(result.destinations.has(142),false);
+ }
+});
