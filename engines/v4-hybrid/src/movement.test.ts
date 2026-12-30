@@ -126,3 +126,23 @@ test("projected rush dodge and pickup cover sampled physical states",()=>{
   }
  }
 });
+
+import {projectLuglMoveStep} from "./movement.js";
+test("selective physical pickup preserves exhaustive success mass without pruning",()=>{
+ const t=beginActivation(beginTurn({...s,ball:{kind:"loose",position:dest}}),"a","move");
+ const before=JSON.stringify(t);
+ const exact=projectMoveStep(t,dest,resources,options);
+ const replay=projectLuglMoveStep(t,dest,resources,options,0,4096);
+ assert.equal(replay.capped,false);
+ const success=replay.outcomes.filter(o=>o.state.failure===null).reduce((a,b)=>a+b.probability,0);
+ assert.ok(Math.abs(success-exact.branches.filter(b=>b.failure===null).reduce((a,b)=>a+b.probability,0))<1e-6);
+ assert.equal(JSON.stringify(t),before);
+ assert.ok(replay.outcomes.filter(o=>o.state.failure!==null).every(o=>o.state.turn.activation===null));
+});
+test("selective safe move is deterministic",()=>{
+ const t=beginActivation(beginTurn(s),"a","move");
+ const r=projectLuglMoveStep(t,dest,resources,options);
+ assert.equal(r.outcomes.length,1);
+ assert.equal(r.outcomes[0]!.probability,1);
+ assert.deepEqual(r.outcomes[0]!.state.turn,stepWithoutRoll(t,dest));
+});

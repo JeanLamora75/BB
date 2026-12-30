@@ -36,3 +36,25 @@ test("follow context preserves pre-push possession and original destination",()=
  });
  assert.ok(called);
 });
+
+import {projectLuglPhysicalBlock,projectBlock,replayLuglBlockEffect} from "./block-transition.js";
+import {enumerateLugl} from "./lugl-enumeration.js";
+test("physical block replay matches exhaustive injury states without pruning",()=>{
+ const s:MatchState={...initial,ball:{kind:"loose",position:{x:15,y:7}}};
+ const effect={push:false,attackerDown:true,defenderDown:true};
+ const before=JSON.stringify(s);
+ const exact=projectBlock(s,"a","d",effect);
+ const replay=enumerateLugl(draw=>replayLuglBlockEffect(s,"a","d",effect,draw),0,4096);
+ assert.equal(replay.capped,false);
+ for(const b of exact.branches){
+  const mass=replay.outcomes.filter(o=>JSON.stringify(o.state.match)===JSON.stringify(b.match)&&o.state.turnover===b.turnover).reduce((a,o)=>a+o.probability,0);
+  assert.ok(Math.abs(mass-b.probability)<1e-6);
+ }
+ assert.equal(JSON.stringify(s),before);
+});
+test("selective full block normalizes once and retains turnover branches",()=>{
+ const r=projectLuglPhysicalBlock(initial,"a","d");
+ assert.ok(Math.abs(r.outcomes.reduce((s,o)=>s+o.probability,0)-1)<1e-12);
+ assert.ok(r.outcomes.some(o=>o.state.turnover));
+ assert.ok(r.outcomes.some(o=>!o.state.turnover));
+});
