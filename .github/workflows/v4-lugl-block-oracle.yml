@@ -8,7 +8,7 @@ on:
       - 'engines/v4-hybrid/tools/lugl_block_oracle.rs'
       - 'engines/v4-hybrid/tools/compare-lugl-blocks.mjs'
       - 'engines/v4-hybrid/src/lugl-block-distribution.ts'
-      - 'engines/v4-hybrid/src/block.ts'
+      - 'engines/v4-hybrid/src/**'
 permissions:
   contents: read
 jobs:
@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p src/bin ../lugl-block-results
           cp ../engines/v4-hybrid/tools/lugl_block_oracle.rs src/bin/
-          cargo run --locked --bin lugl_block_oracle > ../lugl-block-results/blocks.txt
+          cargo run --locked --bin lugl_block_oracle > ../lugl-block-results/blocks.txt 2> ../lugl-block-results/native.log
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -36,6 +36,26 @@ jobs:
         run: |
           npx --yes --package typescript@5.9.3 tsc engines/v4-hybrid/src/lugl-block-distribution.ts --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --outDir lugl-v4-build
           node engines/v4-hybrid/tools/compare-lugl-blocks.mjs lugl-v4-build/lugl-block-distribution.js lugl-block-results/blocks.txt
+      - name: Compare terminal ball distributions
+        run: |
+          npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
+          "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
+          node --test "$RUNNER_TEMP/v4-build/block-action.test.js" > lugl-block-results/v4.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          def load(path):
+              rows = re.findall(r'BALL\|([^|\r\n]+)\|([0-9.]+)', Path(path).read_text())
+              assert rows, f"No terminal ball rows: {path}"
+              assert len(dict(rows)) == len(rows), f"Duplicate keys: {path}"
+              return {k: float(v) for k,v in rows}
+          a=load('lugl-block-results/native.log')
+          b=load('lugl-block-results/v4.log')
+          assert abs(sum(a.values())-1)<1e-6 and abs(sum(b.values())-1)<1e-6
+          errors=[(k,a.get(k,0),b.get(k,0)) for k in sorted(a.keys()|b.keys()) if abs(a.get(k,0)-b.get(k,0))>1e-6]
+          print(f"Terminal ball states: native={len(a)}, V4={len(b)}, differences={errors}")
+          assert not errors
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
