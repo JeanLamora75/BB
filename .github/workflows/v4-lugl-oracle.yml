@@ -1,0 +1,37 @@
+name: V4 LUGL native oracle
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ssamot/LUGL-bloodbowl
+          ref: f5c107d8b6dd258f59d4fd98cdb8f2111c04ea31
+          path: lugl-upstream
+          persist-credentials: false
+      - name: Compile original library and oracle
+        working-directory: lugl-upstream
+        run: |
+          mkdir -p src/bin
+          cp ../engines/v4-hybrid/tools/lugl_reach_oracle.rs src/bin/
+          cargo build --locked --bin lugl_reach_oracle
+      - name: Export native scenarios
+        working-directory: lugl-upstream
+        run: |
+          mkdir -p ../lugl-oracle-results
+          git rev-parse HEAD > ../lugl-oracle-results/revision.txt
+          rustc --version > ../lugl-oracle-results/rustc.txt
+          for scenario in empty marked dodge distracted surefeet prone loose; do
+            target/debug/lugl_reach_oracle "$scenario" > "../lugl-oracle-results/$scenario.csv"
+            test -s "../lugl-oracle-results/$scenario.csv"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lugl-native-reach
+          path: lugl-oracle-results/
