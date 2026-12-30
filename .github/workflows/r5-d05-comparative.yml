@@ -33,6 +33,8 @@ jobs:
       - run: |
           J=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
           echo "657bdaff452e605e5a30a9795d247dd90fa6b1a8baf11976a003caa9587f1157  $J" | sha256sum -c -
+          javap -classpath "$J" -p -c be.drefsante.bloodbowl.ai.DrefsanteAI > /tmp/d05-bytecode.txt
+          awk '/^  [^ ]/ {show=($0 ~ /movePlayerNextPlayerWithBallToProtect|isCanBeDoneBeforeEasyBlitzBlock|moveActionWhenHasBall/)} show' /tmp/d05-bytecode.txt
           mkdir -p /tmp/r5-java
           javac -cp "$J" -d /tmp/r5-java engines/v4-hybrid/tools/Drefsante{Action,Tactical,Protection}Oracle.java
           java -Djava.awt.headless=true -cp "$J:/tmp/r5-java" DrefsanteProtectionOracle | tee /tmp/protection-reference.txt
