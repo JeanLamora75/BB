@@ -1,0 +1,23 @@
+name: R5 native carrier metrics
+on:
+  push:
+    paths:
+      - '.github/workflows/r5-carrier-metrics-inspection.yml'
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          J=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          echo "657bdaff452e605e5a30a9795d247dd90fa6b1a8baf11976a003caa9587f1157  $J" | sha256sum -c -
+          for C in be.drefsante.bloodbowl.ai.SquareSafety be.drefsante.bloodbowl.ai.SquareSafetyWithProbabilityToReachIt be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.Utilities; do
+            javap -classpath "$J" -p -c "$C" > /tmp/native.txt
+            awk '/^  [^ ]/ {show=($0 ~ /isSafe\(|isNextBorderAndCanBeReached\(|isOfAllNeighboursAreSafe\(|correctPathToAvoidTD\(|isCanReachTDBeforeEnd|isCanSafelyReachTD|getProbabilityToBeBlocked|getProbabilityOneNextBallCarrierIsBlocked|[Cc]orner|[Dd]istance|[Nn]eighbour|[Tt]urnsTo|[Gg]fiTo/)} show' /tmp/native.txt
+          done
+          npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module NodeNext --moduleResolution NodeNext --noEmit engines/v4-hybrid/src/drefsante-carrier-stage.ts
