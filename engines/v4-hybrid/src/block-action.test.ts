@@ -296,3 +296,18 @@ test("composed blitz with marked approach stops on failed dodge",()=>{
  const turnover=r.outcomes.filter(o=>o.state.strike?.boundary.kind==="turnEnd"||o.state.approach.last?.boundary.kind==="turnEnd").reduce((n,o)=>n+o.probability,0);
  assert.ok(Math.abs(turnover-2/3)<1e-6);
 });
+
+test("composed rush and block share exactly one team retry",()=>{
+ const m:MatchState={...match,players:[{...player("a",0,4),ma:1},player("d",1,6)],ball:{kind:"loose",position:{x:15,y:7}}};
+ const t=beginActivation(beginTurn(m),"a","blitz");
+ const r=projectLuglBlitz(t,[{destination:{x:5,y:7}}],"d",projectedRolls,{facts:()=>options.rushFacts},{...options,follow:()=>true,rushFacts:{...options.rushFacts,onBall:true}},0,4096);
+ assert.equal(r.capped,false);
+ const spent=r.outcomes.reduce((n,o)=>{
+  const stock=(o.state.strike?.turn??o.state.approach.turn).match.rerolls[0];
+  assert.ok(stock===1||stock===2);
+  return n+(stock===1?o.probability:0);
+ },0);
+ assert.ok(Math.abs(spent-4/9)<1e-6);
+ const turnover=r.outcomes.filter(o=>o.state.strike?.boundary.kind==="turnEnd"||o.state.approach.last?.boundary.kind==="turnEnd").reduce((n,o)=>n+o.probability,0);
+ assert.ok(Math.abs(turnover-1/6)<1e-6);
+});
