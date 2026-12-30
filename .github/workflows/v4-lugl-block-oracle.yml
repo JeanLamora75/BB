@@ -50,7 +50,7 @@ jobs:
               assert rows, f"No terminal ball rows: {path}"
               assert len(dict(rows)) == len(rows), f"Duplicate keys: {path}"
               return {k: float(v) for k,v in rows}
-          for kind in ('BALL','JOINT','BLITZ','MOVE','HAND','PASS'):
+          for kind in ('BALL','JOINT','BLITZ','MOVE','HAND','PASS','INTERCEPT'):
               a=load('lugl-block-results/native.log',kind)
               b=load('lugl-block-results/v4.log',kind)
               assert abs(sum(a.values())-1)<1e-6 and abs(sum(b.values())-1)<1e-6
