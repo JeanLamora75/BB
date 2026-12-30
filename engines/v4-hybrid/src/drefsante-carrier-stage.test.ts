@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {beginTurn,beginActivation} from "./activation.js";
 import {estimateNativeCombat,hasNativeTackleZone} from "./drefsante-block-metrics.js";
+import {assessCarrierProtection,chooseCarrierProtectionMove,createCarrierProtectionStage,type CarrierProtectionOptions} from "./carrier-protection.js";
 import type {MatchState,Player} from "./state.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {tacticalContext} from "./drefsante-tactical-context.js";
@@ -172,4 +173,60 @@ test("D01 opponent and loose possession bypass board carrier evaluation",()=>{
  calls.length=0;
  assert.deepEqual(decide(beginTurn({...m,ball:{kind:"loose",position:{x:6,y:7}}})),{kind:"endTurn"});
  assert.deepEqual(calls,["clean","opponent","fallback","final"]);
+});
+
+const protectionOptions:CarrierProtectionOptions={minimumPathProbability:.95,supporterEligible:hasNativeTackleZone,opponentEligible:hasNativeTackleZone,blockOptions:()=>({})};
+const protectionCarrier:Player={...a,position:{x:10,y:7}};
+const protectionSupport:Player={...a,id:"support",position:{x:8,y:7}};
+const distantThreat:Player={...a,id:"enemy",side:1,position:{x:14,y:7}};
+const protectionTurn=beginTurn({...m,players:[protectionCarrier,protectionSupport,distantThreat]});
+
+test("D05 selects a reachable support position that reduces exposure on the projected board",()=>{
+ const exclusions=new DrefsanteDecisionExclusions();
+ const decision=chooseCarrierProtectionMove(protectionTurn,exclusions,protectionOptions);
+ assert.ok(decision);
+ assert.equal(decision.action.playerId,protectionSupport.id);
+ assert.ok(decision.probability>=.95);
+ assert.ok(decision.after.uncoveredApproaches<decision.before.uncoveredApproaches);
+ assert.equal(decision.after.immediateBlockThreat,0);
+ const destination=decision.action.path.at(-1)?.destination;
+ assert.ok(destination);
+ assert.equal(Math.max(Math.abs(destination.x-10),Math.abs(destination.y-7)),1);
+ assert.deepEqual(protectionTurn.match.players[1]?.position,{x:8,y:7});
+ const projected={...protectionTurn,match:{...protectionTurn.match,players:protectionTurn.match.players.map(p=>p.id===protectionSupport.id?{...p,position:destination,used:true}:p)}};
+ assert.deepEqual(assessCarrierProtection(projected,protectionCarrier,protectionOptions),decision.after);
+});
+
+test("D05 respects reservations, availability, inactive threats and continuation",()=>{
+ const excluded=new DrefsanteDecisionExclusions();
+ excluded.addException(protectionSupport,"reserved");
+ assert.equal(chooseCarrierProtectionMove(protectionTurn,excluded,protectionOptions),undefined);
+ assert.equal(chooseCarrierProtectionMove(beginActivation(protectionTurn,protectionSupport.id,"move"),new DrefsanteDecisionExclusions(),protectionOptions),undefined);
+ const used={...protectionTurn,match:{...protectionTurn.match,players:protectionTurn.match.players.map(p=>p.id===protectionSupport.id?{...p,used:true}:p)}};
+ assert.equal(chooseCarrierProtectionMove(used,new DrefsanteDecisionExclusions(),protectionOptions),undefined);
+ const safe=beginTurn({...m,players:[protectionCarrier,protectionSupport,{...distantThreat,posture:"stunned"}]});
+ assert.equal(chooseCarrierProtectionMove(safe,new DrefsanteDecisionExclusions(),protectionOptions),undefined);
+});
+
+test("D05 immediate threat can trigger an admissible ordinary combat instead of support",()=>{
+ const enemy:Player={...distantThreat,position:{x:11,y:7}};
+ const striker:Player={...protectionSupport,position:{x:12,y:7},st:5,skills:["Block"]};
+ const turn=beginTurn({...m,players:[protectionCarrier,striker,enemy]});
+ const stage=createCarrierProtectionStage({...protectionOptions,combat:{attackerEligible:p=>p.id===striker.id,options:{assistThreshold:.7,minSurvival:.6,prepareStrike:()=>undefined}}});
+ const state={context:tacticalContext(turn),exclusions:new DrefsanteDecisionExclusions()};
+ const selected=stage(turn,state);
+ assert.deepEqual(selected.action,{kind:"block",playerId:striker.id,targetId:enemy.id});
+ assert.equal(state.exclusions.reason(striker.id),undefined);
+ const already={...state,action:{kind:"endTurn"} as const};
+ assert.equal(stage(turn,already),already);
+});
+
+test("D05 protection is available as an ordered stage of the real carrier dispatcher",()=>{
+ const {deps,calls}=carrierDispatcherFixture();
+ const stage=createCarrierProtectionStage(protectionOptions);
+ const actual=createBoardCarrierDispatcher({...deps,ownBeforeCarrier:[stage]})(protectionTurn);
+ assert.equal(actual.kind,"move");
+ if(actual.kind!=="move")throw new Error("expected protection move");
+ assert.equal(actual.playerId,protectionSupport.id);
+ assert.deepEqual(calls,["clean","final"]);
 });
