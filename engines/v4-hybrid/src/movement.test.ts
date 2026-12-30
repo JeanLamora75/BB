@@ -167,3 +167,17 @@ test("macro path stops on failed pickup and preserves raw branch mass",()=>{
  assert.ok(Math.abs(failed.reduce((a,o)=>a+o.probability,0)-1/3)<1e-6);
  assert.ok(r.outcomes.some(o=>o.state.completed===2));
 });
+
+test("native differential two-step pickup terminal distribution",()=>{
+ const t=beginActivation(beginTurn({...s,rerolls:[0,2],ball:{kind:"loose",position:dest}}),"a","move");
+ const r=projectLuglPath(t,[{destination:dest},{destination:{x:7,y:7}}],resources,options,0,4096);
+ assert.equal(r.capped,false);
+ const masses=new Map<string,number>();
+ for(const o of r.outcomes){
+  const m=o.state.turn.match,pos=m.players[0]!.position!,b=m.ball;
+  const ball=b.kind==="carried"?"attacker":b.kind==="loose"?"loose:"+(b.position.y*26+b.position.x):b.kind;
+  const k=[pos.y*26+pos.x,ball,o.state.last?.boundary.kind==="turnEnd"].join(";");
+  masses.set(k,(masses.get(k)??0)+o.probability);
+ }
+ for(const [k,p] of masses)console.log("MOVE|"+k+"|"+p.toFixed(12));
+});
