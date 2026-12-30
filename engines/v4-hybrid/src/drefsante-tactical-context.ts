@@ -13,3 +13,16 @@ export function tacticalContext(t:TurnState):TacticalContext{
  }else possession=ball.kind;
  return {possession,continuation:t.activation};
 }
+
+/** D03 movePlayerWithBall 3670–3903: audited touchdown branch only.
+ * Other touchdown branches, progression and threat adjustments are separate.
+ */
+export function touchdownThreshold(turn:number,rerollUsable:boolean):number{
+ if(!Number.isSafeInteger(turn)||turn<1||turn>8)throw new Error("invalid tactical turn");
+ return turn>=8?0.01:rerollUsable?0.50:0.60;
+}
+export function acceptsCarrierTouchdown(t:TurnState,probability:number):boolean{
+ if(!Number.isFinite(probability)||probability<0||probability>1)throw new Error("invalid touchdown probability");
+ const side=t.match.activeSide;
+ return probability>touchdownThreshold(t.match.turns[side],t.resources.teamReroll===true&&t.match.rerolls[side]>0);
+}
