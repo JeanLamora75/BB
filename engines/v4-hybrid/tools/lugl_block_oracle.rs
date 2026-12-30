@@ -51,7 +51,8 @@ fn main(){
   }
   for i in 0..4 {assert!((masses[i]-expected[i]).abs()<1e-6,"native injury category {i}: {}",masses[i]);}
   no_retry.ball=Ball::Held(11);
-  let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.0,4096);
+  let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
+  assert!(outcomes.len()<65536,"carrier enumeration capped");
   let retained:f64=outcomes.iter().filter(|(s,_)|
    s.players[11].status==Status::Standing && s.players[11].pos==Some(Pos::new(7,8)) &&
    s.ball==Ball::Held(11) && s.active==0
