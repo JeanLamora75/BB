@@ -50,6 +50,11 @@ fn main(){
    masses[k]+=p;
   }
   for i in 0..4 {assert!((masses[i]-expected[i]).abs()<1e-6,"native injury category {i}: {}",masses[i]);}
+  // A blitz with an empty approach must reproduce the ordinary block physical distribution.
+  let blitz=no_retry.outcomes(&Action::Blitz{pid:0,path:vec![],target:11},0.0,4096);
+  assert!(blitz.len()<4096);
+  let blitz_turnover:f64=blitz.iter().filter(|(s,_)|s.active!=0).map(|(_,p)|*p).sum();
+  assert!((blitz_turnover-turnover).abs()<1e-6,"native empty approach blitz turnover {blitz_turnover}");
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");
