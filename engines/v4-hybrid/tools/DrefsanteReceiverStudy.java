@@ -35,6 +35,17 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
  }
  static void fixture(int side,int layout){
   reset();
+  if(layout>=39){
+   // Factorial positioning probe, independent of previous stationary matrix:
+   // MA 3..7, two distances beyond rush range, three lateral lanes.
+   int k=layout-39,ma=3+k/6,d=ma+3+k%2;
+   int sign=side==0?1:-1,end=side==0?25:0,y=new int[]{3,7,11}[(k%6)/2];
+   put("a",side,end-12*sign,7,3,"Pass");
+   putReceiver(side,end-d*sign,y,ma,3,"-");
+   init();board.setSelectedTeam(side==0?a:b);
+   Player carrier=player("a");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+   return;
+  }
   if(layout>=12){
    int sign=side==0?1:-1,end=side==0?25:0,y=7,k=layout-12;
    put("a",side,end-12*sign,y,3,"Pass");
@@ -169,8 +180,8 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
    boolean hasThreshold=Arrays.stream(method.getParameterTypes()).anyMatch(t->t==double.class||t==float.class);
    boolean hasFlag=Arrays.asList(method.getParameterTypes()).contains(boolean.class);
    boolean hasPlayer=Arrays.asList(method.getParameterTypes()).contains(Player.class);
-   for(int side=0;side<2;side++)for(int layout=0;layout<39;layout++)
-    for(double threshold:hasThreshold?(layout>=12?new double[]{.6,.95,1.0}:new double[]{.6,.95}):new double[]{.95})
+   for(int side=0;side<2;side++)for(int layout=0;layout<69;layout++)
+    for(double threshold:hasThreshold?(layout>=39?new double[]{.95}:layout>=12?new double[]{.6,.95,1.0}:new double[]{.6,.95}):new double[]{.95})
      for(boolean flag:hasFlag?new boolean[]{false,true}:new boolean[]{false})
       for(String target:hasPlayer?new String[]{"a","r","-"}:new String[]{"-"})
        probe(method,side,layout,threshold,flag,target);

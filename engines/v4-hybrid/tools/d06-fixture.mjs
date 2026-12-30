@@ -2,6 +2,14 @@ import {beginTurn} from '/tmp/r5-receiver/activation.js';
 export function receiverFixture(side,layout){
  const sign=side===0?1:-1,end=side===0?25:0,y=7,k=layout-12;
  const player=(id,team,x,y,extra={})=>({id,side:team,position:{x,y},posture:'standing',ma:6,st:3,ag:3,av:8,skills:[],used:false,...extra});
+ if(layout>=39){
+  const k=layout-39,ma=3+Math.floor(k/6),d=ma+3+k%2,ry=[3,7,11][Math.floor((k%6)/2)];
+  const a=player('a',side,end-12*sign,7,{skills:['Pass']});
+  const r=player('r',side,end-d*sign,ry,{ma});
+  const players=[a,r];
+  const t=beginTurn({width:26,height:15,half:1,activeSide:side,turns:[0,0],score:[0,0],rerolls:[0,0],players,ball:{kind:'carried',playerId:'a'}});
+  return {t,a,r,options:{rain:false}};
+ }
  const a=player('a',side,end-(layout>=7?12:8)*sign,y,{skills:layout===10?[]:['Pass']});
  const d=layout<12?(layout===3?0:layout===7?7:layout===8?10:layout===9?8:layout===10?1:3):k<10?k+3:7;
  const r=player('r',side,end-d*sign,d===12||layout===4?y+1:y,{ma:k===10?4:k===11?8:6,ag:k===12?2:k===13?4:3,skills:layout===5||layout===9||k===14?['Catch']:k===15?['No Hands']:k===20?['Dodge']:[],posture:k===16?'prone':k===17?'stunned':'standing',used:k===18||layout===4});
