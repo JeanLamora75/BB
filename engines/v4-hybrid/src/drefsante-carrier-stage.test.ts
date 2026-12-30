@@ -1,10 +1,11 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {beginTurn} from "./activation.js";
+import {estimateNativeCombat,hasNativeTackleZone} from "./drefsante-block-metrics.js";
 import type {MatchState,Player} from "./state.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {tacticalContext} from "./drefsante-tactical-context.js";
-import {createNativeCarrierStage,buildCarrierCandidate,nativeCorrectStallingPath,type CarrierAssessment,type CarrierStageDependencies} from "./drefsante-carrier-stage.js";
+import {createNativeCarrierStage,buildCarrierCandidate,nativeCorrectStallingPath,assessBoardCarrier,assessBoardCarrierThreat,nativeCarrierBlockThreat,nativeNextCarrierBlockThreat,type CarrierAssessment,type CarrierStageDependencies} from "./drefsante-carrier-stage.js";
 const a:Player={id:"a",side:0,position:{x:5,y:7},posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false};
 const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],players:[a],ball:{kind:"carried",playerId:"a"}};
 const t=beginTurn(m);
@@ -45,4 +46,64 @@ test("D04 native correction replaces touchdown squares only when inward square i
  assert.deepEqual(nativeCorrectStallingPath(m,a,[{x:23,y:7},{x:25,y:7}]),[{x:23,y:7},{x:24,y:7}]);
  const occupied:MatchState={...m,players:[a,{...a,id:"b",position:{x:24,y:7}}]};
  assert.deepEqual(nativeCorrectStallingPath(occupied,a,[{x:25,y:7}]),[{x:25,y:7}]);
+});
+
+test("D03 progression preparation interrupts subsequent risk preparation",()=>{
+ const risky={...candidate,safeExecution:false};
+ const {result,calls}=run({activationCanFail:true,candidates:[risky]},true);
+ assert.deepEqual(calls,["throw","pass","thrall"]);
+ assert.equal(result.action?.kind,"endTurn");
+});
+
+const boardThreat={safeTouchdownAccessible:false,receivers:[],eligible:hasNativeTackleZone,options:()=>({})};
+const boardInputs={activationCanFail:false,lastTeamToPlay:false,checkDiagonal:true,threat:boardThreat};
+
+test("D03 assessment constructs reachable candidates and current projection from the board",()=>{
+ const runner:Player={...a,position:{x:20,y:7}};
+ const turn=beginTurn({...m,players:[runner]});
+ const assessment=assessBoardCarrier(turn,boardInputs);
+ assert.ok(assessment);
+ assert.equal(assessment.current.distanceToScore,5);
+ assert.equal(assessment.current.turnsToScore,0);
+ assert.ok(assessment.candidates.length>0);
+ const next=assessment.candidates.find(c=>c.action.kind==="move"&&c.action.path.at(-1)?.destination.x===21&&c.action.path.at(-1)?.destination.y===7);
+ assert.ok(next);
+ assert.equal(next.distanceToScore,4);
+ assert.equal(next.turnsToScore,1);
+ assert.equal(next.safeExecution,true);
+ assert.equal(next.contacts,0);
+ assert.equal(next.safe,true);
+ assert.ok(assessment.touchdown);
+ assert.equal(assessment.touchdown.probability,1);
+ assert.equal(assessment.touchdown.square.x,25);
+ assert.equal(assessment.threat.blockProbability,0);
+ assert.equal(assessment.threat.inOpposingTackleZone,false);
+});
+
+test("D03 assessment rejects a loose ball and an opposing carrier",()=>{
+ assert.equal(assessBoardCarrier(beginTurn({...m,ball:{kind:"loose",position:{x:5,y:7}}}),boardInputs),undefined);
+ assert.equal(assessBoardCarrier(beginTurn({...m,players:[{...a,side:1}]}),boardInputs),undefined);
+});
+
+test("D03 board threat aggregates eligible adjacent opponents and receiver threats",()=>{
+ const weak:Player={...a,id:"weak",side:1,st:2,position:{x:4,y:7}};
+ const strong:Player={...a,id:"strong",side:1,st:4,position:{x:6,y:7}};
+ const receiver:Player={...a,id:"receiver",position:{x:15,y:7}};
+ const marker:Player={...a,id:"marker",side:1,position:{x:16,y:7}};
+ const prone:Player={...a,id:"prone",side:1,posture:"prone",position:{x:5,y:6}};
+ const turn=beginTurn({...m,players:[a,weak,strong,receiver,marker,prone]});
+ const eligible=hasNativeTackleZone,options=()=>({});
+ const odds=(attacker:Player,defender:Player)=>estimateNativeCombat(turn,attacker,defender,attacker.position!,false,options()).putKo;
+ const expected=Math.max(odds(weak,a),odds(strong,a));
+ assert.ok(expected>0);
+ assert.equal(nativeCarrierBlockThreat(turn,a,eligible,options),expected);
+ assert.equal(nativeCarrierBlockThreat(turn,a,p=>p.id==="weak",options),odds(weak,a));
+ assert.equal(nativeCarrierBlockThreat(turn,a,p=>p.id==="marker",options),0);
+ assert.equal(nativeNextCarrierBlockThreat(turn,[a,receiver],eligible,options),Math.max(expected,odds(marker,receiver)));
+ const inputs={...boardThreat,receivers:[receiver]};
+ const threat=assessBoardCarrierThreat(turn,a,inputs);
+ assert.deepEqual(threat,{safeTouchdownAccessible:false,inOpposingTackleZone:true,blockProbability:expected,nextOpposingCarrierBlockProbability:odds(marker,receiver)});
+ assert.deepEqual(assessBoardCarrier(turn,{...boardInputs,threat:inputs})?.threat,threat);
+ const noZones=beginTurn({...m,players:[a,prone]});
+ assert.equal(assessBoardCarrierThreat(noZones,a,boardThreat).inOpposingTackleZone,false);
 });

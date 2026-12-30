@@ -117,8 +117,6 @@ export type CarrierAssessment=Readonly<{
  candidates:readonly CarrierCandidate[];current:NativeCarrierSquare;
  threat:NativeCarrierThreat;touchdown:NativeTouchdownProposal|undefined;
 }>;
-/** Board-backed assessment at an activation boundary. Threat and activation
- * checks remain mandatory native inputs, not guessed defaults. */
 /** Native threat aggregation uses maximum PutKo, not turnover or physical KO.
  * Eligibility is explicit pending qualification of the native filter lambdas. */
 export function nativeCarrierBlockThreat(
@@ -141,9 +139,30 @@ export function nativeNextCarrierBlockThreat(
 ):number{
  return receivers.reduce((maximum,p)=>Math.max(maximum,nativeCarrierBlockThreat(t,p,eligible,options)),0);
 }
+export type BoardCarrierThreatInputs=Readonly<{
+ safeTouchdownAccessible:boolean;
+ receivers:readonly Player[];
+ eligible:(attacker:Player)=>boolean;
+ options:(attacker:Player)=>NativeCombatOptions;
+}>;
+/** Resolve board-dependent threat metrics while preserving explicit tactical
+ * eligibility and receiver selection. Geometric contact alone is not a zone. */
+export function assessBoardCarrierThreat(
+ t:TurnState,carrier:Player,inputs:BoardCarrierThreatInputs
+):NativeCarrierThreat{
+ const here=carrier.position;
+ const inOpposingTackleZone=here!==null&&t.match.players.some(q=>
+  q.side!==carrier.side&&hasNativeTackleZone(q)&&q.position!==null
+  &&Math.max(Math.abs(q.position.x-here.x),Math.abs(q.position.y-here.y))===1);
+ return {safeTouchdownAccessible:inputs.safeTouchdownAccessible,inOpposingTackleZone,
+  blockProbability:nativeCarrierBlockThreat(t,carrier,inputs.eligible,inputs.options),
+  nextOpposingCarrierBlockProbability:nativeNextCarrierBlockThreat(t,inputs.receivers,inputs.eligible,inputs.options)};
+}
+/** Board-backed assessment at an activation boundary. Tactical checks remain
+ * explicit; callers may supply a precomputed threat or derive it from the board. */
 export function assessBoardCarrier(
  t:TurnState,inputs:Readonly<{
- activationCanFail:boolean;lastTeamToPlay:boolean;threat:NativeCarrierThreat;
+ activationCanFail:boolean;lastTeamToPlay:boolean;threat:NativeCarrierThreat|BoardCarrierThreatInputs;
  blizzard?:boolean;checkDiagonal:boolean;
  }>,cache=new ReachCache()
 ):CarrierAssessment|undefined{
@@ -163,7 +182,7 @@ export function assessBoardCarrier(
  {movementSafe:true,catchSafe:true},inputs.checkDiagonal,0,gfi,exposure.get(index(here))!,reachable),
  ...nativeCarrierScoringProjection(s,p,here,false,0,gfi)};
  return {movement:p.ma,activationCanFail:inputs.activationCanFail,lastTeamToPlay:inputs.lastTeamToPlay,
- threat:inputs.threat,candidates,current,touchdown:nativeCarrierTouchdownProposal(t,{blizzard:inputs.blizzard??false},cache)};
+ threat:"blockProbability" in inputs.threat?inputs.threat:assessBoardCarrierThreat(t,p,inputs.threat),candidates,current,touchdown:nativeCarrierTouchdownProposal(t,{blizzard:inputs.blizzard??false},cache)};
 }
 export type CarrierStageDependencies=Readonly<{
  assess:(t:TurnState)=>CarrierAssessment|undefined;
@@ -200,6 +219,7 @@ export function createNativeCarrierStage(d:CarrierStageDependencies):NativeDecis
   const move=selectNativeProgressionSquare(a.candidates,a.current,a.threat,a.lastTeamToPlay,false);
   if(!move)return state;
   state=d.prepareThrall(t,state,move.action);
+  if(state.action)return state;
   if(!move.safeExecution)state=d.prepareRisk(t,state,false);
   return state.action?state:{...state,action:move.action};
  };
