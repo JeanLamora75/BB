@@ -1,0 +1,19 @@
+name: V4 Reach benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/v4-reach-benchmark.yml'
+      - 'engines/v4-hybrid/tools/benchmark-reach.mjs'
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npx --yes --package typescript@5.8.3 tsc engines/v4-hybrid/src/reach-cache.ts --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --outDir reach-build
+      - run: node engines/v4-hybrid/tools/benchmark-reach.mjs reach-build
