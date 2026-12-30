@@ -11,13 +11,20 @@ fn main(){
  gs.grid.fill(-1);
  gs.ball=Ball::Out;
  let scenario=std::env::args().nth(1).unwrap_or_else(||"empty".into());
- let origin=Pos::new(7,5);
+ let origin=if scenario=="edge"{Pos::new(0,0)}else{Pos::new(7,5)};
  gs.players[0].pos=Some(origin);
  gs.players[0].status=Status::Standing;
  gs.players[0].ma=2;
  gs.grid[origin.idx()]=0;
  match scenario.as_str(){
- "empty"=>{},
+ "empty"|"edge"=>{},
+ "sprint"=>gs.players[0].skills=skill::SPRINT,
+ "dense"=>{
+ gs.players[0].ma=5;gs.players[0].skills=skill::DODGE|skill::SURE_FEET;
+ for (id,x,y) in [(11,7,6),(12,8,5),(13,9,7),(14,5,4)] {
+ let q=Pos::new(x,y);gs.players[id].pos=Some(q);gs.players[id].status=Status::Standing;gs.grid[q.idx()]=id as _;
+ }
+ },
  "marked"|"dodge"|"distracted"=>{
  let q=Pos::new(7,6);
  gs.players[11].pos=Some(q);gs.players[11].status=Status::Standing;gs.grid[q.idx()]=11;
