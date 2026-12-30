@@ -1,4 +1,4 @@
-name: R5 native carrier metrics
+name: R5 native carrier metrics and strict compilation
 on:
   push:
     paths:
