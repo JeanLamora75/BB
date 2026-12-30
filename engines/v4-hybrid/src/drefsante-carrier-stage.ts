@@ -56,11 +56,11 @@ export function nativeCarrierInBorder(state:MatchState,carrier:Player,square:Pos
  ||(y===0&&!teammate(x,y+1))||(y===state.height-1&&!teammate(x,y-1));
 }
 /** Native risk-free reach: the reach predicate is supplied separately because
- * it is not equivalent to the geometric exposure map or a probabilistic path. */
+ * it uses native minimum movement and total opposing tackle zones. */
 export function nativeCarrierUnreachableWithoutRisk(
- state:MatchState,carrier:Player,square:Position,
- inOppositeTackleZone:(player:Player)=>boolean
+ state:MatchState,carrier:Player,square:Position
 ):boolean{
+ const inOppositeTackleZone=(player:Player)=>state.players.some(q=>q.side!==player.side&&q.posture==="standing"&&!q.distracted&&q.position!==null&&player.position!==null&&Math.max(Math.abs(q.position.x-player.position.x),Math.abs(q.position.y-player.position.y))===1);
  const occupied=(q:Position)=>state.players.some(p=>p.position?.x===q.x&&p.position?.y===q.y);
  return !state.players.some(p=>p.side!==carrier.side&&p.position!==null
   &&p.posture!=="stunned"&&!inOppositeTackleZone(p)
@@ -74,11 +74,10 @@ export function buildBoardCarrierCandidate(
  state:MatchState,carrier:Player,square:Position,
  candidate:Omit<CarrierCandidate,CarrierGeometryKeys|"safeExecution"|"nextBorderReachable"|"distanceToScore"|"turnsToScore"|"gfiToScore"|"canScoreBeforeEnd"|"contacts"|"inTouchdown"|"safe"|"opponentsWithinTwo"|"unreachableWithoutRisk">,
  safety:Omit<NativeCarrierSafetyInputs,"destinationSafe"|"inBorder">,checkDiagonal:boolean,
- movementSpent:number,remainingGfi:number,exposure:NativeSquareSafety,
- inOppositeTackleZone:(player:Player)=>boolean
+ movementSpent:number,remainingGfi:number,exposure:NativeSquareSafety
 ):CarrierCandidate{
  if(exposure.square.x!==square.x||exposure.square.y!==square.y)throw new Error("carrier exposure square mismatch");
- return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,unreachableWithoutRisk:nativeCarrierUnreachableWithoutRisk(state,carrier,square,inOppositeTackleZone),opponentsWithinTwo:state.players.filter(p=>p.side!==carrier.side&&p.posture!=="stunned"&&p.position!==null&&Math.max(Math.abs(p.position.x-square.x),Math.abs(p.position.y-square.y))<=2).length,safe:exposure.security==="SAFE",inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
+ return buildCarrierCandidate({...candidate,contacts:exposure.contact.length,unreachableWithoutRisk:nativeCarrierUnreachableWithoutRisk(state,carrier,square),opponentsWithinTwo:state.players.filter(p=>p.side!==carrier.side&&p.posture!=="stunned"&&p.position!==null&&Math.max(Math.abs(p.position.x-square.x),Math.abs(p.position.y-square.y))<=2).length,safe:exposure.security==="SAFE",inTouchdown:exposure.distanceFromTouchdown===0,...nativeCarrierSupport(state,carrier,square),
  ...nativeCarrierOpponentDistance(state,carrier,square,checkDiagonal),
  ...nativeCarrierScoringProjection(state,carrier,square,true,movementSpent,remainingGfi)},{...safety,inBorder:nativeCarrierInBorder(state,carrier,square),destinationSafe:exposure.security==="SAFE"});
 }
