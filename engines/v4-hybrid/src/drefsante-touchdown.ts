@@ -38,7 +38,7 @@ export function nativeCarrierTouchdownProposal(t:TurnState,options:Readonly<{bli
  if(ball.kind!=="carried")return undefined;
  const p=s.players.find(q=>q.id===ball.playerId);
  if(!p?.position||p.side!==s.activeSide||p.used||p.posture!=="standing"||t.activation)return undefined;
- const paths=cache.drefsante(s,p.id,{blizzard:options.blizzard}).bestPaths;
+ const paths=cache.drefsante(s,p.id,{blizzard:options.blizzard??false}).bestPaths;
  const candidates:NativeTouchdownProposal[]=[];
  for(const [index,n] of [...paths].sort((a,b)=>a[0]-b[0])){
   if(!isTD(s,p,n.position))continue;
