@@ -27,8 +27,34 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
   }
   return "?";
  }
+ static void putReceiver(int side,int x,int y,int ma,int ag,String skills){
+  Player p=new Player("Human","Lineman","r",players.size()+1,ma,3,ag,8,"G","ASP",RACE);
+  if(!skills.equals("-"))for(String sk:skills.split(","))p.addSkill(Skills.Skill.valueOf(sk.replace(" ","")));
+  p.resetSkillNotUsed();p.setStatus(Player.Status.OK);p.setMoveStatus(Player.Move.NOT_DONE);
+  players.put("r",p);(side==0?left:right).add(p);positions.put(p,y*26+x);
+ }
  static void fixture(int side,int layout){
   reset();
+  if(layout>=12){
+   int sign=side==0?1:-1,end=side==0?25:0,y=7,k=layout-12;
+   put("a",side,end-12*sign,y,3,"Pass");
+   // 0..9: receiver distances around the ordinary movement/rush boundary.
+   int d=k<10?k+3:7;
+   int ma=k==10?4:k==11?8:6;
+   int ag=k==12?2:k==13?4:3;
+   String skills=k==14?"Catch":k==15?"No Hands":k==20?"Dodge":"-";
+   putReceiver(side,end-d*sign,y,ma,ag,skills);
+   if(k==16)player("r").setStatus(Player.Status.KNOCKED_DOWN);
+   if(k==17)player("r").setStatus(Player.Status.STUNNED);
+   if(k==18)player("r").setMoveStatus(Player.Move.DONE);
+   if(k==19||k==20)put("e",1-side,end-(d-1)*sign,y,3,"-");
+   if(k==21||k==22)put("b",side,end-5*sign,y+2,3,k==21?"Catch":"-");
+   if(k==22)put("c",side,end-3*sign,y-2,3,"Catch");
+   init();board.setSelectedTeam(side==0?a:b);
+   Player carrier=player("a");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+   if(k==23)board.setWeather(Arrays.stream(Lrb6Rules.Weather.values()).filter(v->v.name().replace("_","").contains("RAIN")).findFirst().orElseThrow());
+   return;
+  }
   int sign=side==0?1:-1,end=side==0?25:0,x=end-(layout>=7?12:8)*sign,y=7;
   put("a",side,x,y,3,layout==10?"-":"Pass");
   int distance=layout==3?0:layout==7?7:layout==8?10:layout==9?8:layout==10?1:3;
@@ -54,6 +80,9 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
   fixture(side,layout);
   var ai=new DrefsanteAI(side==0?a:b);ai.setPresenter(presenter);
   var context=new ActionAndException();
+  if(layout==36)context.addException(player("r"),"study reservation");
+  if(layout==37)context.addExceptionButNotForReceive(player("r"),"study reservation");
+  if(layout==38)context.addExceptionButNotForBlock(player("r"),"study reservation");
   List<Object> args=new ArrayList<>();
   for(Class<?> type:method.getParameterTypes()){
    if(type==ActionAndException.class)args.add(context);
@@ -105,14 +134,16 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
   return value.getClass().getSimpleName()+":"+String.join(",",data);
  }
  static void catchProbe(Class<?> type,int side,int layout)throws Exception{
-  fixture(side,layout);
-  Object utility=getUtility(type);
-  if(utility==null){System.out.println("D06_CATCH_BINDING_REQUIRED|"+type.getName());return;}
   for(String name:List.of("getProbabilityToCatchBall","getBestProbabilityToPass","getBestProbabilityToHandoff","getBestProbabilityToPassThenHandoff","getBestProbabilityToHandoffThenPass")){
    Method method=type.getDeclaredMethod(name,Player.class);
    method.setAccessible(true);
    for(String target:List.of("a","r")){
+    // Isolate every observation so one method's lazy cache cannot influence
+    // the next method or target; this is a fresh board, not a reused result.
+    fixture(side,layout);
     if(!players.containsKey(target))continue;
+    Object utility=getUtility(type);
+    if(utility==null)throw new IllegalStateException("D06 CatchUtilities getter unavailable");
     try{
      Object value=method.invoke(utility,player(target));
      System.out.println("D06_CATCH|"+side+"|"+layout+"|"+name+"|"+target+"|"+resultSummary(value));
@@ -126,7 +157,7 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
   if(args.length!=1)throw new IllegalArgumentException("CatchUtilities class name required");
   Class<?> utilityType=Class.forName(args[0]);
   describe(utilityType);
-  for(int side=0;side<2;side++)for(int layout:List.of(1,2,3,4,5,6,7,9,10,11))catchProbe(utilityType,side,layout);
+  for(int side=0;side<2;side++)for(int layout:List.of(1,2,3,4,5,6,7,9,10,11,12,15,18,21,24,25,26,27,28,29,30,31,32,33,34,35))catchProbe(utilityType,side,layout);
   List<Method> methods=Arrays.stream(DrefsanteAI.class.getDeclaredMethods())
    .filter(m->m.getName().equals("moveReceiverInSafeTouchDownArea")).toList();
   if(methods.isEmpty())throw new IllegalStateException("receiver study entry point unavailable");
@@ -138,8 +169,8 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
    boolean hasThreshold=Arrays.stream(method.getParameterTypes()).anyMatch(t->t==double.class||t==float.class);
    boolean hasFlag=Arrays.asList(method.getParameterTypes()).contains(boolean.class);
    boolean hasPlayer=Arrays.asList(method.getParameterTypes()).contains(Player.class);
-   for(int side=0;side<2;side++)for(int layout=0;layout<12;layout++)
-    for(double threshold:hasThreshold?new double[]{.6,.95}:new double[]{.95})
+   for(int side=0;side<2;side++)for(int layout=0;layout<39;layout++)
+    for(double threshold:hasThreshold?(layout>=12?new double[]{.6,.95,1.0}:new double[]{.6,.95}):new double[]{.95})
      for(boolean flag:hasFlag?new boolean[]{false,true}:new boolean[]{false})
       for(String target:hasPlayer?new String[]{"a","r","-"}:new String[]{"-"})
        probe(method,side,layout,threshold,flag,target);
