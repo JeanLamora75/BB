@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import {strict as assert} from "node:assert";
 import {nativePathHash,javaHashSpread} from "./drefsante-path-hash.js";
-import {nativeHashSetOrder} from "./drefsante-hash-order.js";
+import {nativeHashSetOrder,NativeTreeBinNotQualified} from "./drefsante-hash-order.js";
 test("native path hash sums unique squares and leap contribution",()=>{
  assert.equal(nativePathHash([4,7,4],null),11);
  assert.equal(nativePathHash([4,7],9),321);
@@ -32,4 +32,16 @@ test("native bucket order controls equal-cost selection without changing inserti
  assert.equal(shortestAcceptableReachPath(ordered),nodes[2]);
  assert.equal(acceptableReachPathOfCost(ordered,2),nodes[2]);
  assert.deepEqual(nodes.map(n=>n.position.x),[7,3,1]);
+});
+
+test("tree-bin diagnostic identifies the first unqualified insertion",()=>{
+ const values=Array.from({length:11},(_,i)=>i*64);
+ assert.doesNotThrow(()=>nativeHashSetOrder(values.slice(0,10),x=>x));
+ assert.throws(()=>nativeHashSetOrder(values,x=>x),(error:unknown)=>{
+  assert.ok(error instanceof NativeTreeBinNotQualified);
+  assert.equal(error.capacity,64);
+  assert.equal(error.bucketIndex,0);
+  assert.equal(error.bucketSize,11);
+  return true;
+ });
 });
