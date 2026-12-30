@@ -1,0 +1,43 @@
+name: V4 LUGL block oracle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/v4-lugl-block-oracle.yml'
+      - 'engines/v4-hybrid/tools/lugl_block_oracle.rs'
+      - 'engines/v4-hybrid/tools/compare-lugl-blocks.mjs'
+      - 'engines/v4-hybrid/src/lugl-block-distribution.ts'
+      - 'engines/v4-hybrid/src/block.ts'
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ssamot/LUGL-bloodbowl
+          ref: f5c107d8b6dd258f59d4fd98cdb8f2111c04ea31
+          path: lugl-upstream
+          persist-credentials: false
+      - name: Export native distributions
+        working-directory: lugl-upstream
+        run: |
+          mkdir -p src/bin ../lugl-block-results
+          cp ../engines/v4-hybrid/tools/lugl_block_oracle.rs src/bin/
+          cargo run --locked --bin lugl_block_oracle > ../lugl-block-results/blocks.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare exact ordered f32 distributions
+        run: |
+          npx --yes --package typescript@5.9.3 tsc engines/v4-hybrid/src/lugl-block-distribution.ts --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --outDir lugl-v4-build
+          node engines/v4-hybrid/tools/compare-lugl-blocks.mjs lugl-v4-build/lugl-block-distribution.js lugl-block-results/blocks.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lugl-native-blocks
+          path: lugl-block-results/
