@@ -12,10 +12,15 @@ import type {FollowDecision} from "./block-transition.js";
 export type MacroProjectionOptions=LuglMoveOptions & {sunny?:boolean;surf:boolean;follow:FollowDecision;rushFacts:OrdinaryRerollFacts};
 export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroProjectionOptions,epsilon=0.01,maxOut=512){
  if(t.activation)throw new Error("macro requires inactive turn");
- if(action.kind==="endTurn"||action.kind==="jumpUpBlock")throw new Error("macro requires dedicated boundary or skill resolver");
+ if(action.kind==="endTurn")return enumerateLugl(()=>{const boundary=resolveActionBoundary(t,true);return {turn:boundary.turn,boundary};},epsilon,maxOut);
+ if(action.kind==="jumpUpBlock")throw new Error("macro requires dedicated Jump Up block resolver");
  const p=t.match.players.find(p=>p.id===action.playerId);
- if(!p||p.posture!=="standing")throw new Error("macro stand-up resolver required");
- const start=beginActivation(t,p.id,action.kind);
+ if(!p||p.posture==="stunned")throw new Error("ineligible macro actor");
+ let start=beginActivation(t,p.id,action.kind);
+ if(p.posture==="prone"){
+  if(p.ma<3&&!p.skills.includes("Jump Up"))throw new Error("low-MA stand-up resolver required");
+  start={...start,activation:{...start.activation!,movementSpent:p.skills.includes("Jump Up")?0:3},match:{...start.match,players:start.match.players.map(q=>q.id===p.id?{...q,posture:"standing" as const}:q)}};
+ }
  const skills={dodge:p.skills.includes("Dodge"),sureFeet:p.skills.includes("Sure Feet"),sureHands:p.skills.includes("Sure Hands")};
  return enumerateLugl(draw=>{
   const approach=replayLuglPath(start,"path" in action?action.path.map(e=>({destination:e.destination,leap:e.kind==="leap"})):[],skills,options,draw);
