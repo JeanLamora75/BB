@@ -21,7 +21,8 @@ public class DrefsanteProtectionOracle extends DrefsanteTacticalOracle {
    Player carrier=player("a");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
    var ai=new DrefsanteAI(side==0?a:b);ai.setPresenter(presenter);
    var ctx=new ActionAndException();
-   Object result=protect.invoke(ai,ctx,.95,carrier,false);
+   // Null selects the available supporting roster; passing the carrier restricts the search to that player.
+   Object result=protect.invoke(ai,ctx,.95,null,false);
    var selected=result instanceof ActionAndException?(ActionAndException)result:ctx;
    var action=selected.getAction();
    String dest="-";
