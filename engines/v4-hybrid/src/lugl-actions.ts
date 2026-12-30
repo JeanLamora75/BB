@@ -210,7 +210,7 @@ function generateCandidates(t:TurnState,options:GenerationOptions,cache:ReachCac
     }
     let alternative=false;
     if(!nativeFeasible&&policy?.shortBlitzAlternatives&&tooLong.length&&standing(p)){
-     const variants=cache.drefsante(s,p.id,{blizzard:options.blizzard});
+     const variants=cache.drefsante(s,p.id,{blizzard:options.blizzard??false});
      for(const q of tooLong){
       if(s.ball.kind==="loose"&&distance(s.ball.position,q)===0)continue;
       const key=idx(s,q);
