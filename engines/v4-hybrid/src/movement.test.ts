@@ -169,7 +169,7 @@ test("macro path stops on failed pickup and preserves raw branch mass",()=>{
 });
 
 test("native differential two-step pickup terminal distribution",()=>{
- const t=beginActivation(beginTurn({...s,rerolls:[0,2],ball:{kind:"loose",position:dest}}),"a","move");
+ const t=beginActivation(beginTurn({...s,rerolls:[0,2],ball:{kind:"loose",position:{x:7,y:7}}}),"a","move");
  const r=projectLuglPath(t,[{destination:dest},{destination:{x:7,y:7}}],resources,options,0,4096);
  assert.equal(r.capped,false);
  const masses=new Map<string,number>();
