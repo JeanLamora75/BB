@@ -119,3 +119,44 @@ export function projectBallArrival(s:MatchState,from:Position,rain=false,initial
  }
  return {branches:[...terminal.values()],unresolvedProbability:[...frontier.values()].reduce((sum,b)=>sum+b.weight,0)};
 }
+
+import type {SelectiveDraw} from "./lugl-enumeration.js";
+import {luglPmf2d6} from "./lugl-injury-replay.js";
+// Reuse physical geometry and catch modifiers from A1, but preserve each draw.
+// Native depth fallback is isolated from A1's diagnostic guard.
+export function replayLuglBallArrival(s:MatchState,from:Position,draw:SelectiveDraw,rain=false,initialKind:Pending["kind"]="arrive"):Ball{
+ const occupant=(at:Position)=>s.players.find(p=>p.position?.x===at.x&&p.position?.y===at.y);
+ const fallback=(at:Position):Ball=>{
+  const q={x:Math.max(0,Math.min(s.width-1,at.x)),y:Math.max(0,Math.min(s.height-1,at.y))};
+  const center={x:Math.floor(s.width/2),y:Math.floor(s.height/2)};
+  const loose=occupant(q)?center:q;
+  if(!occupant(loose))return {kind:"loose",position:loose};
+  const p=s.players.find(p=>p.position&&p.posture==="standing");
+  return p?{kind:"carried",playerId:p.id}:{kind:"offPitch"};
+ };
+ const arrive=(at:Position,depth:number):Ball=>{
+  if(depth>12)return fallback(at);
+  if(!onPitch(s,at))return throwIn({x:Math.max(0,Math.min(s.width-1,at.x)),y:Math.max(0,Math.min(s.height-1,at.y))},depth);
+  const p=occupant(at);
+  if(!p)return {kind:"loose",position:at};
+  if(p.posture==="standing"){
+   const chance=Math.fround(probability(catchCheck(s,p,at,rain)));
+   const roll=()=>draw([Math.fround(1-chance),chance])===1;
+   if(roll()||(p.skills.includes("Catch")&&roll()))return {kind:"carried",playerId:p.id};
+  }
+  return bounce(at,depth+1);
+ };
+ const bounce=(at:Position,depth:number):Ball=>{
+  const to=add(at,dirs[draw(Array(8).fill(0.125))]!);
+  return !onPitch(s,to)&&depth<=12?throwIn(at,depth):arrive(to,depth);
+ };
+ const throwIn=(at:Position,depth:number):Ball=>{
+  if(depth>12)return fallback(at);
+  const direction=throwInDirections(s,at)[draw(Array(3).fill(Math.fround(1/3)))]!;
+  const distance=draw(Array.from({length:11},(_,i)=>luglPmf2d6(i+2)))+2;
+  const next=throwInDestination(s,at,direction,distance,occupant);
+  return next.kind==="throwIn"?throwIn(next.at,depth+1):next.kind==="bounce"?bounce(next.at,depth+1):arrive(next.at,depth+1);
+ };
+ if(!onPitch(s,from))throw new Error("bounce origin outside pitch");
+ return initialKind==="bounce"?bounce(from,0):initialKind==="throwIn"?throwIn(from,0):arrive(from,0);
+}
