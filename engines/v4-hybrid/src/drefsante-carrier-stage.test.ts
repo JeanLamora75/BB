@@ -195,6 +195,7 @@ test("D05 selects a reachable support position that reduces exposure on the proj
  const destination=decision.action.path.at(-1)?.destination;
  assert.ok(destination);
  assert.equal(Math.max(Math.abs(destination.x-10),Math.abs(destination.y-7)),1);
+ assert.equal(destination.x,11,"a safe diagonal screen faces the dominant threat axis");
  assert.deepEqual(protectionTurn.match.players[1]?.position,{x:8,y:7});
  const projected={...protectionTurn,match:{...protectionTurn.match,players:protectionTurn.match.players.map(p=>p.id===protectionSupport.id?{...p,position:destination,used:true}:p)}};
  assert.deepEqual(assessCarrierProtection(projected,protectionCarrier,protectionOptions),decision.after);
@@ -445,4 +446,18 @@ test("D05 optional threat route threshold filters risky approaches without chang
  assert.ok(all.length>0);
  const strict=enumerateCarrierBlitzThreats(turn,protectionCarrier,{...protectionOptions,minimumThreatPathProbability:1});
  assert.deepEqual(strict,all.filter(b=>b.pathProbability>=1));
+});
+
+
+test("D05 safe frontage follows the threat in the opposite orientation",()=>{
+ const carrier:Player={...protectionCarrier,side:1,position:{x:15,y:7}};
+ const support:Player={...protectionSupport,side:1,position:{x:17,y:7}};
+ const enemy:Player={...distantThreat,side:0,position:{x:11,y:7}};
+ const turn=beginTurn({...m,activeSide:1,players:[carrier,support,enemy]});
+ const decision=chooseCarrierProtectionMove(turn,new DrefsanteDecisionExclusions(),protectionOptions);
+ assert.ok(decision);
+ assert.equal(decision.after.protectedCorners,decision.before.protectedCorners+1);
+ assert.ok(decision.after.immediateBlockThreat<=decision.before.immediateBlockThreat);
+ assert.ok(decision.after.blitzThreat<=decision.before.blitzThreat);
+ assert.equal(decision.action.path.at(-1)?.destination.x,14);
 });

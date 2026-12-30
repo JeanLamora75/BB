@@ -149,7 +149,20 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
  if(!carrier?.position)return undefined;
  const before=assessCarrierProtection(t,carrier,options,cache);
  if(before.immediateBlockThreat===0&&before.blitzThreat===0&&before.uncoveredApproaches===0)return undefined;
- const squares=neighbours(s,carrier.position).filter(q=>!s.players.some(p=>p.position?.x===q.x&&p.position?.y===q.y));
+ const here=carrier.position;
+ // Screen the dominant approach axis of nearby eligible threats. Normalizing
+ // each displacement prevents a more distant opponent dominating the screen.
+ let threatX=0,threatY=0;
+ for(const enemy of opponents(s,carrier,options)){
+  const q=enemy.position!;
+  const d=distance(here,q);
+  if(d===0||d>enemy.ma+(enemy.skills.includes("Sprint")?3:2))continue;
+  threatX+=(q.x-here.x)/d;
+  threatY+=(q.y-here.y)/d;
+ }
+ const safeScreen=(m:CarrierProtectionMetrics)=>m.immediateBlockThreat<=before.immediateBlockThreat&&m.blitzThreat<=before.blitzThreat;
+ const frontage=(q:Position)=>Math.abs(threatX)>=Math.abs(threatY)?Math.sign(threatX)*(q.x-here.x):Math.sign(threatY)*(q.y-here.y);
+ const squares=neighbours(s,here).filter(q=>!s.players.some(p=>p.position?.x===q.x&&p.position?.y===q.y));
  let best:CarrierProtectionMove|undefined;
  for(const p of s.players){
   if(p.side!==s.activeSide||p.id===carrier.id||p.used||!p.position||p.posture==="stunned"||skill(p,"BallAndChain")||!exclusions.allows(p.id,"move")||!options.supporterEligible(p))continue;
@@ -176,10 +189,12 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
    // Prefer forming that screen over purely orthogonal coverage when both
    // candidates keep immediate and forecast strike risk at or below baseline.
    // The general progression/combat risk comparator is deliberately unchanged.
-   const safeScreen=(m:CarrierProtectionMetrics)=>m.immediateBlockThreat<=before.immediateBlockThreat&&m.blitzThreat<=before.blitzThreat;
+   const safePair=best&&safeScreen(after)&&safeScreen(best.after);
+   const otherDestination=best?.action.path.at(-1)?.destination;
    const preference=best?(
     best.after.immediateBlockThreat-after.immediateBlockThreat||
-    (safeScreen(after)&&safeScreen(best.after)?after.protectedCorners-best.after.protectedCorners:0)||
+    (safePair?after.protectedCorners-best.after.protectedCorners:0)||
+    (safePair&&otherDestination&&after.protectedCorners>before.protectedCorners?frontage(q)-frontage(otherDestination):0)||
     compareCarrierProtection(after,best.after)
    ):1;
    if(!best||preference>0||(preference===0&&candidate.probability>best.probability))best=candidate;
