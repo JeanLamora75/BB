@@ -36,3 +36,19 @@ test("native unmarked handoff terminal distribution",()=>{
  }
  for(const [k,p] of masses)console.log("HAND|"+k+"|"+p.toFixed(12));
 });
+
+import {replayLuglPass} from "./lugl-transfer-replay.js";
+import {enumerateLugl} from "./lugl-enumeration.js";
+test("native quick pass terminal distribution",()=>{
+ const t=beginActivation(beginTurn(m),"a","pass");
+ const r=enumerateLugl(draw=>replayLuglPass(t,"b",3,0,draw),0.000001,65536);
+ assert.equal(r.capped,false);
+ const masses=new Map<string,number>();
+ for(const o of r.outcomes){
+  const b=o.state.turn.match.ball;
+  const ball=b.kind==="carried"?b.playerId:b.kind==="loose"?"loose:"+(b.position.y*26+b.position.x):b.kind;
+  const k=[ball,o.state.boundary.kind==="turnEnd"].join(";");
+  masses.set(k,(masses.get(k)??0)+o.probability);
+ }
+ for(const [k,p] of masses)console.log("PASS|"+k+"|"+p.toFixed(12));
+});
