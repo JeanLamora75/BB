@@ -79,6 +79,20 @@ fn main(){
   assert!(branches.len()<4096);
   let turnover:f64=branches.iter().filter(|(s,_)|s.active!=0).map(|(_,p)|*p).sum();
   assert!((turnover-2.0/3.0).abs()<1e-6,"native dodge blitz turnover {turnover}");
+  // One shared team retry across the rush and strike.
+  let mut shared=g.clone();
+  shared.grid[a.idx()]=-1;
+  let start=Pos::new(4,7);
+  shared.players[0].pos=Some(start);
+  shared.players[0].ma=1;
+  shared.grid[start.idx()]=0;
+  let branches=shared.outcomes(&Action::Blitz{pid:0,path:vec![a],target:11},0.0,4096);
+  assert!(branches.len()<4096);
+  assert!(branches.iter().all(|(s,_)|s.teams[0].rerolls_left>=1));
+  let spent:f64=branches.iter().filter(|(s,_)|s.teams[0].rerolls_left==1).map(|(_,p)|*p).sum();
+  let turnover:f64=branches.iter().filter(|(s,_)|s.active!=0).map(|(_,p)|*p).sum();
+  assert!((spent-4.0/9.0).abs()<1e-6,"native shared retry {spent}");
+  assert!((turnover-1.0/6.0).abs()<1e-6,"native shared turnover {turnover}");
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");
