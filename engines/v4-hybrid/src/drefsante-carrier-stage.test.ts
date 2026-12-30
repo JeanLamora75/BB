@@ -475,3 +475,26 @@ test("D05 supplements an existing corner guard without moving the reserved guard
  assert.ok(decision.after.immediateBlockThreat<=decision.before.immediateBlockThreat);
  assert.ok(decision.after.blitzThreat<=decision.before.blitzThreat);
 });
+
+
+test("D05 compact flank screen is symmetric and never increases baseline exposure",()=>{
+ for(const side of [0,1] as const)for(const flank of [-1,1]){
+  const x=side===0?10:15,sign=side===0?1:-1,y=5;
+  const carrier:Player={...protectionCarrier,side,position:{x,y}};
+  const support:Player={...protectionSupport,side,position:{x:x-2*sign,y}};
+  const guard:Player={...support,id:"guard",position:{x:x-sign,y:y+flank}};
+  const enemy:Player={...distantThreat,side:side===0?1:0,position:{x:x+4*sign,y}};
+  const turn=beginTurn({...m,activeSide:side,players:[carrier,support,guard,enemy]});
+  const exclusions=new DrefsanteDecisionExclusions();
+  reserveCarrierCornerGuards(turn,carrier,exclusions,protectionOptions);
+  const decision=chooseCarrierProtectionMove(turn,exclusions,protectionOptions);
+  assert.ok(decision);
+  assert.equal(decision.action.playerId,support.id);
+  assert.deepEqual(decision.action.path.at(-1)?.destination,{x:x+sign,y:y+flank});
+  assert.ok(decision.after.immediateBlockThreat<=decision.before.immediateBlockThreat);
+  assert.ok(decision.after.blitzThreat<=decision.before.blitzThreat);
+  assert.ok(decision.after.uncoveredApproaches<=decision.before.uncoveredApproaches);
+  assert.ok(decision.after.reachableApproaches<=decision.before.reachableApproaches);
+  assert.equal(decision.after.protectedCorners,decision.before.protectedCorners+1);
+ }
+});

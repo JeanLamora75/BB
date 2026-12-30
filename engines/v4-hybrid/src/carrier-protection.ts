@@ -161,7 +161,18 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
   threatY+=(q.y-here.y)/d;
  }
  const safeScreen=(m:CarrierProtectionMetrics)=>m.immediateBlockThreat<=before.immediateBlockThreat&&m.blitzThreat<=before.blitzThreat;
- const frontage=(q:Position)=>Math.abs(threatX)>=Math.abs(threatY)?Math.sign(threatX)*(q.x-here.x):Math.sign(threatY)*(q.y-here.y);
+ const horizontal=Math.abs(threatX)>=Math.abs(threatY);
+ const frontage=(q:Position)=>horizontal?Math.sign(threatX)*(q.x-here.x):Math.sign(threatY)*(q.y-here.y);
+ // A paired flank screen can leave the opposite side clear for a later
+ // carrier escape. Count only existing standing diagonal guards; never
+ // count the moving player as its own partner. This is a geometric policy,
+ // not a lookup of reference destinations.
+ const flankPair=(q:Position,actor:string)=>{
+  if(q.x===here.x||q.y===here.y)return 0;
+  return s.players.some(p=>p.id!==actor&&p.side===carrier.side&&hasNativeTackleZone(p)&&p.position&&
+   (horizontal?p.position.y===q.y&&p.position.x===2*here.x-q.x:p.position.x===q.x&&p.position.y===2*here.y-q.y))?1:0;
+ };
+ const noExtraExposure=(m:CarrierProtectionMetrics)=>safeScreen(m)&&m.uncoveredApproaches<=before.uncoveredApproaches&&m.reachableApproaches<=before.reachableApproaches;
  const squares=neighbours(s,here).filter(q=>!s.players.some(p=>p.position?.x===q.x&&p.position?.y===q.y));
  let best:CarrierProtectionMove|undefined;
  for(const p of s.players){
@@ -200,6 +211,11 @@ export function chooseCarrierProtectionMove(t:TurnState,exclusions:DrefsanteDeci
     best.after.immediateBlockThreat-after.immediateBlockThreat||
     (safePair?after.protectedCorners-best.after.protectedCorners:0)||
     (safePair&&otherDestination&&after.protectedCorners>before.protectedCorners?frontage(q)-frontage(otherDestination):0)||
+    // Only prefer a compact flank over distributed coverage when both
+    // options improve or preserve baseline exposure, have the same direct
+    // and weighted blitz risk, and increase the number of guarded corners.
+    (otherDestination&&noExtraExposure(after)&&noExtraExposure(best.after)&&after.blitzThreat===best.after.blitzThreat&&after.protectedCorners===best.after.protectedCorners&&after.protectedCorners>before.protectedCorners?
+     flankPair(q,p.id)-flankPair(otherDestination,best.action.playerId):0)||
     compareCarrierProtection(after,best.after)
    ):1;
    if(!best||preference>0||(preference===0&&candidate.probability>best.probability))best=candidate;
