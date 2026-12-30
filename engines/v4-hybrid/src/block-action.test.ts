@@ -247,3 +247,24 @@ test("native carrier knockdown releases ball and preserves total probability",()
  for(const [key,p] of joint)console.log("JOINT|"+key+"|"+p.toFixed(12));
 
 });
+
+test("native empty approach blitz matches ordinary block physical outcomes",()=>{
+ const m:MatchState={...match,rerolls:[0,2],ball:{kind:"loose",position:{x:15,y:7}}};
+ const opts={...options,follow:()=>true};
+ const run=(kind:"block"|"blitz")=>enumerateLugl(draw=>replayLuglBlockAction(beginActivation(beginTurn(m),"a",kind),"d",projectedRolls,opts,draw),0,4096);
+ const a=run("block"),b=run("blitz");
+ assert.equal(a.capped,false);assert.equal(b.capped,false);
+ const masses=(r:typeof a)=>{
+  const out=new Map<string,number>();
+  for(const o of r.outcomes){
+   const s=o.state.turn.match;
+   const k=JSON.stringify([s.players.map(p=>[p.position,p.posture,p.availability]),s.ball,s.rerolls,o.state.boundary.kind]);
+   out.set(k,(out.get(k)??0)+o.probability);
+  }
+  return out;
+ };
+ const x=masses(a),y=masses(b);
+ assert.equal(x.size,y.size);
+ for(const [k,p] of x)assert.ok(Math.abs(p-(y.get(k)??0))<1e-6,k);
+ assert.ok(Math.abs(b.outcomes.filter(o=>o.state.boundary.kind==="turnEnd").reduce((n,o)=>n+o.probability,0)-1/3)<1e-6);
+});
