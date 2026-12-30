@@ -16,4 +16,9 @@ jobs:
         with:
           node-version: '22'
       - run: npx --yes --package typescript@5.8.3 tsc engines/v4-hybrid/src/reach-cache.ts --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --outDir reach-build
-      - run: node engines/v4-hybrid/tools/benchmark-reach.mjs reach-build
+      - run: node engines/v4-hybrid/tools/benchmark-reach.mjs reach-build | tee reach-benchmark.jsonl
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reach-benchmark
+          path: reach-benchmark.jsonl
