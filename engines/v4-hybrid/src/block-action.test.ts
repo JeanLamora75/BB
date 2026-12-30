@@ -232,4 +232,12 @@ test("native carrier knockdown releases ball and preserves total probability",()
  assert.ok(Math.abs(down.reduce((n,o)=>n+o.probability,0)-0.5)<1e-6);
  for(const o of down){const b=o.state.turn.match.ball;assert.ok(b.kind!=="carried"||b.playerId!=="d");}
  assert.ok(Math.abs(r.outcomes.reduce((n,o)=>n+o.probability,0)-1)<1e-6);
+ const masses=new Map<string,number>();
+ for(const o of r.outcomes){
+  const b=o.state.turn.match.ball;
+  const key=b.kind==="carried"?(b.playerId==="a"?"attacker":"defender"):b.kind==="loose"?"loose:"+ (b.position.y*26+b.position.x):b.kind;
+  masses.set(key,(masses.get(key)??0)+o.probability);
+ }
+ for(const [key,p] of [...masses].sort(([a],[b])=>a.localeCompare(b)))console.log("BALL|"+key+"|"+p.toFixed(12));
+
 });
