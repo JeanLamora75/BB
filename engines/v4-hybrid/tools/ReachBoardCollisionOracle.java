@@ -1,0 +1,20 @@
+import java.util.*;
+import be.drefsante.bloodbowl.model.*;
+import be.drefsante.bloodbowl.model.utilities.*;
+import be.drefsante.bloodbowl.presenter.Lrb6Rules.Weather;
+public class ReachBoardCollisionOracle {
+ public static void main(String[] args){
+ var race=StartingRoster.RosterTeam.HUMAN;
+ var p=new Player("Human","Lineman","Oracle",1,5,3,3,8,"G","ASP",race);
+ var e=new Player("Human","Lineman","Enemy",2,2,3,3,8,"G","ASP",race);
+ var f=new Player("Human","Lineman","Enemy2",3,2,3,3,8,"G","ASP",race);
+ var a=new Team("A",race,new ArrayList<>(List.of(p)),0,0,0,0,0,false,false,0,new ArrayList<>());
+ var b=new Team("B",race,new ArrayList<>(List.of(e,f)),0,0,0,0,0,false,false,0,new ArrayList<>());
+ p.setTeam(a);e.setTeam(b);f.setTeam(b);a.setHome(true);b.setHome(false);
+ var board=new FullBoardModel();board.setLeftTeam(a);board.setRightTeam(b);board.setSelectedTeam(a);board.setMode(FullBoardModel.Mode.PLAY);board.setWeather(Weather.GOOD);board.removeBallFromPitch();
+ var u=new Utilities(board);board.addPawn(p,u.getSquareId(5,7));board.addPawn(e,u.getSquareId(6,7));board.addPawn(f,u.getSquareId(5,8));
+ var moves=u.getPossibleMoves(p);int max=0,collisions=0,large=0;
+ for(var m:moves){var paths=u.getPathsToGoToSquare(p,m.caseId);var counts=new HashMap<Integer,Integer>();for(var path:paths)counts.merge(path.hashCode(),1,Integer::sum);for(int n:counts.values()){max=Math.max(max,n);if(n>1)collisions++;if(n>=9)large++;}}
+ System.out.println("destinations="+moves.size()+" collisionGroups="+collisions+" maxSameHash="+max+" groupsAtLeast9="+large);
+ }
+}
