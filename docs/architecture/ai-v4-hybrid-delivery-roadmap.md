@@ -368,3 +368,13 @@ Bytecode local Utilities, vérifié directement.
 - Mesure exploratoire R3.5 en conteneur Node 24, plateau synthétique 11v11 à MA6/ST3/AG3 sans compétences, porteur actif ID5, positions côté 0 [(6,2),(6,5),(6,8),(6,11),(8,3),(8,7),(8,10),(10,4),(10,6),(10,8),(10,10)], côté 1 x=21−x, mêmes y. 5 appels cache froid, 20 appels réutilisant le cache après un premier appel, candidats constants : LUGL réduit 110, all 2719, hybride 110 ; médianes froid/chaud (ms) respectivement 30,843/6,328 ; 9,769/5,314 ; 179,004/3,984. Mesure indicative mono-plateau, non normalisée (JIT/ordre et politique de disponibilité de test), surcoût froid hybride observé, pas de conclusion de vitesse relative générale, seuil artificiel ni extrapolation match long.
 - CI BB globale #1720, run 52738916217 : échec du job fresh-clone 163226912153, étape de contrôle de distribution précompilée, erreur exacte « Distribution obsolete ou modifiee : recuperer la derniere publication GitHub. » ; audit et resume-integrity réussis. Ce résultat n'est pas assimilé à une CI V4 verte ni corrigé par republication BB, interdite avant A11. CI shared references #2231 encore en cours au relevé. Aucun changement de distribution.
 - **R3/A3 clôturé selon le périmètre comportemental qualifié** : L03–L06 et D02/D10, génération/réduction native, blocages locaux et exceptions, choix de variante admissible, contrôle de structures/ordre/doublons. L'équivalence universelle tous états et compétences n'est pas revendiquée ; les macros ne constituent pas encore des transitions physiques complètes. R2 non rouvert. Prochaine étape A4/R4 : projection multi-issues et résolution des macros selon la feuille de route, puis orchestration tactique Drefsante A5 et prise en charge spécialisée A8. Aucune intégration BB avant A11 et accord utilisateur explicite.
+
+
+### R4.2 — Clôture technique intermédiaire (2026-12-30)
+
+- Énumération sélective LUGL : DFS, seuil cumulatif 0,01, maximum 512, collapse local et normalisation finale.
+- Rejeux catégoriels des blocs, contrôles de mouvement, armure/blessures, rebonds et remises en jeu ; assemblage physique sur les transitions A1.
+- Tests d'assemblage contre A1 sans élagage : CI V4 verte, run 52744270934, commit b7ac7fe6361ffb199a4ad20ba06ceee326b1668e.
+- Ce jalon ne constitue pas une qualification native : ordre des tirages, politiques de relance, géométrie des pushes, réceptions et garde de récursion restent à comparer en R4.4.
+- R4.3 : composer les activations complètes sans normalisation intermédiaire, y compris blitz, passe et transmission.
+- Qualification partagée BB run 52744270970 en échec ; aucun changement des moteurs historiques ni intégration BB autorisé.
