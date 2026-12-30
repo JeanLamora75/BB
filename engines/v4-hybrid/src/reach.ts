@@ -176,7 +176,10 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   stored.set(key,entries);
  };
  const expand=(node:ReachNode)=>{
-  if(node.steps>0&&grid.terminal(node.position))return;
+  // Native Drefsante Reach continues to enumerate paths through the
+  // touchdown zone. The physical replay still scores immediately; R5
+  // selects the route native AI proposed, not its later executed suffix.
+  if(node.steps>0&&match.ball.kind==="loose"&&distance(match.ball.position,node.position)===0)return;
   for(const position of neighbours(node.position)){
    if(seeding)scheduleNeighbours(position);
    offer(node,position,1,"move",grid.stepProbability(node.position,position,spent+node.steps));
@@ -262,3 +265,4 @@ export function shortestAcceptableReachPath(nodes:readonly ReachNode[]):ReachNod
 export function acceptableReachPathOfCost(nodes:readonly ReachNode[],cost:number):ReachNode|undefined{
  return nodes.find(node=>node.steps===cost);
 }
+
