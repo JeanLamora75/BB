@@ -16,8 +16,9 @@ import {probability as checkProbability} from "./dice.js";
 export type ReachNode=Readonly<{edge?:"move"|"leap";containsLeap?:boolean;position:Position;steps:number;probability:number;previous:ReachNode|null}>;
 export const REACH_IMPROVEMENT=0.000001;
 export function calculateReach(match:MatchState,player:Player,options:{spent?:number;blizzard?:boolean}={}){
- if(!player.position||player.posture==="stunned")throw new Error("invalid reach actor");
- const grid=prepareReachGrid(match,{...player,posture:"standing"});
+ if(!player.position||player.posture==="stunned")throw new Error("standing reach actor required or prone actor");
+ const nativeBoard={...match,players:match.players.map(p=>p.distracted&&p.side!==player.side?{...p,posture:"stunned" as const}:p)};
+ const grid=prepareReachGrid(nativeBoard,{...player,posture:"standing"});
  const spent=options.spent??0;
  const budget=Math.max(0,player.ma-(player.posture==="prone"?3:0));
  const limit=Math.min(12,budget+(player.skills.includes("Sprint")?3:2));
