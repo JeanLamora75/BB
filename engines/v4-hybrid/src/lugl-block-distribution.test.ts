@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {luglBlockDistribution} from "./lugl-block-distribution.js";
 import type {Player} from "./state.js";
-const player=(skills:string[])=>({skills} as Player);
+const player=(skills:string[])=>({id:"p",side:0,position:null,posture:"standing",ma:6,st:3,ag:3,av:8,skills,used:false} as Player);
 test("native one die order and f32 accumulation",()=>{
  const r=luglBlockDistribution(player([]),player([]),1,true);
  assert.deepEqual(r.map(o=>o.effect),[

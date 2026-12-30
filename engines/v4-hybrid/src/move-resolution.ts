@@ -117,3 +117,21 @@ export function projectMoveChecksDrefsante(
  },(check,state)=>wantsOrdinaryTeamReroll(t,facts(check,state)));
  return branches.map(b=>({...b,turn:b.state.teamRerolls<t.match.rerolls[t.match.activeSide]?consumeTeamReroll(t):t}));
 }
+
+import type {SelectiveDraw} from "./lugl-enumeration.js";
+// Replay ordinary checks without merging intermediate branches.
+// The caller supplies the reroll policy; no policy is inferred from probability.
+export function replayMoveChecks(checks:readonly MoveCheck[],initial:ProjectedMoveState,
+ useTeam:(check:MoveCheck,state:ProjectedMoveState)=>boolean,draw:SelectiveDraw){
+ let state={...initial};
+ const strip=({seed,...rest}:MoveRollState):ProjectedMoveState=>rest;
+ for(const check of checks){
+  const p=Math.fround(probability(check.check));
+  const roll=()=>draw([Math.fround(1-p),p])===1;
+  if(roll())continue;
+  const retry=chooseMoveRetry(check,{...state,seed:0},(c,s)=>useTeam(c,strip(s)));
+  if(retry){state=strip(retry.state);if(roll())continue;}
+  return {state,failure:check.kind};
+ }
+ return {state,failure:null};
+}
