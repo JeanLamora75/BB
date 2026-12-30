@@ -439,3 +439,8 @@ R4.4 clôturé pour les scénarios ordinaires documentés : 80 configurations, 3
 ### R4.5 — mesures à réaliser
 
 Comparer sur fixtures identiques les modes .01/512, .0001/4096 et une référence fine non saturée lorsque réalisable. Relever temps de projection, mémoire, nombre de feuilles, saturation, masse avant normalisation et distance de variation totale des distributions terminales agrégées. Séparer coût de compilation et coût de projection ; documenter environnement et répétitions. Aucun changement de seuil de production sans résultats. R4.5 ouverte, non qualifiée ; intégration B interdite.
+
+
+### R4.5 — premières mesures passes
+
+Commit 661948bd15a3c34facd4d827cf25264571d5ebec, CI V4 52789375025 et oracle 52789375107 : succès. Linux x64 Node v22.24.0, préchauffage et cinq répétitions. Pour les modes .01/512, .0001/4096, .000001/65536 respectivement : passe courte avec relance, 18/231/2092 feuilles, médianes 0.152/1.763/15.524 ms, TV 0.163548/0.023436/0 ; passe longue, 45/1115/1451 feuilles, médianes 0.744/20.294/28.690 ms, TV 0.256004/0.004557/0. Aucun plafond saturé. Masses brutes proches de 1 à 5e-8 près, sans signifier absence de biais : la fusion locale redistribue la masse. TV calculée sur ballon, frontière et stock de relances, référence fine non exhaustive. Les variations heap sont affectées par le GC et ne mesurent pas le pic. Les temps dépendent du runner ; l'oracle confirme les mêmes feuilles et TV. R4.5 reste ouverte : étendre aux blocs, déplacements et blitz, puis mesurer la mémoire isolément. Aucun changement des paramètres natifs de production.
