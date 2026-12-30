@@ -40,7 +40,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
           "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
-          node --test "$RUNNER_TEMP/v4-build/block-action.test.js" > lugl-block-results/v4.log
+          node --test "$RUNNER_TEMP/v4-build/block-action.test.js" "$RUNNER_TEMP/v4-build/movement.test.js" > lugl-block-results/v4.log
           python3 - <<'PY'
           import re
           from pathlib import Path
@@ -49,7 +49,7 @@ jobs:
               assert rows, f"No terminal ball rows: {path}"
               assert len(dict(rows)) == len(rows), f"Duplicate keys: {path}"
               return {k: float(v) for k,v in rows}
-          for kind in ('BALL','JOINT','BLITZ'):
+          for kind in ('BALL','JOINT','BLITZ','MOVE'):
               a=load('lugl-block-results/native.log',kind)
               b=load('lugl-block-results/v4.log',kind)
               assert abs(sum(a.values())-1)<1e-6 and abs(sum(b.values())-1)<1e-6
