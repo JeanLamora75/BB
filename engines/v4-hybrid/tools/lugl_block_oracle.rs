@@ -104,6 +104,10 @@ fn main(){
    *composed.entry(key).or_insert(0.0)+=p;
   }
   for (key,p) in composed {eprintln!("BLITZ|{key}|{p:.12}");}
+  // A composed move followed by a blitz must preserve the untouched loose ball.
+  for (s,_) in &branches {
+   assert!(s.ball==Ball::Loose(Pos::new(15,7)));
+  }
   no_retry.ball=Ball::Held(11);
   let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.000001,65536);
   assert!(outcomes.len()<65536,"carrier enumeration capped");
