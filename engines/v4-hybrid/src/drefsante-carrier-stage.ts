@@ -191,6 +191,8 @@ export type CarrierStageDependencies=Readonly<{
  prepareRisk:(t:TurnState,s:NativeDecisionState,clearExceptions:boolean)=>NativeDecisionState;
  throwCarrier:(t:TurnState,s:NativeDecisionState,tdProbability:number|undefined)=>NativeDecisionState;
  lastTurnPass:NativeDecisionStage;
+ /** Optional V4 protection arbitration, called only after scoring branches. */
+ beforeProgression?:(t:TurnState,s:NativeDecisionState,move:CarrierCandidate)=>NativeDecisionState;
  finishTouchdown:(t:TurnState,s:NativeDecisionState,p:NativeTouchdownProposal)=>NativeDecisionState;
 }>;
 /** Native movePlayerWithBall composition. Dependencies are mandatory:
@@ -219,6 +221,8 @@ export function createNativeCarrierStage(d:CarrierStageDependencies):NativeDecis
   if(state.action)return state;
   const move=selectNativeProgressionSquare(a.candidates,a.current,a.threat,a.lastTeamToPlay,false);
   if(!move)return state;
+  state=d.beforeProgression?.(t,state,move)??state;
+  if(state.action)return state;
   state=d.prepareThrall(t,state,move.action);
   if(state.action)return state;
   if(!move.safeExecution)state=d.prepareRisk(t,state,false);

@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {beginTurn,beginActivation} from "./activation.js";
 import {estimateNativeCombat,hasNativeTackleZone} from "./drefsante-block-metrics.js";
-import {assessCarrierProtection,chooseCarrierProtectionMove,createCarrierProtectionStage,type CarrierProtectionOptions} from "./carrier-protection.js";
+import {assessCarrierProtection,chooseCarrierProtectionMove,createCarrierProtectionStage,compareCarrierProtection,enumerateCarrierBlitzThreats,createProtectedCarrierDispatcher,prepareCarrierProtectionBeforeProgression,type CarrierProtectionOptions} from "./carrier-protection.js";
 import type {MatchState,Player} from "./state.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {tacticalContext} from "./drefsante-tactical-context.js";
@@ -187,7 +187,8 @@ test("D05 selects a reachable support position that reduces exposure on the proj
  assert.ok(decision);
  assert.equal(decision.action.playerId,protectionSupport.id);
  assert.ok(decision.probability>=.95);
- assert.ok(decision.after.uncoveredApproaches<decision.before.uncoveredApproaches);
+ assert.ok(compareCarrierProtection(decision.after,decision.before)>0);
+ assert.ok(decision.after.blitzThreat<=decision.before.blitzThreat);
  assert.equal(decision.after.immediateBlockThreat,0);
  const destination=decision.action.path.at(-1)?.destination;
  assert.ok(destination);
@@ -229,4 +230,79 @@ test("D05 protection is available as an ordered stage of the real carrier dispat
  if(actual.kind!=="move")throw new Error("expected protection move");
  assert.equal(actual.playerId,protectionSupport.id);
  assert.deepEqual(calls,["clean","final"]);
+});
+
+test("D05 blitz approach reserves the final movement point and weights strike risk",()=>{
+ const near:Player={...distantThreat,ma:1};
+ const tooFar=beginTurn({...m,players:[protectionCarrier,near]});
+ assert.deepEqual(enumerateCarrierBlitzThreats(tooFar,protectionCarrier,protectionOptions),[]);
+ const possible=beginTurn({...m,players:[protectionCarrier,{...near,ma:2}]});
+ const threats=enumerateCarrierBlitzThreats(possible,protectionCarrier,protectionOptions);
+ assert.ok(threats.length>0);
+ for(const threat of threats){
+  assert.ok(threat.path.reduce((sum,e)=>sum+e.movementCost,0)+1<=4);
+  assert.ok(threat.pathProbability>0&&threat.pathProbability<1);
+  assert.equal(threat.weightedThreat,threat.pathProbability*threat.strikeEstimate);
+ }
+});
+
+test("D05 geometrically nearby but obstructed opponent has no legal blitz approach",()=>{
+ const carrier:Player={...a,position:{x:3,y:3}};
+ const enemy:Player={...distantThreat,position:{x:6,y:3}};
+ const wall:Player[]=Array.from({length:7},(_,y)=>({...a,id:"wall"+y,position:{x:5,y}}));
+ const turn=beginTurn({...m,width:7,height:7,players:[carrier,enemy,...wall]});
+ assert.deepEqual(enumerateCarrierBlitzThreats(turn,carrier,protectionOptions),[]);
+ const metrics=assessCarrierProtection(turn,carrier,protectionOptions);
+ assert.equal(metrics.reachableApproaches,0);
+ assert.equal(metrics.uncoveredApproaches,0);
+ assert.equal(metrics.blitzThreat,0);
+});
+
+test("D05 prone opponent is an explicit future blitz threat and stand-up spends movement",()=>{
+ const prone:Player={...distantThreat,posture:"prone",ma:4,position:{x:13,y:7}};
+ const turn=beginTurn({...m,players:[protectionCarrier,prone]});
+ assert.deepEqual(enumerateCarrierBlitzThreats(turn,protectionCarrier,protectionOptions),[]);
+ const opts={...protectionOptions,blitzOpponentEligible:()=>true};
+ const threats=enumerateCarrierBlitzThreats(turn,protectionCarrier,opts);
+ assert.ok(threats.length>0);
+ assert.ok(threats.every(b=>b.path.reduce((sum,e)=>sum+e.movementCost,0)+3+1<=6));
+});
+
+test("D05 integrated dispatcher preserves last-turn score ahead of protection",()=>{
+ const {deps,calls}=carrierDispatcherFixture();
+ const runner:Player={...a,position:{x:20,y:7}};
+ const rival:Player={...distantThreat,position:{x:21,y:9}};
+ const support:Player={...protectionSupport,position:{x:18,y:7}};
+ const turn=beginTurn({...m,turns:[7,7],players:[runner,rival,support]});
+ const decide=createProtectedCarrierDispatcher({...deps,protection:protectionOptions});
+ const result=decide(turn);
+ assert.equal(result.kind,"move");
+ if(result.kind!=="move")throw new Error("expected move");
+ assert.equal(result.playerId,a.id);
+ assert.equal(result.path.at(-1)?.destination.x,25);
+ assert.deepEqual(calls,["clean","before","assess","throw","thrall","score","final"]);
+});
+
+test("D05 used carrier still receives fallback protection through the integrated dispatcher",()=>{
+ const {deps,calls}=carrierDispatcherFixture();
+ const used={...protectionTurn,match:{...protectionTurn.match,players:protectionTurn.match.players.map(p=>p.id===a.id?{...p,used:true}:p)}};
+ const result=createProtectedCarrierDispatcher({...deps,protection:protectionOptions})(used);
+ assert.equal(result.kind,"move");
+ if(result.kind!=="move")throw new Error("expected support");
+ assert.equal(result.playerId,protectionSupport.id);
+ assert.deepEqual(calls,["clean","before","final"]);
+});
+
+test("D05 arbitration compares protection against the actual progression destination",()=>{
+ const assessment=assessBoardCarrier(protectionTurn,boardInputs);
+ assert.ok(assessment);
+ const at=(x:number,y:number)=>assessment.candidates.find(c=>c.action.kind==="move"&&c.action.path.at(-1)?.destination.x===x&&c.action.path.at(-1)?.destination.y===y);
+ const exposed=at(13,7),safe=at(4,7);
+ assert.ok(exposed);
+ assert.ok(safe);
+ const state={context:tacticalContext(protectionTurn),exclusions:new DrefsanteDecisionExclusions()};
+ const prep=prepareCarrierProtectionBeforeProgression(protectionTurn,state,exposed,protectionOptions);
+ assert.equal(prep.action?.kind,"move");
+ if(prep.action?.kind==="move")assert.equal(prep.action.playerId,protectionSupport.id);
+ assert.equal(prepareCarrierProtectionBeforeProgression(protectionTurn,state,safe,protectionOptions),state);
 });
