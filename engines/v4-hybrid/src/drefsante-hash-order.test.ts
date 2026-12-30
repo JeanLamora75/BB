@@ -23,3 +23,13 @@ test("HashSet spreads negative hashes",()=>{
 test("HashSet refuses unqualified tree bins",()=>{
  assert.throws(()=>nativeHashSetOrder(Array.from({length:12},(_,i)=>i*64),x=>x),/tree bin/);
 });
+
+import {shortestAcceptableReachPath,acceptableReachPathOfCost,type ReachNode} from "./reach.js";
+test("native bucket order controls equal-cost selection without changing insertion history",()=>{
+ const origin:ReachNode={position:{x:0,y:0},steps:0,probability:1,previous:null};
+ const nodes:ReachNode[]=[7,3,1].map(x=>({position:{x,y:1},steps:2,probability:0.8,previous:origin}));
+ const ordered=nativeHashSetOrder(nodes,n=>n.position.x);
+ assert.equal(shortestAcceptableReachPath(ordered),nodes[2]);
+ assert.equal(acceptableReachPathOfCost(ordered,2),nodes[2]);
+ assert.deepEqual(nodes.map(n=>n.position.x),[7,3,1]);
+});
