@@ -1,0 +1,38 @@
+name: R5 native carrier inspection
+on:
+  push:
+    paths:
+      - '.github/workflows/r5-native-carrier-inspection.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify and inspect native reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          jarfile=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          echo "657bdaff452e605e5a30a9795d247dd90fa6b1a8baf11976a003caa9587f1157  $jarfile" | sha256sum -c -
+          jar tf "$jarfile" > /tmp/classes
+          grep -E 'SquareToMovePlayerWithBallComparator|SquareSafetyWithProbabilityToReachIt' /tmp/classes
+          while IFS= read -r entry; do
+            cls=${entry%.class}
+            cls=${cls//\//.}
+            javap -classpath "$jarfile" -p -c "$cls"
+          done < <(grep -E 'SquareToMovePlayerWithBallComparator.*\.class$|SquareSafetyWithProbabilityToReachIt.*\.class$' /tmp/classes)
+          while IFS= read -r entry; do
+            cls=${entry%.class}
+            cls=${cls//\//.}
+            javap -classpath "$jarfile" -p -c "$cls" > /tmp/native.txt 2>/dev/null || continue
+            if grep -qE '^  .* moveBallCarrierAtSafeScorablePosition\(' /tmp/native.txt; then
+              awk '/^  .* (movePlayerWithBall|moveBallCarrierAtSafeScorablePosition)\(/{show=1;print;next} /^  [^ ]/ {show=0} show' /tmp/native.txt
+            fi
+          done < <(grep -Ei '(ai|coach|strategy).*\.class$' /tmp/classes)
