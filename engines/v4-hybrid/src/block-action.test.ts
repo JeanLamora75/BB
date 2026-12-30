@@ -313,6 +313,7 @@ test("composed rush and block share exactly one team retry",()=>{
  const joint=new Map<string,number>();
  for(const o of r.outcomes){
   const s=(o.state.strike?.turn??o.state.approach.turn).match;
+  assert.deepEqual(s.ball,m.ball);
   const playerKey=(p:Player)=>(p.availability==="ko"?"ko":p.availability==="cas"?"cas":p.posture)+":"+(p.position?p.position.y*26+p.position.x:"-");
   const ended=o.state.strike?.boundary.kind==="turnEnd"||o.state.approach.last?.boundary.kind==="turnEnd";
   const k=[playerKey(s.players[0]!),playerKey(s.players[1]!),ended,s.rerolls[0]].join(";");
