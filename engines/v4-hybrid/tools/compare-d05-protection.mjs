@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {beginTurn} from '/tmp/r5-protection/activation.js';
-import {createCarrierProtectionStage} from '/tmp/r5-protection/carrier-protection.js';
+import {createCarrierProtectionStage,assessCarrierProtection} from '/tmp/r5-protection/carrier-protection.js';
 import {DrefsanteDecisionExclusions} from '/tmp/r5-protection/drefsante-action-availability.js';
 import {hasNativeTackleZone} from '/tmp/r5-protection/drefsante-block-metrics.js';
 import {tacticalContext} from '/tmp/r5-protection/drefsante-tactical-context.js';
+import {ReachCache} from '/tmp/r5-protection/reach-cache.js';
 const native=new Map();
 for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  if(!line.startsWith('PROTECTION|'))continue;
@@ -34,6 +35,13 @@ for(const side of [0,1])for(let layout=0;layout<6;layout++){
  const sameDecision=(dest==='-')===(ref==='-'),sameDestination=dest===ref;
  if(sameDecision)agreement++;if(sameDestination)exact++;
  console.log(JSON.stringify({side,layout,reference:ref,v4:dest,sameDecision,sameDestination}));
+ if(!sameDestination&&q&&ref!=='-'&&decision.action?.kind==='move'){
+  const refKey=Number(ref),refQ={x:refKey%26,y:Math.floor(refKey/26)};
+  const carrier=players[0],cache=new ReachCache();
+  const metrics=(id,position)=>assessCarrierProtection({...fixture,match:{...fixture.match,players:players.map(p=>p.id===id?{...p,position,used:true}:p)}},carrier,options,cache);
+  const hypotheticalReference=players.filter(p=>p.side===side&&p.id!==carrier.id&&!p.used).map(p=>({actor:p.id,probability:cache.drefsante(fixture.match,p.id,{spent:0,blizzard:false}).bestPaths.get(refKey)?.probability??0,metrics:metrics(p.id,refQ)}));
+  console.log('D05 diagnostic '+JSON.stringify({side,layout,before:assessCarrierProtection(fixture,carrier,options,cache),v4:{actor:decision.action.playerId,metrics:metrics(decision.action.playerId,q)},hypotheticalReference}));
+ }
 }
 console.log('D05 comparative decision presence: '+agreement+'/12; exact destination/no-move: '+exact+'/12');
 assert.equal(agreement,12,'D05 decision presence divergence');
