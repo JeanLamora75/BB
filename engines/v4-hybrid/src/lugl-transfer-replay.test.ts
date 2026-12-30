@@ -56,7 +56,8 @@ test("native quick pass terminal distribution",()=>{
 test("native pass with interception candidate",()=>{
  const match:MatchState={...m,players:[a,{...a,id:"b",position:{x:9,y:7}},{...a,id:"i",side:1,position:{x:7,y:7}}]};
  const t=beginActivation(beginTurn(match),"a","pass");
- const r=enumerateLugl(draw=>replayLuglPass(t,"b",3,0,draw),0.000001,65536);
+ // Four horizontal squares are native short range (zero-based band 1).
+ const r=enumerateLugl(draw=>replayLuglPass(t,"b",3,1,draw),0.000001,65536);
  assert.equal(r.capped,false);
  const masses=new Map<string,number>();
  for(const o of r.outcomes){
