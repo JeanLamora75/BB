@@ -58,9 +58,9 @@ export function nativeAssistGain(positions:readonly NativeAssistAssignment[]):nu
 /** Board adapter: reuse one R2 native Reach map per actor. The square list
  * itself comes from the particular Drefsante improvement branch (not a
  * generic adjacent-square heuristic). */
-export function prepareNativeAssisters(t:TurnState,attackerId:string,squares:readonly NativeAssistSquare[],exclusions:DrefsanteDecisionExclusions,options:{bestBlitzer?:string;blizzard?:boolean;experience?:ReadonlyMap<string,number>;excludeCarrier?:boolean}={},cache=new ReachCache()):readonly (NativeAssistAssignment&{action:MacroAction})[]{
+export function prepareNativeAssisters(t:TurnState,attackerId:string,squares:readonly NativeAssistSquare[],exclusions:DrefsanteDecisionExclusions,options:{bestBlitzer?:string;blizzard?:boolean;experience?:ReadonlyMap<string,number>;excludeCarrier?:boolean;eligiblePlayerIds?:ReadonlySet<string>}={},cache=new ReachCache()):readonly (NativeAssistAssignment&{action:MacroAction})[]{
  const s=t.match;
- const actorList=s.players.filter(p=>p.side===s.activeSide&&p.position!==null&&!p.used&&p.posture!=="stunned"&&p.id!==attackerId&&exclusions.allows(p.id,"move")&&(!options.excludeCarrier||s.ball.kind!=="carried"||s.ball.playerId!==p.id));
+ const actorList=s.players.filter(p=>p.side===s.activeSide&&p.position!==null&&!p.used&&p.posture!=="stunned"&&p.id!==attackerId&&(!options.eligiblePlayerIds||options.eligiblePlayerIds.has(p.id))&&exclusions.allows(p.id,"move")&&(!options.excludeCarrier||s.ball.kind!=="carried"||s.ball.playerId!==p.id));
  const snapshots=new Map(actorList.map(p=>[p.id,p.posture==="prone"?{...s,players:s.players.map(q=>q.id===p.id?{...q,posture:"standing" as const}:q)}:s]));
  const path=(p:Player,square:number)=>cache.drefsante(snapshots.get(p.id)!,p.id,{blizzard:options.blizzard,spent:p.posture==="prone"&&!skill(p,"JumpUp")?3:0}).bestPaths.get(square);
  const assignments=matchNativeAssisters(s,squares,actorList.map(player=>({player,experience:options.experience?.get(player.id)})),(p,q)=>path(p,q)?.probability??0,options.bestBlitzer);

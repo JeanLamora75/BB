@@ -3,8 +3,12 @@ import type {MacroAction} from "./lugl-actions.js";
 import {DrefsanteDecisionExclusions,drefsanteLocalBlockOpportunities,type BlockAvailabilityContext} from "./drefsante-action-availability.js";
 import {estimateNativeCombat,type NativeCombatOptions} from "./drefsante-block-metrics.js";
 import {combatInterest,compareCombatPrimary,type CombatMetrics} from "./drefsante-tactical-context.js";
+import {nativeBlockImprovementMap} from "./drefsante-assist-geometry.js";
+import {nativeAssistGain,prepareNativeAssisters} from "./drefsante-assist-matching.js";
+import {chooseNativeBlockPreparation} from "./drefsante-block-preparation.js";
+import {ReachCache} from "./reach-cache.js";
 
-type Strike=Extract<MacroAction,{targetId:string}>;
+type Strike=Readonly<{kind:"block"|"jumpUpBlock";playerId:string;targetId:string}>|Readonly<{kind:"blitz";playerId:string;targetId:string;path:Extract<MacroAction,{path:unknown}>["path"]}>;
 /** Explicit D11 candidate data. Native tactical probabilities are independent
  * of the LUGL outcome projection; support gain is evaluated only on ties. */
 export type NativeRankedCombat=Readonly<{
@@ -50,14 +54,31 @@ export function chooseNativeOrdinaryCombat(candidates:readonly NativeRankedComba
 export function collectNativeLocalCombat(t:TurnState,exclusions:DrefsanteDecisionExclusions,options:Readonly<{
  phase?:BlockAvailabilityContext["phase"];targetIds?:ReadonlySet<string>;
  blockOptions?:(playerId:string,targetId:string)=>NativeCombatOptions;
- supportGain:(playerId:string,targetId:string)=>number;
-}>):readonly NativeRankedCombat[]{
+ supportGain?:(playerId:string,targetId:string)=>number;
+ blizzard?:boolean;experience?:ReadonlyMap<string,number>;
+}>,cache=new ReachCache()):readonly NativeRankedCombat[]{
  const ball=t.match.ball;
  const candidates=drefsanteLocalBlockOpportunities(t,{phase:options.phase??"play",exclusions,targetIds:options.targetIds});
  return candidates.map(c=>{
   const a=t.match.players.find(p=>p.id===c.playerId)!,b=t.match.players.find(p=>p.id===c.targetId)!;
-  const {turnSurvival,putKo,difference}=estimateNativeCombat(t,a,b,a.position!,false,options.blockOptions?.(a.id,b.id));
+  const {turnSurvival,putKo,difference}=estimateNativeCombat(t,a,b,a.position!,false,{blizzard:options.blizzard,...options.blockOptions?.(a.id,b.id)});
   const action:Strike={kind:c.requiresJumpUp?"jumpUpBlock":"block",playerId:a.id,targetId:b.id};
-  return {action,metrics:{turnSurvival,putKo},strengthDifference:difference,pathProbability:1,carrier:ball.kind==="carried"&&ball.playerId===a.id,prone:c.requiresJumpUp,supportGain:()=>options.supportGain(a.id,b.id)};
+  return {action,metrics:{turnSurvival,putKo},strengthDifference:difference,pathProbability:1,carrier:ball.kind==="carried"&&ball.playerId===a.id,prone:c.requiresJumpUp,supportGain:()=>{
+   if(options.supportGain)return options.supportGain(a.id,b.id);
+   const squares=[...nativeBlockImprovementMap(t.match,a,b,a.position!,false,false)].map(([index,gain])=>({index,gain,guardOnly:false}));
+   return nativeAssistGain(prepareNativeAssisters(t,a.id,squares,exclusions,{blizzard:options.blizzard,experience:options.experience},cache));
+  }};
  });
+}
+
+/** Compose the native stationary ordinary branch, from R3 availability to
+ * D11 ranking and D12 actual support. The caller must implement the
+ * special pre-strike/relevage stage (A5/A8), and supplies native thresholds.
+ * This is not a full possession dispatcher and does not invent an EndTurn. */
+export function chooseNativeLocalCombat(t:TurnState,exclusions:DrefsanteDecisionExclusions,options:Parameters<typeof collectNativeLocalCombat>[2]&Readonly<{assistThreshold:number;minSurvival:number;bestBlitzer?:string;prepareStrike:NativeCombatPreparation}>,cache=new ReachCache()):OrdinaryDecision|undefined{
+ const candidates=collectNativeLocalCombat(t,exclusions,options,cache);
+ return chooseNativeOrdinaryCombat(candidates,options.assistThreshold,options.minSurvival,c=>{
+  const a=t.match.players.find(p=>p.id===c.action.playerId)!,b=t.match.players.find(p=>p.id===c.action.targetId)!;
+  return chooseNativeBlockPreparation(t,a,b,a.position!,false,options.minSurvival,exclusions,options,cache);
+ },options.prepareStrike);
 }

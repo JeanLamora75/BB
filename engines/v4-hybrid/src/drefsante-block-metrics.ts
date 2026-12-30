@@ -58,21 +58,28 @@ export function nativeBlockOdds(f:NativeBlockFacts):NativeBlockOdds{
 }
 
 const skill=(p:Player,name:string)=>p.skills.some(s=>s.replace(/ /g,"").toLowerCase()===name.replace(/ /g,"").toLowerCase());
-const zone=(p:Player)=>p.position!==null&&p.posture==="standing"&&!p.distracted&&!skill(p,"Titchy");
+export const hasNativeTackleZone=(p:Player)=>p.position!==null&&p.posture==="standing"&&!p.distracted;
 function at(s:MatchState,p:Position){return s.players.find(o=>o.position&&distance(o.position,p)===0);}
+/** Native BlockUtilities.getAssisters: Titchy still marks an assister. */
+export function nativeBlockAssisters(s:MatchState,own:Player,other:Player,near:Position):readonly Player[]{
+ return s.players.filter(h=>{
+  if(h.id===own.id||h.side!==own.side||!hasNativeTackleZone(h)||distance(h.position!,near)!==1)return false;
+  if(skill(h,"Guard"))return true;
+  return !s.players.some(o=>o.side!==h.side&&o.id!==other.id&&hasNativeTackleZone(o)&&distance(o.position!,h.position!)===1);
+ });
+}
 /** Native strength differences are separate from the LUGL signed dice: Horns,
  * standing tackle zones and Guard affect the original tactical comparison. */
-export function nativeBlockStrength(s:MatchState,a:Player,b:Player,from:Position,blitz:boolean):{signedDice:number;difference:number}{
+export function nativeBlockStrengthValues(s:MatchState,a:Player,b:Player,from:Position,blitz:boolean):{attacker:number;defender:number}{
  if(!a.position||!b.position||a.side===b.side||distance(from,b.position)!==1)throw new Error("invalid native block geometry");
- const supports=(own:Player,other:Player,near:Position)=>s.players.filter(h=>{
-  if(h.id===a.id||h.id===b.id||h.side!==own.side||!h.position||h.posture!=="standing"||h.distracted||distance(h.position,near)!==1)return false;
-  if(skill(h,"Guard"))return true;
-  return !s.players.some(o=>o.side!==h.side&&o.id!==other.id&&zone(o)&&distance(o.position!,h.position!)===1);
- }).length;
- const A=a.st+(blitz&&skill(a,"Horns")?1:0)+supports(a,b,b.position);
- const B=b.st+supports(b,a,from);
- const signedDice=A===B?1:(A>B?1:-1)*(Math.max(A,B)>2*Math.min(A,B)?3:2);
- return {signedDice,difference:A-B};
+ return {attacker:a.st+(blitz&&skill(a,"Horns")?1:0)+nativeBlockAssisters(s,a,b,b.position).length,defender:b.st+nativeBlockAssisters(s,b,a,from).length};
+}
+export function nativeSignedDice(A:number,B:number):number{
+ return A===B?1:(A>B?1:-1)*(Math.max(A,B)>2*Math.min(A,B)?3:2);
+}
+export function nativeBlockStrength(s:MatchState,a:Player,b:Player,from:Position,blitz:boolean):{signedDice:number;difference:number}{
+ const {attacker:A,defender:B}=nativeBlockStrengthValues(s,a,b,from,blitz);
+ return {signedDice:nativeSignedDice(A,B),difference:A-B};
 }
 /** Lrb6Rules.getIsPushingOutOfPitch uses its own empty push-square test,
  * not the physical V4 chain push outcome. */
