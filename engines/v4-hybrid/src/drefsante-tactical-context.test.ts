@@ -71,3 +71,18 @@ test("D12 ordinary combat final gate uses native interest ratio",()=>{
  assert.equal(acceptsOrdinaryCombat(.5,.501),true);
  assert.throws(()=>combatInterest(NaN,.5));
 });
+
+import {combatMetrics,compareCombatPrimary} from "./drefsante-tactical-context.js";
+test("D11 stationary and mobile combat metrics preserve conditional probabilities",()=>{
+ assert.deepEqual(combatMetrics(.25,.5),{turnSurvival:.75,putKo:.5});
+ assert.deepEqual(combatMetrics(.25,.5,.5),{turnSurvival:.375,putKo:.25});
+ assert.deepEqual(combatMetrics(.25,.5,0),{turnSurvival:0,putKo:0});
+ assert.throws(()=>combatMetrics(.25,.5,2));
+});
+test("D11 primary comparison prioritises survival then PutKo",()=>{
+ const a={turnSurvival:.9,putKo:.1},b={turnSurvival:.8,putKo:.9};
+ assert.equal(compareCombatPrimary(a,b),-1);
+ assert.equal(compareCombatPrimary(b,a),1);
+ assert.equal(compareCombatPrimary(a,{turnSurvival:.900001,putKo:.2}),1);
+ assert.equal(compareCombatPrimary(a,{turnSurvival:.900001,putKo:.100001}),0);
+});
