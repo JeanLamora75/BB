@@ -50,6 +50,13 @@ fn main(){
    masses[k]+=p;
   }
   for i in 0..4 {assert!((masses[i]-expected[i]).abs()<1e-6,"native injury category {i}: {}",masses[i]);}
+  no_retry.ball=Ball::Held(11);
+  let outcomes=no_retry.outcomes(&Action::Block{pid:0,target:11},0.0,4096);
+  let retained:f64=outcomes.iter().filter(|(s,_)|
+   s.players[11].status==Status::Standing && s.players[11].pos==Some(Pos::new(7,8)) &&
+   s.ball==Ball::Held(11) && s.active==0
+  ).map(|(_,p)|*p).sum();
+  assert!((retained-1.0/3.0).abs()<1e-6,"native ball retention {retained}");
  }
  for ((ad,dd,push),p) in g.block_dist(0,a,11) {println!("{mask}|{st}|{ds}|{}|{}|{}|{:08x}",ad as u8,dd as u8,push as u8,p.to_bits());}
  }}
