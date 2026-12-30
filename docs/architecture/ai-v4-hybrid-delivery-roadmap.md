@@ -285,3 +285,5 @@ Bytecode local Utilities, vérifié directement.
 - R2.3 : CI V4 #160 (52632659745), 191/191 tests, 0 échec, 0 ignoré, 1891.544942 ms. Comparaisons des cartes natives terrain vide et adversaire adjacent réussies. ReachEnemyOracle réexécuté localement : 80 entrées conformes aux groupes de référence. Qualification limitée à ces scénarios ; compétences, autres configurations et LUGL restent à qualifier avant clôture R2.3.
 
 - R2.3 : CI V4 #162 (52633210635) 195/195, 1914.636249 ms ; #164 (52633444497) 196/196, 1863.014136 ms ; zéro échec et zéro ignoré. Les cinq fixtures de compétences passent, dont Break Tackle ST4. La conformité des fixtures au JAR doit être vérifiée indépendamment avant de conclure à l'équivalence native complète. CI générale #2158 en échec, cause non examinée. Restent les configurations multi-adversaires et LUGL.
+
+- R2.3 : CI V4 #171 (52710817837), 205/205 tests, 0 échec, 0 ignoré, 3326.443799 ms. Cinq tests de caractérisation LUGL conformes aux attentes de l'audit. Aucun oracle Rust original exécuté : sources LUGL et cargo absents du conteneur local. Ne pas assimiler caractérisation et équivalence différentielle. R2.3 reste ouvert.
