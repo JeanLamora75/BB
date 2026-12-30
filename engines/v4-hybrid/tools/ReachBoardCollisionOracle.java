@@ -13,6 +13,7 @@ public class ReachBoardCollisionOracle {
  p.setTeam(a);e.setTeam(b);f.setTeam(b);a.setHome(true);b.setHome(false);
  var board=new FullBoardModel();board.setLeftTeam(a);board.setRightTeam(b);board.setSelectedTeam(a);board.setMode(FullBoardModel.Mode.PLAY);board.setWeather(Weather.GOOD);board.removeBallFromPitch();
  var u=new Utilities(board);board.addPawn(p,u.getSquareId(5,7));board.addPawn(e,u.getSquareId(6,7));board.addPawn(f,u.getSquareId(5,8));
+ if(args.length>0){p.addSkill(Skills.Skill.Leap);p.resetSkillNotUsed();}
  var moves=u.getPossibleMoves(p);int max=0,collisions=0,large=0;
  for(var m:moves){var paths=u.getPathsToGoToSquare(p,m.caseId);var counts=new HashMap<Integer,Integer>();for(var path:paths)counts.merge(path.hashCode(),1,Integer::sum);for(int n:counts.values()){max=Math.max(max,n);if(n>1)collisions++;if(n>=9)large++;}}
  System.out.println("destinations="+moves.size()+" collisionGroups="+collisions+" maxSameHash="+max+" groupsAtLeast9="+large);
