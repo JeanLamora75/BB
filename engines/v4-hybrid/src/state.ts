@@ -6,6 +6,7 @@ export type Player = Readonly<{
   id: string; side: Side; position: Position | null; posture: Posture;
   ma: number; st: number; ag: number; av: number;
   skills: readonly string[]; used: boolean;
+  distracted?: boolean;
   availability?: "reserve" | "ko" | "cas" | "sentOff";
 }>;
 export type Ball =
