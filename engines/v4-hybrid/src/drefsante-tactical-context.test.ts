@@ -24,3 +24,17 @@ test("D01 preserves existing activation independently of possession",()=>{
  assert.deepEqual(tacticalContext(t),{possession:"own",continuation:t.activation});
  assert.equal(JSON.stringify(t),before);
 });
+
+import {touchdownThreshold,acceptsCarrierTouchdown} from "./drefsante-tactical-context.js";
+test("D03 touchdown gate is strict and last turn overrides retry",()=>{
+ for(const [turn,retry,threshold] of [[1,false,.60],[1,true,.50],[7,false,.60],[7,true,.50],[8,false,.01],[8,true,.01]] as const){
+  assert.equal(touchdownThreshold(turn,retry),threshold);
+  const t=beginTurn({...m,turns:[turn-1,0],rerolls:[retry?2:0,2]});
+  assert.equal(acceptsCarrierTouchdown(t,threshold),false);
+  assert.equal(acceptsCarrierTouchdown(t,threshold+0.000001),true);
+  assert.equal(acceptsCarrierTouchdown(t,threshold-0.000001),false);
+ }
+ const t=beginTurn(m);
+ assert.equal(acceptsCarrierTouchdown({...t,resources:{...t.resources,teamReroll:false}},.55),false);
+ assert.throws(()=>acceptsCarrierTouchdown(t,NaN));
+});
