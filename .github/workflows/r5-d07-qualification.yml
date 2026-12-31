@@ -11,6 +11,7 @@ on:
       - 'engines/v4-hybrid/tools/DrefsanteD07FinalOracle.java'
       - 'engines/v4-hybrid/src/drefsante-loose-approach*'
       - 'engines/v4-hybrid/src/drefsante-loose-combat*'
+      - 'engines/v4-hybrid/src/drefsante-loose-receiver*'
 permissions:
   contents: read
 jobs:
@@ -81,7 +82,7 @@ jobs:
           source=open(sys.argv[1]).read()
           methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
           for m in methods:
-              if re.search(r'^  .+\b(getSquaresSameDistanceOrCloserToDestination|getDistanceFromDestination|getMinDistanceBetweenIOrJ|isCanReachTDBeforeEnd|moveReceiverInSafeTouchDownArea|getBlitzSquaresWithBlockDices|isCanBlitz|getBestProbability|getBestBlitzer|isAtLeastTwoSquaresFromTeammateWithTacklingZone|getNeighbourPlayers|isInTDArea|isReceiverShouldNotMove|isSingleAvailableCatcher|blockWithCatcherInsteadOfMoving|getCurrentBestReceiver|isBetterReceiverPosition|getPathOfBestReceiver|getBestSquare|isCanReachTDBeforeEndIfPlayerMoveThisTurnTogivenPosition|isNextBall|riseUpPlayerBeforeToTakeRiskyAction|evaluateIfFindBetterPosition|getNumberOfTurnNeededForTouchDown|getRemainingTurn|getDistanceFromOppositePlayerInTurnToGetInContact|getIDistanceFromBall|getNumberOfFriendsOnSameRow|isAtLeastTwoSquareFromBoard|getNumberTurnsNeeded|riseUpPlayerExceptIfNextBorder|movePlayerNextOppositePlayerWhoCanReachBall)\(',m):
+              if re.search(r'^  .+\b(getSquaresSameDistanceOrCloserToDestination|getDistanceFromDestination|getMinDistanceBetweenIOrJ|isCanReachTDBeforeEnd|moveReceiverInSafeTouchDownArea|getBlitzSquaresWithBlockDices|isCanBlitz|getBestProbability|getBestBlitzer|isAtLeastTwoSquaresFromTeammateWithTacklingZone|getNeighbourPlayers|isInTDArea|isReceiverShouldNotMove|isSingleAvailableCatcher|blockWithCatcherInsteadOfMoving|getCurrentBestReceiver|isBetterReceiverPosition|getPathOfBestReceiver|getBestSquare|isCanReachTDBeforeEndIfPlayerMoveThisTurnTogivenPosition|isNextBall|riseUpPlayerBeforeToTakeRiskyAction|evaluateIfFindBetterPosition|getNumberOfTurnNeededForTouchDown|getRemainingTurn|getDistanceFromOppositePlayerInTurnToGetInContact|getIDistanceFromBall|getNumberOfFriendsOnSameRow|isAtLeastTwoSquareFromBoard|getNumberTurnsNeeded|getPossibleParcoursToBlitz|getIDistanceFromDestination|getBestSquareToBlitz|riseUpPlayerExceptIfNextBorder|movePlayerNextOppositePlayerWhoCanReachBall)\(',m):
                   print("D07_FINAL_METHOD",m.splitlines()[0])
                   print(m)
           PY
@@ -129,4 +130,4 @@ jobs:
                   print("D07_PREDICATE",m)
           PY
           done
-          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.SquareBlockComparator be.drefsante.bloodbowl.ai.ReceiverComparator
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.SquareBlockComparator be.drefsante.bloodbowl.ai.ReceiverComparator be.drefsante.bloodbowl.model.utilities.SquareBlockProbability

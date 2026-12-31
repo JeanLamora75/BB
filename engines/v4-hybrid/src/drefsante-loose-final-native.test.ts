@@ -7,6 +7,7 @@ import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {tacticalContext} from "./drefsante-tactical-context.js";
 import {createNativeLooseApproachStage,createNativeUnreachablePlayersStage,collectNativeLooseApproachCandidates} from "./drefsante-loose-approach.js";
 import {createNativeLooseCombatStage} from "./drefsante-loose-combat.js";
+import {createNativeLooseReceiverStage,createNativeLooseRiseStage} from "./drefsante-loose-receiver.js";
 import {nativePickupAndScoreStage} from "./drefsante-loose-ball.js";
 import type {NativeDecisionState} from "./drefsante-dispatch.js";
 const p=(id:string,side:Side,x:number,y:number,st:number,skills:readonly string[],posture:Player["posture"]="standing"):Player=>({id,side,position:{x,y},posture,ma:6,st,ag:3,av:8,skills,used:false});
@@ -95,4 +96,22 @@ test("D07 native generic combat direct comparison (64 states, diagnostic)",()=>{
  }
  for(const [branch,s] of Object.entries(stats)){assert.equal(s.cases,32);console.log("D07_GENERIC_COMBAT_COMPARISON",branch,JSON.stringify(s));assert.equal(s.decisions,s.cases,s.differences.join("\n"));}
  assert.equal(rows.length,128);
+});
+
+test("D07 receiver and pre-risk rise differential (64 direct native cases)",()=>{
+ const rows=readFileSync("engines/v4-hybrid/tools/drefsante-d07-extra-native.txt","utf8").trim().split(/\r?\n/);
+ const rise=createNativeLooseRiseStage((t,s)=>{assert.ok(t.match.players.every(p=>!p.skills.includes("Stab")));return s;});
+ const receiver=createNativeLooseReceiverStage({riseBeforeRisk:rise});
+ const stats:Record<string,{cases:number;decisions:number;destinations:number;paths:number;exceptions:number;differences:string[]}>={};
+ for(const row of rows){
+  const [,branch,id,kind,actor,nativePath,except]=row.split("|");if(branch!=="receiver"&&branch!=="rise")continue;
+  const {t,state}=fixture(Number(id)),actual=branch==="receiver"?receiver(t,state,.99):rise(t,state);
+  const act=actual.action,actualKind=act?act.kind==="move"?"MOVE_AND_FINISH":act.kind.toUpperCase():"-",actualActor=act&&act.kind!=="endTurn"?act.playerId:"-";
+  const path=route(t,actual),count=stats[branch]??={cases:0,decisions:0,destinations:0,paths:0,exceptions:0,differences:[]};count.cases++;
+  const actualExcept=[...actual.exclusions.getExceptions()].sort().join(",");
+  if(actualExcept===except)count.exceptions++;
+  if(actualKind===kind&&actualActor===actor){count.decisions++;if(path.split(",").at(-1)===nativePath?.split(",").at(-1))count.destinations++;if(path===nativePath)count.paths++;}
+  if(actualKind!==kind||actualActor!==actor||path!==nativePath||actualExcept!==except)count.differences.push(row+" => "+actualKind+"|"+actualActor+"|"+path+"|"+actualExcept);
+ }
+ for(const [branch,s] of Object.entries(stats)){assert.equal(s.cases,32);console.log("D07_RECEIVER_RISE_COMPARISON",branch,JSON.stringify(s));}
 });

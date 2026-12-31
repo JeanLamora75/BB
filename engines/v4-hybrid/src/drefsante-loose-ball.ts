@@ -6,6 +6,7 @@ import {selectNativePicker,type NativePicker} from "./drefsante-picker.js";
 import {createNativeSecondPlayerStage,type NativeSecondPlayerOptions} from "./drefsante-second-player.js";
 
 import {createNativeLooseApproachStage,createNativeUnreachablePlayersStage,type NativeLooseApproachOptions} from "./drefsante-loose-approach.js";
+import {createNativeLooseReceiverStage} from "./drefsante-loose-receiver.js";
 import {createNativeLooseCombatStage,type NativeLooseCombatOptions} from "./drefsante-loose-combat.js";
 type ThresholdStage=(t:TurnState,s:NativeDecisionState,threshold:number)=>NativeDecisionState;
 type CombatStage=(t:TurnState,s:NativeDecisionState,firstThreshold:number,secondThreshold:number)=>NativeDecisionState;
@@ -18,7 +19,7 @@ export type NativeLooseBallStages=Readonly<{
  pickupAndScore?:ThresholdStage;
  removeSpecificPlayers?:NativeDecisionStage;
  continueMovedPlayer:NativeDecisionStage;
- safeReceiver:ThresholdStage;
+ safeReceiver?:ThresholdStage;
  unreachablePlayers?:NativeDecisionStage;
  neighbourCombat?:CombatStage;
  ordinaryCombat?:CombatStage;
@@ -63,6 +64,7 @@ function withPicker(s:NativeDecisionState,picker:NativePicker|undefined,run:(s:N
  * proposed before a support move, block or turnover. */
 export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisionStage{
  const secondPlayer=d.secondPlayer??createNativeSecondPlayerStage(d.secondPlayerOptions!);
+ const safeReceiver=d.safeReceiver??createNativeLooseReceiverStage({riseBeforeRisk:d.riseBeforeRisk,blizzard:d.approachOptions?.blizzard});
  const closerToBall=d.closerToBall??createNativeLooseApproachStage(d.approachOptions);
  const unreachablePlayers=d.unreachablePlayers??createNativeUnreachablePlayersStage(d.approachOptions);
  const neighbourCombat=d.neighbourCombat??createNativeLooseCombatStage(true,d.combatOptions);
@@ -81,7 +83,7 @@ export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisi
    let next=current;
    if(t.match.ball.kind!=="carried"){
     next=d.continueMovedPlayer(t,next);
-    next=d.safeReceiver(t,next,.99);
+    next=safeReceiver(t,next,.99);
    }
    next=secondPlayer(t,next,picker?.player);
    next=unreachablePlayers(t,next);
