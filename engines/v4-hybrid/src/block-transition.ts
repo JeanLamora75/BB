@@ -26,7 +26,7 @@ export function applyBlock(s:MatchState,attackerId:string,defenderId:string,effe
     for(const step of steps){
       if(step.crowd){
         const had=holds(step.playerId),r=twoD6(seed);seed=r.seed;
-        const injury=classifyInjury(r.value,false,player(step.playerId).nigglingInjuries??0);
+        const injury=classifyInjury(r.value,false);
         patch(step.playerId,crowdPatch(injury));
         events.push("crowd:"+step.playerId+":"+injury);
         if(had){match={...match,ball:{kind:"offPitch"}};bounce(step.from,true);}
@@ -138,7 +138,7 @@ export function projectBlockPush(s:MatchState,attackerId:string,defenderId:strin
   for(const b of branches){
    if(step.crowd){
     const had=blockHolds(b.match,step.playerId);
-    for(const injury of projectCrowdInjury(b.match.players.find(p=>p.id===step.playerId)!.nigglingInjuries??0)){
+    for(const injury of projectCrowdInjury()){
      const match=patchBlockPlayer(b.match,step.playerId,crowdPatch(injury.injury));
      const out={match,probability:b.probability*injury.probability};
      if(had)bounce({...out,match:{...match,ball:{kind:"offPitch"}}},step.from,true);
@@ -218,7 +218,7 @@ export function replayLuglBlockEffect(s:MatchState,attackerId:string,defenderId:
     for(const step of steps){
       if(step.crowd){
         const had=holds(step.playerId);
-        const n=player(step.playerId).nigglingInjuries??0;
+        const n=0;
         const cas=luglP2d6Ge(10-n),stun=Math.fround(1-luglP2d6Ge(8-n));
         const injury=(["stunned","ko","cas"] as const)[draw([stun,Math.fround(Math.fround(1-stun)-cas),cas])]!;
         patch(step.playerId,crowdPatch(injury));

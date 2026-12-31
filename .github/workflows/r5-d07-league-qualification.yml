@@ -52,9 +52,9 @@ jobs:
           const {classifyInjury}=await import(process.env.RUNNER_TEMP+"/v4-build/injury.js");
           const rows=readFileSync(process.env.RUNNER_TEMP+"/league-native.txt","utf8").split(/\r?\n/);
           const league=rows.filter(x=>x.startsWith("LEAGUE|")),mods=rows.filter(x=>x.startsWith("MOD|"));
-          assert.equal(league.length,192);assert.equal(mods.length,180);
+          assert.equal(league.length,192);assert.equal(mods.length,360);
           const diffs=[];
           for(const row of league){const [code,n,...want]=row.split("|").slice(1).map(Number);const p=settlePlayerCasualties({id:"a",side:0,position:null,posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false,casualtyDice:Array(n).fill(code)});const actual=[p.ma,p.st,p.ag,p.av,p.nigglingInjuries??0];if(JSON.stringify(actual)!==JSON.stringify(want))diffs.push({row,actual});}
-          for(const row of mods){const [n,a,b,total]=row.split("|").slice(1).map(Number);for(const thick of [false,true]){const want=total>=10?"cas":total>=(thick?9:8)?"ko":"stunned";const actual=classifyInjury(a+b,thick,n);if(actual!==want)diffs.push({row,thick,actual,want});}}
+          for(const row of mods){const [n,a,b,total,crowd]=row.split("|").slice(1).map(Number);for(const thick of [false,true]){const want=total>=10?"cas":total>=(thick?9:8)?"ko":"stunned";const actual=classifyInjury(a+b,thick,crowd?0:n);if(actual!==want)diffs.push({row,thick,actual,want});}}
           console.log("D07_LEAGUE_COMPARISON",league.length,"D07_MODIFIER_COMPARISON",mods.length*2,"DIFFERENCES",JSON.stringify(diffs));assert.equal(diffs.length,0);
           JS
