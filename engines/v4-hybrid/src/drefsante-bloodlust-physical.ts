@@ -33,7 +33,7 @@ export function selectDrefsanteFeedVictim(s:MatchState,candidates:readonly Playe
 export function replayBloodLustFeed(t:TurnState,playerId:string,draw:SelectiveDraw,rain=false,unfedTurnover=false){
  const p=t.match.players.find(p=>p.id===playerId);if(!p)throw new Error("Blood Lust actor missing");
  const victim=unfedTurnover?undefined:selectDrefsanteFeedVictim(t.match,adjacentThralls(t.match,p));let match=t.match;
- if(!victim){const r=settleDrefsanteBloodLustTurnover(t,draw,rain,playerId);return {...r,fed:false,victimId:undefined};}
+ if(!victim){const r=settleDrefsanteBloodLustTurnover(t,draw,rain);return {...r,fed:false,victimId:undefined};}
  const carrierBite=!!victim&&match.ball.kind==="carried"&&match.ball.playerId===victim.id;
  if(victim){const total=draw(Array.from({length:11},(_,i)=>(6-Math.abs(5-i))/36))+2;match=hurt(match,victim,nativeSpecialInjury(victim,total),draw,rain,true);match=patch(patch(match,victim.id,{used:true}),p.id,{used:true});}
  match=patch(match,p.id,{bloodLustActive:false});
@@ -41,11 +41,11 @@ export function replayBloodLustFeed(t:TurnState,playerId:string,draw:SelectiveDr
  const boundary=resolveActionBoundary(turn,!victim||carrierBite);return {turn:boundary.turn,boundary,fed:!!victim,victimId:victim?.id};
 }
 
-/** Native setTurnOver penalizes only the currently selected hungry player.
- * The native hunger flag survives this boundary; selection is not a global sweep. */
-export function settleDrefsanteBloodLustTurnover(t:TurnState,draw:SelectiveDraw,rain=false,selectedId=t.activation?.playerId??t.unfedSelectedId){
+/** Native setTurnOver penalizes the first hungry player found on the active team.
+ * The native hunger flag survives this boundary; it is not a global sweep. */
+export function settleDrefsanteBloodLustTurnover(t:TurnState,draw:SelectiveDraw,rain=false){
  let match=t.match;
- const p=match.players.find(q=>q.id===selectedId&&q.bloodLustActive);
+ const p=match.players.find(q=>q.side===match.activeSide&&!!q.position&&q.bloodLustActive);
  if(p?.position){
   const held=match.ball.kind==="carried"&&match.ball.playerId===p.id;
   match=patch(match,p.id,{position:null,availability:"reserve",used:true});

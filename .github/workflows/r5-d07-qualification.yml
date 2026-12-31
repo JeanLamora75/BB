@@ -235,6 +235,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Audit native turnover and player injury transitions before comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          for type in be.drefsante.bloodbowl.presenter.FullBoardPresenter be.drefsante.bloodbowl.model.Player; do
+            javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-combined-audit.txt"
+            python3 - "$RUNNER_TEMP/d07-combined-audit.txt" <<'PY'
+          import sys,re
+          source=open(sys.argv[1]).read()
+          for m in re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source):
+              if re.search(r'^  .+\b(setTurnOver|testLoner|addInjury|heal|resetSkillNotUsed)\(',m):
+                  print("D07_COMBINED_AUDIT",m)
+          PY
+          done
+
       - name: Compare native physical armour modifiers with V4
         shell: bash
         run: |
@@ -347,13 +363,17 @@ jobs:
           const retries=nativeLines.filter(x=>x.startsWith("D07_REROLL_CHAIN|"));assert.equal(retries.length,128);
           const retryDiff=[];for(const row of retries){const [,m,stock,x,d,e,h,...want]=row.split("|"),skills=[[],["Pro"],["Loner"],["Pro","Loner"]][+m],a=p("a",0,10,skills),s={...board([a,p("e",1,15)]),rerolls:[+stock,0],ball:{kind:"loose",position:{x:+x,y:7}}},dice=[+d,+e,+h],r=specialRetry(beginTurn(s),a,()=>dice.shift()>=4?1:0);const act=[String(r.retry),String(r.turn.match.rerolls[0]),String(!!r.turn.match.players[0].usedSkills?.includes("Pro"))];if(JSON.stringify(act)!==JSON.stringify(want))retryDiff.push({row,act});}
           console.log("D07_REROLL_CHAIN_DIFFERENCES",retryDiff.length,JSON.stringify(retryDiff));assert.equal(retryDiff.length,0);console.log("D07_REROLL_CHAIN_COMPARISON",retries.length,"strict");
-          const turnovers=nativeLines.filter(x=>x.startsWith("D07_LUST_TURNOVER|"));assert.equal(turnovers.length,8);
-          const lustDiff=[];for(const row of turnovers){const [,m,...want]=row.split("|"),a={...p("a",0,10,["Blood Lust"],"Vampire"),bloodLustActive:true,posture:+m%2?"prone":"standing"},c={...p("c",0,13,["Blood Lust"],"Vampire"),bloodLustActive:+m>=2};const t=beginTurn(board([a,p("b",0,11,[],"Thrall"),c,p("e",1,18)]));const r=settleDrefsanteBloodLustTurnover(t,()=>0,false,+m>=4?"c":"a");const [aa,,cc]=r.turn.match.players;const act=[String(!!aa.position),String(!!cc.position),String(!!aa.bloodLustActive),String(!!cc.bloodLustActive)];if(JSON.stringify(act)!==JSON.stringify(want))lustDiff.push({row,act});}
+          const turnovers=nativeLines.filter(x=>x.startsWith("D07_LUST_TURNOVER|"));assert.equal(turnovers.length,12);
+          const lustDiff=[];for(const row of turnovers){const [,m,...want]=row.split("|"),a={...p("a",0,10,["Blood Lust"],"Vampire"),bloodLustActive:+m<8,posture:+m%2?"prone":"standing"},c={...p("c",0,13,["Blood Lust"],"Vampire"),bloodLustActive:+m>=2};const t=beginTurn(board([a,p("b",0,11,[],"Thrall"),c,p("e",1,18)]));const r=settleDrefsanteBloodLustTurnover(t,()=>0);const [aa,,cc]=r.turn.match.players;const act=[String(!!aa.position),String(!!cc.position),String(!!aa.bloodLustActive),String(!!cc.bloodLustActive)];if(JSON.stringify(act)!==JSON.stringify(want))lustDiff.push({row,act});}
           console.log("D07_LUST_TURNOVER_DIFFERENCES",lustDiff.length,JSON.stringify(lustDiff));assert.equal(lustDiff.length,0);console.log("D07_LUST_TURNOVER_COMPARISON",turnovers.length,"strict");
           const {hurt}=await get("drefsante-special-physical");
           const cases=nativeLines.filter(x=>x.startsWith("D07_CASUALTY_CHAIN|"));assert.equal(cases.length,64);
           const caseDiff=[];for(const row of cases){const [,m,bite,c,regen,...want]=row.split("|"),skills=[[],["Decay"],["Regeneration"],["Decay","Regeneration"]][+m],a=p("a",0,10,skills),script=[8*(Math.floor(+c/10)-1)+(+c%10-1),...(+m%2?[47]:[]),...(+m>=2?[+regen>=4?1:0]:[])];const r=hurt({...board([a,p("e",1,15)]),recordCasualtyDetails:true},a,"cas",()=>script.shift(),false,bite==="1"),q=r.players[0],max=Math.max(0,...(q.casualtyDice??[])),area=q.availability==="reserve"?"reserve":max<=38?"bh":max<=58?"injury":"rip",act=[area,String(!!q.position)];if(JSON.stringify(act)!==JSON.stringify(want))caseDiff.push({row,act});if(q.availability==="cas")assert.deepEqual(q.casualtyDice,[bite==="1"?1:+c,...(+m%2?[bite==="1"?1:68]:[])]);}
           console.log("D07_CASUALTY_CHAIN_DIFFERENCES",caseDiff.length,JSON.stringify(caseDiff));assert.equal(caseDiff.length,0);console.log("D07_CASUALTY_CHAIN_COMPARISON",cases.length,"strict");
+          const {replayBloodLustRoll}=await get("drefsante-bloodlust-physical");
+          const lustChains=nativeLines.filter(x=>x.startsWith("D07_LUST_CHAIN|"));assert.equal(lustChains.length,6);
+          for(const row of lustChains){const [,m,...want]=row.split("|"),n=+m,skills=[["Blood Lust"],["Blood Lust","Pro"],["Blood Lust","Pro","Loner"],["Blood Lust","Pro","Loner"],["Blood Lust"],["Blood Lust"]][n],a=p("a",0,10,skills,"Vampire"),s={...board([a,p("b",0,n===5?13:11,[],"Thrall"),p("e",1,15)]),rerolls:[n>=1&&n<=4?1:0,0]},script=[[1,1,1],[1,6,6],[1,1,1],[1,1,6,6,1,1,1],[1,6],[1]][n],draw=pr=>pr.length===11?script.shift()+script.shift()-2:script.shift()<=Math.round(pr[0]*6)?0:1;let t=replayBloodLustRoll(beginActivation(beginTurn(s),"a","move"),draw),fed=true;if(n===2){t=settleDrefsanteBloodLustTurnover(t,draw).turn;fed=false;}else if(t.activation?.bloodLustActive){const r=replayBloodLustFeed(t,"a",draw);t=r.turn;fed=r.fed;}const [q,b]=t.match.players;assert.deepEqual([String(fed),String(!!q.position),String(!!q.bloodLustActive),status(b),String(t.match.rerolls[0]),String(!!q.usedSkills?.includes("Pro"))],want,row);}
+          console.log("D07_LUST_CHAIN_COMPARISON",lustChains.length,"strict");
           JS
 
       - name: Audit interception, activation and remaining native dialog decisions

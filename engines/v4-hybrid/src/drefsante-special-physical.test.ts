@@ -134,7 +134,7 @@ test("D07 Igor follows native casualty decision and eighth turn means end of eit
 });
 
 import {settleDrefsanteBloodLustTurnover} from "./drefsante-bloodlust-physical.js";
-test("D07 turnover removes only the selected unfed vampire while leaving the Thrall untouched",()=>{
+test("D07 turnover removes only the first unfed vampire while leaving the Thrall untouched",()=>{
  const vampire={...a,skills:["Blood Lust"],rosterType:"Vampire",bloodLustActive:true};
  const thrall={...b,side:0 as const,rosterType:"Thrall"};
  const c={...vampire,id:"c",position:{x:12,y:7}};
