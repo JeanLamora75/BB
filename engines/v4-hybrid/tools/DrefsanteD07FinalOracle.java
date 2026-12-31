@@ -33,6 +33,18 @@ public class DrefsanteD07FinalOracle extends DrefsanteTacticalOracle {
   if(layout==3)player("a").setStatus(Player.Status.KNOCKED_DOWN);
   init();board.setBallLocation((layout==6?2:8)+8*26);
  }
+ static void candidateRows(int n,int layout,int variant,boolean excluded)throws Exception{
+  board(layout,variant);var ai=new DrefsanteAI(a);ai.setPresenter(presenter);
+  Method m=method("getSquaresSameDistanceOrCloserToDestination",Player.class,double.class,int.class);
+  for(var p:left){
+   if(excluded&&p.getName().equals("a"))continue;
+   for(double threshold:new double[]{.99,.87}){
+    var candidates=(List<?>)m.invoke(ai,p,threshold,board.getBallLocation());
+    String cases=candidates.stream().map(x->{var c=(CaseProbability)x;return c.caseId+":"+c.getParcoursProbability();}).collect(Collectors.joining(","));
+    System.out.println("D07_APPROACH_CANDIDATES|"+n+"|"+p.getName()+"|"+threshold+"|"+cases);
+   }
+  }
+ }
  static void scenario(int n,int layout,int variant,boolean excluded)throws Exception{
   board(layout,variant);
   var ai=new DrefsanteAI(a);ai.setPresenter(presenter);
@@ -58,6 +70,7 @@ public class DrefsanteD07FinalOracle extends DrefsanteTacticalOracle {
    }
   }
   System.out.println("D07_SCORE_STUB|"+n+"|NULL");
+  candidateRows(n,layout,variant,excluded);
  }
  public static void main(String[] args)throws Exception{
   int n=0;for(int layout=0;layout<8;layout++)for(int variant=0;variant<2;variant++)for(boolean excluded:new boolean[]{false,true})scenario(n++,layout,variant,excluded);

@@ -81,7 +81,7 @@ jobs:
           source=open(sys.argv[1]).read()
           methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
           for m in methods:
-              if re.search(r'^  .+\b(getSquaresSameDistanceOrCloserToDestination|getDistanceFromDestination|getMinDistanceBetweenIOrJ|isTeamCanStillScoreThisHalf|getBestBlockOrBlitzAction|getBlitzBestBlockWithHighestChanceToPutKo|getCanBlitzPlayers|getBestProbabilityToBlitzWithHighestChanceToPutKo)\(',m):
+              if re.search(r'^  .+\b(getSquaresSameDistanceOrCloserToDestination|getDistanceFromDestination|getMinDistanceBetweenIOrJ|isCanReachTDBeforeEnd|moveReceiverInSafeTouchDownArea|getBlitzSquaresWithBlockDices|isCanBlitz|getBestProbability|getBestBlitzer)\(',m):
                   print("D07_FINAL_METHOD",m.splitlines()[0])
                   print(m)
           PY
@@ -97,3 +97,33 @@ jobs:
           grep '^D07_' "$RUNNER_TEMP/d07-final-oracle.txt"
           test "$(grep -c '^D07_SCORE_STUB|' "$RUNNER_TEMP/d07-final-oracle.txt")" -eq 32
           test "$(grep -c '^D07_FINAL[_|]' "$RUNNER_TEMP/d07-final-oracle.txt")" -eq 192
+      - name: Resolve D07 position and blitz predicates from native bootstrap targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          for type in be.drefsante.bloodbowl.ai.DrefsanteAI be.drefsante.bloodbowl.model.utilities.BlockUtilities; do
+            javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-predicates.txt"
+            javap -p -v -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-bootstrap.txt"
+            python3 - "$RUNNER_TEMP/d07-predicates.txt" "$RUNNER_TEMP/d07-bootstrap.txt" "$type" <<'PY'
+          import sys,re
+          source=open(sys.argv[1]).read()
+          verbose=open(sys.argv[2]).read()
+          if "BootstrapMethods:" not in verbose: raise RuntimeError("Missing bootstrap methods")
+          chunks=re.split(r'(?m)(?=^  \d+: #)',verbose.split("BootstrapMethods:",1)[1])
+          names=set()
+          for c in chunks:
+              match=re.match(r'  (\d+):',c)
+              if not match: continue
+              i=int(match.group(1))
+              if (sys.argv[3].endswith("DrefsanteAI") and i in (38,39,55,1)) or (sys.argv[3].endswith("BlockUtilities") and i==2):
+                  print("D07_BOOTSTRAP",c[:1200])
+                  for n in re.findall(r'\.([$\w]+):\(',c):
+                      if "lambda" in n:names.add(n)
+          methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
+          for m in methods:
+              if any(re.search(r'^  .+\b'+re.escape(n)+r'\(',m) for n in names):
+                  print("D07_PREDICATE",m)
+          PY
+          done
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.SquareBlockComparator
