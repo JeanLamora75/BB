@@ -15,10 +15,11 @@ public class DrefsanteD07FinalOracle extends DrefsanteTacticalOracle {
   if(thresholds.length==1)return (ActionAndException)method(name,ActionAndException.class,double.class).invoke(ai,ctx,thresholds[0]);
   return (ActionAndException)method(name,ActionAndException.class,double.class,double.class).invoke(ai,ctx,thresholds[0],thresholds[1]);
  }
- static void output(String branch,int n,ActionAndException result)throws Exception{
+ static void output(String branch,int n,ActionAndException result)throws Exception{output("D07_FINAL",branch,n,result);}
+ static void output(String tag,String branch,int n,ActionAndException result)throws Exception{
   var action=result.getAction();
   var route=action==null||action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(","));
-  System.out.println("D07_FINAL|"+branch+"|"+n+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+(result.getExceptions()==null?"~null":ids(result.getExceptions())));
+  System.out.println(tag+"|"+branch+"|"+n+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+(result.getExceptions()==null?"~null":ids(result.getExceptions())));
  }
  static void board(int layout,int variant){
   reset();
@@ -68,6 +69,19 @@ public class DrefsanteD07FinalOracle extends DrefsanteTacticalOracle {
    }catch(InvocationTargetException e){
     System.out.println("D07_FINAL_ERROR|"+branch+"|"+n+"|"+e.getCause().getClass().getName()+"|"+e.getCause().getMessage());
    }
+  }
+  for(String branch:new String[]{"receiver","ordinary88","ordinary50","rise"}){
+   board(layout,variant);ai=new DrefsanteAI(a);ai.setPresenter(presenter);
+   var ctx=new ActionAndException();if(excluded)ctx.addException(player("a"),"fixture");
+   try{
+    ActionAndException result=switch(branch){
+     case "receiver"->call(ai,"moveReceiverInSafeTouchDownArea",ctx,.99);
+     case "ordinary88"->call(ai,"blockOrBlitzAction",ctx,.88,.88);
+     case "ordinary50"->call(ai,"blockOrBlitzAction",ctx,.5,.88);
+     default->call(ai,"riseUpPlayerBeforeToTakeRiskyAction",ctx);
+    };
+    output("D07_EXTRA",branch,n,result);
+   }catch(InvocationTargetException e){System.out.println("D07_EXTRA_ERROR|"+branch+"|"+n+"|"+e.getCause().getClass().getName());}
   }
   System.out.println("D07_SCORE_STUB|"+n+"|NULL");
   candidateRows(n,layout,variant,excluded);

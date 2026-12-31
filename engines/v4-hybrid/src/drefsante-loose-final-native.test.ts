@@ -56,6 +56,10 @@ test("D07 directly observed selection matrix: scoring stub, unreachable players,
   console.log("D07_BRANCH_COMPARISON",branch,JSON.stringify(s));
   assert.equal(s.cases,32);
   assert.equal(s.decisions,s.cases,branch+": "+s.errors.join("\n"));
+  if(branch==="closer99"||branch==="closer87"||branch==="unreachable"){
+   assert.equal(s.destinations,s.cases,branch+" destination");
+   assert.equal(s.paths,s.cases,branch+" route");
+  }
  }
  // Exact destinations and paths remain separately reported; ties require
  // their own native-repeat qualification.

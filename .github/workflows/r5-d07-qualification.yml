@@ -81,7 +81,7 @@ jobs:
           source=open(sys.argv[1]).read()
           methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
           for m in methods:
-              if re.search(r'^  .+\b(getSquaresSameDistanceOrCloserToDestination|getDistanceFromDestination|getMinDistanceBetweenIOrJ|isCanReachTDBeforeEnd|moveReceiverInSafeTouchDownArea|getBlitzSquaresWithBlockDices|isCanBlitz|getBestProbability|getBestBlitzer|isAtLeastTwoSquaresFromTeammateWithTacklingZone|getNeighbourPlayers|isInTDArea|isReceiverShouldNotMove|isSingleAvailableCatcher|blockWithCatcherInsteadOfMoving|evaluateIfFindBetterPosition|getNumberOfTurnNeededForTouchDown|getRemainingTurn)\(',m):
+              if re.search(r'^  .+\b(getSquaresSameDistanceOrCloserToDestination|getDistanceFromDestination|getMinDistanceBetweenIOrJ|isCanReachTDBeforeEnd|moveReceiverInSafeTouchDownArea|getBlitzSquaresWithBlockDices|isCanBlitz|getBestProbability|getBestBlitzer|isAtLeastTwoSquaresFromTeammateWithTacklingZone|getNeighbourPlayers|isInTDArea|isReceiverShouldNotMove|isSingleAvailableCatcher|blockWithCatcherInsteadOfMoving|getCurrentBestReceiver|isBetterReceiverPosition|getPathOfBestReceiver|getBestSquare|isCanReachTDBeforeEndIfPlayerMoveThisTurnTogivenPosition|isNextBall|riseUpPlayerBeforeToTakeRiskyAction|evaluateIfFindBetterPosition|getNumberOfTurnNeededForTouchDown|getRemainingTurn)\(',m):
                   print("D07_FINAL_METHOD",m.splitlines()[0])
                   print(m)
           PY
@@ -97,6 +97,8 @@ jobs:
           grep '^D07_' "$RUNNER_TEMP/d07-final-oracle.txt"
           test "$(grep -c '^D07_SCORE_STUB|' "$RUNNER_TEMP/d07-final-oracle.txt")" -eq 32
           test "$(grep -c '^D07_FINAL[_|]' "$RUNNER_TEMP/d07-final-oracle.txt")" -eq 192
+          test "$(grep -c '^D07_EXTRA|' "$RUNNER_TEMP/d07-final-oracle.txt")" -eq 128
+          test "$(grep -c '^D07_EXTRA_ERROR|' "$RUNNER_TEMP/d07-final-oracle.txt" || true)" -eq 0
       - name: Resolve D07 position and blitz predicates from native bootstrap targets
         shell: bash
         run: |
@@ -116,7 +118,7 @@ jobs:
               match=re.match(r'  (\d+):',c)
               if not match: continue
               i=int(match.group(1))
-              if (sys.argv[3].endswith("DrefsanteAI") and i in (24,25,26,27,38,39,55,1)) or (sys.argv[3].endswith("BlockUtilities") and i==2):
+              if (sys.argv[3].endswith("DrefsanteAI") and i in (24,25,26,27,28,29,30,31,38,39,55,1)) or (sys.argv[3].endswith("BlockUtilities") and i==2):
                   print("D07_BOOTSTRAP",c[:1200])
                   for n in re.findall(r'\.([$\w]+):\(',c):
                       if "lambda" in n:names.add(n)
