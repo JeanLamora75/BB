@@ -9,6 +9,8 @@ on:
       - 'engines/v4-hybrid/src/drefsante-second-player*'
       - 'engines/v4-hybrid/tools/DrefsanteLooseBallOracle.java'
       - 'engines/v4-hybrid/tools/DrefsanteD07FinalOracle.java'
+      - 'engines/v4-hybrid/tools/DrefsanteD07SpecialOracle.java'
+      - 'engines/v4-hybrid/src/drefsante-loose-special*'
       - 'engines/v4-hybrid/src/drefsante-loose-approach*'
       - 'engines/v4-hybrid/src/drefsante-loose-combat*'
       - 'engines/v4-hybrid/src/drefsante-loose-receiver*'
@@ -131,3 +133,27 @@ jobs:
           PY
           done
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.SquareBlockComparator be.drefsante.bloodbowl.ai.ReceiverComparator be.drefsante.bloodbowl.model.utilities.SquareBlockProbability be.drefsante.bloodbowl.model.utilities.CaseProbability
+
+      - name: Audit native D07 specialized branches and execute trigger matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          for type in be.drefsante.bloodbowl.ai.DrefsanteAI be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.Utilities be.drefsante.bloodbowl.model.utilities.SquareToMoveAndFoul be.drefsante.bloodbowl.model.Player be.drefsante.bloodbowl.presenter.FullBoardPresenter; do
+            javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-special-bytecode.txt"
+            python3 - "$RUNNER_TEMP/d07-special-bytecode.txt" <<'PY'
+          import sys,re
+          source=open(sys.argv[1]).read()
+          methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
+          names=r'blockStabAction|blitzStabAction|throwBomb|isBetterPositionToBiteThrall|getProbabilityToBeBlocked|getBestSquareToMoveAway|isPlayerUsefullToAvoidOppositeReachBallCarrier|isLastTeamToPlay|isLastTurnOfMatch|getBestSquareToMoveAndFoul|isCanMoveAndFoul|getBest|lambda\$[2345]|getPawnSelected|setPawnSelected|hasBlocked|setHasBlocked|hasFinishedToMove|movePlayerNextPlayerWithBallToProtect'
+          for m in methods:
+              if re.search(r'^  .+\b('+names+r')\(',m):
+                  print("D07_SPECIAL_METHOD",m.splitlines()[0])
+                  print(m)
+          PY
+          done
+          javac -cp "$jar:$RUNNER_TEMP/d07-oracle" -d "$RUNNER_TEMP/d07-oracle" "$tools/DrefsanteD07SpecialOracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d07-oracle" DrefsanteD07SpecialOracle > "$RUNNER_TEMP/d07-special-native.txt"
+          grep '^D07_SPECIAL' "$RUNNER_TEMP/d07-special-native.txt"
+          test "$(grep -c '^D07_SPECIAL|' "$RUNNER_TEMP/d07-special-native.txt")" -eq 96
