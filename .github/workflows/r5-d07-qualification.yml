@@ -35,3 +35,31 @@ jobs:
                   print(m)
                   print("D07_HELPER_END",name)
           PY
+      - name: Inspect D07 second-player eligibility and comparators
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.PlayerToMoveNextBallBeforePickerComparator be.drefsante.bloodbowl.ai.SquareWithLowestNumberOfNeighbourgInTackleZone
+          for type in be.drefsante.bloodbowl.model.utilities.Utilities be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.PathsToGoToASquare; do
+            javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-support.txt"
+            python3 - "$RUNNER_TEMP/d07-support.txt" <<'PY'
+          import sys,re
+          source=open(sys.argv[1]).read()
+          methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
+          for m in methods:
+              if re.search(r'^  .+\b(getSafePlayers|getPlayersNextBall|isInBorder|isBestParcoursSafe|isBestParcoursAcceptable)\(',m):
+                  print(m)
+          PY
+          done
+      - name: Run D07 native second-player matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/d07-oracle"
+          javac -cp "$jar" -d "$RUNNER_TEMP/d07-oracle" "$tools/DrefsanteActionOracle.java" "$tools/DrefsanteTacticalOracle.java" "$tools/DrefsanteLooseBallOracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d07-oracle" DrefsanteLooseBallOracle > "$RUNNER_TEMP/d07-native.txt"
+          grep '^D07_SECOND|' "$RUNNER_TEMP/d07-native.txt"
+          test "$(grep -c '^D07_SECOND|' "$RUNNER_TEMP/d07-native.txt")" -eq 64

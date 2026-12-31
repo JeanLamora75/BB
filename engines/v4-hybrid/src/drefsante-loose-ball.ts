@@ -27,8 +27,6 @@ export type NativeLooseBallStages=Readonly<{
  awayFromStronger:ThresholdStage;
  foulWithoutSupport:NativeDecisionStage;
  endTurn:NativeDecisionStage;
- /** CaseProbability gate must be supplied by the qualified picker adapter. */
- pickupGateProbability:(picker:NativePicker)=>number;
  picker?:(t:TurnState)=>NativePicker|undefined;
 }>;
 const reason="Will take the ball";
@@ -70,7 +68,7 @@ export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisi
    d.warmOpponentReach(t);
    s=withPicker(s,picker,current=>d.ordinaryCombat(t,current,.88,.88));
    s=withPicker(s,picker,current=>d.riseBeforeRisk(t,current));
-   if(!s.action&&d.pickupGateProbability(picker)>=.5&&doPickup())return s;
+   if(!s.action&&picker.pathProbability>=.5&&doPickup())return s;
    s=d.stabBlitz(t,s);
    s=d.ordinaryCombat(t,s,.5,.88);
   }

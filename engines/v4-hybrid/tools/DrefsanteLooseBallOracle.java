@@ -1,0 +1,38 @@
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.stream.Collectors;
+import be.drefsante.bloodbowl.ai.*;
+import be.drefsante.bloodbowl.model.*;
+import be.drefsante.bloodbowl.model.utilities.*;
+
+/** D07 native entry point and support proposal; qualification-only. */
+public class DrefsanteLooseBallOracle extends DrefsanteTacticalOracle {
+ static void scenario(int n,int layout,String skill,boolean excluded)throws Exception{
+  reset();
+  add(new String[]{"P","a","0","6","7","6","4","standing","NOT_DONE","Sure Hands","0"});
+  if(layout!=0){
+   int[][] b={{0,0},{6,9},{7,8},{4,11},{8,10},{2,2},{6,5},{7,6}};
+   put("b",0,b[layout][0],b[layout][1],3,skill);
+  }
+  if(layout==4||layout==6||layout==7)put("c",0,10,10,3,"-");
+  if(layout==3||layout==4||layout==7)put("e",1,9,7,3,"-");
+  if(layout==7)put("f",1,9,9,3,"-");
+  init();board.setBallLocation(8*26+8);
+  DrefsanteAI ai=new DrefsanteAI(a);ai.setPresenter(presenter);
+  Method pick=DrefsanteAI.class.getDeclaredMethod("getPlayerWithHighestProbabilityToPickUpBall");pick.setAccessible(true);
+  PlayerCaseProbability p=(PlayerCaseProbability)pick.invoke(ai);
+  if(p==null||p.getPlayer()==null||p.getCaseProbability()==null)throw new IllegalStateException("missing picker "+n);
+  ActionAndException ctx=new ActionAndException();
+  ctx.addException(p.getPlayer(),"Will take the ball");
+  if(excluded&&players.containsKey("b"))ctx.addException(player("b"),"fixture");
+  Method support=DrefsanteAI.class.getDeclaredMethod("moveSecondPlayerNextBall",Player.class,ActionAndException.class);support.setAccessible(true);
+  ActionAndException second=(ActionAndException)support.invoke(ai,p.getPlayer(),ctx);
+  var action=second.getAction();
+  var odds=presenter.getUtilities().getProbabilitiesTool().getProbabilityToGoAndPickUpBall(p.getPlayer());
+  String route=action==null||action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(","));
+  System.out.println("D07_SECOND|"+n+"|"+layout+"|"+skill+"|"+excluded+"|"+p.getPlayer().getName()+"|"+p.getCaseProbability().getParcoursProbability()+"|"+odds.getProbabilityToNotTurnOver()+"|"+route+"|"+ids(second.getExceptions()));
+ }
+ public static void main(String[] args)throws Exception{
+  int n=0;for(int layout=0;layout<8;layout++)for(String skill:new String[]{"-","Guard","Dodge","No Hands"})for(boolean excluded:new boolean[]{false,true})scenario(n++,layout,skill,excluded);
+ }
+}

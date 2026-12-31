@@ -13,10 +13,10 @@ const board:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score
 function fixture(gate:number,prepare=false){
  const t=beginTurn(board),ex=new DrefsanteDecisionExclusions(),trace:string[]=[];
  const state:NativeDecisionState={context:tacticalContext(t),exclusions:ex};
- const picker=selectNativePicker(t)!;
+ const picker={...selectNativePicker(t)!,pathProbability:gate};
  const mark=(name:string,s:NativeDecisionState)=>{trace.push(name+":"+Number(!s.exclusions.allows("a","move")));return s;};
  const d:NativeLooseBallStages={
-  picker:()=>picker,pickupGateProbability:()=>gate,
+  picker:()=>picker,
   pickupAndScore:(_,s,n)=>mark("score "+n,s),removeSpecificPlayers:(_,s)=>mark("specific",s),
   continueMovedPlayer:(_,s)=>mark("continue",s),safeReceiver:(_,s,n)=>mark("receiver "+n,s),
   secondPlayer:(_,s,p)=>{assert.equal(p?.id,"a");mark("second",s);return prepare?{...s,action:{kind:"endTurn"}}:s;},
