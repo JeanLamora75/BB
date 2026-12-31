@@ -186,3 +186,21 @@ jobs:
           java -cp "$jar:$RUNNER_TEMP/d07-oracle" DrefsanteD07ClosureOracle > "$RUNNER_TEMP/d07-closure-native.txt"
           grep '^D07_CLOSURE' "$RUNNER_TEMP/d07-closure-native.txt"
           test "$(grep -c '^D07_CLOSURE' "$RUNNER_TEMP/d07-closure-native.txt")" -eq 128
+
+      - name: Inspect native specialized physical decisions and bomb rethrow
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          for type in be.drefsante.bloodbowl.presenter.FullBoardPresenter be.drefsante.bloodbowl.presenter.Lrb6Rules be.drefsante.bloodbowl.ai.DrefsanteAI; do
+            javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-physical.txt"
+            python3 - "$RUNNER_TEMP/d07-physical.txt" <<'PY'
+          import sys,re
+          source=open(sys.argv[1]).read()
+          methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
+          for m in methods:
+              if re.search(r'^  .+\b\w*(Bomb|Stab|Foul|BloodLust)\w*\(',m):
+                  print("D07_PHYSICAL_METHOD",m.splitlines()[0])
+                  print(m)
+          PY
+          done

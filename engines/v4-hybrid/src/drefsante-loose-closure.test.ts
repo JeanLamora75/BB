@@ -50,7 +50,7 @@ test("D07 native closure matrix: Blood Lust, No Hands and complete specialized e
   const edges=a&&"path" in a?a.path:undefined,last=edges?.at(-1)?.destination;
   const k=a?a.kind==="move"?(branch!=="lust"&&last&&last.x===ballX&&last.y===7?"MOVE":"MOVE_AND_FINISH"):a.kind==="jumpUpBlock"?"BLOCK":a.kind==="throwBomb"?"THROW_BOMB":a.kind==="foul"?"MOVING_TO_FOUL":a.kind.toUpperCase():"-";
   const actualActor=a?.kind==="endTurn"?"~":a?.playerId??"-";
-  const path=a?.kind==="throwBomb"?String(a.target.y*26+a.target.x):edges&&origin?[...(a.kind==="foul"&&!edges.length?[]:[origin.y*26+origin.x]),...edges.map(e=>e.destination.y*26+e.destination.x),...(target?[target.y*26+target.x]:[])].join(","):target?String(target.y*26+target.x):"-";
+  const path=a?.kind==="throwBomb"?String(a.target.y*26+a.target.x):edges&&origin?[...(a?.kind==="foul"&&!edges.length?[]:[origin.y*26+origin.x]),...edges.map(e=>e.destination.y*26+e.destination.x),...(target?[target.y*26+target.x]:[])].join(","):target?String(target.y*26+target.x):"-";
   const except=[...out.exclusions.getExceptions()].sort().join(","),z=stats[branch!]??={cases:0,decisions:0,paths:0,exceptions:0,diff:[]};z.cases++;
   if(k===kind&&actualActor===actor)z.decisions++;if(path===route)z.paths++;if(except===exceptions)z.exceptions++;
   if(k!==kind||actualActor!==actor||path!==route||except!==exceptions)z.diff.push(row+" => "+[k,actualActor,path,except].join("|"));

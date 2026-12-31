@@ -6,13 +6,14 @@ import {replayLuglBlockAction} from "./block-action.js";
 import {replayLuglPass,replayLuglHandoff} from "./lugl-transfer-replay.js";
 import {luglPassBand,type MacroAction} from "./lugl-actions.js";
 import {replayDrefsanteJumpUp} from "./drefsante-jump-up.js";
+import {replayDrefsanteStab,replayDrefsanteFoul} from "./drefsante-special-physical.js";
 import {agilityTarget} from "./dice.js";
 import type {LuglMoveOptions} from "./movement.js";
 import type {OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
 import type {FollowDecision} from "./block-transition.js";
 export type MacroProjectionOptions=LuglMoveOptions & {sunny?:boolean;surf:boolean;follow:FollowDecision;rushFacts:OrdinaryRerollFacts;jumpUpFacts?:OrdinaryRerollFacts};
 export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroProjectionOptions,epsilon=0.01,maxOut=512){
- if(action.kind==="foul"||action.kind==="throwBomb"||"strike" in action&&action.strike==="stab")throw new Error("specialized macro requires its dedicated physical resolver");
+ if(action.kind==="throwBomb")throw new Error("Bombardier requires its dedicated catch/rethrow physical resolver");
  if(t.activation)throw new Error("macro requires inactive turn");
  if(action.kind==="endTurn")return enumerateLugl(()=>{const boundary=resolveActionBoundary(t,true);return {turn:boundary.turn,boundary};},epsilon,maxOut);
 
@@ -21,7 +22,7 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
  if(action.kind==="jumpUpBlock")return enumerateLugl(draw=>{
   const gate=replayDrefsanteJumpUp(t,p.id,action.targetId,options.jumpUpFacts,draw);
   if(!gate.success)return {turn:gate.turn,boundary:gate.boundary};
-  const strike=replayLuglBlockAction(gate.turn,action.targetId,{dodge:p.skills.includes("Dodge"),sureFeet:p.skills.includes("Sure Feet"),sureHands:p.skills.includes("Sure Hands")},options,draw);
+  const strike=(action.strike==="stab"?replayDrefsanteStab:replayLuglBlockAction)(gate.turn,action.targetId,{dodge:p.skills.includes("Dodge"),sureFeet:p.skills.includes("Sure Feet"),sureHands:p.skills.includes("Sure Hands")},options,draw);
   return {turn:strike.turn,boundary:strike.boundary};
  },epsilon,maxOut);
  let start=beginActivation(t,p.id,action.kind);
@@ -35,9 +36,11 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
   let turn=approach.turn;
   if(!turn.activation||approach.last?.failure||approach.last&&approach.last.boundary.kind!=="continue")return {turn,boundary:approach.last?.boundary??null};
   if(action.kind==="block"||action.kind==="blitz"){
-   const strike=replayLuglBlockAction(turn,action.targetId,approach.skills,options,draw);
+   const strike=(action.strike==="stab"?replayDrefsanteStab:replayLuglBlockAction)(turn,action.targetId,approach.skills,options,draw);
    turn=strike.turn;
    if(strike.boundary.kind!=="continue"||!turn.activation)return {turn,boundary:strike.boundary};
+  }else if(action.kind==="foul"){
+   return replayDrefsanteFoul(turn,action.targetId,draw);
   }else if(action.kind==="handoff"){
    const r=replayLuglHandoff(turn,action.targetId,draw,options.rain);return {turn:r.turn,boundary:r.boundary};
   }else if(action.kind==="pass"){
