@@ -109,3 +109,20 @@ for(const [k,v] of Object.entries(residualStats)){assert.equal(v.cases,96);conso
 assert.equal(Object.keys(residualStats).length,2);
 console.log("D08_RESIDUAL_DIFFS",residualDiffs.length);
 for(const d of residualDiffs)console.log("D08_RESIDUAL_DIFF",JSON.stringify(d));
+
+const repeats=new Map();
+for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
+ if(!line.startsWith("D08_REPEAT|"))continue;
+ const [,branch,side,layout,turn,excluded,kind,actor,path]=line.split("|");
+ const key=[branch,side,layout,turn,excluded].join("|"),list=repeats.get(key)??[];list.push([kind,actor,path].join("|"));repeats.set(key,list);
+}
+assert.equal(repeats.size,8);
+for(const [key,paths] of repeats){assert.equal(paths.length,24);console.log("D08_REPEAT_VARIANTS",key,JSON.stringify([...new Set(paths)]));}
+let accepted=0;
+for(const d of residualDiffs){
+ const key=[d.branch,d.side,d.layout,d.turn,d.excluded].join("|");
+ const paths=repeats.get(key)??[];
+ if(d.native.slice(3).join("|")===d.actual.slice(3).join("|")&&paths.includes(d.actual.slice(0,3).join("|"))){accepted++;console.log("D08_NATIVE_ALTERNATIVE",key);}
+}
+console.log("D08_NATIVE_ALTERNATIVES_ACCEPTED",accepted,"UNRESOLVED",residualDiffs.length-accepted);
+assert.equal(residualDiffs.length-accepted,0,"Unresolved defensive departures");

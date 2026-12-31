@@ -100,6 +100,7 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
   board.setLeftTurn(turn);board.setRightTurn(turn);
   Player carrier=player("carrier");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
  }
+ static boolean repeating=false;
  static void residual(String kind,int side,int k,int turn,boolean excluded)throws Exception{
   residualFixture(side,k,turn);
   var ai=new DrefsanteAI(side==0?a:b);ai.setPresenter(presenter);
@@ -111,7 +112,7 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
   var action=result.getAction();
   var path=action==null?null:action.getPath();
   String route=path==null?"-":path.stream().map(Object::toString).collect(Collectors.joining(","));
-  System.out.println("D08_RESIDUAL|"+kind+"|"+side+"|"+k+"|"+turn+"|"+excluded+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+details(action)+"|"+ids(result.getExceptions())+"|"+ids(result.getExceptionsExceptBlock())+"|"+ids(result.getExceptionsExceptReceive()));
+  System.out.println((repeating?"D08_REPEAT|":"D08_RESIDUAL|")+kind+"|"+side+"|"+k+"|"+turn+"|"+excluded+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+details(action)+"|"+ids(result.getExceptions())+"|"+ids(result.getExceptionsExceptBlock())+"|"+ids(result.getExceptionsExceptReceive()));
  }
  public static void main(String[] args)throws Exception{
   for(String name:List.of("moveActionWhenOtherHasBall","moveWhenOtherIsAboutToScore")){
@@ -135,5 +136,7 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
    residual("receiver",side,layout,turn,excluded);
    residual("position",side,layout,turn,excluded);
   }
+  repeating=true;
+  for(int side=0;side<2;side++)for(int layout:new int[]{7,9})for(boolean excluded:new boolean[]{false,true})for(int rep=0;rep<24;rep++)residual("receiver",side,layout,4,excluded);
  }
 }
