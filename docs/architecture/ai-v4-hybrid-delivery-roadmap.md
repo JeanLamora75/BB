@@ -1,4 +1,18 @@
 # V4-HYBRID — livraison autonome puis intégration BB
+
+### Décision de clôture officielle D07 — 2026-12-31
+
+**Statut D07 : TERMINÉ — qualification fonctionnelle du périmètre recensé. D08 : autorisé, non engagé. R5 : reste ouvert.**
+
+Cette décision remplace les statuts provisoires D07 figurant dans le journal historique ci-dessous. Elle ne constitue pas une preuve mathématique d'équivalence universelle.
+
+- Périmètre livré : arbitrage du ballon libre, ramassage et soutien, rapprochement, nettoyage et combat, relevage, réservations, continuation et actions spécialisées, Stab, faute, Bombardier, Blood Lust, traits négatifs, relances, blessures, Decay, Regeneration, apothicaire et Igor.
+- Bilan physique/géométrique/dialogues/chaînes : **4 731/4 731 comparaisons natives réussies** sur les matrices définies (3 771 antérieures + 192 effets D68 + 720 comparatifs de malus + 48 persistances inter-match). Les matrices décisionnelles antérieures restent acquises ; les alternatives optimales natives documentées ne certifient pas leur distribution.
+- Persistance : `recordCasualtyDetails`, `league-injury.ts`, `prepareNextMatch`, historique D68 et curseur de règlement ; MA/AV cumulables dans les plafonds, AG/ST limitées à une perte par type natif, blessures persistantes +1 cumulatif au jet de blessure sauf sortie dans le public. Indisponibilité temporaire puis retour, décès exclu définitivement.
+- Preuves : [comparatifs combinés](https://github.com/JeanLamora75/BB/actions/runs/53021234388), [comparatifs de ligue et transitions](https://github.com/JeanLamora75/BB/actions/runs/53025585633), [non-régression V4](https://github.com/JeanLamora75/BB/actions/runs/53025585710), [audit natif Roster](https://github.com/JeanLamora75/BB/actions/runs/53027914079). L'indisponibilité est qualifiée par inspection de `Roster.willMissNextGame`, `Roster.reAddPlayersThatHaveMissedGame`, `Team.removeDead` et tests V4 ; pas d'oracle différentiel complet de sélection de roster. Cette limite est acceptée pour la clôture fonctionnelle D07.
+- Réserve transversale : [CI globale BB](https://github.com/JeanLamora75/BB/actions/runs/53027914027) et [références partagées](https://github.com/JeanLamora75/BB/actions/runs/53027914076) rouges. Ne pas déclarer la qualification globale verte ; conserver la barrière de distribution pour la qualification globale R5.
+- Reprise D08 : `moveActionWhenOtherHasBall`, `moveWhenOtherIsAboutToScore` ; pression, blitz, marquage des receveurs et urgence, seuils natifs .40/.30 selon branche. Utiliser uniquement le moteur autonome V4 et les références natives nécessaires ; conserver les tests D07 comme non-régression. Aucune modification Jira effectuée.
+
 29 décembre 2026 — Amelia seule, BMAD. A0 en cours.
 ## Mandat
 **Objectif impératif :** construire un moteur V4 autonome LUGL/Drefsante, entièrement réécrit, reproduisant fidèlement les méthodes des deux références jusqu'à l'équivalence complète. Périmètre exclusif : V4 et ses deux références natives. Toute lecture, analyse, comparaison, qualification, modification ou investigation d'un autre moteur BB est interdite jusqu'à la simulation réussie de plusieurs matchs complets avec V4. Seules les qualifications propres à V4 sont pertinentes. Aucun élargissement de périmètre ni phase B sans validation explicite de l'utilisateur.
@@ -34,8 +48,8 @@ Toutes les lignes ci-dessous : étudié via audits, non implémenté dans V4, no
 | D04 | moveBallCarrierAtSafeScorablePosition 3910–3961 | temporisation selon score, temps, sûreté; test dernier tour et retard | A5 |
 | D05 | moveActionWhenHasBall, isCanBeDoneBeforeEasyBlitzBlock 2713–2744 | protection, coins, soutiens, arbitrage porteur/combats | A5 |
 | D06 | moveReceiverInSafeTouchDownArea 2227–2399, CatchUtilities 19–74 | préparation receveurs, passe/transmission, sécurité et probabilité | A5 |
-| D07 | moveActionWhenNobodyHasBall, getPlayerWithHighestProbabilityToPickUpBall 4876–4916 | ramasseur réservé, deuxième joueur, nettoyage, seuil .50, protection et replanification | A5 |
-| D08 | moveActionWhenOtherHasBall 751–856, moveWhenOtherIsAboutToScore 861–907 | pression, blitz, marquage receveurs, urgence .40/.30 selon branche | A5 |
+| D07 (terminé) | moveActionWhenNobodyHasBall, getPlayerWithHighestProbabilityToPickUpBall 4876–4916 | ramasseur réservé, deuxième joueur, nettoyage, seuil .50, protection et replanification | A5 |
+| D08 (prochain lot) | moveActionWhenOtherHasBall 751–856, moveWhenOtherIsAboutToScore 861–907 | pression, blitz, marquage receveurs, urgence .40/.30 selon branche | A5 |
 | D09 | movePlayerToImproveDefensivePosition 1541–1579, UtilitiesAI.assessSquaresSafety 45–127 | couverture, menaces, préservation défenseurs; distinguer portée et trajet légal | A5 |
 | D10 | UtilitiesAI.getPlayersAvailableForBlock 366–396, BlockUtilities 270–287 | détection locale, Jump Up et exclusions | A3 |
 | D11 | ProbabilityToBlock$2, getBestProbability 4743–4783 | survie tour, PutKo interne, tolérance .00001, dés et soutiens; ne pas assimiler PutKo à KO | A5 |
