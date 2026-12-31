@@ -72,3 +72,40 @@ assert.equal(Object.keys(stats).length,5);
 for(const [k,v] of Object.entries(stats)){assert.equal(v.cases,96);console.log("D08_STAGE_COMPARISON",k,JSON.stringify(v));}
 console.log("D08_DIFFERENCES",diffs.length);for(const d of diffs)console.log("D08_DIFF",JSON.stringify(d));
 assert.equal(diffs.length,0,"Strict defense branch comparison failed; inspect D08_DIFF rows.");
+
+const {createNativeMarkReceiverStage,createNativeImproveDefenseStage}=await load("drefsante-defense-residual");
+const {createNativeAutonomousDefenseStage}=await load("drefsante-defense-autonomous");
+function residualFixture(side,k,turn,excluded){
+ const players=[];
+ const add=(id,team,x,y,st,skills,posture="standing",used=false)=>players.push({id,side:team,position:{x:side===0?x:25-x,y},ma:6,st,ag:3,av:8,skills,posture,used});
+ add("carrier",1-side,k%3===0?16:k%3===1?11:7,7,3,[]);
+ add("a",side,5+k%3,6,3,k%4===0?["Block"]:[],k%4===3?"prone":"standing",k===9);
+ add("b",side,9,10,3,k%4===1?["Tackle"]:[]);
+ add("receiver",1-side,2+k%5,3,3,k%4===0?["Catch"]:[],k===8?"stunned":"standing");
+ if(k%2===1)add("r2",1-side,4,11,3,["Dodge"]);
+ if(k%4===2)add("c",side,3+k%5,4,3,[]);
+ const match={width:26,height:15,half:1,activeSide:side,turns:[turn,turn],score:[0,0],rerolls:[0,0],players,ball:{kind:"carried",playerId:"carrier"}};
+ const t={...beginTurn({...match,turns:[turn-1,turn-1]}),match};
+ const exclusions=new DrefsanteDecisionExclusions();if(excluded)exclusions.addException(players.find(p=>p.id==="a"),"fixture");
+ return {t,state:{context:tacticalContext(t),exclusions}};
+}
+const residualStats={},residualDiffs=[];
+const rise=createNativeLooseRiseStage(createNativeLooseStabStage(false));
+for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
+ if(!line.startsWith("D08_RESIDUAL|"))continue;
+ const [,branch,side,layout,turn,excluded,kind,actor,path,details,ex,exBlock,exReceive]=line.split("|");
+ const {t,state}=residualFixture(+side,+layout,+turn,excluded==="true");
+ const actual=branch==="receiver"?createNativeMarkReceiverStage()(t,state,.95):createNativeImproveDefenseStage(rise)(t,state,.88);
+ const a=actual.action,actualKind=a?a.kind==="move"?"MOVE_AND_FINISH":a.kind.toUpperCase():"-",actualActor=a?.playerId??"-";
+ const square=id=>{const p=t.match.players.find(p=>p.id===id).position;return p.y*26+p.x;};
+ const actualPath=a&&"path" in a?[square(a.playerId),...a.path.map(e=>e.destination.y*26+e.destination.x)].join(","):"-";
+ const actualEx=ids(actual.exclusions.getExceptions()),actualBlock=ids(actual.exclusions.getExceptionsExceptBlock()),actualReceive=ids(actual.exclusions.getExceptionsExceptReceive());
+ const c=residualStats[branch]??={cases:0,decisions:0,destinations:0,routes:0,reservations:0};c.cases++;
+ const decision=kind===actualKind&&actor===actualActor,dest=decision&&actualPath.split(",").at(-1)===path.split(",").at(-1),route=decision&&actualPath===path,reservation=actualEx===ex&&actualBlock===exBlock&&actualReceive===exReceive;
+ if(decision)c.decisions++;if(dest)c.destinations++;if(route)c.routes++;if(reservation)c.reservations++;
+ if(!decision||!route||!reservation)residualDiffs.push({branch,side,layout,turn,excluded,native:[kind,actor,path,ex,exBlock,exReceive],actual:[actualKind,actualActor,actualPath,actualEx,actualBlock,actualReceive]});
+}
+for(const [k,v] of Object.entries(residualStats)){assert.equal(v.cases,96);console.log("D08_RESIDUAL_COMPARISON",k,JSON.stringify(v));}
+assert.equal(Object.keys(residualStats).length,2);
+console.log("D08_RESIDUAL_DIFFS",residualDiffs.length);
+for(const d of residualDiffs)console.log("D08_RESIDUAL_DIFF",JSON.stringify(d));

@@ -80,6 +80,8 @@ jobs:
                           for dep in re.findall(r'DrefsanteAI\.([\w$]+):',m.group(0)):
                               if dep in entries: todo.append(dep)
           PY
+          # Include predicate/comparator bootstrap implementations, including compiler-generated lambdas.
+          sed -n '/^  .*lambda\$.*(/,/^  [^ ]/p' "$RUNNER_TEMP/defense-bytecode.txt"
           for cls in BlockerComparator ReceiverComparator; do javap -p -c -classpath "$jar" "be.drefsante.bloodbowl.ai.$cls"; done
       - name: Execute native defensive decisions
         shell: bash
