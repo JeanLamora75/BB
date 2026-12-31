@@ -150,3 +150,16 @@ for(const [k,v] of Object.entries(entryStats)){assert.equal(v.cases,96);console.
 console.log("D08_ENTRY_DIFFS",entryDiffs.length);
 for(const d of entryDiffs)console.log("D08_ENTRY_DIFF",JSON.stringify(d));
 assert.equal(entryDiffs.length,0,"Native ordinary integrated entry mismatch");
+
+const {nativeTeammateThrowProbability}=await load("drefsante-defense-throw-probability");
+let throwProbabilityCases=0;
+const throwBands=new Set(),throwModifiers=new Set();
+for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
+ if(!line.startsWith("D08_THROW_PROBABILITY|"))continue;
+ const [,side,k,origin,target,band,activation,modifier,hungry,expected]=line.split("|");
+ const actual=nativeTeammateThrowProbability(band!=="NONE",Number(activation),Number(modifier),hungry==="true");
+ assert.ok(Math.abs(actual-Number(expected))<1e-12,JSON.stringify({side,k,origin,target,band,activation,modifier,hungry,expected,actual}));
+ throwProbabilityCases++;throwBands.add(band);throwModifiers.add(Number(modifier));
+}
+assert.equal(throwProbabilityCases,168);
+console.log("D08_THROW_PROBABILITY_COMPARISON",JSON.stringify({cases:throwProbabilityCases,matched:throwProbabilityCases,bands:[...throwBands],modifiers:[...throwModifiers]}));
