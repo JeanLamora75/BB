@@ -80,12 +80,20 @@ jobs:
                           for dep in re.findall(r'DrefsanteAI\.([\w$]+):',m.group(0)):
                               if dep in entries: todo.append(dep)
           PY
-          python3 - "$RUNNER_TEMP/defense-bytecode.txt" <<'PY'
+          for cls in BlockerComparator ReceiverComparator; do javap -p -c -classpath "$jar" "be.drefsante.bloodbowl.ai.$cls"; done
+      - name: Audit native teammate-throw probability and physical entry points
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          for type in be.drefsante.bloodbowl.model.utilities.ProbabilitiesTool be.drefsante.bloodbowl.model.utilities.PassUtilities be.drefsante.bloodbowl.presenter.FullBoardPresenter; do
+            javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/throw-audit.txt"
+            python3 - "$RUNNER_TEMP/throw-audit.txt" <<'PY'
           import sys,re
           for chunk in re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read()):
-              if re.match(r'^  .* lambda\$(7|8|9|13|14|15|16|17|18|19)\(',chunk): print(chunk)
+              if re.match(r'^  .* (\w*(?:ThrowPlayer|ThrowTeamMate|ThrownPlayer|Landing|AlwaysHungry)\w*|getPassType)\(',chunk,re.I): print(chunk)
           PY
-          for cls in BlockerComparator ReceiverComparator; do javap -p -c -classpath "$jar" "be.drefsante.bloodbowl.ai.$cls"; done
+          done
       - name: Execute native defensive decisions
         shell: bash
         run: |

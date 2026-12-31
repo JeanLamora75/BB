@@ -1,6 +1,8 @@
 import {createNativeMarkReceiverStage,createNativeImproveDefenseStage} from "./drefsante-defense-residual.js";
 import type {TurnState} from "./activation.js";
 import type {Player} from "./state.js";
+import {distance} from "./move-checks.js";
+import type {NativeDecisionState} from "./drefsante-dispatch.js";
 import {ReachCache} from "./reach-cache.js";
 import {nativeCarrierInBorder,nativeCarrierScoringProjection} from "./drefsante-carrier-stage.js";
 import {createNativeOpponentBallStage,type NativeDefenseStages} from "./drefsante-defense.js";
@@ -20,8 +22,22 @@ export function nativeDefensiveCarrierCanScore(t:TurnState,carrier:Player):boole
 }
 /** Compose actual autonomous stages. The remaining throw-player dependency is
  * deliberately mandatory until its concrete native port is qualified. */
-export type NativeAutonomousDefenseOptions=Pick<NativeDefenseStages,"throwPlayer">&Partial<Pick<NativeDefenseStages,"markReceiver"|"improvePosition">>&Readonly<{combat?:NativeLooseCombatOptions;blizzard?:boolean}>;
-export function createNativeDefenseStages(options:NativeAutonomousDefenseOptions,cache=new ReachCache()):NativeDefenseStages{
+/** Exact inapplicability gates prevent a missing special resolver from
+ * affecting ordinary rosters. A potentially executable throw remains explicit. */
+export function nativeDefenseThrowEligibility(t:TurnState,s:NativeDecisionState,carrier:Player,_safe:boolean):NativeDecisionState{
+ if(s.action||!t.resources.pass||!carrier.position)return s;
+ const d=carrier.side===0?t.match.width-1-carrier.position.x:carrier.position.x;
+ if(d>carrier.ma)return s;
+ const skill=(p:Player,n:string)=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()===n.toLowerCase());
+ const nearBall=(p:Player)=>distance(p.position!,carrier.position!)===1;
+ const own=t.match.players.filter(p=>p.side===t.match.activeSide&&p.position);
+ const thrower=own.some(p=>!p.used&&p.posture!=="stunned"&&skill(p,"ThrowTeamMate")&&!nearBall(p)&&!(t.activation?.playerId===p.id&&t.activation.blockSpent));
+ const ammo=own.some(p=>p.posture==="standing"&&skill(p,"RightStuff")&&!nearBall(p));
+ if(!thrower||!ammo)return s;
+ throw new Error("D08 teammate throw requires native decision and physical resolver");
+}
+export type NativeAutonomousDefenseOptions=Partial<Pick<NativeDefenseStages,"throwPlayer"|"markReceiver"|"improvePosition">>&Readonly<{combat?:NativeLooseCombatOptions;blizzard?:boolean}>;
+export function createNativeDefenseStages(options:NativeAutonomousDefenseOptions={},cache=new ReachCache()):NativeDefenseStages{
  const weather={blizzard:options.blizzard};
  const combat={...weather,...options.combat};
  const rise=createNativeLooseRiseStage(createNativeLooseStabStage(false,weather,cache),weather,cache);
@@ -36,7 +52,7 @@ export function createNativeDefenseStages(options:NativeAutonomousDefenseOptions
   canReachTouchdown:nativeDefensiveCarrierCanScore,
   carrierTackleZones:defensiveTackleZones,
   carrierInBorder:(t,p)=>nativeCarrierInBorder(t.match,p,p.position!),
-  throwPlayer:options.throwPlayer,
+  throwPlayer:options.throwPlayer??nativeDefenseThrowEligibility,
   blockOnly:createNativeStationaryDefenseCombatStage(combat,cache),
   safeReceiver:createNativeLooseReceiverStage({...weather,riseBeforeRisk:rise},cache),
   ordinaryCombat:createNativeLooseCombatStage(false,combat,cache),
@@ -44,6 +60,6 @@ export function createNativeDefenseStages(options:NativeAutonomousDefenseOptions
   stabBlitz:createNativeLooseStabStage(true,weather,cache),
  };
 }
-export function createNativeAutonomousDefenseStage(options:NativeAutonomousDefenseOptions,cache=new ReachCache()){
+export function createNativeAutonomousDefenseStage(options:NativeAutonomousDefenseOptions={},cache=new ReachCache()){
  return createNativeOpponentBallStage(createNativeDefenseStages(options,cache));
 }

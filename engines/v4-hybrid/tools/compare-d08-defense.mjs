@@ -129,16 +129,13 @@ assert.equal(residualDiffs.length-accepted,0,"Unresolved defensive departures");
 
 const {createNativeDefenseStages}=await load("drefsante-defense-autonomous");
 const {createNativeUrgentDefenseStage}=await load("drefsante-defense");
-const ordinaryOnlyThrow=(t,s)=>{
- if(t.match.players.some(p=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()==="throwteammate")))throw new Error("specialized throw not in ordinary comparison");
- return s;
-};
+
 const entryStats={},entryDiffs=[];
 for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
  if(!line.startsWith("D08_NATIVE|"))continue;
  const [,branch,side,layout,turn,excluded,threshold,kind,actor,path,details,ex,exBlock,exReceive]=line.split("|");
  const {t,state}=fixture(+side,+layout,+turn,excluded==="true");
- const options={throwPlayer:ordinaryOnlyThrow};
+ const options={};
  const actual=(branch==="moveActionWhenOtherHasBall"?createNativeAutonomousDefenseStage(options):createNativeUrgentDefenseStage(createNativeDefenseStages(options)))(t,state);
  const a=actual.action,actualKind=a?a.kind==="move"?"MOVE_AND_FINISH":a.kind.toUpperCase():"-",actualActor=a?.playerId??"-";
  const square=id=>{const p=t.match.players.find(p=>p.id===id).position;return p.y*26+p.x;};
@@ -152,3 +149,4 @@ for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
 for(const [k,v] of Object.entries(entryStats)){assert.equal(v.cases,96);console.log("D08_ENTRY_COMPARISON",k,JSON.stringify(v));}
 console.log("D08_ENTRY_DIFFS",entryDiffs.length);
 for(const d of entryDiffs)console.log("D08_ENTRY_DIFF",JSON.stringify(d));
+assert.equal(entryDiffs.length,0,"Native ordinary integrated entry mismatch");
