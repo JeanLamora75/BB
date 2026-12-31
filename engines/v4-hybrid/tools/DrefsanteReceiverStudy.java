@@ -35,6 +35,14 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
  }
  static void fixture(int side,int layout){
   reset();
+  if(layout>=101){
+   int k=layout-101,sign=side==0?1:-1,end=side==0?25:0,y=7,gap=8+k%6;
+   put("a",side,end-(gap+2)*sign,y,3,k>=6?"Pass":"-");
+   putReceiver(side,end-2*sign,y,6,3,"-");
+   init();board.setSelectedTeam(side==0?a:b);
+   Player carrier=player("a");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+   return;
+  }
   if(layout>=89){
    int k=layout-89,sign=side==0?1:-1,end=side==0?25:0,y=7;
    int cd=20,rd=k==11?5:2,bd=new int[]{11,12,13,14,13,12,13,12,13,12,13,14}[k];
@@ -196,12 +204,35 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
    }
   }
  }
+ static void relayLegProbe(Class<?> type,int side,int layout,String owner,String target)throws Exception{
+  for(String name:List.of("getBestProbabilityToPass","getBestProbabilityToHandoff")){
+   fixture(side,layout);
+   Player carrier=player(owner);
+   board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+   Method method=type.getDeclaredMethod(name,Player.class);method.setAccessible(true);
+   Object utility=getUtility(type);
+   try{
+    Object value=method.invoke(utility,player(target));
+    System.out.println("D06_LEG|"+side+"|"+layout+"|"+owner+"|"+target+"|"+name+"|"+resultSummary(value));
+   }catch(InvocationTargetException e){
+    System.out.println("D06_LEG_UNSUPPORTED|"+side+"|"+layout+"|"+owner+"|"+target+"|"+name+"|"+e.getCause().getClass().getSimpleName());
+   }
+  }
+ }
  public static void main(String[] args)throws Exception{
   if(args.length!=1)throw new IllegalArgumentException("CatchUtilities class name required");
   Class<?> utilityType=Class.forName(args[0]);
   describe(utilityType);
   for(int side=0;side<2;side++)for(int layout:List.of(1,2,3,4,5,6,7,9,10,11,12,15,18,21,24,25,26,27,28,29,30,31,32,33,34,35))catchProbe(utilityType,side,layout);
   for(int side=0;side<2;side++)for(int layout=69;layout<101;layout++)catchProbe(utilityType,side,layout);
+  for(int side=0;side<2;side++){
+   for(int layout=101;layout<113;layout++)relayLegProbe(utilityType,side,layout,"a","r");
+   for(int layout:List.of(89,97,98,99)){
+    relayLegProbe(utilityType,side,layout,"b","r");
+    relayLegProbe(utilityType,side,layout,"a","b");
+    if(layout>=98)relayLegProbe(utilityType,side,layout,"c","r");
+   }
+  }
   List<Method> methods=Arrays.stream(DrefsanteAI.class.getDeclaredMethods())
    .filter(m->m.getName().equals("moveReceiverInSafeTouchDownArea")).toList();
   if(methods.isEmpty())throw new IllegalStateException("receiver study entry point unavailable");

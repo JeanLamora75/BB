@@ -4,8 +4,29 @@ import {receiverFixture} from './d06-fixture.mjs';
 import {receiverRelayPlans,relayAfterFirstSuccess} from '/tmp/r5-receiver/receiver-relay.js';
 import {ReachCache} from '/tmp/r5-receiver/reach-cache.js';
 import {DrefsanteDecisionExclusions} from '/tmp/r5-receiver/drefsante-action-availability.js';
+import {estimateReceiverPass} from '/tmp/r5-receiver/receiver-pass.js';
+import {estimateReceiverHandoff} from '/tmp/r5-receiver/receiver-handoff.js';
 const counts={observed:0,expanded:0,nativeReal:0,probabilityMatch:0,actorMatch:0,exact:0,degenerate:0,zero:0,plans:0,originalReal:0,originalExact:0};
+let legCount=0;
 for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
+ if(line.startsWith('D06_LEG|')){
+  const [,sideText,layoutText,owner,target,method,result]=line.split('|');
+  const side=Number(sideText),layout=Number(layoutText),{t,options}=receiverFixture(side,layout);
+  const state={...t,match:{...t.match,ball:{kind:'carried',playerId:owner}}},cache=new ReachCache();
+  const native=Number(result.match(/(?:^|[:,])getProbability=([^,]+)/)?.[1]);
+  const actor=result.match(/getWho(?:Pass|HandOff)=([^,]+)/)?.[1];
+  const p=state.match.players.find(p=>p.id===owner);
+  const noRush={drefsante:(s,id,o)=>{
+   const reach=cache.drefsante(s,id,o);
+   return {...reach,bestPaths:new Map([...reach.bestPaths].filter(([,n])=>n.steps<=p.ma))};
+  }};
+  const isPass=method==='getBestProbabilityToPass',actual=isPass?estimateReceiverPass(state,target,options,cache):undefined;
+  const full=isPass?actual?.probability??0:estimateReceiverHandoff(state,target,options,cache);
+  const ordinary=isPass?estimateReceiverPass(state,target,options,noRush)?.probability??0:estimateReceiverHandoff(state,target,options,noRush);
+  console.log('D06_LEG_COMPARE '+JSON.stringify({side,layout,owner,target,method,native,actor,full,ordinary,steps:actual?.action.path.length,band:actual?.band,move:actual?.movementProbability}));
+  legCount++;
+  continue;
+ }
  if(!line.startsWith('D06_CATCH|'))continue;
  const [,sideText,layoutText,method,target,result]=line.split('|');
  if(target!=='r'||!['getBestProbabilityToPassThenHandoff','getBestProbabilityToHandoffThenPass'].includes(method))continue;
@@ -48,3 +69,6 @@ assert.equal(counts.observed,232,'relay matrix incomplete');
 assert.equal(counts.expanded,48,'expanded relay matrix incomplete');
 assert.equal(counts.originalReal,10,'original real-relay matrix incomplete');
 assert.equal(counts.originalExact,counts.originalReal,'original real-relay comparison divergence');
+
+console.log('D06 targeted leg observations '+legCount);
+assert.equal(legCount,88,'leg probe matrix incomplete');
