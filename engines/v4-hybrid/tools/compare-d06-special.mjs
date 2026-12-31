@@ -5,6 +5,7 @@ import {estimateReceiverPass,estimateDirectReceiverCatch} from '/tmp/r5-receiver
 import {estimateReceiverHandoff} from '/tmp/r5-receiver/receiver-handoff.js';
 import {estimateReceiverRelayTactical} from '/tmp/r5-receiver/receiver-relay.js';
 import {ReachCache} from '/tmp/r5-receiver/reach-cache.js';
+import {estimateTacticalInterception} from '/tmp/r5-receiver/receiver-transfer-skills.js';
 import {luglInterceptor} from '/tmp/r5-receiver/lugl-pass-geometry.js';
 const cacheByFixture=new Map();
 const counts={observed:0,unsupported:0,match:0,byMethod:{},byGroup:{}};
@@ -27,12 +28,14 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  const v4=method==='getBestProbabilityToPass'?pass?.probability??0:method==='getBestProbabilityToHandoff'?handoff:method==='getBestProbabilityToPassThenHandoff'?passThen?.probability??0:method==='getBestProbabilityToHandoffThenPass'?handoffThen?.probability??0:catchEstimate;
  const origin=pass?.action.path.at(-1)?.destination??a.position;
  const interceptor=luglInterceptor(t.match,origin,r.position,1-side);
+ const tacticalInterception=estimateTacticalInterception(t.match,a,origin,r.position,k===15);
  const match=Math.abs(v4-native)<1e-8,group=k<=12?'interception':k>=31?'weather':k>=24&&k<=26?'rushSkills':'skills';
  counts.observed++;if(match)counts.match++;
  for(const [table,key] of [[counts.byMethod,method],[counts.byGroup,group]]){
   table[key]??={matched:0,total:0};table[key].total++;if(match)table[key].matched++;
  }
- console.log('D06_SPECIAL_COMPARE '+JSON.stringify({side,k,method,native,v4,match,origin,target:r.position,band:pass?.band,steps:pass?.action.path.length,move:pass?.movementProbability,accurate:pass?.accurateProbability,catch:pass?.catchProbability,interceptor:interceptor?.player.id,interceptTarget:interceptor?.target}));
+ console.log('D06_SPECIAL_COMPARE '+JSON.stringify({side,k,method,native,v4,match,origin,target:r.position,band:pass?.band,steps:pass?.action.path.length,move:pass?.movementProbability,accurate:pass?.accurateProbability,catch:pass?.catchProbability,interceptor:interceptor?.player.id,interceptTarget:interceptor?.target,tacticalInterception}));
 }
 console.log('D06 special matrix '+JSON.stringify(counts));
 assert.equal(counts.observed+counts.unsupported,340,'special matrix incomplete');
+assert.equal(counts.unsupported,0,'special fixtures unsupported');

@@ -5,6 +5,7 @@ import {distance,tackleZones} from "./move-checks.js";
 import {ReachCache} from "./reach-cache.js";
 import {reconstructReachEdges} from "./reach.js";
 import type {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
+import {transferRetry,disturbingPresence} from "./receiver-transfer-skills.js";
 import type {MacroPath} from "./lugl-actions.js";
 
 export type ReceiverHandoffOptions=Readonly<{rain?:boolean;blizzard?:boolean;exclusions?:DrefsanteDecisionExclusions}>;
@@ -22,8 +23,8 @@ const has=(p:Player,name:string)=>p.skills.some(skill=>skill.replace(/ /g,"").to
 export function ordinaryHandoffCatch(t:TurnState,receiver:Player,options:ReceiverHandoffOptions={}):number{
  if(!receiver.position||receiver.posture!=="standing"||has(receiver,"NoHands"))return 0;
  const zones=has(receiver,"NervesOfSteel")?0:tackleZones(t.match,receiver.side,receiver.position);
- const p=probability({target:agilityTarget(receiver.ag),modifier:1-zones-Number(options.rain??false)+Number(has(receiver,"ExtraArms"))});
- return has(receiver,"Catch")?1-(1-p)*(1-p):p;
+ const p=probability({target:agilityTarget(receiver.ag),modifier:1-zones-Number(options.rain??false)+Number(has(receiver,"ExtraArms"))-disturbingPresence(t.match,receiver.side,receiver.position)});
+ return transferRetry(p,has(receiver,"Catch"),has(receiver,"Pro"));
 }
 
 type HandoffApproach=Readonly<{path:MacroPath;movementProbability:number}>;
@@ -60,8 +61,8 @@ function evaluateReceiverHandoff(t:TurnState,receiverId:string,options:ReceiverH
  const {carrier,receiver}=pair;
  const route=bestHandoffApproach(t,carrier,receiver,options,cache);
  if(!route)return 0;
- const p=probability({target:agilityTarget(receiver.ag),modifier:1-Number(options.rain??false)+Number(has(receiver,"ExtraArms"))});
- return route.movementProbability*(has(receiver,"Catch")?1-(1-p)*(1-p):p);
+ const p=probability({target:agilityTarget(receiver.ag),modifier:1-Number(options.rain??false)+Number(has(receiver,"ExtraArms"))-disturbingPresence(t.match,receiver.side,receiver.position!)});
+ return route.movementProbability*transferRetry(p,has(receiver,"Catch"),has(receiver,"Pro"));
 }
 
 export function estimateReceiverHandoff(t:TurnState,receiverId:string,options:ReceiverHandoffOptions={},cache=new ReachCache()):number{

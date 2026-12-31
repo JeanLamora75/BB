@@ -9,6 +9,7 @@ on:
       - 'engines/v4-hybrid/tools/d06-fixture.mjs'
       - 'engines/v4-hybrid/src/receiver-reservation.ts'
       - 'engines/v4-hybrid/src/receiver-pass.ts'
+      - 'engines/v4-hybrid/src/receiver-transfer-skills.ts'
       - 'engines/v4-hybrid/src/receiver-relay.ts'
       - 'engines/v4-hybrid/tools/compare-d06-relay.mjs'
       - 'engines/v4-hybrid/tools/compare-d06-special.mjs'

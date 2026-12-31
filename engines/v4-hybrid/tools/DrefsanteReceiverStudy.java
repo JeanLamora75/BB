@@ -29,13 +29,13 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
  }
  static void putReceiver(int side,int x,int y,int ma,int ag,String skills){
   Player p=new Player("Human","Lineman","r",players.size()+1,ma,3,ag,8,"G","ASP",RACE);
-  if(!skills.equals("-"))for(String sk:skills.split(","))p.addSkill(Skills.Skill.valueOf(sk.replace(" ","")));
+  if(!skills.equals("-"))for(String sk:skills.split(","))p.addSkill(Arrays.stream(Skills.Skill.values()).filter(v->v.name().equalsIgnoreCase(sk.replace(" ",""))).findFirst().orElseThrow());
   p.resetSkillNotUsed();p.setStatus(Player.Status.OK);p.setMoveStatus(Player.Move.NOT_DONE);
   players.put("r",p);(side==0?left:right).add(p);positions.put(p,y*26+x);
  }
  static void putD06Actor(String id,int side,int x,int y,int ma,int ag,String skills){
   Player p=new Player("Human","Lineman",id,players.size()+1,ma,3,ag,8,"G","ASP",RACE);
-  if(!skills.equals("-"))for(String sk:skills.split(","))p.addSkill(Skills.Skill.valueOf(sk.replace(" ","")));
+  if(!skills.equals("-"))for(String sk:skills.split(","))p.addSkill(Arrays.stream(Skills.Skill.values()).filter(v->v.name().equalsIgnoreCase(sk.replace(" ",""))).findFirst().orElseThrow());
   p.resetSkillNotUsed();p.setStatus(Player.Status.OK);p.setMoveStatus(Player.Move.NOT_DONE);
   players.put(id,p);(side==0?left:right).add(p);positions.put(p,y*26+x);
  }

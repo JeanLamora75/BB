@@ -6,17 +6,17 @@ import {ReachCache} from "./reach-cache.js";
 import {reconstructReachEdges} from "./reach.js";
 import {luglPassBand,type MacroPath} from "./lugl-actions.js";
 import {luglDirs} from "./lugl-pass-geometry.js";
+import {transferRetry,disturbingPresence,estimateTacticalInterception} from "./receiver-transfer-skills.js";
 import {estimateReceiverHandoff,type ReceiverHandoffOptions} from "./receiver-handoff.js";
 
 export type ReceiverPassOptions=ReceiverHandoffOptions&Readonly<{sunny?:boolean}>;
 export type ReceiverPassEstimate=Readonly<{
  action:Readonly<{kind:"pass";playerId:string;targetId:string;path:MacroPath}>;
  probability:number;movementProbability:number;tacticalMovementProbability:number;accurateProbability:number;
- catchProbability:number;inaccurateReturnProbability:number;band:number;
+ catchProbability:number;inaccurateReturnProbability:number;interceptionSurvival:number;band:number;
 }>;
 const has=(p:Player,name:string)=>p.skills.some(skill=>skill.replace(/ /g,"").toLowerCase()===name.toLowerCase());
-const unsupportedThrower=(p:Player)=>["BoneHead","ReallyStupid","WildAnimal","TakeRoot","BloodLust","BallAndChain","HailMaryPass"].some(k=>has(p,k));
-const retry=(p:number,enabled:boolean)=>enabled?1-(1-p)*(1-p):p;
+const unsupportedThrower=(p:Player)=>["BoneHead","ReallyStupid","WildAnimal","TakeRoot","BloodLust","BallAndChain"].some(k=>has(p,k));
 /** Count three independent scatter steps that return to the target without
  * crossing the pitch boundary. The native edge approximation is still studied;
  * this is an independent geometric contribution, not a physical fumble model. */
@@ -43,34 +43,35 @@ function actors(t:TurnState,id:string,allowSelf=false){
  return {carrier,receiver};
 }
 /** Tactical ordinary pass evaluation. The failed-accuracy contribution models
- * return-to-target only; interceptors, team rerolls, fumbles and full ball
- * resolution belong to separate layers. No Hands is deliberately not a tactical
+ * return-to-target only; interception is a tactical corridor estimate.
+ * Team rerolls, fumbles and full ball resolution are separate layers. No Hands is deliberately not a tactical
  * estimate gate, but is enforced before emitting an executable candidate. */
 function evaluateReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions,cache:ReachCache,allowSelf:boolean):ReceiverPassEstimate|undefined{
  const pair=actors(t,id,allowSelf);
  if(!pair)return undefined;
  const {carrier,receiver}=pair,here=carrier.position!,target=receiver.position!;
  const zones=has(receiver,"NervesOfSteel")?0:tackleZones(t.match,receiver.side,target);
- const catchModifier=-zones-Number(options.rain??false)+Number(has(receiver,"ExtraArms"));
- const accurateCatch=retry(probability({target:agilityTarget(receiver.ag),modifier:1+catchModifier}),has(receiver,"Catch"));
- const inaccurateReturnProbability=tacticalScatterReturnEstimate(t.match.width,t.match.height,target)*probability({target:agilityTarget(receiver.ag),modifier:catchModifier});
+ const catchModifier=-zones-Number(options.rain??false)+Number(has(receiver,"ExtraArms"))-disturbingPresence(t.match,receiver.side,target);
+ const accurateCatch=transferRetry(probability({target:agilityTarget(receiver.ag),modifier:1+catchModifier+Number(has(receiver,"DivingCatch"))}),has(receiver,"Catch"),has(receiver,"Pro"));
+ const inaccurateReturnProbability=tacticalScatterReturnEstimate(t.match.width,t.match.height,target)*transferRetry(probability({target:agilityTarget(receiver.ag),modifier:catchModifier}),false,has(receiver,"Pro"));
  let best:ReceiverPassEstimate|undefined,bestCost=Infinity;
  const goal=(q:Position)=>carrier.side===0?q.x===t.match.width-1:q.x===0;
  const consider=(origin:Position,path:MacroPath,move:number,cost:number)=>{
   const band=luglPassBand(origin,target);
   if(band===undefined||options.blizzard&&band>1||path.some(e=>goal(e.destination)))return;
   const tz=has(carrier,"NervesOfSteel")?0:tackleZones(t.match,carrier.side,origin);
-  const modifier=1-band-tz-Number(options.sunny??false)+Number(has(carrier,"Accurate"))+Number(band>0&&has(carrier,"StrongArm"));
-  const accurateProbability=retry(probability({target:agilityTarget(carrier.ag),modifier}),has(carrier,"Pass"));
+  const modifier=1-band-tz-Number(options.sunny??false)+Number(has(carrier,"Accurate"))+Number(band>0&&has(carrier,"StrongArm"))-disturbingPresence(t.match,carrier.side,origin);
+  const accurateProbability=transferRetry(probability({target:agilityTarget(carrier.ag),modifier}),has(carrier,"Pass"),has(carrier,"Pro"));
   // Ordinary tactical pass approximation: each rush is counted a second
   // time. Observed for one and two rushes at successive range boundaries.
   // Leave the actual R2 movement chance intact for physical projection.
-  // Special reroll/sprint variants are not inferred from ordinary fixtures.
-  const rushCount=["Sprint","SureFeet","Pro"].some(k=>has(carrier,k))?0:Math.max(0,cost-carrier.ma);
+  // The added factor is unrerolled; the actual R2 path retains skill rerolls.
+  const rushCount=Math.max(0,cost-carrier.ma);
   const tacticalMovementProbability=move*(options.blizzard?2/3:5/6)**rushCount;
-  const joint=tacticalMovementProbability*(accurateProbability*accurateCatch+(1-accurateProbability)*inaccurateReturnProbability);
+  const interceptionSurvival=estimateTacticalInterception(t.match,carrier,origin,target,options.rain??false).survival;
+  const joint=tacticalMovementProbability*interceptionSurvival*(accurateProbability*accurateCatch+(1-accurateProbability)*inaccurateReturnProbability);
   if(!best||joint>best.probability+1e-12||Math.abs(joint-best.probability)<=1e-12&&cost<bestCost){
-   best={action:{kind:"pass",playerId:carrier.id,targetId:receiver.id,path},probability:joint,movementProbability:move,tacticalMovementProbability,accurateProbability,catchProbability:accurateCatch,inaccurateReturnProbability,band};bestCost=cost;
+   best={action:{kind:"pass",playerId:carrier.id,targetId:receiver.id,path},probability:joint,movementProbability:move,tacticalMovementProbability,accurateProbability,catchProbability:accurateCatch,inaccurateReturnProbability,interceptionSurvival,band};bestCost=cost;
   }
  };
  consider(here,[],1,0);
