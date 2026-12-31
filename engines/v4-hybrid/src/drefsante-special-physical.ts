@@ -39,7 +39,8 @@ export function replayDrefsanteStab(t:TurnState,targetId:string,initial:Skills,o
   const {dodge,sureFeet,sureHands}=rush.state;skills={dodge,sureFeet,sureHands};
   if(rush.failure){const physical=replayLuglBlockEffect(turn.match,p.id,b.id,{attackerDown:true,defenderDown:false,push:false},draw,options.rain,options.follow);const boundary=resolveActionBoundary({...turn,match:physical.match},true);return {turn:boundary.turn,boundary,skills};}
  }
- const appearanceFails=skill(b,"FoulAppearance")&&draw([1/6,5/6])===0;
+ let appearanceFails=skill(b,"FoulAppearance")&&draw([1/6,5/6])===0;
+ if(appearanceFails){const r=specialRetry(turn,p,draw,options.rushFacts);turn=r.turn;if(r.retry)appearanceFails=draw([1/6,5/6])===0;}
  if(!appearanceFails){const injury=specialInjury(b,Math.max(1,b.av-stabArmorModifier(skill(p,"Stakes"),b.rosterTeam)),draw);turn={...turn,match:hurt(turn.match,b,injury,draw,options.rain)};}
  turn={...turn,activation:{...a,blockSpent:true,movementSpent:a.movementSpent+Number(a.kind==="blitz")}};
  if(a.kind==="block"&&!turn.activation?.bloodLustActive)turn=finishActivation(turn);
@@ -55,7 +56,7 @@ export function replayDrefsanteFoul(t:TurnState,targetId:string,draw:SelectiveDr
  if(skill(p,"Chainsaw")){
   const roll=()=>draw([1/6,5/6])===1;let ok=roll();
   if(!ok){const r=specialRetry(turn,p,draw,options.facts);turn=r.turn;if(r.retry)ok=roll();}
-  if(!ok){const match=knock(turn.match,p,specialInjury(p,Math.max(1,p.av-3),draw),draw,options.rain);const boundary=resolveActionBoundary(finishActivation({...turn,match}),true);return {turn:boundary.turn,boundary};}
+  if(!ok){const match=knock(turn.match,p,specialInjury(p,Math.max(1,p.av-3),draw),draw,options.rain);let failed={...turn,match};if(failed.activation?.bloodLustActive)failed=replayBloodLustFeed(failed,p.id,draw,options.rain,true).turn;const boundary=resolveActionBoundary(failed.activation?finishActivation(failed):failed,true);return {turn:boundary.turn,boundary};}
 
  }
  for(const q of t.match.players)if(q.id!==p.id&&q.id!==b.id&&hasNativeTackleZone(q)&&distance(q.position!,b.position)===1&&!t.match.players.some(e=>e.side!==q.side&&hasNativeTackleZone(e)&&distance(e.position!,q.position!)===1))modifier+=q.side===p.side?1:-1;
@@ -86,7 +87,7 @@ export function knock(s:MatchState,p:Player,injury:Injury,draw:SelectiveDraw,rai
 }
 export function specialRetry(t:TurnState,p:Player,draw:SelectiveDraw,facts?:OrdinaryRerollFacts){
  let turn=t;const team=()=>{if(p.side!==turn.match.activeSide||!canUseTeamReroll(turn)||!facts||!wantsOrdinaryTeamReroll(turn,facts))return false;turn=consumeTeamReroll(turn);return !skill(p,"Loner")||draw([.5,.5])===1;};
- let retry=false;if(skill(p,"Pro")){retry=draw([.5,.5])===1;if(!retry&&team())retry=draw([.5,.5])===1;}else retry=team();
+ let retry=false;if(skill(p,"Pro")&&!turn.match.players.find(q=>q.id===p.id)?.usedSkills?.includes("Pro")){const used=turn.match.players.find(q=>q.id===p.id)?.usedSkills??[];turn={...turn,match:patch(turn.match,p.id,{usedSkills:[...used,"Pro"]})};retry=draw([.5,.5])===1;if(!retry&&team())retry=draw([.5,.5])===1;}else retry=team();
  return {turn,retry};
 }
 

@@ -309,3 +309,21 @@ jobs:
           }
           console.log("D07_PHYSICAL_EVENT_COMPARISON",rows.length,"strict states");
           JS
+
+      - name: Audit interception, activation and remaining native dialog decisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          for type in be.drefsante.bloodbowl.model.utilities.PassUtilities be.drefsante.bloodbowl.model.utilities.Utilities be.drefsante.bloodbowl.presenter.FullBoardPresenter be.drefsante.bloodbowl.presenter.Lrb6Rules $(jar tf "$jar" | grep -E '/Dialog(AI|Presenter)\.class$' | sed 's/\.class$//;s#/#.#g'); do
+            javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-last.txt"
+            python3 - "$RUNNER_TEMP/d07-last.txt" "$type" <<'PY'
+          import sys,re
+          source=open(sys.argv[1]).read()
+          methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
+          for m in methods:
+              if re.search(r'^  .+\b(\w*[Ii]ntercept\w*|getNeighbourSquaresId|tryActivationRoll|tryBoneHead\w*|tryReallyStupid\w*|tryWildAnimal\w*|askVictimToFeed|askUsingBribe|askIfPlayerUsesSkill)\(',m):
+                  print("D07_LAST_AUDIT",sys.argv[2],m.splitlines()[0])
+                  print(m)
+          PY
+          done

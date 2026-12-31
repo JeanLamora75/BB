@@ -17,7 +17,7 @@ export function beginTurn(match: MatchState): TurnState {
   const turns: [number, number] = [...match.turns];
   turns[match.activeSide]++;
   return { match: { ...match, turns, players: match.players.map(p =>
-    p.side === match.activeSide ? { ...p, used: false } : p) },
+    p.side === match.activeSide ? { ...p, used: false, ...(p.usedSkills?{usedSkills:[]}: {}) } : p.usedSkills ? {...p,usedSkills:[]} : p) },
     resources: { blitz: true, pass: true, handoff: true, foul: true, teamReroll: true }, activation: null };
 }
 export function beginActivation(t: TurnState, playerId: string, kind: ActivationKind): TurnState {

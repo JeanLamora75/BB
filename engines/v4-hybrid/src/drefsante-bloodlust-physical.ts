@@ -8,7 +8,7 @@ import type {SelectiveDraw} from "./lugl-enumeration.js";
 import type {OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
 export function replayBloodLustRoll(t:TurnState,draw:SelectiveDraw,facts?:OrdinaryRerollFacts):TurnState{
  const a=t.activation,p=t.match.players.find(p=>p.id===a?.playerId);
- if(!a||!p||!skill(p,"BloodLust")||a.bloodLustRollDone)return t;
+ if(!a||!p||!skill(p,"BloodLust")||a.bloodLustRollDone||a.bloodLustActive)return t;
  let turn=t,failed=draw([1/6,5/6])===0;
  if(failed){const r=specialRetry(turn,p,draw,facts);turn=r.turn;if(r.retry)failed=draw([1/6,5/6])===0;}
  return {...turn,activation:{...a,bloodLustRollDone:true,bloodLustActive:failed}};

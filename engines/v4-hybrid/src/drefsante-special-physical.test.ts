@@ -64,3 +64,14 @@ test("D07 native bribe loop retries stock after an unsuccessful bribe",()=>{
  const script=[0,0,1];const r=replayDrefsanteFoul(plain,"b",()=>script.shift()!);
  assert.equal(r.turn.match.bribes?.[0],0);assert.equal(r.boundary.kind,"continue");assert.equal(r.turn.match.players[0]?.availability,undefined);
 });
+
+
+import {specialRetry} from "./drefsante-special-physical.js";
+test("D07 Pro is consumed once across special checks and active Blood Lust is not rolled again",()=>{
+ const t=beginActivation(beginTurn({...s,players:[{...a,skills:["Pro","Blood Lust"]},b]}),"a","move");
+ const first=specialRetry(t,t.match.players[0]!,()=>0);
+ assert.equal(first.retry,false);
+ assert.equal(specialRetry(first.turn,first.turn.match.players[0]!,()=>{throw new Error("Pro already spent");}).retry,false);
+ const active={...first.turn,activation:{...first.turn.activation!,bloodLustActive:true}};
+ assert.equal(replayBloodLustRoll(active,()=>{throw new Error("Blood Lust already active");}),active);
+});
