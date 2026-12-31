@@ -55,9 +55,10 @@ test("D07 directly observed selection matrix: scoring stub, unreachable players,
  for(const [branch,s] of Object.entries(stats)){
   console.log("D07_BRANCH_COMPARISON",branch,JSON.stringify(s));
   assert.equal(s.cases,32);
+  assert.equal(s.decisions,s.cases,branch+": "+s.errors.join("\n"));
  }
- // Until the native discrepancies are resolved, report them separately;
- // no claim of behavioural qualification is made by this diagnostic.
+ // Exact destinations and paths remain separately reported; ties require
+ // their own native-repeat qualification.
 });
 test("D07 native approach candidate set differential, all 80 roster/threshold rows",()=>{
  const rows=readFileSync("engines/v4-hybrid/tools/drefsante-d07-approach-native.txt","utf8").trim().split(/\r?\n/);
@@ -73,4 +74,5 @@ test("D07 native approach candidate set differential, all 80 roster/threshold ro
  }
  assert.equal(rows.length,80);
  console.log("D07_APPROACH_SET_COMPARISON",JSON.stringify({cases:rows.length,equal,differences}));
+ assert.equal(equal,rows.length,differences.join("\n"));
 });

@@ -44,7 +44,9 @@ export function nativeOpponentCanStillScore(t:TurnState):boolean{
 }
 /** D07 getSquaresSameDistanceOrCloserToDestination and native predicates
  * lambda$36/37. Keep original board and exclude actor/target occupant from
- * neighbour scans. Native's fallback only applies to prone/border actors. */
+ * neighbour scans. Within four squares of the target the native matrix
+ * additionally rejects destinations within two squares of an opposing
+ * tackle-zone player. Native's fallback only applies to prone/border actors. */
 export function collectNativeLooseApproachCandidates(t:TurnState,p:Player,target:Position,threshold:number,options:NativeLooseApproachOptions={},cache=new ReachCache()):NativeLooseApproachCandidate[]{
  const s=t.match;
  if(!p.position||p.used||p.posture==="stunned"||skill(p,"BallAndChain"))return [];
@@ -57,7 +59,7 @@ export function collectNativeLooseApproachCandidates(t:TurnState,p:Player,target
  const basic=[...nodes.values()].filter(n=>n.probability>threshold&&!border(s,n.position)&&distance(n.position,target)<=before);
  const eligible=basic.filter(n=>
   !s.players.some(o=>o.position&&!excluded.has(o.id)&&distance(o.position,n.position)===1)&&
-  (distance(n.position,target)>4||!s.players.some(o=>o.id!==p.id&&o.side===p.side&&hasNativeTackleZone(o)&&distance(o.position!,n.position)<2)));
+  (distance(n.position,target)>4||!s.players.some(o=>o.side!==p.side&&o.position&&hasNativeTackleZone(o)&&distance(o.position,n.position)<=2)));
  const retained=eligible.length||p.posture!=="prone"&&!border(s,p.position)?eligible:basic;
  return retained.sort((a,b)=>index(s,a.position)-index(s,b.position)).map(node=>({player:p,node,distanceBefore:before,distanceAfter:distance(node.position,target),minAxisDistance:Math.min(Math.abs(node.position.x-target.x),Math.abs(node.position.y-target.y))}));
 }
