@@ -8,7 +8,7 @@ import {tacticalContext} from "./drefsante-tactical-context.js";
 import {createNativeLooseApproachStage,createNativeUnreachablePlayersStage,collectNativeLooseApproachCandidates} from "./drefsante-loose-approach.js";
 import {createNativeLooseCombatStage} from "./drefsante-loose-combat.js";
 import {createNativeLooseReceiverStage,createNativeLooseRiseStage} from "./drefsante-loose-receiver.js";
-import {nativePickupAndScoreStage} from "./drefsante-loose-ball.js";
+import {createNativeLooseBallStage,nativePickupAndScoreStage} from "./drefsante-loose-ball.js";
 import type {NativeDecisionState} from "./drefsante-dispatch.js";
 const p=(id:string,side:Side,x:number,y:number,st:number,skills:readonly string[],posture:Player["posture"]="standing"):Player=>({id,side,position:{x,y},posture,ma:6,st,ag:3,av:8,skills,used:false});
 const apos=[[6,7],[2,2],[7,7],[10,7],[15,7],[2,12],[15,10],[7,6]] as const;
@@ -113,5 +113,26 @@ test("D07 receiver and pre-risk rise differential (64 direct native cases)",()=>
   if(actualKind===kind&&actualActor===actor){count.decisions++;if(path.split(",").at(-1)===nativePath?.split(",").at(-1))count.destinations++;if(path===nativePath)count.paths++;}
   if(actualKind!==kind||actualActor!==actor||path!==nativePath||actualExcept!==except)count.differences.push(row+" => "+actualKind+"|"+actualActor+"|"+path+"|"+actualExcept);
  }
- for(const [branch,s] of Object.entries(stats)){assert.equal(s.cases,32);console.log("D07_RECEIVER_RISE_COMPARISON",branch,JSON.stringify(s));}
+ for(const [branch,s] of Object.entries(stats)){assert.equal(s.cases,32);console.log("D07_RECEIVER_RISE_COMPARISON",branch,JSON.stringify(s));assert.equal(s.decisions,s.cases,s.differences.join("\n"));assert.equal(s.paths,s.cases,s.differences.join("\n"));assert.equal(s.exceptions,s.cases,s.differences.join("\n"));}
+});
+
+test("D07 integrated loose-ball entry, direct native ordinary fixtures",()=>{
+ const rows=readFileSync("engines/v4-hybrid/tools/drefsante-d07-final-native.txt","utf8").trim().split(/\r?\n/).filter(x=>x.startsWith("D07_FINAL|entry|"));
+ const noSkill=(skill:string)=>(t:ReturnType<typeof beginTurn>,s:NativeDecisionState)=>{if(!s.action)assert.ok(t.match.players.every(p=>!p.skills.includes(skill)));return s;};
+ const rise=createNativeLooseRiseStage(noSkill("Stab"));
+ const decide=createNativeLooseBallStage({secondPlayerOptions:{playerValue:()=>0},continueMovedPlayer:(t,s)=>{if(!s.action)assert.equal(t.activation,null);return s;},warmOpponentReach:()=>{},riseBeforeRisk:rise,stabBlitz:noSkill("Stab"),bomb:noSkill("Bombardier"),
+  awayFromStronger:(t,s)=>{if(!s.action)assert.ok(t.match.players.every(p=>p.side!==t.match.activeSide||p.used||!s.exclusions.allows(p.id,"move")||!p.position||!t.match.players.some(o=>o.side!==p.side&&o.position&&Math.max(Math.abs(o.position.x-p.position!.x),Math.abs(o.position.y-p.position!.y))===1&&o.st>p.st)));return s;},
+  foulWithoutSupport:(t,s)=>{if(!s.action)assert.ok(t.match.players.every(p=>p.side===t.match.activeSide||p.posture==="standing"));return s;},
+  endTurn:(_,s)=>s.action?s:{...s,action:{kind:"endTurn"}}});
+ let decisions=0,paths=0,exceptions=0;const differences:string[]=[];
+ for(const row of rows){
+  const [,,id,kind,actor,nativePath,except]=row.split("|"),{t,state,ball}=fixture(Number(id)),actual=decide(t,state),act=actual.action;
+  const last=act&&"path" in act?act.path.at(-1)?.destination:undefined;
+  const actualKind=act?act.kind==="endTurn"?"ENDTURN":act.kind==="move"?(last&&last.x===ball.x&&last.y===ball.y?"MOVE":"MOVE_AND_FINISH"):act.kind.toUpperCase():"-";
+  const actualActor=act?.kind==="endTurn"?"~":act?.playerId??"-",path=route(t,actual),actualExcept=[...actual.exclusions.getExceptions()].sort().join(",");
+  if(actualKind===kind&&actualActor===actor){decisions++;if(path===nativePath)paths++;}
+  if(actualExcept===(except==="~null"?"":except))exceptions++;
+  if(actualKind!==kind||actualActor!==actor||path!==nativePath||actualExcept!==(except==="~null"?"":except))differences.push(row+" => "+actualKind+"|"+actualActor+"|"+path+"|"+actualExcept);
+ }
+ console.log("D07_ENTRY_COMPARISON",JSON.stringify({cases:rows.length,decisions,paths,exceptions,differences}));assert.equal(rows.length,32);
 });

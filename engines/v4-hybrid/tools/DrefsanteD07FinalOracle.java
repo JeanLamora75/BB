@@ -86,6 +86,17 @@ public class DrefsanteD07FinalOracle extends DrefsanteTacticalOracle {
   System.out.println("D07_SCORE_STUB|"+n+"|NULL");
   candidateRows(n,layout,variant,excluded);
  }
+ static void combatCandidateRows()throws Exception{
+  for(int n:new int[]{8,18,26,30}){
+   board(n/4,(n/2)%2);
+   for(var attacker:left)for(var target:right){
+    var candidates=presenter.getUtilities().getBlockUtilities().getBlitzSquaresWithBlockDices(attacker,target,false);
+    for(var c:candidates){var q=c.getSquareMoveProbability();
+      System.out.println("D07_BLITZ_CANDIDATE|"+n+"|"+attacker.getName()+"|"+target.getName()+"|"+c.caseId+"|"+c.nDices+"|"+c.hashCode()+"|"+q.hashCode()+"|"+q.getParcoursProbability()+"|"+q.getParcoursSize()+"|"+c.getProbabilityToTurnOverWithoutTakingMove()+"|"+c.getProbabilityToPush()+"|"+c.getProbabilityToPutKo());
+    }
+   }
+  }
+ }
  static void repeatCombat()throws Exception{
   for(int n:new int[]{8,18,26,30})for(String branch:new String[]{"clear88","clear50","ordinary88","ordinary50"})for(int k=0;k<8;k++){
    board(n/4,(n/2)%2);var ai=new DrefsanteAI(a);ai.setPresenter(presenter);var ctx=new ActionAndException();
@@ -95,6 +106,6 @@ public class DrefsanteD07FinalOracle extends DrefsanteTacticalOracle {
  }
  public static void main(String[] args)throws Exception{
   int n=0;for(int layout=0;layout<8;layout++)for(int variant=0;variant<2;variant++)for(boolean excluded:new boolean[]{false,true})scenario(n++,layout,variant,excluded);
-  repeatCombat();
+  repeatCombat();combatCandidateRows();
  }
 }
