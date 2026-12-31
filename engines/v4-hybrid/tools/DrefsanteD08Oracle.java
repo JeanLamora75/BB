@@ -36,8 +36,8 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
    Class<?> t=m.getReturnType();
    if(m.getParameterCount()!=0||!m.getName().startsWith("get")||m.getDeclaringClass()==Object.class)continue;
    if(!(t.isEnum()||t.isPrimitive()||Player.class.isAssignableFrom(t)||Number.class.isAssignableFrom(t)))continue;
-   Object value=m.invoke(action);
-   fields.add(m.getName()+"="+(value instanceof Player p?id(p):String.valueOf(value)));
+   try { Object value=m.invoke(action);
+    fields.add(m.getName()+"="+(value instanceof Player p?id(p):String.valueOf(value))); } catch(ReflectiveOperationException ignored) {}
   }
   Collections.sort(fields);return String.join(",",fields);
  }

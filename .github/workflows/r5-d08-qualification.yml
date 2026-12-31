@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - name: Audit native defensive branches
         shell: bash
         run: |
@@ -35,8 +35,15 @@ jobs:
           deps=set()
           for name in targets:
               deps.update(re.findall(r'// Method ([\w$]+):',entries[name]))
-          for name in sorted(deps-targets):
-              if name in entries: print(entries[name])
+          for chunk in chunks:
+              m=re.search(r'^  \S[^\n]*? (\w+)\(',chunk)
+              if m and m.group(1) in deps-targets: print(chunk)
+          PY
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.UtilitiesAI > "$RUNNER_TEMP/defense-utilities.txt"
+          python3 - "$RUNNER_TEMP/defense-utilities.txt" <<'PY'
+          import re,sys
+          for chunk in re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read()):
+              if re.match(r'^  .* (isLastTeamToPlay|isCanReachTDInOneTurn|isCanSafelyReachTDInOneTurn|isOppositeTeamCanStillScoreThisHalf|getOppositeReceiversCanTD)\(',chunk): print(chunk)
           PY
       - name: Execute native defensive decisions
         shell: bash
