@@ -2,8 +2,8 @@ import type {TurnState} from "./activation.js";
 import type {Player} from "./state.js";
 import type {MacroAction} from "./lugl-actions.js";
 import {ReachCache} from "./reach-cache.js";
-import {chooseReceiverHandoff,estimateReceiverHandoff} from "./receiver-handoff.js";
-import {chooseReceiverPass,estimateReceiverPass,type ReceiverPassOptions} from "./receiver-pass.js";
+import {chooseReceiverHandoff,estimateReceiverHandoff,estimateVirtualReceiverHandoff} from "./receiver-handoff.js";
+import {chooseReceiverPass,estimateReceiverPass,estimateVirtualReceiverPass,type ReceiverPassOptions} from "./receiver-pass.js";
 
 export type ReceiverRelayOrder="pass-then-handoff"|"handoff-then-pass";
 type TransferAction=Extract<MacroAction,{targetId:string;path:unknown}>;
@@ -60,4 +60,34 @@ export function receiverRelayPlans(t:TurnState,id:string,order:ReceiverRelayOrde
 }
 export function chooseReceiverRelay(t:TurnState,id:string,order:ReceiverRelayOrder,options:ReceiverPassOptions={},cache=new ReachCache()):ReceiverRelayPlan|undefined{
  return receiverRelayPlans(t,id,order,options,cache)[0];
+}
+
+export type ReceiverRelayTacticalEstimate=Readonly<{
+ order:ReceiverRelayOrder;firstActorId:string;intermediateId:string;receiverId:string;
+ firstEstimate:number;secondEstimate:number;probability:number;
+ executableActors:boolean;
+}>;
+/** Independent two-step tactical estimate on hypothetical possessions of the
+ * unchanged board. This admits repeated identities only as numeric states.
+ * It MUST NOT be converted into a macro action or bypass the actual plan gate.
+ * Tie order and threatened-board cases are separately measured. */
+export function estimateReceiverRelayTactical(t:TurnState,id:string,order:ReceiverRelayOrder,options:ReceiverPassOptions={},cache=new ReachCache()):ReceiverRelayTacticalEstimate|undefined{
+ const ball=t.match.ball;
+ if(ball.kind!=="carried")return undefined;
+ const carrier=t.match.players.find(p=>p.id===ball.playerId),receiver=t.match.players.find(p=>p.id===id);
+ if(!carrier?.position||!receiver?.position||carrier.side!==t.match.activeSide||receiver.side!==carrier.side)return undefined;
+ const first=order==="pass-then-handoff"?estimateVirtualReceiverPass:estimateVirtualReceiverHandoff;
+ const second=order==="pass-then-handoff"?estimateVirtualReceiverHandoff:estimateVirtualReceiverPass;
+ let best:ReceiverRelayTacticalEstimate|undefined;
+ for(const intermediate of t.match.players){
+  if(intermediate.side!==carrier.side||!intermediate.position||intermediate.used||intermediate.posture!=="standing"||intermediate.distracted)continue;
+  const a=first(t,intermediate.id,options,cache);
+  if(a<=0)continue;
+  const next:TurnState={...t,match:{...t.match,ball:{kind:"carried",playerId:intermediate.id}}};
+  const b=second(next,id,options,cache),probability=a*b;
+  if(probability<=0)continue;
+  const executableActors=new Set([carrier.id,intermediate.id,id]).size===3&&hands(intermediate)&&hands(receiver)&&receiver.posture==="standing";
+  if(!best||probability>best.probability+1e-12)best={order,firstActorId:carrier.id,intermediateId:intermediate.id,receiverId:id,firstEstimate:a,secondEstimate:b,probability,executableActors};
+ }
+ return best;
 }

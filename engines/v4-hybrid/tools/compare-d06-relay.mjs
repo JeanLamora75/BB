@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {receiverFixture} from './d06-fixture.mjs';
-import {receiverRelayPlans,relayAfterFirstSuccess} from '/tmp/r5-receiver/receiver-relay.js';
+import {receiverRelayPlans,relayAfterFirstSuccess,estimateReceiverRelayTactical} from '/tmp/r5-receiver/receiver-relay.js';
 import {ReachCache} from '/tmp/r5-receiver/reach-cache.js';
 import {DrefsanteDecisionExclusions} from '/tmp/r5-receiver/drefsante-action-availability.js';
 import {estimateReceiverPass} from '/tmp/r5-receiver/receiver-pass.js';
 import {estimateReceiverHandoff} from '/tmp/r5-receiver/receiver-handoff.js';
 const counts={observed:0,expanded:0,nativeReal:0,probabilityMatch:0,actorMatch:0,exact:0,degenerate:0,zero:0,plans:0,originalReal:0,originalExact:0};
-let legCount=0;
+let legCount=0,isolatedPass=0,isolatedMatch=0,virtualTotal=0,virtualProbabilityMatch=0,virtualActorMatch=0,virtualExact=0;
 for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  if(line.startsWith('D06_LEG|')){
   const [,sideText,layoutText,owner,target,method,result]=line.split('|');
@@ -25,6 +25,7 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
   const ordinary=isPass?estimateReceiverPass(state,target,options,noRush)?.probability??0:estimateReceiverHandoff(state,target,options,noRush);
   console.log('D06_LEG_COMPARE '+JSON.stringify({side,layout,owner,target,method,native,actor,full,ordinary,steps:actual?.action.path.length,band:actual?.band,move:actual?.movementProbability}));
   legCount++;
+  if(layout>=101&&isPass){isolatedPass++;if(Math.abs(full-native)<1e-8)isolatedMatch++;}
   continue;
  }
  if(!line.startsWith('D06_CATCH|'))continue;
@@ -38,6 +39,11 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  const nativeFirst=order==='pass-then-handoff'?pass:handoff,relay=order==='pass-then-handoff'?handoff:pass;
  const genuine=nativeFirst==='a'&&relay!=='a'&&relay!=='r'&&relay!=='null';
  const plans=receiverRelayPlans(t,'r',order,options,new ReachCache()),best=plans[0];
+ const virtual=estimateReceiverRelayTactical(t,'r',order,options,new ReachCache());
+ const virtualP=Math.abs((virtual?.probability??0)-native)<1e-8;
+ const virtualA=native===0?!virtual:virtual?.firstActorId===nativeFirst&&virtual?.intermediateId===relay;
+ virtualTotal++;if(virtualP)virtualProbabilityMatch++;if(virtualA)virtualActorMatch++;if(virtualP&&virtualA)virtualExact++;
+ console.log('D06_RELAY_TACTICAL '+JSON.stringify({side,layout,order,native,nativeFirst,relay,v4:virtual??null,virtualP,virtualA}));
  counts.observed++;if(layout>=89)counts.expanded++;
  for(const p of plans){
   assert.equal(new Set([p.carrierId,p.relayId,p.receiverId]).size,3);
@@ -72,3 +78,8 @@ assert.equal(counts.originalExact,counts.originalReal,'original real-relay compa
 
 console.log('D06 targeted leg observations '+legCount);
 assert.equal(legCount,88,'leg probe matrix incomplete');
+
+console.log('D06 isolated ordinary pass '+isolatedMatch+'/'+isolatedPass);
+console.log('D06 virtual relay matrix '+JSON.stringify({virtualTotal,virtualProbabilityMatch,virtualActorMatch,virtualExact}));
+assert.equal(isolatedPass,24);assert.equal(isolatedMatch,isolatedPass,'ordinary pass approach divergence');
+assert.equal(counts.exact,counts.nativeReal,'real relay comparison divergence');

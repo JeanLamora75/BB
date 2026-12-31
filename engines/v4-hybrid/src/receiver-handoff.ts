@@ -27,11 +27,11 @@ export function ordinaryHandoffCatch(t:TurnState,receiver:Player,options:Receive
 }
 
 type HandoffApproach=Readonly<{path:MacroPath;movementProbability:number}>;
-function carrierAndReceiver(t:TurnState,receiverId:string){
+function carrierAndReceiver(t:TurnState,receiverId:string,allowSelf=false){
  if(t.match.ball.kind!=="carried")return undefined;
  const ball=t.match.ball;
  const carrier=t.match.players.find(p=>p.id===ball.playerId),receiver=t.match.players.find(p=>p.id===receiverId);
- if(!carrier?.position||!receiver?.position||carrier.id===receiver.id||carrier.side!==t.match.activeSide||receiver.side!==carrier.side||carrier.used||carrier.posture!=="standing"||carrier.distracted||["BoneHead","ReallyStupid","WildAnimal","TakeRoot","BloodLust","BallAndChain"].some(k=>has(carrier,k)))return undefined;
+ if(!carrier?.position||!receiver?.position||(!allowSelf&&carrier.id===receiver.id)||carrier.side!==t.match.activeSide||receiver.side!==carrier.side||carrier.used||carrier.posture!=="standing"||carrier.distracted||["BoneHead","ReallyStupid","WildAnimal","TakeRoot","BloodLust","BallAndChain"].some(k=>has(carrier,k)))return undefined;
  return {carrier,receiver};
 }
 function bestHandoffApproach(t:TurnState,carrier:Player,receiver:Player,options:ReceiverHandoffOptions,cache:ReachCache):HandoffApproach|undefined{
@@ -54,14 +54,22 @@ function bestHandoffApproach(t:TurnState,carrier:Player,receiver:Player,options:
 /** Reference-compatible tactical estimate for an ordinary transfer to the named
  * square. The observed estimate omits receiver marking and physical eligibility.
  * It deliberately returns a number, never an executable action. */
-export function estimateReceiverHandoff(t:TurnState,receiverId:string,options:ReceiverHandoffOptions={},cache=new ReachCache()):number{
- const pair=carrierAndReceiver(t,receiverId);
+function evaluateReceiverHandoff(t:TurnState,receiverId:string,options:ReceiverHandoffOptions,cache:ReachCache,allowSelf:boolean):number{
+ const pair=carrierAndReceiver(t,receiverId,allowSelf);
  if(!pair)return 0;
  const {carrier,receiver}=pair;
  const route=bestHandoffApproach(t,carrier,receiver,options,cache);
  if(!route)return 0;
  const p=probability({target:agilityTarget(receiver.ag),modifier:1-Number(options.rain??false)+Number(has(receiver,"ExtraArms"))});
  return route.movementProbability*(has(receiver,"Catch")?1-(1-p)*(1-p):p);
+}
+
+export function estimateReceiverHandoff(t:TurnState,receiverId:string,options:ReceiverHandoffOptions={},cache=new ReachCache()):number{
+ return evaluateReceiverHandoff(t,receiverId,options,cache,false);
+}
+/** A hypothetical numeric score, never a self-transfer action. */
+export function estimateVirtualReceiverHandoff(t:TurnState,receiverId:string,options:ReceiverHandoffOptions={},cache=new ReachCache()):number{
+ return evaluateReceiverHandoff(t,receiverId,options,cache,true);
 }
 
 /** Physical handoff candidate: enforce action budget, reservations and legal

@@ -11,7 +11,7 @@ import {estimateReceiverHandoff,type ReceiverHandoffOptions} from "./receiver-ha
 export type ReceiverPassOptions=ReceiverHandoffOptions&Readonly<{sunny?:boolean}>;
 export type ReceiverPassEstimate=Readonly<{
  action:Readonly<{kind:"pass";playerId:string;targetId:string;path:MacroPath}>;
- probability:number;movementProbability:number;accurateProbability:number;
+ probability:number;movementProbability:number;tacticalMovementProbability:number;accurateProbability:number;
  catchProbability:number;inaccurateReturnProbability:number;band:number;
 }>;
 const has=(p:Player,name:string)=>p.skills.some(skill=>skill.replace(/ /g,"").toLowerCase()===name.toLowerCase());
@@ -35,19 +35,19 @@ export function scatterReturnEstimate(width:number,height:number,q:Position):num
 export function tacticalScatterReturnEstimate(width:number,height:number,q:Position):number{
  return q.x===0||q.x===width-1||q.y===0||q.y===height-1?10/512:scatterReturnEstimate(width,height,q);
 }
-function actors(t:TurnState,id:string){
+function actors(t:TurnState,id:string,allowSelf=false){
  const ball=t.match.ball;
  if(ball.kind!=="carried")return undefined;
  const carrier=t.match.players.find(p=>p.id===ball.playerId),receiver=t.match.players.find(p=>p.id===id);
- if(!carrier?.position||!receiver?.position||carrier.id===receiver.id||carrier.side!==t.match.activeSide||receiver.side!==carrier.side||carrier.used||carrier.posture!=="standing"||receiver.posture!=="standing"||carrier.distracted||unsupportedThrower(carrier))return undefined;
+ if(!carrier?.position||!receiver?.position||(!allowSelf&&carrier.id===receiver.id)||carrier.side!==t.match.activeSide||receiver.side!==carrier.side||carrier.used||carrier.posture!=="standing"||receiver.posture!=="standing"||carrier.distracted||unsupportedThrower(carrier))return undefined;
  return {carrier,receiver};
 }
 /** Tactical ordinary pass evaluation. The failed-accuracy contribution models
  * return-to-target only; interceptors, team rerolls, fumbles and full ball
  * resolution belong to separate layers. No Hands is deliberately not a tactical
  * estimate gate, but is enforced before emitting an executable candidate. */
-export function estimateReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions={},cache=new ReachCache()):ReceiverPassEstimate|undefined{
- const pair=actors(t,id);
+function evaluateReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions,cache:ReachCache,allowSelf:boolean):ReceiverPassEstimate|undefined{
+ const pair=actors(t,id,allowSelf);
  if(!pair)return undefined;
  const {carrier,receiver}=pair,here=carrier.position!,target=receiver.position!;
  const zones=has(receiver,"NervesOfSteel")?0:tackleZones(t.match,receiver.side,target);
@@ -62,15 +62,29 @@ export function estimateReceiverPass(t:TurnState,id:string,options:ReceiverPassO
   const tz=has(carrier,"NervesOfSteel")?0:tackleZones(t.match,carrier.side,origin);
   const modifier=1-band-tz-Number(options.sunny??false)+Number(has(carrier,"Accurate"))+Number(band>0&&has(carrier,"StrongArm"));
   const accurateProbability=retry(probability({target:agilityTarget(carrier.ag),modifier}),has(carrier,"Pass"));
-  const joint=move*(accurateProbability*accurateCatch+(1-accurateProbability)*inaccurateReturnProbability);
+  // The measured ordinary tactical passer scores a one-extra-step approach
+  // with the two-rush survival factor. Keep the actual R2 movement probability
+  // unchanged for the physical candidate. Special reroll/sprint variants are
+  // not generalized from the ordinary fixture.
+  const usesOneExtra=cost===carrier.ma+1&&!["Sprint","SureFeet","Pro"].some(k=>has(carrier,k));
+  const tacticalMovementProbability=move*(usesOneExtra?(options.blizzard?2/3:5/6):1);
+  const joint=tacticalMovementProbability*(accurateProbability*accurateCatch+(1-accurateProbability)*inaccurateReturnProbability);
   if(!best||joint>best.probability+1e-12||Math.abs(joint-best.probability)<=1e-12&&cost<bestCost){
-   best={action:{kind:"pass",playerId:carrier.id,targetId:receiver.id,path},probability:joint,movementProbability:move,accurateProbability,catchProbability:accurateCatch,inaccurateReturnProbability,band};bestCost=cost;
+   best={action:{kind:"pass",playerId:carrier.id,targetId:receiver.id,path},probability:joint,movementProbability:move,tacticalMovementProbability,accurateProbability,catchProbability:accurateCatch,inaccurateReturnProbability,band};bestCost=cost;
   }
  };
  consider(here,[],1,0);
  for(const node of cache.drefsante(t.match,carrier.id,{blizzard:options.blizzard??false}).bestPaths.values())
   consider(node.position,reconstructReachEdges(node),node.probability,node.steps);
  return best;
+}
+export function estimateReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions={},cache=new ReachCache()):ReceiverPassEstimate|undefined{
+ return evaluateReceiverPass(t,id,options,cache,false);
+}
+/** Numeric-only score for hypothetical receivers, including self. Never
+ * exposes the speculative macro action to the execution layer. */
+export function estimateVirtualReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions={},cache=new ReachCache()):number{
+ return evaluateReceiverPass(t,id,options,cache,true)?.probability??0;
 }
 /** Candidate gate, independent from physical projection. */
 export function chooseReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions={},cache=new ReachCache()):ReceiverPassEstimate|undefined{
