@@ -241,7 +241,8 @@ jobs:
           tools=engines/v4-hybrid/tools
           javac -cp "$jar:$RUNNER_TEMP/d07-oracle" -d "$RUNNER_TEMP/d07-oracle" "$tools/DrefsanteD07PhysicalOracle.java"
           java -cp "$jar:$RUNNER_TEMP/d07-oracle" DrefsanteD07PhysicalOracle > "$RUNNER_TEMP/d07-physical-native.txt"
-          grep '^D07_PHYSICAL|' "$RUNNER_TEMP/d07-physical-native.txt"
+          grep '^D07_PHYSICAL' "$RUNNER_TEMP/d07-physical-native.txt"
+          grep '^D07_LUST_ROLL|' "$RUNNER_TEMP/d07-physical-native.txt"
           export D07_PHYSICAL_NATIVE="$RUNNER_TEMP/d07-physical-native.txt"
           node --experimental-strip-types --input-type=module <<'JS'
           import assert from "node:assert/strict";
@@ -255,4 +256,11 @@ jobs:
             assert.equal(v,Number(kind==="stab"?c:e),row);
           }
           console.log("D07_PHYSICAL_MODIFIER_COMPARISON",rows.length,"strict matches");
+          const all=readFileSync(process.env.D07_PHYSICAL_NATIVE,"utf8").split(/\r?\n/);
+          const rollRows=all.filter(x=>x.startsWith("D07_PHYSICAL_ROLL|"));
+          assert.equal(rollRows.length,108);
+          for(const row of rollRows){const [,m,a,b,broken,doubles]=row.split("|"),sum=Number(a)+Number(b),mode=Number(m);const mod=mode===0?0:foulArmorSkillModifier(mode===2,true,0,sum,8);assert.equal(sum+mod>8,broken==="true",row);assert.equal(a===b,doubles==="true",row);}
+          const lust=all.filter(x=>x.startsWith("D07_LUST_ROLL|"));assert.equal(lust.length,6);
+          for(const row of lust){const [,d,ok,active]=row.split("|");assert.equal(ok,"true",row);assert.equal(active,d==="1"?"true":"false",row);}
+          console.log("D07_PHYSICAL_ROLL_COMPARISON",rollRows.length,"strict armour/doubles",lust.length,"Blood Lust faces");
           JS

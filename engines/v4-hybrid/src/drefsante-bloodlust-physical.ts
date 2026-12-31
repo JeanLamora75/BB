@@ -3,8 +3,7 @@ import {resolveActionBoundary} from "./action-boundary.js";
 import type {Player,MatchState} from "./state.js";
 import {distance} from "./move-checks.js";
 import {replayLuglBallArrival} from "./ball-resolution.js";
-import {classifyInjury} from "./injury.js";
-import {hurt,patch,specialRetry,skill} from "./drefsante-special-physical.js";
+import {hurt,patch,specialRetry,skill,nativeSpecialInjury} from "./drefsante-special-physical.js";
 import type {SelectiveDraw} from "./lugl-enumeration.js";
 import type {OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
 export function replayBloodLustRoll(t:TurnState,draw:SelectiveDraw,facts?:OrdinaryRerollFacts):TurnState{
@@ -22,8 +21,9 @@ export function adjacentThralls(s:MatchState,p:Player):Player[]{
 export function replayBloodLustFeed(t:TurnState,playerId:string,draw:SelectiveDraw,rain=false,unfedTurnover=false){
  const p=t.match.players.find(p=>p.id===playerId);if(!p)throw new Error("Blood Lust actor missing");
  const victim=unfedTurnover?undefined:adjacentThralls(t.match,p)[0];let match=t.match;
- if(victim){const total=draw(Array.from({length:11},(_,i)=>(6-Math.abs(5-i))/36))+2;match=hurt(match,victim,classifyInjury(total,skill(victim,"ThickSkull")),draw,rain);}
+ const carrierBite=!!victim&&match.ball.kind==="carried"&&match.ball.playerId===victim.id;
+ if(victim){const total=draw(Array.from({length:11},(_,i)=>(6-Math.abs(5-i))/36))+2;match=hurt(match,victim,nativeSpecialInjury(victim,total),draw,rain);match=patch(patch(match,victim.id,{used:true}),p.id,{used:true});}
  else if(p.position){const carried=match.ball.kind==="carried"&&match.ball.playerId===p.id;match=patch(match,p.id,{position:null,availability:"reserve",used:true});if(carried)match={...match,ball:replayLuglBallArrival(match,p.position,draw,rain,"bounce")};}
  const turn={...t,match,activation:t.activation?{...t.activation,bloodLustActive:false}:null};
- const boundary=resolveActionBoundary(turn,!victim);return {turn:boundary.turn,boundary,fed:!!victim,victimId:victim?.id};
+ const boundary=resolveActionBoundary(turn,!victim||carrierBite);return {turn:boundary.turn,boundary,fed:!!victim,victimId:victim?.id};
 }

@@ -6,8 +6,7 @@ import {agilityTarget,probability,succeeds} from "./dice.js";
 import {luglPassBand} from "./lugl-actions.js";
 import {luglDirs} from "./lugl-pass-geometry.js";
 import {disturbingPresence,estimateTacticalInterception} from "./receiver-transfer-skills.js";
-import {replayLuglInjury} from "./lugl-injury-replay.js";
-import {skill,patch,knock,specialRetry} from "./drefsante-special-physical.js";
+import {skill,patch,knock,specialRetry,specialInjury} from "./drefsante-special-physical.js";
 import type {SelectiveDraw} from "./lugl-enumeration.js";
 import type {OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
 type Options={rain?:boolean;sunny?:boolean;blizzard?:boolean;rushFacts?:OrdinaryRerollFacts};
@@ -18,7 +17,7 @@ const check=(p:Player,modifier:number,draw:SelectiveDraw)=>{const pr=probability
  * Turnover requires an upright victim belonging to the active team. */
 export function replayDrefsanteBombExplosion(t:TurnState,at:Position,draw:SelectiveDraw,rain=false){
  let match=t.match,turnover=false;
- const hit=(p:Player)=>{if(p.side===match.activeSide&&p.posture==="standing")turnover=true;match=knock(match,p,replayLuglInjury(p.av,skill(p,"ThickSkull"),false,draw),draw,rain);};
+ const hit=(p:Player)=>{if(p.side===match.activeSide&&p.posture==="standing")turnover=true;match=knock(match,p,specialInjury(p,p.av,draw),draw,rain);};
  const centre=slot(match,at);if(centre)hit(centre);
  for(const d of luglDirs){const q={x:at.x+d.x,y:at.y+d.y};if(!onPitch(match,q))continue;const p=slot(match,q);if(p&&draw([.5,.5])===1)hit(p);}
  const boundary=resolveActionBoundary({...t,match,pendingBomb:undefined},turnover);return {turn:boundary.turn,boundary,result:"exploded" as const};

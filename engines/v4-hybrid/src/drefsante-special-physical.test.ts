@@ -58,3 +58,9 @@ test("D07 bribe stock consumed before ejection; Chainsaw kickback prevents victi
  const saw=beginActivation(beginTurn({...s,players:[{...a,skills:["Chainsaw"]},{...b,posture:"prone"}]}),"a","foul");
  const kick=replayDrefsanteFoul(saw,"b",()=>0);assert.equal(kick.boundary.kind,"turnEnd");assert.equal(kick.turn.match.players[0]?.posture,"prone");assert.equal(kick.turn.match.players[1]?.posture,"prone");
 });
+
+test("D07 native bribe loop retries stock after an unsuccessful bribe",()=>{
+ const plain=beginActivation(beginTurn({...s,bribes:[2,0],players:[{...a,skills:[]},{...b,posture:"prone"}]}),"a","foul");
+ const script=[0,0,1];const r=replayDrefsanteFoul(plain,"b",()=>script.shift()!);
+ assert.equal(r.turn.match.bribes?.[0],0);assert.equal(r.boundary.kind,"continue");assert.equal(r.turn.match.players[0]?.availability,undefined);
+});
