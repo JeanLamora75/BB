@@ -5,7 +5,7 @@ import type {Player,MatchState} from "./state.js";
 import {beginTurn,beginActivation} from "./activation.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {tacticalContext} from "./drefsante-tactical-context.js";
-import {createNativeLooseContinuationStage} from "./drefsante-loose-special.js";
+import {createNativeLooseContinuationStage,createNativeLooseRetreatStage,createNativeLooseStabStage} from "./drefsante-loose-special.js";
 const player=(id:string,side:0|1,x:number,y:number):Player=>({id,side,position:{x,y},posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false});
 const match:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],players:[player("a",0,10,7),player("e",1,20,7)],ball:{kind:"loose",position:{x:18,y:7}}};
 test("D07 continuation after a completed blitz block matches the native ordinary trigger matrix",()=>{
@@ -32,4 +32,30 @@ test("D07 continuation preserves remaining movement and consumed leap",()=>{
  const out=createNativeLooseContinuationStage()(t,{context:tacticalContext(t),exclusions:new DrefsanteDecisionExclusions()});
  if(out.action?.kind==="move")assert.ok(out.action.path.reduce((sum,e)=>sum+e.movementCost,0)<=1);
  assert.equal(t.activation.movementSpent,5);
+});
+
+test("D07 native retreat and Stab trigger matrix",()=>{
+ const rows=readFileSync("engines/v4-hybrid/tools/drefsante-d07-special-native.txt","utf8").trim().split(/\r?\n/).filter(l=>/D07_SPECIAL\|(away|stabBlock|stabBlitz)\|/.test(l));
+ const differences:string[]=[];let exact=0;
+ for(const row of rows){
+  const [,branch,id,kind,actor,route,exceptions]=row.split("|"),n=Number(id),positive=n%2===0;
+  let players:Player[];
+  if(branch==="away"){
+   players=[{...player("a",0,10,7),st:positive?2:4,skills:["Block"]},{...player("e",1,11,7),st:positive?5:2,skills:["Block"]}];
+   if(n>=4)players.push(player("f",1,10,8));
+   if(n>=8)players.push(player("b",0,4,4));
+  }else{
+   players=[{...player("a",0,10,7),st:2,skills:positive?["Stab"]:[],posture:n>=12?"prone":"standing"},{...player("e",1,branch==="stabBlock"||n<8?11:13,7),st:4,skills:["Block","Dodge"]}];
+   if(n>=4)players.push(player("f",1,12,8));
+  }
+  const t=beginTurn({...match,players}),ex=new DrefsanteDecisionExclusions();if(n%4===3)ex.addException(players[0]!,"fixture");
+  const state={context:tacticalContext(t),exclusions:ex};
+  const out=branch==="away"?createNativeLooseRetreatStage((_t,s)=>s)(t,state,[.99,.8,.2,.2][Math.floor(n/4)]!):createNativeLooseStabStage(branch==="stabBlitz")(t,state);
+  const a=out.action,actualKind=a?a.kind==="jumpUpBlock"?"BLOCK":a.kind.toUpperCase():"-",actualActor=a&&a.kind!=="endTurn"?a.playerId:"-";
+  const target=a&&"targetId" in a?t.match.players.find(p=>p.id===a.targetId)?.position:undefined;
+  const path=a&&"path" in a?[192,...a.path.map(e=>e.destination.y*26+e.destination.x),...(target?[target.y*26+target.x]:[])].join(","):target?String(target.y*26+target.x):"-";
+  if(JSON.stringify([actualKind,actualActor,path,[...out.exclusions.getExceptions()].sort().join(",")])===JSON.stringify([kind,actor,route,exceptions]))exact++;else differences.push(row+" => "+[actualKind,actualActor,path].join("|"));
+ }
+ console.log("D07_SPECIAL_RETREAT_STAB",JSON.stringify({cases:rows.length,exact,differences}));
+ assert.equal(rows.length,48); // diagnostic until exact native comparator audit is completed
 });

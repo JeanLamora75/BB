@@ -8,7 +8,7 @@ import {createNativeSecondPlayerStage,type NativeSecondPlayerOptions} from "./dr
 import {createNativeLooseApproachStage,createNativeUnreachablePlayersStage,type NativeLooseApproachOptions} from "./drefsante-loose-approach.js";
 import {createNativeLooseReceiverStage} from "./drefsante-loose-receiver.js";
 import {createNativeLooseCombatStage,type NativeLooseCombatOptions} from "./drefsante-loose-combat.js";
-import {createNativeLooseContinuationStage,nativeLooseEndTurn} from "./drefsante-loose-special.js";
+import {createNativeLooseContinuationStage,nativeLooseEndTurn,createNativeLooseRetreatStage,createNativeLooseStabStage} from "./drefsante-loose-special.js";
 type ThresholdStage=(t:TurnState,s:NativeDecisionState,threshold:number)=>NativeDecisionState;
 type CombatStage=(t:TurnState,s:NativeDecisionState,firstThreshold:number,secondThreshold:number)=>NativeDecisionState;
 type SecondPlayerStage=(t:TurnState,s:NativeDecisionState,picker:Player|undefined)=>NativeDecisionState;
@@ -26,12 +26,12 @@ export type NativeLooseBallStages=Readonly<{
  ordinaryCombat?:CombatStage;
  warmOpponentReach:(t:TurnState)=>void;
  riseBeforeRisk:NativeDecisionStage;
- stabBlitz:NativeDecisionStage;
+ stabBlitz?:NativeDecisionStage;
  bomb:NativeDecisionStage;
  closerToBall?:ThresholdStage;
  approachOptions?:NativeLooseApproachOptions;
  combatOptions?:NativeLooseCombatOptions;
- awayFromStronger:ThresholdStage;
+ awayFromStronger?:ThresholdStage;
  foulWithoutSupport:NativeDecisionStage;
  endTurn?:NativeDecisionStage;
  picker?:(t:TurnState)=>NativePicker|undefined;
@@ -65,6 +65,8 @@ function withPicker(s:NativeDecisionState,picker:NativePicker|undefined,run:(s:N
  * proposed before a support move, block or turnover. */
 export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisionStage{
  const continuation=d.continueMovedPlayer??createNativeLooseContinuationStage(d.approachOptions);
+ const retreat=d.awayFromStronger??createNativeLooseRetreatStage(d.riseBeforeRisk,d.approachOptions);
+ const stabBlitz=d.stabBlitz??createNativeLooseStabStage(true,d.approachOptions);
  const secondPlayer=d.secondPlayer??createNativeSecondPlayerStage(d.secondPlayerOptions!);
  const safeReceiver=d.safeReceiver??createNativeLooseReceiverStage({riseBeforeRisk:d.riseBeforeRisk,blizzard:d.approachOptions?.blizzard});
  const closerToBall=d.closerToBall??createNativeLooseApproachStage(d.approachOptions);
@@ -97,16 +99,16 @@ export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisi
    s=withPicker(s,picker,current=>ordinaryCombat(t,current,.88,.88));
    s=withPicker(s,picker,current=>d.riseBeforeRisk(t,current));
    if(!s.action&&picker.pathProbability>=.5&&doPickup())return s;
-   s=d.stabBlitz(t,s);
+   s=stabBlitz(t,s);
    s=ordinaryCombat(t,s,.5,.88);
   }
   s=d.bomb(t,s);
   s=closerToBall(t,s,.87);
   if(picker&&!s.action&&doPickup())return s;
-  s=d.awayFromStronger(t,s,.99);
+  s=retreat(t,s,.99);
   s=d.foulWithoutSupport(t,s);
-  s=d.awayFromStronger(t,s,.8);
-  s=d.awayFromStronger(t,s,.2);
+  s=retreat(t,s,.8);
+  s=retreat(t,s,.2);
   if(!s.action)s.exclusions.clear();
   s=d.riseBeforeRisk(t,s);
   return (d.endTurn??nativeLooseEndTurn)(t,s);
