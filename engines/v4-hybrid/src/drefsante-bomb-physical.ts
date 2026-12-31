@@ -7,7 +7,8 @@ import {distance,tackleZones} from "./move-checks.js";
 import {agilityTarget,probability} from "./dice.js";
 import {luglPassBand} from "./lugl-actions.js";
 import {luglDirs} from "./lugl-pass-geometry.js";
-import {disturbingPresence,estimateTacticalInterception} from "./receiver-transfer-skills.js";
+import {disturbingPresence} from "./receiver-transfer-skills.js";
+import {selectDrefsanteBombInterceptor} from "./drefsante-bomb-interception.js";
 import {skill,patch,knock,specialRetry,specialInjury} from "./drefsante-special-physical.js";
 import type {SelectiveDraw} from "./lugl-enumeration.js";
 import type {OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
@@ -46,9 +47,7 @@ export function replayDrefsanteBomb(t:TurnState,playerId:string,target:Position,
  const retry=(q:Player)=>{const r=specialRetry(turn,q,draw,options.rushFacts);turn=r.turn;return r.retry;};
  const modifierFor=(q:Player,accurate:boolean)=>Number(accurate)-zones(turn.match,q)-Number(!!options.rain)+Number(skill(q,"ExtraArms"))+Number(accurate&&skill(q,"DivingCatch"))-disturbingPresence(turn.match,q.side,q.position!);
  if(!hailMary){
-  const candidates=estimateTacticalInterception(turn.match,p,p.position,target,options.rain).interceptors;
-  const i=candidates.reduce<typeof candidates[number]|undefined>((best,q)=>!best||q.probability>best.probability?q:best,undefined);
-  const q=i&&turn.match.players.find(q=>q.id===i.playerId);
+  const q=selectDrefsanteBombInterceptor(turn.match,p,p.position,target,options.rain);
   if(q&&!q.distracted){const roll=()=>check(q,modifierFor(q,false)-2+Number(skill(q,"VeryLongLegs")),draw);let intercepted=roll();if(!intercepted&&skill(q,"Catch"))intercepted=roll();if(intercepted&&skill(p,"SafeThrow")&&!skill(q,"VeryLongLegs"))intercepted=!check(p,0,draw);if(intercepted)return caught(q);}
  }
  const mod=bombPassModifier(band??0,zones(turn.match,p),disturbingPresence(turn.match,p.side,p.position),!!options.sunny,skill(p,"Accurate"),skill(p,"StrongArm"),skill(p,"ExtraArms"),skill(p,"Stunty"));

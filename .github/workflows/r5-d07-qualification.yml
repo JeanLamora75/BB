@@ -14,6 +14,7 @@ on:
       - 'engines/v4-hybrid/src/drefsante-loose-special*'
       - 'engines/v4-hybrid/src/drefsante-special-*'
       - 'engines/v4-hybrid/src/drefsante-bomb-physical.ts'
+      - 'engines/v4-hybrid/src/drefsante-bomb-interception.ts'
       - 'engines/v4-hybrid/src/drefsante-bloodlust-physical.ts'
       - 'engines/v4-hybrid/tools/DrefsanteD07PhysicalOracle.java'
       - 'engines/v4-hybrid/src/drefsante-loose-approach*'
@@ -311,6 +312,12 @@ jobs:
           const feedRows=readFileSync(process.env.RUNNER_TEMP+"/d07-physical-native.txt","utf8").split(/\r?\n/).filter(x=>x.startsWith("D07_FEED_DIALOG|"));assert.equal(feedRows.length,20);
           for(const row of feedRows){const [,m,d,want]=row.split("|"),mode=Number(m),done=Number(d);const b={...p("b",0,9,[],"Thrall"),used:!!(done&1)},c={...p("c",0,11,[],"Thrall"),used:!!(done&2)};const s={...board([p("a",0,10,["Blood Lust"],"Vampire"),b,c]),ball:mode===3||mode===4?{kind:"carried",playerId:mode===3?"b":"c"}:{kind:"loose",position:{x:mode===1?8:mode===2?12:18,y:7}}};assert.equal(selectDrefsanteFeedVictim(s,[b,c])?.id,want,row);}
           console.log("D07_FEED_DIALOG_COMPARISON",feedRows.length,"strict choices");
+          const {drefsanteBombInterceptionSquares}=await get("drefsante-bomb-interception");
+          const geo=readFileSync(process.env.RUNNER_TEMP+"/d07-physical-native.txt","utf8").split(/\r?\n/).filter(x=>x.startsWith("D07_INTERCEPTION_GEOMETRY|"));
+          assert.ok(geo.length>500);
+          const pos=id=>({x:id%26,y:Math.floor(id/26)});
+          for(const row of geo){const [,o,t,want]=row.split("|");const actual=[...new Set(drefsanteBombInterceptionSquares({width:26,height:15},pos(Number(o)),pos(Number(t))).map(q=>q.y*26+q.x))].sort((a,b)=>a-b).join(",");assert.equal(actual,want,row);}
+          console.log("D07_INTERCEPTION_GEOMETRY_COMPARISON",geo.length,"strict square sets");
           JS
 
       - name: Audit interception, activation and remaining native dialog decisions
@@ -319,7 +326,7 @@ jobs:
           set -euo pipefail
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.model.utilities.InterceptionUtilities
-          for type in be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.PassUtilities be.drefsante.bloodbowl.model.utilities.Utilities be.drefsante.bloodbowl.presenter.FullBoardPresenter be.drefsante.bloodbowl.presenter.Lrb6Rules $(jar tf "$jar" | grep -E '/Dialog(AI|Presenter)\.class$' | sed 's/\.class$//;s#/#.#g'); do
+          for type in be.drefsante.bloodbowl.model.utilities.ProbabilitiesTool be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.PassUtilities be.drefsante.bloodbowl.model.utilities.Utilities be.drefsante.bloodbowl.presenter.FullBoardPresenter be.drefsante.bloodbowl.presenter.Lrb6Rules $(jar tf "$jar" | grep -E '/Dialog(AI|Presenter)\.class$' | sed 's/\.class$//;s#/#.#g'); do
             javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-last.txt"
             python3 - "$RUNNER_TEMP/d07-last.txt" "$type" <<'PY'
           import sys,re
