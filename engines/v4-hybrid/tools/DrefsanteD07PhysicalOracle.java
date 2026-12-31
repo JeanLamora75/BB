@@ -96,8 +96,10 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   var pass=presenter.getUtilities().getPassUtilities();
   for(int dx=-13;dx<=13;dx++)for(int dy=-13;dy<=13;dy++){
    if(dx==0&&dy==0)continue;
-   for(int border=0;border<2;border++){
-    int x=border==0?Math.max(1,1-dx):Math.max(0,-dx),y=border==0?Math.max(1,1-dy):Math.max(0,-dy);
+   for(int border=0;border<5;border++){
+    int minX=Math.max(0,-dx),minY=Math.max(0,-dy),maxX=Math.min(25,25-dx),maxY=Math.min(14,14-dy);
+    int x=border==0?minX+1:border==1?minX:border==2?maxX:border==3?(minX+maxX)/2:maxX-1;
+    int y=border==0?minY+1:border==1?minY:border==2?maxY:border==3?(minY+maxY)/2:maxY-1;
     int endX=x+dx,endY=y+dy;if(endX<0||endX>=26||endY<0||endY>=15||x>=26||y>=15)continue;
     int o=x+y*26,t=endX+endY*26;
     if(pass.getPassType(player("a"),o,t).toString().equals("NONE"))continue;

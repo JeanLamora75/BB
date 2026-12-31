@@ -316,7 +316,8 @@ jobs:
           const geo=readFileSync(process.env.RUNNER_TEMP+"/d07-physical-native.txt","utf8").split(/\r?\n/).filter(x=>x.startsWith("D07_INTERCEPTION_GEOMETRY|"));
           assert.ok(geo.length>500);
           const pos=id=>({x:id%26,y:Math.floor(id/26)});
-          for(const row of geo){const [,o,t,want]=row.split("|");const actual=[...new Set(drefsanteBombInterceptionSquares({width:26,height:15},pos(Number(o)),pos(Number(t))).map(q=>q.y*26+q.x))].sort((a,b)=>a-b).join(",");assert.equal(actual,want,row);}
+          const geometryDiff=[];for(const row of geo){const [,o,t,want]=row.split("|");const actual=[...new Set(drefsanteBombInterceptionSquares({width:26,height:15},pos(Number(o)),pos(Number(t))).map(q=>q.y*26+q.x))].sort((a,b)=>a-b).join(",");if(actual!==want)geometryDiff.push({row,actual});}
+          console.log("D07_INTERCEPTION_GEOMETRY_DIFFERENCES",geometryDiff.length,JSON.stringify(geometryDiff.slice(0,200)));assert.equal(geometryDiff.length,0);
           console.log("D07_INTERCEPTION_GEOMETRY_COMPARISON",geo.length,"strict square sets");
           JS
 

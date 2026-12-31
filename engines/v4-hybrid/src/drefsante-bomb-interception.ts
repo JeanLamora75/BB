@@ -83,6 +83,69 @@ const masks:Readonly<Record<string,readonly (readonly [number,number])[]>>={
  "8:10": [[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2],[3,2],[1,3],[2,3],[3,3],[3,4],[2,4],[4,3],[4,4],[3,5],[4,5],[5,4],[5,5],[4,6],[6,5],[5,6],[6,6],[5,7],[6,7],[7,7],[6,8],[7,8],[8,8],[6,9],[7,9],[8,9],[9,9],[6,10],[7,10],[-1,1],[2,5],[3,6],[4,7],[5,8]],
  "9:9": [[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2],[3,2],[1,3],[2,3],[3,3],[3,4],[2,4],[4,3],[4,4],[3,5],[4,5],[5,4],[5,5],[4,6],[6,5],[5,6],[6,6],[5,7],[6,7],[7,6],[7,7],[6,8],[3,1],[4,2],[5,3],[6,4],[7,5],[8,6],[8,7],[7,8],[8,8],[9,8],[7,9],[8,9]],
 };
+// Direction-dependent deviations observed through the native ruler oracle.
+const adjustments:Readonly<Record<string,{add:readonly (readonly [number,number])[];remove:readonly (readonly [number,number])[]}>>={
+ "-9:-9":{add:[[0,-2]],remove:[[-2,0]]},
+ "-9:9":{add:[[-9,7]],remove:[[-2,0]]},
+ "-7:9":{add:[[-5,9]],remove:[[-2,0]]},
+ "-7:10":{add:[[-5,10]],remove:[[-2,0]]},
+ "-5:7":{add:[[-3,7]],remove:[[-2,0]]},
+ "-5:8":{add:[[-3,8]],remove:[[-2,0]]},
+ "-5:9":{add:[[-3,9]],remove:[[-2,0]]},
+ "-5:10":{add:[[-3,10]],remove:[[-2,0]]},
+ "-5:11":{add:[[-3,11]],remove:[[-2,0]]},
+ "-2:6":{add:[[0,5]],remove:[[-2,1]]},
+ "-2:7":{add:[[0,5],[0,6]],remove:[[-2,1],[-2,2]]},
+ "-2:8":{add:[[0,5],[0,6],[0,7]],remove:[[-2,1],[-2,2],[-2,3]]},
+ "-2:9":{add:[[0,5],[0,6],[0,8]],remove:[[-2,1],[-2,3],[-2,4]]},
+ "-2:10":{add:[[0,5],[0,6],[0,9]],remove:[[-2,1],[-2,4],[-2,5]]},
+ "-2:11":{add:[[0,5],[0,6],[0,10]],remove:[[-2,1],[-2,5],[-2,6]]},
+ "-2:12":{add:[[0,5],[0,6],[0,11]],remove:[[-2,1],[-2,6],[-2,7]]},
+ "2:-12":{add:[[2,-7],[2,-6],[2,-1]],remove:[[0,-11],[0,-6],[0,-5]]},
+ "2:-11":{add:[[2,-6],[2,-5],[2,-1]],remove:[[0,-10],[0,-6],[0,-5]]},
+ "2:-10":{add:[[2,-5],[2,-4],[2,-1]],remove:[[0,-9],[0,-6],[0,-5]]},
+ "2:-9":{add:[[2,-4],[2,-3],[2,-1]],remove:[[0,-8],[0,-6],[0,-5]]},
+ "2:-8":{add:[[2,-3],[2,-2],[2,-1]],remove:[[0,-7],[0,-6],[0,-5]]},
+ "2:-7":{add:[[2,-2],[2,-1]],remove:[[0,-6],[0,-5]]},
+ "2:-6":{add:[[2,-1]],remove:[[0,-5]]},
+ "5:-11":{add:[[2,0]],remove:[[3,-11]]},
+ "5:-10":{add:[[2,0]],remove:[[3,-10]]},
+ "5:-9":{add:[[2,0]],remove:[[3,-9]]},
+ "5:-8":{add:[[2,0]],remove:[[3,-8]]},
+ "5:-7":{add:[[2,0]],remove:[[3,-7]]},
+ "6:-2":{add:[[1,-2]],remove:[[5,0]]},
+ "6:2":{add:[[1,2]],remove:[[5,0]]},
+ "7:-10":{add:[[2,0]],remove:[[5,-10]]},
+ "7:-9":{add:[[2,0]],remove:[[5,-9]]},
+ "7:-5":{add:[[0,-2]],remove:[[7,-3]]},
+ "7:-2":{add:[[1,-2],[2,-2]],remove:[[6,0],[5,0]]},
+ "7:2":{add:[[1,2],[2,2]],remove:[[6,0],[5,0]]},
+ "7:5":{add:[[0,2]],remove:[[7,3]]},
+ "8:-5":{add:[[0,-2]],remove:[[8,-3]]},
+ "8:-2":{add:[[1,-2],[2,-2],[3,-2]],remove:[[7,0],[6,0],[5,0]]},
+ "8:2":{add:[[1,2],[2,2],[3,2]],remove:[[7,0],[6,0],[5,0]]},
+ "8:5":{add:[[0,2]],remove:[[8,3]]},
+ "9:-9":{add:[[0,-2]],remove:[[7,-9]]},
+ "9:-7":{add:[[0,-2]],remove:[[9,-5]]},
+ "9:-5":{add:[[0,-2]],remove:[[9,-3]]},
+ "9:-2":{add:[[1,-2],[3,-2],[4,-2]],remove:[[8,0],[6,0],[5,0]]},
+ "9:2":{add:[[1,2],[3,2],[4,2]],remove:[[8,0],[6,0],[5,0]]},
+ "9:5":{add:[[0,2]],remove:[[9,3]]},
+ "9:7":{add:[[0,2]],remove:[[9,5]]},
+ "9:9":{add:[[9,7]],remove:[[7,9]]},
+ "10:-7":{add:[[0,-2]],remove:[[10,-5]]},
+ "10:-5":{add:[[0,-2]],remove:[[10,-3]]},
+ "10:-2":{add:[[1,-2],[4,-2],[5,-2]],remove:[[9,0],[6,0],[5,0]]},
+ "10:2":{add:[[1,2],[4,2],[5,2]],remove:[[9,0],[6,0],[5,0]]},
+ "10:5":{add:[[0,2]],remove:[[10,3]]},
+ "10:7":{add:[[0,2]],remove:[[10,5]]},
+ "11:-5":{add:[[0,-2]],remove:[[11,-3]]},
+ "11:-2":{add:[[1,-2],[5,-2],[6,-2]],remove:[[10,0],[6,0],[5,0]]},
+ "11:2":{add:[[1,2],[5,2],[6,2]],remove:[[10,0],[6,0],[5,0]]},
+ "11:5":{add:[[0,2]],remove:[[11,3]]},
+ "12:-2":{add:[[1,-2],[6,-2],[7,-2]],remove:[[11,0],[6,0],[5,0]]},
+ "12:2":{add:[[1,2],[6,2],[7,2]],remove:[[11,0],[6,0],[5,0]]},
+};
 export function drefsanteBombInterceptionSquares(s:Pick<MatchState,"width"|"height">,from:Position,to:Position):Position[]{
  const dx=Math.abs(from.x-to.x),dy=Math.abs(from.y-to.y);
  if(dx===0&&dy===0)return [];
@@ -90,7 +153,12 @@ export function drefsanteBombInterceptionSquares(s:Pick<MatchState,"width"|"heig
  const offsets=masks[minor+":"+major]??[];
  const anchor=vertical?(from.y<to.y?from:to):to,other=anchor===from?to:from;
  const sx=other.x<anchor.x?-1:1,sy=other.y<anchor.y?-1:1;
- return offsets.map(([u,v])=>vertical?{x:anchor.x+sx*u,y:anchor.y+v}:{x:anchor.x+sx*v,y:anchor.y+sy*u}).filter(q=>onPitch(s,q));
+ const squares=offsets.map(([u,v])=>vertical?{x:anchor.x+sx*u,y:anchor.y+v}:{x:anchor.x+sx*v,y:anchor.y+sy*u});
+ const change=adjustments[(to.x-from.x)+":"+(to.y-from.y)];
+ const key=(q:Position)=>q.x+":"+q.y;
+ const result=new Map(squares.map(q=>[key(q),q]));
+ if(change){for(const [x,y] of change.remove)result.delete(key({x:from.x+x,y:from.y+y}));for(const [x,y] of change.add){const q={x:from.x+x,y:from.y+y};result.set(key(q),q);}}
+ return [...result.values()].filter(q=>onPitch(s,q));
 }
 export function selectDrefsanteBombInterceptor(s:MatchState,passer:Player,origin:Position,target:Position,rain=false):Player|undefined{
  const squares=new Set(drefsanteBombInterceptionSquares(s,origin,target).map(q=>q.x+":"+q.y));
