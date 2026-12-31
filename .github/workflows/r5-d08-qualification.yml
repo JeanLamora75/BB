@@ -1,0 +1,57 @@
+name: R5 D08 native defense qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/r5-d08-qualification.yml'
+      - 'engines/v4-hybrid/tools/DrefsanteD08Oracle.java'
+      - 'engines/v4-hybrid/src/drefsante-defense*'
+permissions:
+  contents: read
+jobs:
+  native-defense:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Audit native defensive branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          echo "657bdaff452e605e5a30a9795d247dd90fa6b1a8baf11976a003caa9587f1157  $jar" | sha256sum --check
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.DrefsanteAI > "$RUNNER_TEMP/defense-bytecode.txt"
+          python3 - "$RUNNER_TEMP/defense-bytecode.txt" <<'PY'
+          import re,sys
+          chunks=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read())
+          targets={'moveActionWhenOtherHasBall','moveWhenOtherIsAboutToScore'}
+          entries={m.group(1):chunk for chunk in chunks if (m:=re.search(r'^  \S[^\n]*? (\w+)\(',chunk))}
+          for name in sorted(targets):
+              if name not in entries: raise RuntimeError(f'Missing {name}')
+              print(entries[name])
+          deps=set()
+          for name in targets:
+              deps.update(re.findall(r'// Method ([\w$]+):',entries[name]))
+          for name in sorted(deps-targets):
+              if name in entries: print(entries[name])
+          PY
+      - name: Execute native defensive decisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/d08"
+          javac -cp "$jar" -d "$RUNNER_TEMP/d08" "$tools/DrefsanteActionOracle.java" "$tools/DrefsanteTacticalOracle.java" "$tools/DrefsanteD08Oracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d08" DrefsanteD08Oracle | tee "$RUNNER_TEMP/d08-native.txt"
+          test "$(grep -c '^D08_COMPLETED|' "$RUNNER_TEMP/d08-native.txt")" -ge 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d08-native-defense
+          path: |
+            ${{ runner.temp }}/d08-native.txt
+            ${{ runner.temp }}/defense-bytecode.txt
