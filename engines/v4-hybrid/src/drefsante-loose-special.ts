@@ -4,7 +4,11 @@ import {onPitch} from "./state.js";
 import {distance} from "./move-checks.js";
 import {nativeCarrierInBorder} from "./drefsante-carrier-stage.js";
 import {estimateNativeCombat,hasNativeTackleZone} from "./drefsante-block-metrics.js";
-import type {MacroAction} from "./lugl-actions.js";
+import {luglPassBand,type MacroAction} from "./lugl-actions.js";
+import {agilityTarget,probability} from "./dice.js";
+import {tackleZones} from "./move-checks.js";
+import {disturbingPresence,estimateTacticalInterception,transferRetry} from "./receiver-transfer-skills.js";
+import {tacticalScatterReturnEstimate} from "./receiver-pass.js";
 import {drefsanteLocalBlockOpportunities,selectDrefsanteBlitzPath} from "./drefsante-action-availability.js";
 import type {ReachNode} from "./reach.js";
 import type {NativeDecisionState,NativeDecisionStage} from "./drefsante-dispatch.js";
@@ -60,7 +64,7 @@ export function createNativeLooseRetreatStage(rise:NativeDecisionStage,options:N
    const threat=nativeLooseBlockThreat(t,p);if(threat<=.5)continue;
    const {reach}=reachFor(t,p,cache,options.blizzard);
    const candidates=[...reach.bestPaths.values()].filter(n=>n.steps>0&&n.probability>0&&!nativeCarrierInBorder(board,p,n.position)&&!board.players.some(e=>e.id!==p.id&&e.position&&e.side!==p.side&&distance(e.position,n.position)===1));
-   candidates.sort((a,b)=>b.probability-a.probability||a.steps-b.steps||index(board,a.position)-index(board,b.position));
+   candidates.sort((a,b)=>Math.round(b.probability*10000)-Math.round(a.probability*10000)||a.steps-b.steps||index(board,a.position)-index(board,b.position));
    const n=candidates[0];if(!n||n.probability<=1-threat||n.probability<threshold||best&&n.probability<=best.n.probability)continue;
    best={p,n};
   }
@@ -105,5 +109,72 @@ export function createNativeLooseStabStage(blitz:boolean,options:NativeLooseAppr
     }
   }
   return best?withAction(s,best.action):s;
+ };
+}
+
+/** Native foul modifier evaluates the current board around the prone target
+ * before movement. Guard does not waive the opposing-zone restriction. */
+export function nativeLooseFoulOdds(t:TurnState,a:Player,b:Player,bribes=0){
+ const board=t.match;
+ let modifier=0;
+ for(const p of board.players)if(p.id!==a.id&&p.id!==b.id&&hasNativeTackleZone(p)&&distance(p.position!,b.position!)===1&&!board.players.some(e=>e.side!==p.side&&hasNativeTackleZone(e)&&distance(e.position!,p.position!)===1))
+  modifier+=p.side===a.side?1:-1;
+ const breakArmor=armour(b.av-modifier-Number(skill(a,"DirtyPlayer"))-(skill(a,"Chainsaw")?3:0))*(skill(a,"Chainsaw")?5/6:1);
+ return {breakArmor,ejection:bribes>0?0:(skill(a,"SneakyGit")?0:1/6)+breakArmor/6};
+}
+export function createNativeLooseFoulStage(rise:NativeDecisionStage,options:NativeLooseApproachOptions&{playerValue:(p:Player)=>number;bribes?:number},cache=new ReachCache()):NativeDecisionStage{
+ return (t,s)=>{
+  if(s.action||t.activation||!t.resources.foul)return s;
+  const board=t.match,finalTurn=board.turns[board.activeSide]===8&&board.half===2,last=board.turns.every(n=>n===8);
+  const ball=board.ball.kind==="loose"?board.ball.position:board.ball.kind==="carried"?board.players.find(p=>p.id===(board.ball.kind==="carried"?board.ball.playerId:""))?.position:undefined;
+  let best:{a:Player;b:Player;n:ReachNode;breakArmor:number;ejection:number}|undefined;
+  for(const b of board.players)if(b.side!==board.activeSide&&b.position&&b.posture!=="standing"){
+   for(const a of board.players){
+    if(!available(t,a)||(finalTurn?!s.exclusions.allows(a.id,"move"):!s.exclusions.allows(a.id,"block"))||!finalTurn&&options.playerValue(a)>60000&&!skill(a,"DirtyPlayer"))continue;
+    if(!last&&distance(a.position!,b.position)!==1&&ball&&distance(a.position!,ball)===1)continue;
+    let n:ReachNode|undefined;
+    if(distance(a.position!,b.position)===1&&a.posture==="standing")n={position:a.position!,steps:0,probability:1,previous:null};
+    else{
+     const {reach,budget}=reachFor(t,a,cache,options.blizzard);
+     const possible=neighbours(board,b.position).flatMap(q=>{const k=index(board,q),v=selectDrefsanteBlitzPath(reach.bestPaths.get(k),reach.alternatives.get(k)??[],budget);return v&&v.steps<budget?[v]:[];});
+     possible.sort((x,y)=>y.probability-x.probability||x.steps-y.steps||index(board,x.position)-index(board,y.position));n=possible[0];
+    }
+    if(!n)continue;
+    const odds=nativeLooseFoulOdds(t,a,b,options.bribes);const c={a,b,n,...odds};
+    if(!best||c.ejection<best.ejection||c.ejection===best.ejection&&(c.breakArmor>best.breakArmor||c.breakArmor===best.breakArmor&&(options.playerValue(b)>options.playerValue(best.b)||options.playerValue(b)===options.playerValue(best.b)&&n.steps<best.n.steps)))best=c;
+   }
+  }
+  if(!best||!last&&best.n.probability*best.breakArmor<2*(1-best.n.probability+best.n.probability*best.ejection))return s;
+  const next=rise(t,s);return next.action?next:withAction(next,{kind:"foul",playerId:best.a.id,targetId:best.b.id,path:reconstructReachEdges(best.n)});
+ };
+}
+/** Bomb square comparator follows native possession preference, enemy
+ * count, friendly count, then the native four-decimal probability score
+ * when allies are exposed. A bomb is not a pass of the match ball. */
+export function createNativeLooseBombStage(options:NativeLooseApproachOptions={}):NativeDecisionStage{
+ return (t,s)=>{
+  if(s.action||t.activation)return s;
+  const board=t.match,a=board.players.find(p=>available(t,p)&&p.posture==="standing"&&skill(p,"Bombardier")&&s.exclusions.allows(p.id,"move"));
+  if(!a?.position)return s;
+  const origin=a.position,ball=board.ball.kind==="loose"?board.ball.position:board.ball.kind==="carried"?board.players.find(p=>p.id===(board.ball.kind==="carried"?board.ball.playerId:""))?.position:undefined;
+  const count=(q:Position,own:boolean)=>board.players.filter(p=>p.position&&(p.side===a.side)===own&&distance(p.position,q)<=1).length;
+  const impact=(q:Position)=>{
+   const p=board.players.find(p=>p.position&&distance(p.position,q)===0);
+   const survive=estimateTacticalInterception(board,a,origin,q).survival;
+   if(!p)return Math.round(.5*survive*10000);
+   const band=luglPassBand(origin,q)!;
+   const tz=skill(a,"NervesOfSteel")?0:tackleZones(board,a.side,origin);
+   const accurate=transferRetry(probability({target:agilityTarget(a.ag),modifier:1-band-tz+Number(skill(a,"Accurate"))+Number(band>0&&skill(a,"StrongArm"))-disturbingPresence(board,a.side,origin)}),skill(a,"Pass"),skill(a,"Pro"));
+   const mod=-(skill(p,"NervesOfSteel")?0:tackleZones(board,p.side,q))+Number(skill(p,"ExtraArms"))-disturbingPresence(board,p.side,q);
+   const catchP=transferRetry(probability({target:agilityTarget(p.ag),modifier:1+mod+Number(skill(p,"DivingCatch"))}),skill(p,"Catch"),skill(p,"Pro"));
+   const scatter=tacticalScatterReturnEstimate(board.width,board.height,q)*transferRetry(probability({target:agilityTarget(p.ag),modifier:mod}),false,skill(p,"Pro"));
+   return Math.round((1-survive*(accurate*catchP+(1-accurate)*scatter))*10000);
+  };
+  const border=(q:Position)=>q.x===0||q.y===0||q.x===board.width-1||q.y===board.height-1;
+  const near=(q:Position)=>Number(!!ball&&distance(q,ball)<=1)*(s.context.possession==="opponent"?1:s.context.possession==="own"?-1:0);
+  const squares:Position[]=[];
+  for(let y=0;y<board.height;y++)for(let x=0;x<board.width;x++){const q={x,y},band=luglPassBand(origin,q);if(distance(origin,q)>0&&band!==undefined&&(!options.blizzard||band<=1))squares.push(q);}
+  squares.sort((x,y)=>near(y)-near(x)||count(y,false)-count(x,false)||count(x,true)-count(y,true)||(count(x,true)?impact(y)-impact(x)||Number(border(x))-Number(border(y)):0));
+  return squares[0]?withAction(s,{kind:"throwBomb",playerId:a.id,target:squares[0]}):s;
  };
 }

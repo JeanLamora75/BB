@@ -5,7 +5,7 @@ import type {Player,MatchState} from "./state.js";
 import {beginTurn,beginActivation} from "./activation.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {tacticalContext} from "./drefsante-tactical-context.js";
-import {createNativeLooseContinuationStage,createNativeLooseRetreatStage,createNativeLooseStabStage} from "./drefsante-loose-special.js";
+import {createNativeLooseContinuationStage,createNativeLooseRetreatStage,createNativeLooseStabStage,createNativeLooseBombStage,createNativeLooseFoulStage} from "./drefsante-loose-special.js";
 const player=(id:string,side:0|1,x:number,y:number):Player=>({id,side,position:{x,y},posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false});
 const match:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],players:[player("a",0,10,7),player("e",1,20,7)],ball:{kind:"loose",position:{x:18,y:7}}};
 test("D07 continuation after a completed blitz block matches the native ordinary trigger matrix",()=>{
@@ -57,5 +57,36 @@ test("D07 native retreat and Stab trigger matrix",()=>{
   if(JSON.stringify([actualKind,actualActor,path,[...out.exclusions.getExceptions()].sort().join(",")])===JSON.stringify([kind,actor,route,exceptions]))exact++;else differences.push(row+" => "+[actualKind,actualActor,path].join("|"));
  }
  console.log("D07_SPECIAL_RETREAT_STAB",JSON.stringify({cases:rows.length,exact,differences}));
- assert.equal(rows.length,48); // diagnostic until exact native comparator audit is completed
+ assert.equal(rows.length,48);assert.equal(exact,48,differences.join('\n'));
+});
+
+test("D07 native foul and bomb trigger matrix",()=>{
+ const rows=readFileSync("engines/v4-hybrid/tools/drefsante-d07-special-native.txt","utf8").trim().split(/\r?\n/).filter(l=>/D07_SPECIAL\|(foul|bomb)\|/.test(l));
+ let exact=0,decisions=0;const differences:string[]=[];
+ for(const row of rows){
+  const [,branch,id,kind,actor,route,exceptions]=row.split("|"),n=Number(id),positive=n%2===0;
+  let players:Player[];
+  if(branch==="foul"){
+   players=[{...player("a",0,10,7),skills:positive?["Dirty Player"]:[]},{...player("e",1,n<8?11:13,7),av:n<8?8:5,posture:positive||n>=4?"prone":"standing"}];
+   if(n>=4)players.push(player("b",0,11,8));
+   if(n>=12)players.push(player("c",0,12,8));
+  }else{
+   players=[{...player("a",0,10,7),st:2,skills:positive?["Bombardier"]:[]},{...player("e",1,14,7),st:4,skills:["Block"]}];
+   if(n>=4)players.push(player("f",1,14,8));
+   if(n>=8)players.push(player("g",1,13,7));
+   if(n>=12)players.push(player("b",0,13,8));
+  }
+  const t=beginTurn({...match,players}),ex=new DrefsanteDecisionExclusions();if(n%4===3)ex.addException(players[0]!,"fixture");
+  const state={context:tacticalContext(t),exclusions:ex};
+  const out=branch==="foul"?createNativeLooseFoulStage((_t,s)=>s,{playerValue:()=>50000})(t,state):createNativeLooseBombStage()(t,state);
+  const a=out.action,actualKind=a?.kind==="foul"?"MOVING_TO_FOUL":a?.kind==="throwBomb"?"THROW_BOMB":"-",actualActor=a&&a.kind!=="endTurn"?a.playerId:"-";
+  const target=a?.kind==="foul"?t.match.players.find(p=>p.id===a.targetId)?.position:undefined;
+  const from=a?.kind==="foul"?t.match.players.find(p=>p.id===a.playerId)?.position:undefined;
+  const path=a?.kind==="throwBomb"?String(a.target.y*26+a.target.x):a?.kind==="foul"&&target&&from?[...(a.path.length?[from.y*26+from.x,...a.path.map(e=>e.destination.y*26+e.destination.x)]:[]),target.y*26+target.x].join(","):"-";
+  const except=[...out.exclusions.getExceptions()].sort().join(",");
+  if(actualKind===kind&&actualActor===actor&&except===exceptions)decisions++;
+  if(actualKind===kind&&actualActor===actor&&path===route&&except===exceptions)exact++;else differences.push(row+" => "+[actualKind,actualActor,path,except].join("|"));
+ }
+ console.log("D07_SPECIAL_FOUL_BOMB",JSON.stringify({cases:rows.length,decisions,exact,differences}));
+ assert.equal(rows.length,32);
 });
