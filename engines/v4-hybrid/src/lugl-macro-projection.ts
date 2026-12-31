@@ -12,6 +12,7 @@ import type {OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
 import type {FollowDecision} from "./block-transition.js";
 export type MacroProjectionOptions=LuglMoveOptions & {sunny?:boolean;surf:boolean;follow:FollowDecision;rushFacts:OrdinaryRerollFacts;jumpUpFacts?:OrdinaryRerollFacts};
 export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroProjectionOptions,epsilon=0.01,maxOut=512){
+ if(action.kind==="foul"||action.kind==="throwBomb"||"strike" in action&&action.strike==="stab")throw new Error("specialized macro requires its dedicated physical resolver");
  if(t.activation)throw new Error("macro requires inactive turn");
  if(action.kind==="endTurn")return enumerateLugl(()=>{const boundary=resolveActionBoundary(t,true);return {turn:boundary.turn,boundary};},epsilon,maxOut);
 

@@ -118,12 +118,7 @@ test("D07 receiver and pre-risk rise differential (64 direct native cases)",()=>
 
 test("D07 integrated loose-ball entry, direct native ordinary fixtures",()=>{
  const rows=readFileSync("engines/v4-hybrid/tools/drefsante-d07-final-native.txt","utf8").trim().split(/\r?\n/).filter(x=>x.startsWith("D07_FINAL|entry|"));
- const noSkill=(skill:string)=>(t:ReturnType<typeof beginTurn>,s:NativeDecisionState)=>{if(!s.action)assert.ok(t.match.players.every(p=>!p.skills.includes(skill)));return s;};
- const rise=createNativeLooseRiseStage(noSkill("Stab"));
- const decide=createNativeLooseBallStage({secondPlayerOptions:{playerValue:()=>0},continueMovedPlayer:(t,s)=>{if(!s.action)assert.equal(t.activation,null);return s;},warmOpponentReach:()=>{},riseBeforeRisk:rise,stabBlitz:noSkill("Stab"),bomb:noSkill("Bombardier"),
-  awayFromStronger:(t,s)=>{if(!s.action)assert.ok(t.match.players.every(p=>p.side!==t.match.activeSide||p.used||!s.exclusions.allows(p.id,"move")||!p.position||!t.match.players.some(o=>o.side!==p.side&&o.position&&Math.max(Math.abs(o.position.x-p.position!.x),Math.abs(o.position.y-p.position!.y))===1&&o.st>p.st)));return s;},
-  foulWithoutSupport:(t,s)=>{if(!s.action)assert.ok(t.match.players.every(p=>p.side===t.match.activeSide||p.posture==="standing"));return s;},
-  endTurn:(_,s)=>s.action?s:{...s,action:{kind:"endTurn"}}});
+ const decide=createNativeLooseBallStage({secondPlayerOptions:{playerValue:()=>0},warmOpponentReach:()=>{}});
  let decisions=0,paths=0,exceptions=0;const differences:string[]=[];
  for(const row of rows){
   const [,,id,kind,actor,nativePath,except]=row.split("|"),{t,state,ball}=fixture(Number(id)),actual=decide(t,state),act=actual.action;
