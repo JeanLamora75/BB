@@ -1,0 +1,76 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import type {MatchState,Player,Side} from "./state.js";
+import {beginTurn} from "./activation.js";
+import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
+import {tacticalContext} from "./drefsante-tactical-context.js";
+import {createNativeLooseApproachStage,createNativeUnreachablePlayersStage,collectNativeLooseApproachCandidates} from "./drefsante-loose-approach.js";
+import {createNativeLooseCombatStage} from "./drefsante-loose-combat.js";
+import {nativePickupAndScoreStage} from "./drefsante-loose-ball.js";
+import type {NativeDecisionState} from "./drefsante-dispatch.js";
+const p=(id:string,side:Side,x:number,y:number,st:number,skills:readonly string[],posture:Player["posture"]="standing"):Player=>({id,side,position:{x,y},posture,ma:6,st,ag:3,av:8,skills,used:false});
+const apos=[[6,7],[2,2],[7,7],[10,7],[15,7],[2,12],[15,10],[7,6]] as const;
+function fixture(n:number){
+ const layout=Math.floor(n/4),variant=Math.floor(n/2)%2,excluded=n%2===1,[x,y]=apos[layout]!;
+ const players=[p("a",0,x,y,variant===0?3:4,variant===0?[]:["Block"],layout===3?"prone":"standing")];
+ if([0,2,4,7].includes(layout))players.push(p("b",0,5,10,3,[]));
+ if([1,5].includes(layout))players.push(p("b",0,18,12,3,[]));
+ if([2,3,4,7].includes(layout))players.push(p("e",1,9,7,3,[]));
+ if([4,7].includes(layout))players.push(p("f",1,9,9,3,[]));
+ if(layout===6)players.push(p("e",1,22,10,3,[]));
+ const match:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],players,ball:{kind:"loose",position:{x:layout===6?2:8,y:8}}};
+ const t=beginTurn(match),ex=new DrefsanteDecisionExclusions();if(excluded)ex.addException(players[0]!,"fixture");
+ const state:NativeDecisionState={context:tacticalContext(t),exclusions:ex};
+ return {t,state,ball:match.ball.kind==="loose"?match.ball.position:{x:0,y:0}};
+}
+function route(t:ReturnType<typeof beginTurn>,s:NativeDecisionState):string{
+ const a=s.action;if(!a||a.kind==="endTurn"||!("path" in a))return "-";
+ const origin=t.match.players.find(p=>p.id===a.playerId)!.position!;
+ return [origin.y*26+origin.x,...a.path.map(e=>e.destination.y*26+e.destination.x),...(a.kind==="blitz"?[t.match.players.find(p=>p.id===a.targetId)!.position!.y*26+t.match.players.find(p=>p.id===a.targetId)!.position!.x]:[])].join(",");
+}
+test("D07 directly observed selection matrix: scoring stub, unreachable players, approach and targeted combat",()=>{
+ const rows=readFileSync("engines/v4-hybrid/tools/drefsante-d07-final-native.txt","utf8").trim().split(/\r?\n/);
+ const stats:Record<string,{cases:number;decisions:number;destinations:number;paths:number;errors:string[]}>={};
+ for(const row of rows){
+  const [tag,branch,id,kind,actor,nativePath,except]=row.split("|");
+  if(tag==="D07_SCORE_STUB"){
+   const f=fixture(Number(branch));assert.equal(id,"NULL");assert.equal(nativePickupAndScoreStage(f.t,f.state,.5),f.state);continue;
+  }
+  if(branch==="entry")continue; // shared receiver/continuation stages tested separately.
+  const f=fixture(Number(id)),s=f.state,t=f.t;
+  let actual:NativeDecisionState;
+  if(branch==="closer99"||branch==="closer87")actual=createNativeLooseApproachStage()(t,s,branch==="closer99"?.99:.87);
+  else if(branch==="unreachable")actual=createNativeUnreachablePlayersStage()(t,s);
+  else actual=createNativeLooseCombatStage(true)(t,s,.88,branch==="clear88"?.88:.5);
+  const count=stats[branch!]??={cases:0,decisions:0,destinations:0,paths:0,errors:[]};count.cases++;
+  const act=actual.action,actualKind=act?act.kind==="move"?"MOVE_AND_FINISH":act.kind.toUpperCase():"-",actualActor=act&&act.kind!=="endTurn"?act.playerId:"-";
+  const path=route(t,actual);
+  if(actualKind===kind&&actualActor===actor){
+   count.decisions++;
+   if(path.split(",").at(-1)===nativePath?.split(",").at(-1))count.destinations++;
+   if(path===nativePath)count.paths++;
+  }else count.errors.push(row+" => "+actualKind+"|"+actualActor+"|"+path);
+ }
+ for(const [branch,s] of Object.entries(stats)){
+  console.log("D07_BRANCH_COMPARISON",branch,JSON.stringify(s));
+  assert.equal(s.cases,32);
+ }
+ // Until the native discrepancies are resolved, report them separately;
+ // no claim of behavioural qualification is made by this diagnostic.
+});
+test("D07 native approach candidate set differential, all 80 roster/threshold rows",()=>{
+ const rows=readFileSync("engines/v4-hybrid/tools/drefsante-d07-approach-native.txt","utf8").trim().split(/\r?\n/);
+ const differences:string[]=[];let equal=0;
+ for(const row of rows){
+  const [,,id,threshold,expectedRaw]=row.split("|");
+  const f=fixture(Number(row.split("|")[1])),p=f.t.match.players.find(p=>p.id===id)!;
+  const expected=new Map((expectedRaw?expectedRaw.split(","):[]).map(x=>{const [k,v]=x.split(":");return [Number(k),Number(v)];}));
+  const actual=new Map(collectNativeLooseApproachCandidates(f.t,p,f.ball,Number(threshold)).map(c=>[c.node.position.y*26+c.node.position.x,c.node.probability]));
+  const missing=[...expected.keys()].filter(k=>!actual.has(k)||Math.abs(expected.get(k)!-actual.get(k)!)>1e-12);
+  const extra=[...actual.keys()].filter(k=>!expected.has(k));
+  if(!missing.length&&!extra.length)equal++;else differences.push(row.split("|").slice(0,4).join("|")+" missing="+missing.join(",")+" extra="+extra.join(","));
+ }
+ assert.equal(rows.length,80);
+ console.log("D07_APPROACH_SET_COMPARISON",JSON.stringify({cases:rows.length,equal,differences}));
+});
