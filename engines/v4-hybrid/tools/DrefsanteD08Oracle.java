@@ -138,8 +138,21 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
   String route=path==null?"-":path.stream().map(Object::toString).collect(Collectors.joining(","));
   System.out.println("D08_THROW|"+side+"|"+k+"|"+safe+"|"+excluded+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+details(action)+"|"+ids(result.getExceptions()));
  }
- static void throwProbabilityProbe(int side,int k)throws Exception{
-  throwFixture(side,k);
+ static void throwProbabilityFixture(int side,int k){
+  reset();
+  actor("carrier",1-side,4,7,3,"-",side);
+  String[] skills={"ThrowTeamMate","ThrowTeamMate,StrongArm","ThrowTeamMate,AlwaysHungry","ThrowTeamMate,Accurate","ThrowTeamMate,ExtraArms","ThrowTeamMate,Stunty","ThrowTeamMate,NervesOfSteel","ThrowTeamMate,StrongArm,Accurate,AlwaysHungry"};
+  actor("thrower",side,8,7,5,skills[k%8],side);
+  actor("ammo",side,8,8,2,"RightStuff",side);
+  if(k%2==1)actor("screen",1-side,9,6,3,"-",side);
+  if(k>=8)actor("presence",1-side,10,7,3,"DisturbingPresence",side);
+  init();board.setSelectedTeam(side==0?a:b);
+  board.setLeftTurn(4);board.setRightTurn(4);
+  Player carrier=player("carrier");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+ }
+ static void throwProbabilityProbe(int side,int k,boolean expanded,boolean sunny)throws Exception{
+  if(expanded)throwProbabilityFixture(side,k);else throwFixture(side,k);
+  if(sunny)board.setWeather(be.drefsante.bloodbowl.presenter.Lrb6Rules.Weather.SUNNY);
   var u=presenter.getUtilities();
   var tool=u.getProbabilitiesTool();
   Player thrower=player("thrower"),ammo=player("ammo"),carrier=player("carrier");
@@ -150,7 +163,7 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
    double activation=tool.getProbabilityToActivate(thrower,false,true);
    int modifier=allowed?be.drefsante.bloodbowl.presenter.Lrb6Rules.getAgilityModifier(thrower,null,be.drefsante.bloodbowl.presenter.Lrb6Rules.AgilityRollType.THROW_TEAM_MATE,target,origin,false,false,u).getModifier():0;
    double probability=tool.getProbabilityToThrowPlayer(thrower,origin,ammo,target);
-   System.out.println("D08_THROW_PROBABILITY|"+side+"|"+k+"|"+origin+"|"+target+"|"+band+"|"+activation+"|"+modifier+"|"+thrower.hasSkill.AlwaysHungry+"|"+probability);
+   System.out.println("D08_THROW_PROBABILITY|"+side+"|"+k+"|"+expanded+"|"+sunny+"|"+origin+"|"+target+"|"+band+"|"+activation+"|"+modifier+"|"+thrower.hasSkill.AlwaysHungry+"|"+probability);
   }
  }
  public static void main(String[] args)throws Exception{
@@ -176,7 +189,8 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
    residual("position",side,layout,turn,excluded);
   }
   for(int side=0;side<2;side++)for(int k=0;k<12;k++)for(boolean safe:new boolean[]{false,true})for(boolean excluded:new boolean[]{false,true})throwProbe(side,k,safe,excluded);
-  for(int side=0;side<2;side++)for(int k=0;k<12;k++)throwProbabilityProbe(side,k);
+  for(int side=0;side<2;side++)for(int k=0;k<12;k++)throwProbabilityProbe(side,k,false,false);
+  for(int side=0;side<2;side++)for(int k=0;k<16;k++)for(boolean sunny:new boolean[]{false,true})throwProbabilityProbe(side,k,true,sunny);
   repeating=true;
   for(int side=0;side<2;side++)for(int layout=0;layout<12;layout++)for(boolean excluded:new boolean[]{false,true})for(int rep=0;rep<24;rep++)residual("receiver",side,layout,4,excluded);
  }

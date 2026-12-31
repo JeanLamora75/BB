@@ -91,7 +91,7 @@ jobs:
             python3 - "$RUNNER_TEMP/throw-audit.txt" <<'PY'
           import sys,re
           for chunk in re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read()):
-              if re.match(r'^  .* (\w*(?:ThrowPlayer|ThrowTeamMate|ThrownPlayer|Landing|AlwaysHungry)\w*|getPassType|getAgilityModifier)\(',chunk,re.I): print(chunk)
+              if re.match(r'^  .* (\w*(?:ThrowPlayer|ThrowTeamMate|ThrownPlayer|Landing|AlwaysHungry)\w*|getPassType|getAgilityModifier|getProbabilityToActivate|checkNervesOfSteel|checkDisturbingPresence)\(',chunk,re.I): print(chunk)
           PY
           done
       - name: Execute native defensive decisions

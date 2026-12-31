@@ -151,15 +151,39 @@ console.log("D08_ENTRY_DIFFS",entryDiffs.length);
 for(const d of entryDiffs)console.log("D08_ENTRY_DIFF",JSON.stringify(d));
 assert.equal(entryDiffs.length,0,"Native ordinary integrated entry mismatch");
 
-const {nativeTeammateThrowProbability}=await load("drefsante-defense-throw-probability");
+const {nativeTeammateThrowProbability,nativeTeammateThrowContext}=await load("drefsante-defense-throw-probability");
 let throwProbabilityCases=0;
+let boardThrowCases=0;
 const throwBands=new Set(),throwModifiers=new Set();
 for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
  if(!line.startsWith("D08_THROW_PROBABILITY|"))continue;
- const [,side,k,origin,target,band,activation,modifier,hungry,expected]=line.split("|");
+ const [,side,k,expanded,sunny,origin,target,band,activation,modifier,hungry,expected]=line.split("|");
+ const sideN=Number(side),kN=Number(k),players=[];
+ const add=(id,team,x,y,skills,posture="standing",used=false)=>players.push({id,side:team,position:{x:sideN===0?x:25-x,y},ma:6,st:3,ag:3,av:8,skills,posture,used});
+ if(expanded==="true"){
+  const skills=[[],["StrongArm"],["AlwaysHungry"],["Accurate"],["ExtraArms"],["Stunty"],["NervesOfSteel"],["StrongArm","Accurate","AlwaysHungry"]];
+  add("carrier",1-sideN,4,7,[]);add("thrower",sideN,8,7,["ThrowTeamMate",...skills[kN%8]]);
+  add("ammo",sideN,8,8,["RightStuff"]);
+  if(kN%2===1)add("screen",1-sideN,9,6,[]);
+  if(kN>=8)add("presence",1-sideN,10,7,["DisturbingPresence"]);
+ }else{
+  add("carrier",1-sideN,kN%3===2?7:4,7,[]);
+  add("thrower",sideN,8+kN%3,7,kN===10?[]:kN%4===1?["ThrowTeamMate","StrongArm"]:kN%4===2?["ThrowTeamMate","AlwaysHungry"]:["ThrowTeamMate"],"standing",kN===9);
+  add("ammo",sideN,8+kN%3+(kN%2===0?0:3),8,kN===11?[]:["RightStuff"],kN===8?"prone":"standing");
+  if(kN%4===3)add("screen",1-sideN,9,6,[]);
+ }
+ const match={width:26,height:15,half:1,activeSide:sideN,turns:[4,4],score:[0,0],rerolls:[0,0],players,ball:{kind:"carried",playerId:"carrier"}};
+ const square=id=>({x:Number(id)%26,y:Math.floor(Number(id)/26)});
+ const thrower=players.find(p=>p.id==="thrower");
+ const ctx=nativeTeammateThrowContext(match,thrower,square(origin),square(target),{sunny:sunny==="true"});
+ assert.deepEqual(ctx,{band,modifier:Number(modifier)},JSON.stringify({side,k,expanded,sunny,origin,target,ctx,band,modifier}));
+ const boardProb=nativeTeammateThrowProbability(ctx.band!=="NONE",Number(activation),ctx.modifier,thrower.skills.includes("AlwaysHungry"));
+ assert.ok(Math.abs(boardProb-Number(expected))<1e-12);
+ boardThrowCases++;
  const actual=nativeTeammateThrowProbability(band!=="NONE",Number(activation),Number(modifier),hungry==="true");
  assert.ok(Math.abs(actual-Number(expected))<1e-12,JSON.stringify({side,k,origin,target,band,activation,modifier,hungry,expected,actual}));
  throwProbabilityCases++;throwBands.add(band);throwModifiers.add(Number(modifier));
 }
-assert.equal(throwProbabilityCases,168);
-console.log("D08_THROW_PROBABILITY_COMPARISON",JSON.stringify({cases:throwProbabilityCases,matched:throwProbabilityCases,bands:[...throwBands],modifiers:[...throwModifiers]}));
+assert.equal(throwProbabilityCases,616);
+assert.equal(boardThrowCases,616);
+console.log("D08_THROW_PROBABILITY_COMPARISON",JSON.stringify({cases:throwProbabilityCases,matched:throwProbabilityCases,boardThrowCases,bands:[...throwBands],modifiers:[...throwModifiers]}));
