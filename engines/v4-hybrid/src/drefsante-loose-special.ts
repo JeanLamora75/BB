@@ -1,4 +1,4 @@
-import {stabArmorModifier} from "./drefsante-special-modifiers.js";
+import {stabArmorModifier,bombPassModifier} from "./drefsante-special-modifiers.js";
 import type {TurnState} from "./activation.js";
 import type {Player,Position,MatchState} from "./state.js";
 import {onPitch} from "./state.js";
@@ -168,7 +168,7 @@ export function selectNativeBombTarget(board:MatchState,a:Player,options:NativeL
    if(!p)return Math.round(.5*survive*10000);
    const band=luglPassBand(origin,q)!;
    const tz=skill(a,"NervesOfSteel")?0:tackleZones(board,a.side,origin);
-   const accurate=transferRetry(probability({target:agilityTarget(a.ag),modifier:1-band-tz+Number(skill(a,"Accurate"))+Number(band>0&&skill(a,"StrongArm"))-disturbingPresence(board,a.side,origin)}),skill(a,"Pass"),skill(a,"Pro"));
+   const accurate=transferRetry(probability({target:agilityTarget(a.ag),modifier:bombPassModifier(band,tz,disturbingPresence(board,a.side,origin),false,skill(a,"Accurate"),skill(a,"StrongArm"),skill(a,"ExtraArms"),skill(a,"Stunty"))}),skill(a,"Pass"),skill(a,"Pro"));
    const mod=-(skill(p,"NervesOfSteel")?0:tackleZones(board,p.side,q))+Number(skill(p,"ExtraArms"))-disturbingPresence(board,p.side,q);
    const catchP=transferRetry(probability({target:agilityTarget(p.ag),modifier:1+mod+Number(skill(p,"DivingCatch"))}),skill(p,"Catch"),skill(p,"Pro"));
    const scatter=tacticalScatterReturnEstimate(board.width,board.height,q)*transferRetry(probability({target:agilityTarget(p.ag),modifier:mod}),false,skill(p,"Pro"));

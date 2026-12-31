@@ -22,6 +22,7 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
  public static void main(String[] args)throws Exception{
   compareArmourRolls();
   compareBloodLustRoll();
+  comparePassRolls();
   compareEvents();
   for(String team:new String[]{"HUMAN","KHEMRI","NECROMANTIC","UNDEAD","VAMPIRE"})for(int stakes=0;stakes<2;stakes++){
    reset();put("a",0,10,7,3,stakes==1?"Stab,Stakes":"Stab");put("e",1,11,7,3,"-");init();
@@ -75,8 +76,36 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   Method feed=Lrb6Rules.class.getDeclaredMethod("checkForFeed",Player.class,FullBoardPresenter.class);feed.setAccessible(true);
   for(int n:new int[]{12,15}){
    lust(n);Field f=Player.class.getDeclaredField("isBloodLustActive");f.setAccessible(true);f.setBoolean(player("a"),true);
-   seed(1,1);boolean fed=(boolean)feed.invoke(null,player("a"),presenter);
-   System.out.println("D07_PHYSICAL_EVENT|feed|"+n+"|"+fed+"|"+(players.containsKey("b")?player("b").getStatus():"-")+"|"+(players.containsKey("b")?player("b").getMoveStatus():"-"));
+   seed(1,1);
+   // Headless oracle cannot ask a human to pick a victim. With exactly one
+   // Thrall, invoke the actual native injury transition used by askVictimToFeed.
+   if(n==12){
+    Lrb6Rules.rollInjuryTable(player("b"),presenter,false,player("a"),false,false,true);
+    System.out.println("D07_PHYSICAL_EVENT|biteInjury|"+n+"|"+player("b").getStatus());
+   }else{
+    boolean fed=(boolean)feed.invoke(null,player("a"),presenter);
+    System.out.println("D07_PHYSICAL_EVENT|feed|"+n+"|"+fed+"|-|-");
+   }
+  }
+ }
+
+ static void comparePassRolls()throws Exception{
+  Method roll=Lrb6Rules.class.getDeclaredMethod("rollPass",Player.class,int.class,FullBoardPresenter.class,boolean.class,Player.class);roll.setAccessible(true);
+  for(int mode=0;mode<5;mode++)for(int band=0;band<4;band++)for(int d=1;d<=6;d++){
+   reset();String sk=switch(mode){case 1->"Stunty";case 2->"ExtraArms,Accurate";case 3->"StrongArm,NervesOfSteel";default->"-";};
+   put("a",0,10,7,3,sk);
+   int zones=mode==3?1:mode==4?5:0;
+   int[][] neighbours={{9,6},{10,6},{11,6},{9,7},{11,7}};
+   for(int z=0;z<zones;z++)put("e"+z,1,neighbours[z][0],neighbours[z][1],3,"-");
+   init();board.setBallLocation(18+7*26);
+   int target=(10+new int[]{3,5,8,11}[band])+7*26;
+   seed(d);PassResult r=(PassResult)roll.invoke(null,player("a"),target,presenter,false,null);
+   System.out.println("D07_BOMB_PASS|"+mode+"|"+band+"|"+d+"|"+(r.isFumble()?0:r.isFailed()?1:2));
+  }
+  for(int d=1;d<=6;d++){
+   reset();put("a",0,10,7,3,"HailMaryPass,Pass");init();seed(d);
+   PassResult r=(PassResult)roll.invoke(null,player("a"),25+7*26,presenter,true,null);
+   System.out.println("D07_BOMB_PASS|5|0|"+d+"|"+(r.isFumble()?0:r.isFailed()?1:2));
   }
  }
 }

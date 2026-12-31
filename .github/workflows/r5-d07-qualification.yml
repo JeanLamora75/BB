@@ -240,14 +240,14 @@ jobs:
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
           tools=engines/v4-hybrid/tools
           javac -cp "$jar:$RUNNER_TEMP/d07-oracle" -d "$RUNNER_TEMP/d07-oracle" "$tools/DrefsanteD07PhysicalOracle.java"
-          java -cp "$jar:$RUNNER_TEMP/d07-oracle" DrefsanteD07PhysicalOracle > "$RUNNER_TEMP/d07-physical-native.txt"
+          timeout 30s java -cp "$jar:$RUNNER_TEMP/d07-oracle" DrefsanteD07PhysicalOracle | tee "$RUNNER_TEMP/d07-physical-native.txt"
           grep '^D07_PHYSICAL' "$RUNNER_TEMP/d07-physical-native.txt"
           grep '^D07_LUST_ROLL|' "$RUNNER_TEMP/d07-physical-native.txt"
           export D07_PHYSICAL_NATIVE="$RUNNER_TEMP/d07-physical-native.txt"
           node --experimental-strip-types --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import {readFileSync} from "node:fs";
-          import {stabArmorModifier,foulArmorSkillModifier} from "./engines/v4-hybrid/src/drefsante-special-modifiers.ts";
+          import {stabArmorModifier,foulArmorSkillModifier,bombPassModifier,bombPassCategory} from "./engines/v4-hybrid/src/drefsante-special-modifiers.ts";
           const rows=readFileSync(process.env.D07_PHYSICAL_NATIVE,"utf8").split(/\r?\n/).filter(x=>x.startsWith("D07_PHYSICAL|"));
           assert.equal(rows.length,142);
           for(const row of rows){
@@ -263,6 +263,9 @@ jobs:
           const lust=all.filter(x=>x.startsWith("D07_LUST_ROLL|"));assert.equal(lust.length,6);
           for(const row of lust){const [,d,ok,active]=row.split("|");assert.equal(ok,"true",row);assert.equal(active,d==="1"?"true":"false",row);}
           console.log("D07_PHYSICAL_ROLL_COMPARISON",rollRows.length,"strict armour/doubles",lust.length,"Blood Lust faces");
+          const passRows=all.filter(x=>x.startsWith("D07_BOMB_PASS|"));assert.equal(passRows.length,126);
+          for(const row of passRows){const [,m,b,d,e]=row.split("|").map((x,i)=>i===0?x:Number(x));const mod=bombPassModifier(b,m===4?5:0,0,false,m===2,m===3,m===2,m===1);assert.equal(bombPassCategory(3,mod,d,m===5),e,row);}
+          console.log("D07_BOMB_PASS_COMPARISON",passRows.length,"strict categories");
           JS
 
       - name: Compare seeded physical event states against V4 replay
@@ -299,7 +302,7 @@ jobs:
             }else{
               const t=beginActivation(beginTurn(board([p("a",0,10,["Blood Lust"],"Vampire"),p(n===12?"b":"v",0,11,[],n===12?"Thrall":"Vampire"),p("e",1,11+1)])),"a","move");
               const r=replayBloodLustFeed({...t,activation:{...t.activation,bloodLustActive:true}},"a",()=>0);
-              actual=[String(r.fed),n===12?status(r.turn.match.players[1]):"-",n===12?move(r.turn.match.players[1]):"-"];
+              actual=kind==="biteInjury"?[status(r.turn.match.players[1])]:[String(r.fed),"-","-"];
               if(n!==12)assert.equal(r.turn.match.players[0].availability,"reserve");
             }
             assert.deepEqual(actual,native,row);

@@ -1,8 +1,10 @@
-import type {TurnState} from "./activation.js";
+import {beginActivation,finishActivation,type TurnState} from "./activation.js";
+import {bombPassModifier,bombPassCategory} from "./drefsante-special-modifiers.js";
+import {replayBloodLustRoll,replayBloodLustFeed} from "./drefsante-bloodlust-physical.js";
 import {resolveActionBoundary} from "./action-boundary.js";
 import {onPitch,hasNoHands,type Position,type Player,type MatchState} from "./state.js";
 import {distance,tackleZones} from "./move-checks.js";
-import {agilityTarget,probability,succeeds} from "./dice.js";
+import {agilityTarget,probability} from "./dice.js";
 import {luglPassBand} from "./lugl-actions.js";
 import {luglDirs} from "./lugl-pass-geometry.js";
 import {disturbingPresence,estimateTacticalInterception} from "./receiver-transfer-skills.js";
@@ -23,7 +25,7 @@ export function replayDrefsanteBombExplosion(t:TurnState,at:Position,draw:Select
  const boundary=resolveActionBoundary({...t,match,pendingBomb:undefined},turnover);return {turn:boundary.turn,boundary,result:"exploded" as const};
 }
 export function drefsanteBombPassDistribution(p:Player,modifier:number,hailMary=false){
- const result=[0,0,0];for(let d=1;d<=6;d++){const k=hailMary?(d===1?0:1):d===1||d+modifier<=1&&d!==6?0:succeeds({target:agilityTarget(p.ag),modifier},d)?2:1;result[k]!+=1/6;}return result;
+ const result=[0,0,0];for(let d=1;d<=6;d++){const k=bombPassCategory(p.ag,modifier,d,hailMary);result[k]!+=1/6;}return result;
 }
 /** Separate pending bomb state; never substitute the match ball or consume a pass action. */
 export function replayDrefsanteBomb(t:TurnState,playerId:string,target:Position,draw:SelectiveDraw,options:Options={}){
@@ -32,7 +34,13 @@ export function replayDrefsanteBomb(t:TurnState,playerId:string,target:Position,
     (pending?pending.holderId!==p.id:!!t.activation||p.side!==t.match.activeSide||p.used||!skill(p,"Bombardier")))throw new Error("illegal bomb action");
  const band=luglPassBand(p.position,target),hailMary=band===undefined&&skill(p,"HailMaryPass")&&!options.blizzard;
  if(!hailMary&&(band===undefined||options.blizzard&&band>1))throw new Error("bomb target outside range");
- let turn:TurnState={...t,pendingBomb:undefined,match:pending?t.match:patch(t.match,p.id,{used:true})};
+  let turn:TurnState=t;
+ if(!pending&&skill(p,"BloodLust")){
+  turn=replayBloodLustRoll(beginActivation(t,p.id,"move"),draw,options.rushFacts);
+  if(turn.activation?.bloodLustActive){const fed=replayBloodLustFeed(turn,p.id,draw,options.rain);turn=fed.turn;if(fed.boundary.kind!=="continue")return {turn,boundary:fed.boundary,result:"activationFailed" as const};}
+  if(turn.activation)turn=finishActivation(turn);
+ }
+ turn={...turn,pendingBomb:undefined,match:pending?turn.match:patch(turn.match,p.id,{used:true})};
  const originalThrowerId=pending?.originalThrowerId??p.id,catchUsed=new Set(pending?.catchUsed??[]);
  const caught=(q:Player)=>{const next={...turn,pendingBomb:{holderId:q.id,originalThrowerId,catchUsed:[...catchUsed]}};return {turn:next,boundary:{kind:"continue" as const,turn:next},result:"caught" as const};};
  const retry=(q:Player)=>{const r=specialRetry(turn,q,draw,options.rushFacts);turn=r.turn;return r.retry;};
@@ -43,10 +51,10 @@ export function replayDrefsanteBomb(t:TurnState,playerId:string,target:Position,
   const q=i&&turn.match.players.find(q=>q.id===i.playerId);
   if(q&&!q.distracted){const roll=()=>check(q,modifierFor(q,false)-2+Number(skill(q,"VeryLongLegs")),draw);let intercepted=roll();if(!intercepted&&skill(q,"Catch"))intercepted=roll();if(intercepted&&skill(p,"SafeThrow")&&!skill(q,"VeryLongLegs"))intercepted=!check(p,0,draw);if(intercepted)return caught(q);}
  }
- const mod=1-(band??0)-zones(turn.match,p)-Number(!!options.sunny)+Number(skill(p,"Accurate"))+Number((band??0)>0&&skill(p,"StrongArm"))-disturbingPresence(turn.match,p.side,p.position);
+ const mod=bombPassModifier(band??0,zones(turn.match,p),disturbingPresence(turn.match,p.side,p.position),!!options.sunny,skill(p,"Accurate"),skill(p,"StrongArm"),skill(p,"ExtraArms"),skill(p,"Stunty"));
  const pr=drefsanteBombPassDistribution(p,mod,hailMary);let outcome=draw(pr);
  if(outcome!==2&&!hailMary&&(skill(p,"Pass")||retry(p)))outcome=draw(pr);
- if(hailMary&&outcome===0&&(skill(p,"Pass")||retry(p)))outcome=draw(pr);
+
  if(outcome===0)return replayDrefsanteBombExplosion(turn,p.position,draw,options.rain);
  let at=target;
  if(outcome===1)for(let n=0;n<3;n++){const d=luglDirs[draw(Array(8).fill(1/8))]!;at={x:at.x+d.x,y:at.y+d.y};if(!onPitch(turn.match,at)){const boundary=resolveActionBoundary(turn,false);return {turn:boundary.turn,boundary,result:"out" as const};}}
