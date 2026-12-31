@@ -35,6 +35,14 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
  }
  static void fixture(int side,int layout){
   reset();
+  if(layout>=113){
+   int k=layout-113,sign=side==0?1:-1,end=side==0?25:0,y=7,gap=14+k%8;
+   put("a",side,end-(gap+2)*sign,y,3,k>=8?"Pass":"-");
+   putReceiver(side,end-2*sign,y,6,3,"-");
+   init();board.setSelectedTeam(side==0?a:b);
+   Player carrier=player("a");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+   return;
+  }
   if(layout>=101){
    int k=layout-101,sign=side==0?1:-1,end=side==0?25:0,y=7,gap=8+k%6;
    put("a",side,end-(gap+2)*sign,y,3,k>=6?"Pass":"-");
@@ -226,7 +234,7 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
   for(int side=0;side<2;side++)for(int layout:List.of(1,2,3,4,5,6,7,9,10,11,12,15,18,21,24,25,26,27,28,29,30,31,32,33,34,35))catchProbe(utilityType,side,layout);
   for(int side=0;side<2;side++)for(int layout=69;layout<101;layout++)catchProbe(utilityType,side,layout);
   for(int side=0;side<2;side++){
-   for(int layout=101;layout<113;layout++)relayLegProbe(utilityType,side,layout,"a","r");
+   for(int layout=101;layout<129;layout++)relayLegProbe(utilityType,side,layout,"a","r");
    for(int layout:List.of(89,97,98,99)){
     relayLegProbe(utilityType,side,layout,"b","r");
     relayLegProbe(utilityType,side,layout,"a","b");

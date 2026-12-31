@@ -80,6 +80,10 @@ export function estimateReceiverRelayTactical(t:TurnState,id:string,order:Receiv
  const second=order==="pass-then-handoff"?estimateVirtualReceiverHandoff:estimateVirtualReceiverPass;
  let best:ReceiverRelayTacticalEstimate|undefined;
  for(const intermediate of t.match.players){
+  // The handoff-then-pass estimate selects a passer other than the final
+  // receiver. Unlike the reverse order, a receiver-as-own-passer is not
+  // a candidate in the observed reference matrix.
+  if(order==="handoff-then-pass"&&intermediate.id===id)continue;
   if(intermediate.side!==carrier.side||!intermediate.position||intermediate.used||intermediate.posture!=="standing"||intermediate.distracted)continue;
   const a=first(t,intermediate.id,options,cache);
   if(a<=0)continue;
