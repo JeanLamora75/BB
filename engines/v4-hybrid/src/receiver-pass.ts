@@ -46,15 +46,15 @@ function actors(t:TurnState,id:string,allowSelf=false){
  * return-to-target only; interception is a tactical corridor estimate.
  * Team rerolls, fumbles and full ball resolution are separate layers. No Hands is deliberately not a tactical
  * estimate gate, but is enforced before emitting an executable candidate. */
-function evaluateReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions,cache:ReachCache,allowSelf:boolean):ReceiverPassEstimate|undefined{
+function receiverPassApproaches(t:TurnState,id:string,options:ReceiverPassOptions,cache:ReachCache,allowSelf:boolean,allRetained=false):ReceiverPassEstimate[]{
  const pair=actors(t,id,allowSelf);
- if(!pair)return undefined;
+ if(!pair)return [];
  const {carrier,receiver}=pair,here=carrier.position!,target=receiver.position!;
  const zones=has(receiver,"NervesOfSteel")?0:tackleZones(t.match,receiver.side,target);
  const catchModifier=-zones-Number(options.rain??false)+Number(has(receiver,"ExtraArms"))-disturbingPresence(t.match,receiver.side,target);
  const accurateCatch=transferRetry(probability({target:agilityTarget(receiver.ag),modifier:1+catchModifier+Number(has(receiver,"DivingCatch"))}),has(receiver,"Catch"),has(receiver,"Pro"));
  const inaccurateReturnProbability=tacticalScatterReturnEstimate(t.match.width,t.match.height,target)*transferRetry(probability({target:agilityTarget(receiver.ag),modifier:catchModifier}),false,has(receiver,"Pro"));
- let best:ReceiverPassEstimate|undefined,bestCost=Infinity;
+ const approaches:ReceiverPassEstimate[]=[];
  const goal=(q:Position)=>carrier.side===0?q.x===t.match.width-1:q.x===0;
  const consider=(origin:Position,path:MacroPath,move:number,cost:number)=>{
   const band=luglPassBand(origin,target);
@@ -70,14 +70,27 @@ function evaluateReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions,
   const tacticalMovementProbability=move*(options.blizzard?2/3:5/6)**rushCount;
   const interceptionSurvival=estimateTacticalInterception(t.match,carrier,origin,target,options.rain??false).survival;
   const joint=tacticalMovementProbability*interceptionSurvival*(accurateProbability*accurateCatch+(1-accurateProbability)*inaccurateReturnProbability);
-  if(!best||joint>best.probability+1e-12||Math.abs(joint-best.probability)<=1e-12&&cost<bestCost){
-   best={action:{kind:"pass",playerId:carrier.id,targetId:receiver.id,path},probability:joint,movementProbability:move,tacticalMovementProbability,accurateProbability,catchProbability:accurateCatch,inaccurateReturnProbability,interceptionSurvival,band};bestCost=cost;
-  }
+  approaches.push({action:{kind:"pass",playerId:carrier.id,targetId:receiver.id,path},probability:joint,movementProbability:move,tacticalMovementProbability,accurateProbability,catchProbability:accurateCatch,inaccurateReturnProbability,interceptionSurvival,band});
  };
  consider(here,[],1,0);
- for(const node of cache.drefsante(t.match,carrier.id,{blizzard:options.blizzard??false}).bestPaths.values())
-  consider(node.position,reconstructReachEdges(node),node.probability,node.steps);
+ const routes=cache.drefsante(t.match,carrier.id,{blizzard:options.blizzard??false});
+ const nodes=allRetained?[...routes.bestPaths.values(),...[...routes.alternatives.values()].flat()]:[...routes.bestPaths.values()];
+ for(const node of nodes)consider(node.position,reconstructReachEdges(node),node.probability,node.steps);
+ return approaches;
+}
+const pathCost=(p:MacroPath)=>p.reduce((sum,e)=>sum+e.movementCost,0);
+function evaluateReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions,cache:ReachCache,allowSelf:boolean):ReceiverPassEstimate|undefined{
+ let best:ReceiverPassEstimate|undefined;
+ for(const a of receiverPassApproaches(t,id,options,cache,allowSelf))
+  if(!best||a.probability>best.probability+1e-12||Math.abs(a.probability-best.probability)<=1e-12&&pathCost(a.action.path)<pathCost(best.action.path))best=a;
  return best;
+}
+/** Alternative approaches with the same qualified numeric estimate. Keep
+ * reference path diversity separate from the estimator's ordinary tie rule. */
+export function optimalReceiverPassApproaches(t:TurnState,id:string,options:ReceiverPassOptions={},cache=new ReachCache(),allRetained=false):readonly ReceiverPassEstimate[]{
+ const best=chooseReceiverPass(t,id,options,cache);
+ if(!best)return [];
+ return receiverPassApproaches(t,id,options,cache,false,allRetained).filter(a=>Math.abs(a.probability-best.probability)<=1e-12);
 }
 export function estimateReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions={},cache=new ReachCache()):ReceiverPassEstimate|undefined{
  return evaluateReceiverPass(t,id,options,cache,false);
@@ -92,7 +105,18 @@ export function chooseReceiverPass(t:TurnState,id:string,options:ReceiverPassOpt
  if(t.activation||!t.resources.pass)return undefined;
  const pair=actors(t,id);
  if(!pair||has(pair.carrier,"NoHands")||has(pair.receiver,"NoHands")||options.exclusions?.allows(pair.carrier.id,"move")===false||options.exclusions?.allows(id,"receive")===false)return undefined;
- return estimateReceiverPass(t,id,options,cache);
+ const best=estimateReceiverPass(t,id,options,cache);
+ if(!best||t.match.turns[t.match.activeSide]!==8)return best;
+ // Last-turn pass proposals prefer the first pitch square in row-major
+ // order among equally scored release squares (not minimum movement cost).
+ const firstSquare=(a:ReceiverPassEstimate)=>{
+  const q=a.action.path.at(-1)?.destination??pair.carrier.position!;
+  return q.y*t.match.width+q.x;
+ };
+ let chosen=best;
+ for(const a of receiverPassApproaches(t,id,options,cache,false))
+  if(Math.abs(a.probability-best.probability)<=1e-12&&firstSquare(a)<firstSquare(chosen))chosen=a;
+ return chosen;
 }
 /** Direct-reception estimate only. A later stage adds relayed alternatives. */
 export function estimateDirectReceiverCatch(t:TurnState,id:string,options:ReceiverPassOptions={},cache=new ReachCache()):number{

@@ -35,20 +35,27 @@ function carrierAndReceiver(t:TurnState,receiverId:string,allowSelf=false){
  if(!carrier?.position||!receiver?.position||(!allowSelf&&carrier.id===receiver.id)||carrier.side!==t.match.activeSide||receiver.side!==carrier.side||carrier.used||carrier.posture!=="standing"||carrier.distracted||["BoneHead","ReallyStupid","WildAnimal","TakeRoot","BloodLust","BallAndChain"].some(k=>has(carrier,k)))return undefined;
  return {carrier,receiver};
 }
-function bestHandoffApproach(t:TurnState,carrier:Player,receiver:Player,options:ReceiverHandoffOptions,cache:ReachCache):HandoffApproach|undefined{
- if(!carrier.position||!receiver.position)return undefined;
+function handoffApproaches(t:TurnState,carrier:Player,receiver:Player,options:ReceiverHandoffOptions,cache:ReachCache,allRetained=false):HandoffApproach[]{
+ if(!carrier.position||!receiver.position)return [];
  const target=receiver.position,goal=(q:Position)=>carrier.side===0?q.x===t.match.width-1:q.x===0;
- let best:HandoffApproach|undefined,bestCost=Infinity;
+ const approaches:HandoffApproach[]=[];
  const consider=(q:Position,path:MacroPath,movementProbability:number,cost:number)=>{
   if(distance(q,target)!==1||movementProbability<=0||path.some(e=>goal(e.destination)))return;
-  if(!best||movementProbability>best.movementProbability+1e-12||Math.abs(movementProbability-best.movementProbability)<=1e-12&&cost<bestCost){
-   best={path,movementProbability};bestCost=cost;
-  }
+  approaches.push({path,movementProbability});
  };
  consider(carrier.position,[],1,0);
- const routes=cache.drefsante(t.match,carrier.id,{blizzard:options.blizzard??false}).bestPaths;
- for(const node of routes.values())if(distance(node.position,target)===1)
+ const routes=cache.drefsante(t.match,carrier.id,{blizzard:options.blizzard??false});
+ const nodes=allRetained?[...routes.bestPaths.values(),...[...routes.alternatives.values()].flat()]:[...routes.bestPaths.values()];
+ for(const node of nodes)if(distance(node.position,target)===1)
   consider(node.position,reconstructReachEdges(node),node.probability,node.steps);
+ return approaches;
+}
+function bestHandoffApproach(t:TurnState,carrier:Player,receiver:Player,options:ReceiverHandoffOptions,cache:ReachCache):HandoffApproach|undefined{
+ let best:HandoffApproach|undefined,bestCost=Infinity;
+ for(const a of handoffApproaches(t,carrier,receiver,options,cache)){
+  const cost=a.path.reduce((sum,e)=>sum+e.movementCost,0);
+  if(!best||a.movementProbability>best.movementProbability+1e-12||Math.abs(a.movementProbability-best.movementProbability)<=1e-12&&cost<bestCost){best=a;bestCost=cost;}
+ }
  return best;
 }
 
@@ -90,4 +97,14 @@ export function chooseReceiverHandoff(t:TurnState,receiverId:string,options:Rece
  const route=bestHandoffApproach(t,carrier,receiver,options,cache);
  if(!route)return undefined;
  return {action:{kind:"handoff",playerId:carrier.id,targetId:receiver.id,path:route.path},movementProbability:route.movementProbability,catchProbability,probability:route.movementProbability*catchProbability};
+}
+
+/** Legal equal-probability handoff paths; actor and receiver gates are the
+ * same as chooseReceiverHandoff. No reference output enters this enumeration. */
+export function optimalReceiverHandoffApproaches(t:TurnState,id:string,options:ReceiverHandoffOptions={},cache=new ReachCache(),allRetained=false):readonly ReceiverHandoff[]{
+ const best=chooseReceiverHandoff(t,id,options,cache),pair=carrierAndReceiver(t,id);
+ if(!best||!pair)return [];
+ return handoffApproaches(t,pair.carrier,pair.receiver,options,cache,allRetained)
+  .filter(a=>Math.abs(a.movementProbability-best.movementProbability)<=1e-12)
+  .map(a=>({...best,action:{...best.action,path:a.path},movementProbability:a.movementProbability,probability:a.movementProbability*best.catchProbability}));
 }
