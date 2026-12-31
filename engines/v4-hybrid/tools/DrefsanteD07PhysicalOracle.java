@@ -26,6 +26,7 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   compareEvents();
   compareFeedDialog();
   compareInterceptionGeometry();
+  compareInterceptionChoice();
   for(String team:new String[]{"HUMAN","KHEMRI","NECROMANTIC","UNDEAD","VAMPIRE"})for(int stakes=0;stakes<2;stakes++){
    reset();put("a",0,10,7,3,stakes==1?"Stab,Stakes":"Stab");put("e",1,11,7,3,"-");init();
    Team opponent=new Team("B",StartingRoster.RosterTeam.valueOf(team),new ArrayList<>(right),0,0,0,0,0,false,false,0,new ArrayList<>());
@@ -91,6 +92,20 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   }
  }
 
+ static void compareInterceptionChoice()throws Exception{
+  String[] skills={"-","Catch","Pro","VeryLongLegs","ExtraArms","NoHands","NervesOfSteel","Catch,VeryLongLegs"};
+  for(int m=0;m<8;m++)for(int ag=2;ag<=5;ag++)for(int safe=0;safe<2;safe++){
+   reset();put("a",0,10,7,3,safe==1?"SafeThrow":"-");put("e",1,12,7,ag,skills[m]);put("f",1,14,8,3,"Catch");
+   if(m==6)put("z",0,12,6,3,"-");
+   init();board.setBallLocation(18+7*26);
+   if(m==5&&ag==2)player("f").setStatus(Player.Status.KNOCKED_DOWN);
+   var pass=presenter.getUtilities().getPassUtilities();
+   var candidates=new ArrayList<Player>(pass.getInterceptionPlayers(player("a"),10+7*26,18+7*26));
+   var best=be.drefsante.bloodbowl.ai.UtilitiesAI.getBestIntercepter(candidates,presenter.getUtilities(),player("a"));
+   var prob=new be.drefsante.bloodbowl.model.utilities.ProbabilitiesTool(presenter.getUtilities());
+   System.out.println("D07_INTERCEPTION_CHOICE|"+m+"|"+ag+"|"+safe+"|"+(best.isEmpty()?"~":id(best.get(0)))+"|"+prob.getProbabilityToIntercept(player("e"),player("a"))+"|"+prob.getProbabilityToIntercept(player("f"),player("a")));
+  }
+ }
  static void compareInterceptionGeometry()throws Exception{
   reset();put("a",0,10,7,3,"-");init();
   var pass=presenter.getUtilities().getPassUtilities();
