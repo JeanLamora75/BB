@@ -246,7 +246,7 @@ jobs:
           import sys,re
           source=open(sys.argv[1]).read()
           for m in re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source):
-              if re.search(r'^  .+\b(setTurnOver|testLoner|addInjury|heal|resetSkillNotUsed)\(',m):
+              if re.search(r'^  .+\b(setTurnOver|setEndTurn|testLoner|addInjury|heal|resetSkillNotUsed|updateInjuryModifiers)\(',m):
                   print("D07_COMBINED_AUDIT",m)
           PY
           done

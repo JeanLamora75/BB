@@ -45,10 +45,10 @@ export function replayBloodLustFeed(t:TurnState,playerId:string,draw:SelectiveDr
  * The native hunger flag survives this boundary; it is not a global sweep. */
 export function settleDrefsanteBloodLustTurnover(t:TurnState,draw:SelectiveDraw,rain=false){
  let match=t.match;
- const p=match.players.find(q=>q.side===match.activeSide&&!!q.position&&q.bloodLustActive);
+ const p=match.players.find(q=>q.side===match.activeSide&&!!q.position&&(q.bloodLustActive||t.activation?.playerId===q.id&&t.activation.bloodLustActive));
  if(p?.position){
   const held=match.ball.kind==="carried"&&match.ball.playerId===p.id;
-  match=patch(match,p.id,{position:null,availability:"reserve",used:true});
+  match=patch(match,p.id,{position:null,availability:"reserve",used:true,bloodLustActive:true});
   if(held)match={...match,ball:replayLuglBallArrival(match,p.position,draw,rain,"bounce")};
  }
  const turn={...t,match,activation:t.activation?{...t.activation,bloodLustActive:false}:null};
