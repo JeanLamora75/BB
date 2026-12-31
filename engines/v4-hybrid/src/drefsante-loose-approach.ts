@@ -50,9 +50,10 @@ export function nativeOpponentCanStillScore(t:TurnState):boolean{
 export function collectNativeLooseApproachCandidates(t:TurnState,p:Player,target:Position,threshold:number,options:NativeLooseApproachOptions={},cache=new ReachCache()):NativeLooseApproachCandidate[]{
  const s=t.match;
  if(!p.position||p.used||p.posture==="stunned"||skill(p,"BallAndChain"))return [];
- const spent=p.posture==="prone"&&!skill(p,"JumpUp")?3:0;
+ const activation=t.activation?.playerId===p.id?t.activation:undefined;
+ const spent=(activation?.movementSpent??0)+(p.posture==="prone"&&!skill(p,"JumpUp")?3:0);
  const snapshot:MatchState=p.posture==="prone"?{...s,players:s.players.map(o=>o.id===p.id?{...o,posture:"standing" as const}:o)}:s;
- const reach=cache.drefsante(snapshot,p.id,{spent,blizzard:options.blizzard});
+ const reach=cache.drefsante(snapshot,p.id,{spent,blizzard:options.blizzard,leapUsed:activation?.leapUsed});
  const nodes=new Map(reach.bestPaths);if(!nodes.has(index(s,p.position)))nodes.set(index(s,p.position),{position:p.position,steps:0,probability:1,previous:null});
  const excluded=new Set([p.id,...s.players.filter(o=>o.position&&distance(o.position,target)===0).map(o=>o.id)]);
  const before=distance(p.position,target);

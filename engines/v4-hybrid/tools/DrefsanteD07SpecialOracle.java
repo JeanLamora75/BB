@@ -16,7 +16,8 @@ public class DrefsanteD07SpecialOracle extends DrefsanteD07FinalOracle {
    if(n>=8)put("b",0,4,4,3,"-");
   }else if(branch.equals("foul")){
    put("a",0,10,7,3,positive?"DirtyPlayer":"-");
-   put("e",1,n<8?11:13,7,3,"-");
+   if(n>=8){Player victim=new Player("Human","Lineman","e",players.size()+1,6,3,3,5,"G","ASP",RACE);victim.resetSkillNotUsed();victim.setStatus(Player.Status.KNOCKED_DOWN);victim.setMoveStatus(Player.Move.NOT_DONE);players.put("e",victim);right.add(victim);positions.put(victim,7*26+13);}
+   else put("e",1,11,7,3,"-");
    if(n>=4)put("b",0,11,8,3,"-");
    if(n>=12)put("c",0,12,8,3,"-");
    if(positive||n>=4)player("e").setStatus(Player.Status.KNOCKED_DOWN);

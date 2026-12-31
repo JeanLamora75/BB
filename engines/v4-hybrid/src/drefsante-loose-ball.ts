@@ -8,6 +8,7 @@ import {createNativeSecondPlayerStage,type NativeSecondPlayerOptions} from "./dr
 import {createNativeLooseApproachStage,createNativeUnreachablePlayersStage,type NativeLooseApproachOptions} from "./drefsante-loose-approach.js";
 import {createNativeLooseReceiverStage} from "./drefsante-loose-receiver.js";
 import {createNativeLooseCombatStage,type NativeLooseCombatOptions} from "./drefsante-loose-combat.js";
+import {createNativeLooseContinuationStage,nativeLooseEndTurn} from "./drefsante-loose-special.js";
 type ThresholdStage=(t:TurnState,s:NativeDecisionState,threshold:number)=>NativeDecisionState;
 type CombatStage=(t:TurnState,s:NativeDecisionState,firstThreshold:number,secondThreshold:number)=>NativeDecisionState;
 type SecondPlayerStage=(t:TurnState,s:NativeDecisionState,picker:Player|undefined)=>NativeDecisionState;
@@ -18,7 +19,7 @@ type SecondPlayerStage=(t:TurnState,s:NativeDecisionState,picker:Player|undefine
 export type NativeLooseBallStages=Readonly<{
  pickupAndScore?:ThresholdStage;
  removeSpecificPlayers?:NativeDecisionStage;
- continueMovedPlayer:NativeDecisionStage;
+ continueMovedPlayer?:NativeDecisionStage;
  safeReceiver?:ThresholdStage;
  unreachablePlayers?:NativeDecisionStage;
  neighbourCombat?:CombatStage;
@@ -32,7 +33,7 @@ export type NativeLooseBallStages=Readonly<{
  combatOptions?:NativeLooseCombatOptions;
  awayFromStronger:ThresholdStage;
  foulWithoutSupport:NativeDecisionStage;
- endTurn:NativeDecisionStage;
+ endTurn?:NativeDecisionStage;
  picker?:(t:TurnState)=>NativePicker|undefined;
 }>& (Readonly<{secondPlayer:SecondPlayerStage;secondPlayerOptions?:never}> | Readonly<{secondPlayer?:never;secondPlayerOptions:NativeSecondPlayerOptions}>);
 /** Native getPlayerWithHighestProbabilityTopickUpBallAndScore is an
@@ -63,6 +64,7 @@ function withPicker(s:NativeDecisionState,picker:NativePicker|undefined,run:(s:N
  * Recompute from the supplied board each invocation; never reuse an action
  * proposed before a support move, block or turnover. */
 export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisionStage{
+ const continuation=d.continueMovedPlayer??createNativeLooseContinuationStage(d.approachOptions);
  const secondPlayer=d.secondPlayer??createNativeSecondPlayerStage(d.secondPlayerOptions!);
  const safeReceiver=d.safeReceiver??createNativeLooseReceiverStage({riseBeforeRisk:d.riseBeforeRisk,blizzard:d.approachOptions?.blizzard});
  const closerToBall=d.closerToBall??createNativeLooseApproachStage(d.approachOptions);
@@ -82,7 +84,7 @@ export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisi
   s=withPicker(s,picker,current=>{
    let next=current;
    if(t.match.ball.kind!=="carried"){
-    next=d.continueMovedPlayer(t,next);
+    next=continuation(t,next);
     next=safeReceiver(t,next,.99);
    }
    next=secondPlayer(t,next,picker?.player);
@@ -107,6 +109,6 @@ export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisi
   s=d.awayFromStronger(t,s,.2);
   if(!s.action)s.exclusions.clear();
   s=d.riseBeforeRisk(t,s);
-  return d.endTurn(t,s);
+  return (d.endTurn??nativeLooseEndTurn)(t,s);
  };
 }
