@@ -25,18 +25,13 @@ jobs:
           python3 - "$RUNNER_TEMP/d07-bytecode.txt" <<'PY'
           import sys, re
           source=open(sys.argv[1]).read()
-          methods=re.split(r'(?m)(?=^  (?:private|protected|public|static|final)\b[^\n]*\([^\n]*\);$)', source)
-          target=[m for m in methods if re.search(r'^  .+\bmoveActionWhenNobodyHasBall\(',m)]
-          if len(target)!=1: raise RuntimeError("D07 method missing or ambiguous")
-          print("D07_ENTRY_BEGIN")
-          print(target[0])
-          print("D07_ENTRY_END")
-          calls=set(re.findall(r'// Method ([\w$]+):',target[0]))
-          print("D07_INTERNAL_CALLEES",sorted(calls))
-          for m in methods:
-              header=m.splitlines()[0] if m.splitlines() else ''
-              if any(re.search(r'\b'+re.escape(name)+r'\(',header) for name in calls):
-                  if re.search(r'pick|ball|protect|clean|free|secure|move',header,re.I):
-                      print("D07_HELPER",header)
-                      print(m)
+          methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)', source)
+          names=("moveActionWhenNobodyHasBall","getPlayerWithHighestProbabilityToPickUpBall","moveSecondPlayerNextBall","getPlayerWithHighestProbabilityTopickUpBallAndScore","movePlayerCloserToSquare","moveThoseCannotReachNothing","removeSpecificPlayers")
+          for name in names:
+              found=[m for m in methods if re.search(r'^  .+\b'+re.escape(name)+r'\(',m)]
+              if not found: raise RuntimeError("Missing D07 method "+name)
+              for m in found:
+                  print("D07_HELPER_BEGIN",name)
+                  print(m)
+                  print("D07_HELPER_END",name)
           PY
