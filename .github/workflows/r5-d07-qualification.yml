@@ -339,7 +339,7 @@ jobs:
           source=open(sys.argv[1]).read()
           methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
           for m in methods:
-              if re.search(r'^  .+\b(\w*[Ii]ntercept\w*|getNeighbourSquaresId|tryActivationRoll|tryBoneHead\w*|tryReallyStupid\w*|tryWildAnimal\w*|askVictimToFeed|askUsingBribe|askIfPlayerUsesSkill)\(',m):
+              if re.search(r'^  .+\b(\w*[Ii]ntercept\w*|getNeighbourSquaresId|tryActivationRoll|tryBoneHead\w*|tryReallyStupid\w*|tryWildAnimal\w*|tryWideAnimal\w*|tryTakeRoot\w*|getModifierForReallyStupid|getModifierForWildAnimal|getModifierForWideAnimal|askReroll|askForReroll|askApothecary\w*|rollCasualty|sendToCasualtyArea|askIfPlayerUsesApothecary|askVictimToFeed|askUsingBribe|askIfPlayerUsesSkill)\(',m):
                   print("D07_LAST_AUDIT",sys.argv[2],m.splitlines()[0])
                   print(m)
           PY

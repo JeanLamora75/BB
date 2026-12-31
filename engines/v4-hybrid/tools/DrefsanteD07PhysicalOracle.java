@@ -27,6 +27,7 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   compareFeedDialog();
   compareInterceptionGeometry();
   compareInterceptionChoice();
+  compareActivationTraits();
   for(String team:new String[]{"HUMAN","KHEMRI","NECROMANTIC","UNDEAD","VAMPIRE"})for(int stakes=0;stakes<2;stakes++){
    reset();put("a",0,10,7,3,stakes==1?"Stab,Stakes":"Stab");put("e",1,11,7,3,"-");init();
    Team opponent=new Team("B",StartingRoster.RosterTeam.valueOf(team),new ArrayList<>(right),0,0,0,0,0,false,false,0,new ArrayList<>());
@@ -45,6 +46,24 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   }
  }
 
+ static String flags(Player p)throws Exception{
+  var flags=new TreeMap<String,Boolean>();for(Field f:Player.class.getDeclaredFields())if(f.getType()==boolean.class&&f.getName().matches("(?i).*(BoneHead|ReallyStupid|WildAnimal|WideAnimal|TakeRoot|BloodLust|Hypnotize).*")){f.setAccessible(true);flags.put(f.getName(),f.getBoolean(p));}
+  return flags.toString().replace(" ","");
+ }
+ static void compareActivationTraits()throws Exception{
+  Method activation=Lrb6Rules.class.getDeclaredMethod("tryActivationRoll",Player.class,FullBoardPresenter.class,boolean.class,Player.class);activation.setAccessible(true);
+  System.out.println("D07_ACTIVATION_MOVES|"+Arrays.toString(Player.Move.values()));
+  String[] skills={"BoneHead","ReallyStupid","WildAnimal","TakeRoot","BoneHead,ReallyStupid,BloodLust"};
+  for(int mode=0;mode<skills.length;mode++)for(int support=0;support<(mode==1||mode==4?3:1);support++)for(int action=0;action<2;action++)for(int die=1;die<=6;die++){
+   reset();put("a",0,10,7,3,skills[mode]);
+   if(support!=0)put("b",0,10,8,3,support==2?"ReallyStupid":"-");
+   put("e",1,11,7,3,"-");init();board.setBallLocation(18+7*26);
+   if(action==1)player("a").setMoveStatus(Player.Move.BLITZ);
+   select(player("a"));seed(die,die,die);
+   boolean ok=(boolean)activation.invoke(null,player("a"),presenter,action==1,null);
+   System.out.println("D07_ACTIVATION|"+mode+"|"+support+"|"+action+"|"+die+"|"+ok+"|"+player("a").getMoveStatus()+"|"+player("a").hasTacklingZone()+"|"+flags(player("a")));
+  }
+ }
  static void compareArmourRolls()throws Exception{
   Method roll=Lrb6Rules.class.getDeclaredMethod("rollArmor",Player.class,boolean.class,Player.class,FullBoardPresenter.class,boolean.class,boolean.class,int.class,boolean.class);roll.setAccessible(true);
   for(int mode=0;mode<3;mode++)for(int d1=1;d1<=6;d1++)for(int d2=1;d2<=6;d2++){
