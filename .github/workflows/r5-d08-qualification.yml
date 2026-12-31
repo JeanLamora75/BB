@@ -86,12 +86,12 @@ jobs:
         run: |
           set -euo pipefail
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
-          for type in be.drefsante.bloodbowl.model.utilities.ProbabilitiesTool be.drefsante.bloodbowl.model.utilities.PassUtilities be.drefsante.bloodbowl.presenter.FullBoardPresenter be.drefsante.bloodbowl.presenter.Lrb6Rules; do
+          for type in be.drefsante.bloodbowl.model.utilities.ProbabilitiesTool be.drefsante.bloodbowl.model.utilities.Utilities be.drefsante.bloodbowl.model.utilities.PassUtilities be.drefsante.bloodbowl.presenter.FullBoardPresenter be.drefsante.bloodbowl.presenter.Lrb6Rules; do
             javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/throw-audit.txt"
             python3 - "$RUNNER_TEMP/throw-audit.txt" <<'PY'
           import sys,re
           for chunk in re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read()):
-              if re.match(r'^  .* (\w*(?:ThrowPlayer|ThrowTeamMate|ThrownPlayer|Landing|AlwaysHungry)\w*|getPassType|getAgilityModifier|getProbabilityToActivate|checkNervesOfSteel|checkDisturbingPresence)\(',chunk,re.I): print(chunk)
+              if re.match(r'^  .* (\w*(?:ThrowPlayer|ThrowTeamMate|ThrownPlayer|Landing|AlwaysHungry)\w*|getPassType|getAgilityModifier|getProbabilityToActivate|checkNervesOfSteel|checkDisturbingPresence|getModifierForReallyStupid)\(',chunk,re.I): print(chunk)
           PY
           done
       - name: Execute native defensive decisions

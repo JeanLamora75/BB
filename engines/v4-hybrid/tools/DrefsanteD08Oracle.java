@@ -142,8 +142,9 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
   reset();
   actor("carrier",1-side,4,7,3,"-",side);
   String[] skills={"ThrowTeamMate","ThrowTeamMate,StrongArm","ThrowTeamMate,AlwaysHungry","ThrowTeamMate,Accurate","ThrowTeamMate,ExtraArms","ThrowTeamMate,Stunty","ThrowTeamMate,NervesOfSteel","ThrowTeamMate,StrongArm,Accurate,AlwaysHungry"};
-  actor("thrower",side,8,7,5,skills[k%8],side);
-  actor("ammo",side,8,8,2,"RightStuff",side);
+  String[] traits={"BoneHead","ReallyStupid","WildAnimal","TakeRoot","BoneHead,ReallyStupid","WildAnimal,TakeRoot","ReallyStupid,AlwaysHungry","BoneHead,WildAnimal,TakeRoot"};
+  actor("thrower",side,8,7,5,k>=16?"ThrowTeamMate,"+traits[k%8]:skills[k%8],side);
+  actor("ammo",side,k>=24?10:8,8,2,"RightStuff",side);
   if(k%2==1)actor("screen",1-side,9,6,3,"-",side);
   if(k>=8)actor("presence",1-side,10,7,3,"DisturbingPresence",side);
   init();board.setSelectedTeam(side==0?a:b);
@@ -190,7 +191,7 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
   }
   for(int side=0;side<2;side++)for(int k=0;k<12;k++)for(boolean safe:new boolean[]{false,true})for(boolean excluded:new boolean[]{false,true})throwProbe(side,k,safe,excluded);
   for(int side=0;side<2;side++)for(int k=0;k<12;k++)throwProbabilityProbe(side,k,false,false);
-  for(int side=0;side<2;side++)for(int k=0;k<16;k++)for(boolean sunny:new boolean[]{false,true})throwProbabilityProbe(side,k,true,sunny);
+  for(int side=0;side<2;side++)for(int k=0;k<32;k++)for(boolean sunny:new boolean[]{false,true})throwProbabilityProbe(side,k,true,sunny);
   repeating=true;
   for(int side=0;side<2;side++)for(int layout=0;layout<12;layout++)for(boolean excluded:new boolean[]{false,true})for(int rep=0;rep<24;rep++)residual("receiver",side,layout,4,excluded);
  }
