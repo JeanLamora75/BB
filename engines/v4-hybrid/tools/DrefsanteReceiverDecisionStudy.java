@@ -6,6 +6,7 @@ import be.drefsante.bloodbowl.model.*;
 
 /** Observational integration probe, separate from runtime decision code. */
 public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
+ static boolean repeatProbe=false;
  static String actionDetails(Object action)throws Exception{
   if(action==null)return "-";
   var fields=new ArrayList<String>();
@@ -43,7 +44,7 @@ public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
    var action=selected.getAction();
    String path=action==null||action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(","));
    if(path.isEmpty())path="-";
-   System.out.println("D067_NATIVE|"+key+"|"+actor(action)+"|"+path+"|"+actionDetails(action)+"|"+ids(selected.getExceptions())+"|"+ids(selected.getExceptionsExceptBlock())+"|"+ids(selected.getExceptionsExceptReceive()));
+   System.out.println((repeatProbe?"D068_REPEAT|":"D067_NATIVE|")+key+"|"+actor(action)+"|"+path+"|"+actionDetails(action)+"|"+ids(selected.getExceptions())+"|"+ids(selected.getExceptionsExceptBlock())+"|"+ids(selected.getExceptionsExceptReceive()));
   }catch(InvocationTargetException e){
    System.out.println("D067_UNSUPPORTED|"+key+"|"+e.getCause().getClass().getSimpleName()+"|"+String.valueOf(e.getCause().getMessage()));
   }
@@ -68,5 +69,12 @@ public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
     for(int turn:new int[]{4,8})for(double p:threshold?new double[]{.6,.95}:new double[]{.95})
      for(boolean f:flag?new boolean[]{false,true}:new boolean[]{false})decision(method,side,layout,p,f,turn);
   }
+  // Same overload, same threshold, same turn and fresh equivalent boards.
+  // This isolates native handoff path ordering from overload/threshold changes.
+  Method repeated=DrefsanteAI.class.getDeclaredMethod("movePlayerWithBall",ActionAndException.class,double.class);
+  repeated.setAccessible(true);
+  repeatProbe=true;
+  for(int side=0;side<2;side++)for(int layout:List.of(7,9,90))
+   for(int i=0;i<8;i++)decision(repeated,side,layout,.95,false,8);
  }
 }

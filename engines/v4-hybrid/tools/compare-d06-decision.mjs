@@ -193,3 +193,46 @@ console.log('D067 dispatcher qualification '+JSON.stringify(counts));
  assert.equal(differential.simpleObserved,40);
  assert.equal(differential.simpleInactive,20);assert.equal(differential.simpleActive,20);
  // Preserve raw divergences as a measured, explicit qualification boundary.
+
+ // Regression guards: exact release approach for passes, equivalent complete
+ // ordered paths for handoffs. The native handoff tie can vary on fresh boards.
+ assert.equal(differential.actionType,differential.observed);
+ assert.equal(differential.actor,differential.observed);
+ assert.equal(differential.target,differential.targetTotal);
+ assert.equal(differential.passExact,differential.passTotal);
+ assert.equal(differential.simpleTarget,differential.simpleActive);
+ assert.equal(differential.simplePath,differential.simpleActive);
+ assert.equal(differential.handoffSupported,differential.handoffTotal);
+ assert.equal(differential.passSupported,differential.passTotal);
+ assert.equal(differential.simpleSupported,differential.simpleActive);
+ const repeated=new Map();
+ let repeatRows=0,repeatSupported=0;
+ for(const raw of fs.readFileSync(process.argv[3],'utf8').split(/\r?\n/)){
+  if(!raw.startsWith('D068_REPEAT|'))continue;
+  const [,method,sideText,layoutText,turnText,initialized,thresholdText,flag,actor,path,details]=raw.split('|');
+  assert.equal(method,'movePlayerWithBall');assert.equal(turnText,'8');assert.equal(initialized,'true');
+  assert.equal(Number(thresholdText),.95);assert.equal(flag,'false');assert.equal(actor,'a');
+  assert.ok(details.includes('getType=MOVING_TO_GIVE_BALL'));
+  const side=Number(sideText),layout=Number(layoutText),key=side+'|'+layout;
+  let group=repeated.get(key);
+  if(!group){
+   const {t,options}=receiverFixture(side,layout);
+   const state={...t,match:{...t.match,turns:[8,8]}};
+   const best=rankReceiverTransfers(state,'r',options)[0];
+   assert.equal(best.first.kind,'handoff');
+   const index=q=>q.y*t.match.width+q.x;
+   const source=state.match.players.find(p=>p.id===best.first.playerId),target=state.match.players.find(p=>p.id===best.first.targetId);
+   const paths=optimalReceiverHandoffApproaches(state,target.id,options,new ReachCache(),true);
+   const admissible=new Set(paths.map(p=>[index(source.position),...p.action.path.map(e=>index(e.destination)),index(target.position)].join(',')));
+   const selected=[index(source.position),...best.first.path.map(e=>index(e.destination)),index(target.position)].join(',');
+   assert.ok(admissible.has(selected));
+   group={admissible,selected,observed:new Set(),count:0};
+   repeated.set(key,group);
+  }
+  group.observed.add(path);group.count++;repeatRows++;
+  if(group.admissible.has(path))repeatSupported++;
+ }
+ const repeatSummary=[...repeated].map(([key,g])=>({key,count:g.count,distinct:g.observed.size,admissible:g.admissible.size,selectedObserved:g.observed.has(g.selected)}));
+ console.log('D068 handoff repeated native '+JSON.stringify({repeatRows,repeatSupported,groups:repeatSummary}));
+ assert.equal(repeated.size,6);assert.equal(repeatRows,48);assert.equal(repeatSupported,repeatRows,'native handoff outside independently computed optimal path set');
+ assert.ok(repeatSummary.some(g=>g.distinct>1),'native handoff path variability not observed');
