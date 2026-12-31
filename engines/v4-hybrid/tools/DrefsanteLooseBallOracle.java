@@ -9,7 +9,10 @@ import be.drefsante.bloodbowl.model.utilities.*;
 public class DrefsanteLooseBallOracle extends DrefsanteTacticalOracle {
  static void scenario(int n,int layout,String skill,boolean excluded)throws Exception{
   reset();
-  add(new String[]{"P","a","0","6","7","6","4","standing","NOT_DONE","Sure Hands","0"});
+  Player primary=new Player("Human","Lineman","a",1,6,3,4,8,"G","ASP",RACE);
+  primary.addSkill(Skills.Skill.SureHands);primary.resetSkillNotUsed();
+  primary.setStatus(Player.Status.OK);primary.setMoveStatus(Player.Move.NOT_DONE);
+  players.put("a",primary);left.add(primary);positions.put(primary,7*26+6);
   if(layout!=0){
    int[][] b={{0,0},{6,9},{7,8},{4,11},{8,10},{2,2},{6,5},{7,6}};
    put("b",0,b[layout][0],b[layout][1],3,skill);
@@ -30,7 +33,7 @@ public class DrefsanteLooseBallOracle extends DrefsanteTacticalOracle {
   var action=second.getAction();
   var odds=presenter.getUtilities().getProbabilitiesTool().getProbabilityToGoAndPickUpBall(p.getPlayer());
   String route=action==null||action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(","));
-  System.out.println("D07_SECOND|"+n+"|"+layout+"|"+skill+"|"+excluded+"|"+p.getPlayer().getName()+"|"+p.getCaseProbability().getParcoursProbability()+"|"+odds.getProbabilityToNotTurnOver()+"|"+route+"|"+ids(second.getExceptions()));
+  System.out.println("D07_SECOND|"+n+"|"+layout+"|"+skill+"|"+excluded+"|"+p.getPlayer().getName()+"|"+p.getCaseProbability().getParcoursProbability()+"|"+odds.getProbabilityToNotTurnOver()+"|"+(action==null?"-":action.getPlayer().getName())+"|"+route+"|"+ids(second.getExceptions()));
  }
  public static void main(String[] args)throws Exception{
   int n=0;for(int layout=0;layout<8;layout++)for(String skill:new String[]{"-","Guard","Dodge","No Hands"})for(boolean excluded:new boolean[]{false,true})scenario(n++,layout,skill,excluded);
