@@ -72,7 +72,7 @@ export function createNativePressureStage(options:PressureOptions,cache=new Reac
     const node=reach.bestPaths.get(q.y*board.width+q.x);
     if(!node||node.probability<min)continue;
     const nearby=board.players.filter(x=>x.id!==p.id&&x.position&&distance(x.position,q)===1);
-    const c:Candidate={player:p,node,enemies:nearby.filter(x=>x.side!==p.side).length,friends:nearby.filter(x=>x.side===p.side).length,scoreDistance:carrier.side===0?board.width-1-q.x:q.x,ballDistance:distance(q,position)};
+    const c:Candidate={player:p,node,enemies:nearby.filter(x=>x.side!==p.side).length,friends:nearby.filter(x=>x.side===p.side).length,scoreDistance:carrier.side===0?board.width-1-q.x:q.x,ballDistance:Math.abs(q.x-position.x)+Math.abs(q.y-position.y)};
     if(improves(c,best))best=c;
    }
   }

@@ -46,6 +46,9 @@ jobs:
           for chunk in re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read()):
               if re.match(r'^  .* (isLastTeamToPlay|isCanReachTDInOneTurn|isCanSafelyReachTDInOneTurn|isCanReachTDinXTurn|isOppositeTeamCanStillScoreThisHalf|getOppositeReceiversCanTD)\(',chunk): print(chunk)
           PY
+      - name: Inspect native distance tie-break
+        run: |
+          javap -p -c -classpath references/Drefsante_AI-0.8/bloodbowl-0.8.jar be.drefsante.bloodbowl.model.utilities.Utilities | sed -n '/ getIDistanceFromBall(/,/^  [^ ]/p'
       - name: Execute native defensive decisions
         shell: bash
         run: |

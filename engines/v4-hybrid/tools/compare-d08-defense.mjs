@@ -50,7 +50,7 @@ for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
  const dest=decision&&actualPath.split(",").at(-1)===path.split(",").at(-1);
  const route=decision&&actualPath===path;
  const reservation=actualEx===ex&&actualBlock===exBlock&&actualReceive===exReceive;
- const nativeTarget=details.match(/getDefender=([^,]+)/)?.[1]??"null";
+ const nativeTarget=kind==="BLITZ"?t.match.players.find(p=>p.position&&p.position.y*26+p.position.x===Number(path.split(",").at(-1)))?.id??"null":details.match(/getDefender=([^,]+)/)?.[1]??"null";
  const target=(a?.targetId??"null")===nativeTarget;
  const context=String(last)===nativeLast&&String(threat)===nativeThreat&&defensiveTackleZones(t,carrier)===+nativeZones;
  let pMatch=true;
@@ -71,4 +71,4 @@ for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
 assert.equal(Object.keys(stats).length,5);
 for(const [k,v] of Object.entries(stats)){assert.equal(v.cases,96);console.log("D08_STAGE_COMPARISON",k,JSON.stringify(v));}
 console.log("D08_DIFFERENCES",diffs.length);for(const d of diffs)console.log("D08_DIFF",JSON.stringify(d));
-// Diagnostic phase: record every discrepancy before turning it into a strict regression assertion.
+assert.equal(diffs.length,0,"Strict defense branch comparison failed; inspect D08_DIFF rows.");
