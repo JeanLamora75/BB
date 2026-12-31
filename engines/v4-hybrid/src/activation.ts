@@ -5,10 +5,11 @@ export type TurnResources = Readonly<{
   blitz: boolean; pass: boolean; handoff: boolean; foul: boolean; teamReroll?: boolean;
 }>;
 export type Activation = Readonly<{
-  playerId: string; kind: ActivationKind; movementSpent: number; blockSpent?: boolean; leapUsed?: boolean; bloodLustActive?: boolean;
+  playerId: string; kind: ActivationKind; movementSpent: number; blockSpent?: boolean; leapUsed?: boolean; bloodLustActive?: boolean; bloodLustRollDone?: boolean;
 }>;
 export type TurnState = Readonly<{
   match: MatchState; resources: TurnResources; activation: Activation | null;
+  pendingBomb?: Readonly<{holderId:string;originalThrowerId:string;catchUsed?:readonly string[]}>;
 }>;
 export function beginTurn(match: MatchState): TurnState {
   assertState(match);
@@ -20,7 +21,7 @@ export function beginTurn(match: MatchState): TurnState {
     resources: { blitz: true, pass: true, handoff: true, foul: true, teamReroll: true }, activation: null };
 }
 export function beginActivation(t: TurnState, playerId: string, kind: ActivationKind): TurnState {
-  if (t.activation) throw new Error("activation already in progress");
+  if (t.activation||t.pendingBomb) throw new Error("activation or bomb rethrow already in progress");
   const p = t.match.players.find(p => p.id === playerId);
   if (!p || p.side !== t.match.activeSide || p.used || p.position === null || p.posture === "stunned")
     throw new Error("ineligible player");

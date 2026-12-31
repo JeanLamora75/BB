@@ -51,7 +51,7 @@ function finishBlockBoundary(t:BlockActionTurn,match:MatchState,turnover:boolean
  const a=t.activation!;
   const next:BlockActionTurn={...t,match:match,activation:{...a,blockSpent:true,movementSpent:a.movementSpent+Number(a.kind==="blitz")}};
   const attacker=match.players.find(q=>q.id===a.playerId);
-  const finished=a.kind==="block"||turnover||attacker?.posture!=="standing"||!attacker.position;
+  const finished=a.kind==="block"&&!a.bloodLustActive||turnover||attacker?.posture!=="standing"||!attacker.position;
   const turn:BlockActionTurn=finished?{...finishActivation(next),activation:null}:next;
   const boundary=resolveActionBoundary(turn,turnover);
  return boundary;

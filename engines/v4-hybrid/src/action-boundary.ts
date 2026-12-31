@@ -7,7 +7,7 @@ export type ActionBoundary =
  | {kind:"halfEnd"|"matchEnd";turn:TurnState;touchdown?:Touchdown}
  | {kind:"touchdown";turn:TurnState;touchdown:Touchdown;nextSide:Side};
 export function resolveActionBoundary(t:TurnState,turnover:boolean):ActionBoundary {
- const touchdown=detectTouchdown(t.match);
+ const touchdown=t.activation?.bloodLustActive?undefined:detectTouchdown(t.match);
  if(!touchdown&&!turnover)return {kind:"continue",turn:t};
  const closed=t.activation?finishActivation(t):t;
  const turn:TurnState={...closed,match:touchdown?.match??closed.match,

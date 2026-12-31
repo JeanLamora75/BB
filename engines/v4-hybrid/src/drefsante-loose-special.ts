@@ -21,12 +21,13 @@ import {reconstructReachEdges} from "./reach.js";
  * Blood Lust is a separate branch, not approximated by a normal move. */
 export function createNativeLooseContinuationStage(options:NativeLooseApproachOptions={},cache=new ReachCache()):NativeDecisionStage{
  return (t,s)=>{
-  if(s.action||!t.activation||t.match.ball.kind!=="loose")return s;
+  if(s.action||!t.activation||t.match.ball.kind!=="loose"&&!t.activation.bloodLustActive)return s;
   const a=t.activation,p=t.match.players.find(p=>p.id===a.playerId);
   if(!p?.position||p.used||p.posture!=="standing"||p.side!==t.match.activeSide)return s;
   if(a.bloodLustActive){
    const bite=selectNativeLooseBloodLust(t,p,options,cache);
    if(bite)return {...s,action:{kind:"move",playerId:p.id,path:reconstructReachEdges(bite.node)},exclusions:new DrefsanteDecisionExclusions(s.exclusions.getExceptions())};
+   return {...s,action:{kind:"move",playerId:p.id,path:[]}};
   }
   if(!a.blockSpent||a.kind!=="blitz"||p.skills.some(k=>k.replace(/ /g,"").toLowerCase()==="ballandchain")||t.match.turns.every(n=>n===8))return s;
   const c=selectNativeLooseApproach(t,s,.99,options,cache,[p]);
@@ -155,11 +156,10 @@ export function createNativeLooseFoulStage(rise:NativeDecisionStage,options:Nati
 /** Bomb square comparator follows native possession preference, enemy
  * count, friendly count, then the native four-decimal probability score
  * when allies are exposed. A bomb is not a pass of the match ball. */
-export function createNativeLooseBombStage(options:NativeLooseApproachOptions={}):NativeDecisionStage{
- return (t,s)=>{
-  if(s.action||t.activation)return s;
-  const board=t.match,a=board.players.find(p=>available(t,p)&&p.posture==="standing"&&skill(p,"Bombardier")&&s.exclusions.allows(p.id,"move"));
-  if(!a?.position)return s;
+export function selectNativeBombTarget(board:MatchState,a:Player,options:NativeLooseApproachOptions={}):Position|undefined{
+ if(!a.position)return undefined;
+ const carrier=board.ball.kind==="carried"?board.players.find(p=>p.id===(board.ball.kind==="carried"?board.ball.playerId:"")):undefined;
+ const possession=carrier?(carrier.side===a.side?"own":"opponent"):"loose";
   const origin=a.position,ball=board.ball.kind==="loose"?board.ball.position:board.ball.kind==="carried"?board.players.find(p=>p.id===(board.ball.kind==="carried"?board.ball.playerId:""))?.position:undefined;
   const count=(q:Position,own:boolean)=>board.players.filter(p=>p.position&&(p.side===a.side)===own&&distance(p.position,q)<=1).length;
   const impact=(q:Position)=>{
@@ -175,14 +175,27 @@ export function createNativeLooseBombStage(options:NativeLooseApproachOptions={}
    return Math.round((1-survive*(accurate*catchP+(1-accurate)*scatter))*10000);
   };
   const border=(q:Position)=>q.x===0||q.y===0||q.x===board.width-1||q.y===board.height-1;
-  const near=(q:Position)=>Number(!!ball&&distance(q,ball)<=1)*(s.context.possession==="opponent"?1:s.context.possession==="own"?-1:0);
+  const near=(q:Position)=>Number(!!ball&&distance(q,ball)<=1)*(possession==="opponent"?1:possession==="own"?-1:0);
   const squares:Position[]=[];
   for(let y=0;y<board.height;y++)for(let x=0;x<board.width;x++){const q={x,y},band=luglPassBand(origin,q);if(distance(origin,q)>0&&band!==undefined&&(!options.blizzard||band<=1))squares.push(q);}
   squares.sort((x,y)=>near(y)-near(x)||count(y,false)-count(x,false)||count(x,true)-count(y,true)||(count(x,true)?impact(y)-impact(x)||Number(border(x))-Number(border(y)):0));
-  return squares[0]?withAction(s,{kind:"throwBomb",playerId:a.id,target:squares[0]}):s;
+
+ return squares[0];
+}
+export function createNativeLooseBombStage(options:NativeLooseApproachOptions={}):NativeDecisionStage{
+ return (t,s)=>{
+  if(s.action)return s;
+  if(t.pendingBomb){
+   const a=t.match.players.find(p=>p.id===t.pendingBomb!.holderId),q=a&&selectNativeBombTarget(t.match,a,options);
+   if(!a||!q)throw new Error("bomb rethrow target missing");
+   return withAction(s,{kind:"throwBomb",playerId:a.id,target:q});
+  }
+  if(t.activation)return s;
+  const a=t.match.players.find(p=>available(t,p)&&p.posture==="standing"&&skill(p,"Bombardier")&&s.exclusions.allows(p.id,"move"));
+  if(!a)return s;const q=selectNativeBombTarget(t.match,a,options);
+  return q?withAction(s,{kind:"throwBomb",playerId:a.id,target:q}):s;
  };
 }
-
 /** Native movePlayerThatHasJustMoved, Blood Lust branch. The candidate
  * roster is exactly Thralls (or the current carrier), not every non-vampire.
  * Tied native optima may vary because the native adjacent set is unordered. */

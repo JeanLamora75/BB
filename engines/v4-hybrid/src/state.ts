@@ -8,7 +8,7 @@ export type Player = Readonly<{
   skills: readonly string[]; used: boolean;
   distracted?: boolean;
   /** Native roster metadata, not inferred from the presence of Blood Lust. */
-  rosterType?: string; journeyman?: boolean; experience?: number;
+  rosterType?: string; rosterTeam?: string; journeyman?: boolean; experience?: number;
   availability?: "reserve" | "ko" | "cas" | "sentOff";
 }>;
 export const hasNoHands=(p:Player)=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()==="nohands");
@@ -21,6 +21,7 @@ export type MatchState = Readonly<{
   activeSide: Side; turns: readonly [number, number];
   score: readonly [number, number]; rerolls: readonly [number, number];
   players: readonly Player[]; ball: Ball;
+  bribes?: readonly [number,number];
 }>;
 export function onPitch(s: Pick<MatchState, "width" | "height">, p: Position): boolean {
   return Number.isInteger(p.x) && Number.isInteger(p.y) &&

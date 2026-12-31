@@ -1,3 +1,4 @@
+import {createNativeLooseBombStage,createNativeLooseContinuationStage} from "./drefsante-loose-special.js";
 import type {TurnState} from "./activation.js";
 import type {MacroAction} from "./lugl-actions.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
@@ -21,6 +22,11 @@ export type NativeDispatchStages=Readonly<{
  * implementations are injected explicitly; an incomplete branch must not
  * silently become EndTurn. Blood Lust transformation is last. */
 export function dispatchNativeTactics(t:TurnState,stages:NativeDispatchStages):MacroAction{
+ if(t.pendingBomb||t.activation?.bloodLustActive){
+  const forced=(t.pendingBomb?createNativeLooseBombStage():createNativeLooseContinuationStage())(t,{context:tacticalContext(t),exclusions:new DrefsanteDecisionExclusions()}).action;
+  if(!forced)throw new Error("mandatory specialized continuation unresolved");
+  return forced;
+ }
  if(!stages.availableActorIds(t).length)return {kind:"endTurn"};
  stages.cleanCache();
  let current:NativeDecisionState={context:tacticalContext(t),exclusions:new DrefsanteDecisionExclusions()};

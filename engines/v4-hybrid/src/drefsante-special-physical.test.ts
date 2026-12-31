@@ -20,3 +20,32 @@ test("D07 foul doubles cause ejection and correlated turnover, consuming foul re
  // 6/36 armour doubles, plus non-double armour breaks (8/36) * 1/6 injury doubles.
  assert.ok(Math.abs(sent-(1/6+8/216))<1e-6,String(sent));assert.ok(r.outcomes.every(o=>!o.state.turn.resources.foul&&o.state.turn.activation===null));
 });
+
+import {replayDrefsanteBomb,replayDrefsanteBombExplosion} from "./drefsante-bomb-physical.js";
+import {replayBloodLustFeed,replayBloodLustRoll} from "./drefsante-bloodlust-physical.js";
+import {beginActivation} from "./activation.js";
+import {dispatchNativeTactics} from "./drefsante-dispatch.js";
+test("D07 bomb reception creates mandatory rethrow independent of match ball and pass stock",()=>{
+ const board={...s,players:[{...a,skills:["Bombardier"]},{...b,position:{x:8,y:7}}]};
+ const t=beginTurn(board),r=replayDrefsanteBomb(t,"a",{x:8,y:7},pr=>pr.length===3?2:1);
+ assert.equal(r.turn.pendingBomb?.holderId,"b");assert.deepEqual(r.turn.match.ball,s.ball);assert.equal(r.turn.resources.pass,true);
+ const never=()=>{throw new Error("ordinary dispatch must be bypassed");};
+ const decision=dispatchNativeTactics(r.turn,{availableActorIds:never,cleanCache:never,own:never,opponent:never,fallback:never,modifyForBloodLust:never});
+ assert.equal(decision.kind,"throwBomb");if(decision.kind==="throwBomb")assert.equal(decision.playerId,"b");
+ assert.throws(()=>projectLuglMacro(r.turn,{kind:"endTurn"},options),/rethrown/);
+});
+test("D07 bomb centre and neighbours, prone victim does not cause turnover",()=>{
+ const t=beginTurn({...s,players:[{...a,posture:"prone"},b]});
+ const r=replayDrefsanteBombExplosion(t,{x:5,y:7},()=>0);
+ assert.equal(r.turn.match.players[0]?.posture,"prone");assert.equal(r.boundary.kind,"continue");
+});
+test("D07 Blood Lust failure feeds Thrall without armour, otherwise leaves pitch",()=>{
+ const t=beginActivation(beginTurn({...s,players:[{...a,skills:["Blood Lust"],rosterType:"Vampire"},{...b,side:0,rosterType:"Thrall"}]}),"a","move");
+ const active=replayBloodLustRoll(t,()=>0);assert.equal(active.activation?.bloodLustActive,true);
+ const r=replayBloodLustFeed(active,"a",()=>0);assert.equal(r.fed,true);assert.equal(r.turn.match.players[1]?.posture,"stunned");
+ const f=replayBloodLustFeed({...active,match:{...active.match,players:[active.match.players[0]!]}}, "a",()=>0);assert.equal(f.boundary.kind,"turnEnd");assert.equal(f.turn.match.players[0]?.availability,"reserve");
+});
+test("D07 Stakes and bribe physical branches",()=>{
+ const r=projectLuglMacro(beginTurn({...s,players:[{...a,skills:["Stab","Stakes"]},{...b,rosterTeam:"UNDEAD"}]}),{kind:"block",playerId:"a",targetId:"b",strike:"stab"},options,0,512);
+ const standing=r.outcomes.filter(o=>o.state.turn.match.players[1]?.posture==="standing").reduce((z,o)=>z+o.probability,0);assert.ok(Math.abs(standing-21/36)<1e-6);
+});

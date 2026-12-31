@@ -77,6 +77,7 @@ export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisi
  const neighbourCombat=d.neighbourCombat??createNativeLooseCombatStage(true,d.combatOptions);
  const ordinaryCombat=d.ordinaryCombat??createNativeLooseCombatStage(false,d.combatOptions);
  return (t,input)=>{
+  if(t.pendingBomb)return bomb(t,{...input,action:undefined});
   if(input.action)return input;
   let s=(d.pickupAndScore??nativePickupAndScoreStage)(t,input,.5);
   s=(d.removeSpecificPlayers??nativeReserveSpecificPlayers)(t,s);

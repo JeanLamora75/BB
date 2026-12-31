@@ -1,0 +1,29 @@
+import type {TurnState} from "./activation.js";
+import {resolveActionBoundary} from "./action-boundary.js";
+import type {Player,MatchState} from "./state.js";
+import {distance} from "./move-checks.js";
+import {replayLuglBallArrival} from "./ball-resolution.js";
+import {classifyInjury} from "./injury.js";
+import {hurt,patch,specialRetry,skill} from "./drefsante-special-physical.js";
+import type {SelectiveDraw} from "./lugl-enumeration.js";
+import type {OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
+export function replayBloodLustRoll(t:TurnState,draw:SelectiveDraw,facts?:OrdinaryRerollFacts):TurnState{
+ const a=t.activation,p=t.match.players.find(p=>p.id===a?.playerId);
+ if(!a||!p||!skill(p,"BloodLust")||a.bloodLustRollDone)return t;
+ let turn=t,failed=draw([1/6,5/6])===0;
+ if(failed){const r=specialRetry(turn,p,draw,facts);turn=r.turn;if(r.retry)failed=draw([1/6,5/6])===0;}
+ return {...turn,activation:{...a,bloodLustRollDone:true,bloodLustActive:failed}};
+}
+export function adjacentThralls(s:MatchState,p:Player):Player[]{
+ if(!p.position)return [];
+ return s.players.filter(q=>q.id!==p.id&&q.side===p.side&&q.position&&q.rosterType==="Thrall"&&distance(p.position!,q.position)===1)
+  .sort((a,b)=>Number(!!b.journeyman)-Number(!!a.journeyman)||Number(b.posture==="stunned")-Number(a.posture==="stunned")||Number(b.posture!=="standing")-Number(a.posture!=="standing")||(a.experience??0)-(b.experience??0));
+}
+export function replayBloodLustFeed(t:TurnState,playerId:string,draw:SelectiveDraw,rain=false,unfedTurnover=false){
+ const p=t.match.players.find(p=>p.id===playerId);if(!p)throw new Error("Blood Lust actor missing");
+ const victim=unfedTurnover?undefined:adjacentThralls(t.match,p)[0];let match=t.match;
+ if(victim){const total=draw(Array.from({length:11},(_,i)=>(6-Math.abs(5-i))/36))+2;match=hurt(match,victim,classifyInjury(total,skill(victim,"ThickSkull")),draw,rain);}
+ else if(p.position){const carried=match.ball.kind==="carried"&&match.ball.playerId===p.id;match=patch(match,p.id,{position:null,availability:"reserve",used:true});if(carried)match={...match,ball:replayLuglBallArrival(match,p.position,draw,rain,"bounce")};}
+ const turn={...t,match,activation:t.activation?{...t.activation,bloodLustActive:false}:null};
+ const boundary=resolveActionBoundary(turn,!victim);return {turn:boundary.turn,boundary,fed:!!victim,victimId:victim?.id};
+}

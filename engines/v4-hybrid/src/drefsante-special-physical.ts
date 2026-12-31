@@ -12,9 +12,9 @@ import {rushCheck} from "./dice.js";
 import {wantsOrdinaryTeamReroll,type OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
 import {replayLuglBlockEffect,type FollowDecision} from "./block-transition.js";
 import {hasNativeTackleZone} from "./drefsante-block-metrics.js";
-const skill=(p:Player,n:string)=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()===n.toLowerCase());
-const patch=(s:MatchState,id:string,change:Partial<Player>):MatchState=>({...s,players:s.players.map(p=>p.id===id?{...p,...change}:p)});
-function hurt(s:MatchState,p:Player,injury:Injury,draw:SelectiveDraw,rain=false){
+export const skill=(p:Player,n:string)=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()===n.toLowerCase());
+export const patch=(s:MatchState,id:string,change:Partial<Player>):MatchState=>({...s,players:s.players.map(p=>p.id===id?{...p,...change}:p)});
+export function hurt(s:MatchState,p:Player,injury:Injury,draw:SelectiveDraw,rain=false){
  if(injury==="prone")return s;
  const had=s.ball.kind==="carried"&&s.ball.playerId===p.id;
  let next=patch(s,p.id,{posture:injury==="stunned"?"stunned":"prone",...(injury==="ko"||injury==="cas"?{position:null,availability:injury}:{})});
@@ -38,27 +38,50 @@ export function replayDrefsanteStab(t:TurnState,targetId:string,initial:Skills,o
   if(rush.failure){const physical=replayLuglBlockEffect(turn.match,p.id,b.id,{attackerDown:true,defenderDown:false,push:false},draw,options.rain,options.follow);const boundary=resolveActionBoundary({...turn,match:physical.match},true);return {turn:boundary.turn,boundary,skills};}
  }
  const appearanceFails=skill(b,"FoulAppearance")&&draw([1/6,5/6])===0;
- if(!appearanceFails){const injury=replayLuglInjury(b.av,skill(b,"ThickSkull"),false,draw);turn={...turn,match:hurt(turn.match,b,injury,draw,options.rain)};}
+ if(!appearanceFails){const injury=replayLuglInjury(Math.max(1,b.av-Number(skill(p,"Stakes")&&["KHEMRI","NECROMANTIC","UNDEAD","VAMPIRE"].includes((b.rosterTeam??"").toUpperCase()))),skill(b,"ThickSkull"),false,draw);turn={...turn,match:hurt(turn.match,b,injury,draw,options.rain)};}
  turn={...turn,activation:{...a,blockSpent:true,movementSpent:a.movementSpent+Number(a.kind==="blitz")}};
- if(a.kind==="block")turn=finishActivation(turn);
+ if(a.kind==="block"&&!turn.activation?.bloodLustActive)turn=finishActivation(turn);
  const boundary=resolveActionBoundary(turn,false);return {turn:boundary.turn,boundary,skills};
 }
 const dicePairs=Array.from({length:36},(_,i)=>({sum:Math.floor(i/6)+i%6+2,doubles:Math.floor(i/6)===i%6}));
 const probabilities=Array(36).fill(1/36) as number[];
-/** Physical foul without bribes or chainsaw. Doubles remain correlated
- * with the armour/injury rolls; Dirty Player can be spent only once. */
-export function replayDrefsanteFoul(t:TurnState,targetId:string,draw:SelectiveDraw){
+/** Native ordinary and Chainsaw foul, including ejection and bribes. */
+export function replayDrefsanteFoul(t:TurnState,targetId:string,draw:SelectiveDraw,options:{rain?:boolean;facts?:OrdinaryRerollFacts}={}){
  const a=t.activation,p=t.match.players.find(p=>p.id===a?.playerId),b=t.match.players.find(p=>p.id===targetId);
- if(!a||a.kind!=="foul"||!p?.position||!b?.position||p.side===b.side||b.posture==="standing"||p.posture!=="standing"||distance(p.position,b.position)!==1||skill(p,"BallAndChain")||skill(p,"Chainsaw"))throw new Error("illegal or unsupported foul");
- let modifier=0;
+ if(!a||a.kind!=="foul"||!p?.position||!b?.position||p.side===b.side||b.posture==="standing"||p.posture!=="standing"||distance(p.position,b.position)!==1||skill(p,"BallAndChain"))throw new Error("illegal or unsupported foul");
+ let turn=t,modifier=0;
+ if(skill(p,"Chainsaw")){
+  const roll=()=>draw([1/6,5/6])===1;let ok=roll();
+  if(!ok){const r=specialRetry(turn,p,draw,options.facts);turn=r.turn;if(r.retry)ok=roll();}
+  if(!ok){const match=knock(turn.match,p,replayLuglInjury(Math.max(1,p.av-3),skill(p,"ThickSkull"),false,draw),draw,options.rain);const boundary=resolveActionBoundary(finishActivation({...turn,match}),true);return {turn:boundary.turn,boundary};}
+  modifier+=3;
+ }
  for(const q of t.match.players)if(q.id!==p.id&&q.id!==b.id&&hasNativeTackleZone(q)&&distance(q.position!,b.position)===1&&!t.match.players.some(e=>e.side!==q.side&&hasNativeTackleZone(e)&&distance(e.position!,q.position!)===1))modifier+=q.side===p.side?1:-1;
  const armour=dicePairs[draw(probabilities)]!,dirty=skill(p,"DirtyPlayer"),usedDirty=dirty&&armour.sum+modifier===b.av;
  const broken=armour.sum+modifier+Number(usedDirty)>b.av;
- let sent=armour.doubles&&(broken||!skill(p,"SneakyGit")),match=t.match;
- if(broken){const injury=dicePairs[draw(probabilities)]!;sent||=injury.doubles;match=hurt(match,b,classifyInjury(Math.min(12,injury.sum+Number(dirty&&!usedDirty)),skill(b,"ThickSkull")),draw);}
+ let injuryDouble=false,match=turn.match;
+ if(broken){const injury=dicePairs[draw(probabilities)]!;injuryDouble=injury.doubles;match=hurt(match,b,classifyInjury(Math.min(12,injury.sum+Number(dirty&&!usedDirty)),skill(b,"ThickSkull")),draw,options.rain);}
+ let sent=armour.doubles||injuryDouble;
+ if(sent&&match.bribes?.[p.side]){
+  const bribes:[number,number]=[...match.bribes];bribes[p.side]--;match={...match,bribes};
+  if(draw([1/6,5/6])===1)sent=false;
+ }
+ // Native checks bribe before Sneaky Git; the latter suppresses injury-only doubles.
+ if(sent&&!armour.doubles&&injuryDouble&&skill(p,"SneakyGit"))sent=false;
  if(sent){
   const held=match.ball.kind==="carried"&&match.ball.playerId===p.id;
-  match=patch(match,p.id,{position:null,availability:"sentOff"});if(held)match={...match,ball:replayLuglBallArrival(match,p.position,draw,false,"bounce")};
+  match=patch(match,p.id,{position:null,availability:"sentOff"});if(held)match={...match,ball:replayLuglBallArrival(match,p.position,draw,options.rain,"bounce")};
  }
- const boundary=resolveActionBoundary(finishActivation({...t,match}),sent);return {turn:boundary.turn,boundary};
+ const boundary=resolveActionBoundary(finishActivation({...turn,match}),sent);return {turn:boundary.turn,boundary};
+}
+
+export function knock(s:MatchState,p:Player,injury:Injury,draw:SelectiveDraw,rain=false):MatchState{
+ if(injury!=="prone")return hurt(s,p,injury,draw,rain);
+ const next=patch(s,p.id,{posture:p.posture==="stunned"?"stunned":"prone"});
+ return s.ball.kind==="carried"&&s.ball.playerId===p.id?{...next,ball:replayLuglBallArrival(next,p.position!,draw,rain,"bounce")}:next;
+}
+export function specialRetry(t:TurnState,p:Player,draw:SelectiveDraw,facts?:OrdinaryRerollFacts){
+ let turn=t;const team=()=>{if(p.side!==turn.match.activeSide||!canUseTeamReroll(turn)||!facts||!wantsOrdinaryTeamReroll(turn,facts))return false;turn=consumeTeamReroll(turn);return !skill(p,"Loner")||draw([.5,.5])===1;};
+ let retry=false;if(skill(p,"Pro")){retry=draw([.5,.5])===1;if(!retry&&team())retry=draw([.5,.5])===1;}else retry=team();
+ return {turn,retry};
 }
