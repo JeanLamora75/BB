@@ -8,7 +8,7 @@ import {luglPassBand,type MacroAction} from "./lugl-actions.js";
 import {replayDrefsanteJumpUp} from "./drefsante-jump-up.js";
 import {replayDrefsanteStab,replayDrefsanteFoul} from "./drefsante-special-physical.js";
 import {replayDrefsanteBomb} from "./drefsante-bomb-physical.js";
-import {adjacentThralls,replayBloodLustFeed} from "./drefsante-bloodlust-physical.js";
+import {adjacentThralls,replayBloodLustFeed,settleDrefsanteBloodLustTurnover} from "./drefsante-bloodlust-physical.js";
 import {replayDrefsanteActivationTraits} from "./drefsante-activation-traits.js";
 import {selectNativeLooseBloodLust} from "./drefsante-loose-special.js";
 import {reconstructReachEdges} from "./reach.js";
@@ -22,8 +22,8 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
  if(action.kind==="throwBomb")return enumerateLugl(draw=>replayDrefsanteBomb(t,action.playerId,action.target,draw,options),epsilon,maxOut);
  if(t.pendingBomb)throw new Error("bomb must be rethrown before any ordinary action");
  const continuation=!!t.activation&&action.kind==="move"&&t.activation.playerId===action.playerId;
+ if(action.kind==="endTurn")return enumerateLugl(draw=>settleDrefsanteBloodLustTurnover(t,draw,options.rain),epsilon,maxOut);
  if(t.activation&&!continuation)throw new Error("macro requires inactive turn or same-player continuation");
- if(action.kind==="endTurn")return enumerateLugl(()=>{const boundary=resolveActionBoundary(t,true);return {turn:boundary.turn,boundary};},epsilon,maxOut);
 
  const p=t.match.players.find(p=>p.id===action.playerId);
  if(!p||p.posture==="stunned")throw new Error("ineligible macro actor");
@@ -31,7 +31,7 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
   if(turn.activation?.bloodLustActive){const f=replayBloodLustFeed(turn,p.id,draw,options.rain);turn=f.turn;if(f.boundary.kind!=="continue")return {turn,boundary:f.boundary};}
   const boundary=resolveActionBoundary(turn.activation?finishActivation(turn):turn,false);return {turn:boundary.turn,boundary};
  };
- const failLust=(turn:TurnState,draw:SelectiveDraw)=>replayBloodLustFeed(turn,p.id,draw,options.rain,true);
+ const failLust=(turn:TurnState,draw:SelectiveDraw)=>settleDrefsanteBloodLustTurnover(turn,draw,options.rain);
  if(action.kind==="jumpUpBlock")return enumerateLugl(draw=>{
   const gate=replayDrefsanteJumpUp(t,p.id,action.targetId,options.jumpUpFacts,draw);
   if(!gate.success)return {turn:gate.turn,boundary:gate.boundary};

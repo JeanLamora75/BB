@@ -40,3 +40,16 @@ export function replayBloodLustFeed(t:TurnState,playerId:string,draw:SelectiveDr
  const turn={...t,match,activation:t.activation?{...t.activation,bloodLustActive:false}:null};
  const boundary=resolveActionBoundary(turn,!victim||carrierBite);return {turn:boundary.turn,boundary,fed:!!victim,victimId:victim?.id};
 }
+
+/** End-of-turn penalty is not feeding: every unfed active vampire leaves the pitch.
+ * A casualty or ejected player stays in its existing off-pitch area. */
+export function settleDrefsanteBloodLustTurnover(t:TurnState,draw:SelectiveDraw,rain=false){
+ let match=t.match;
+ for(const p of match.players.filter(q=>q.side===match.activeSide&&q.bloodLustActive)){
+  const held=match.ball.kind==="carried"&&match.ball.playerId===p.id;
+  match=patch(match,p.id,{bloodLustActive:false,...(p.position?{position:null,availability:"reserve" as const,used:true}:{})});
+  if(held&&p.position)match={...match,ball:replayLuglBallArrival(match,p.position,draw,rain,"bounce")};
+ }
+ const turn={...t,match,activation:t.activation?{...t.activation,bloodLustActive:false}:null};
+ const boundary=resolveActionBoundary(turn,true);return {turn:boundary.turn,boundary};
+}

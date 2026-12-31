@@ -132,3 +132,15 @@ test("D07 Igor follows native casualty decision and eighth turn means end of eit
  const normal={...b,skills:[]};const ap=[32,0];const q=hurt({...s,turns:[7,8],players:[a,normal],apothecaries:[0,1]},normal,"cas",()=>ap.shift()!);
  assert.equal(q.players[1]?.availability,"reserve");assert.deepEqual(q.apothecaries,[0,0]);
 });
+
+import {settleDrefsanteBloodLustTurnover} from "./drefsante-bloodlust-physical.js";
+test("D07 turnover removes every unfed active vampire while leaving the Thrall untouched",()=>{
+ const vampire={...a,skills:["Blood Lust"],rosterType:"Vampire",bloodLustActive:true};
+ const thrall={...b,side:0 as const,rosterType:"Thrall"};
+ const c={...vampire,id:"c",position:{x:12,y:7}};
+ const t=beginActivation(beginTurn({...s,players:[vampire,thrall,c]}),vampire.id,"move");
+ const r=settleDrefsanteBloodLustTurnover(t,()=>{throw new Error("no ball bounce");});
+ assert.equal(r.boundary.kind,"turnEnd");assert.equal(r.turn.match.players[0]?.availability,"reserve");
+ assert.equal(r.turn.match.players[1]?.posture,"standing");assert.equal(r.turn.match.players[2]?.availability,"reserve");
+ assert.equal(r.turn.match.players[0]?.bloodLustActive,false);
+});

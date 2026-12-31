@@ -31,6 +31,8 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   compareInjuryAndReroll();
   compareBlastOrder();
   compareBombChain();
+  compareCombinedRerolls();
+  compareBloodLustTurnover();
   for(String team:new String[]{"HUMAN","KHEMRI","NECROMANTIC","UNDEAD","VAMPIRE"})for(int stakes=0;stakes<2;stakes++){
    reset();put("a",0,10,7,3,stakes==1?"Stab,Stakes":"Stab");put("e",1,11,7,3,"-");init();
    Team opponent=new Team("B",StartingRoster.RosterTeam.valueOf(team),new ArrayList<>(right),0,0,0,0,0,false,false,0,new ArrayList<>());
@@ -49,6 +51,49 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   }
  }
 
+ // Install the real DialogAI in the existing native DialogPresenter, never a substitute decision formula.
+ static Object dialogAI(Team team)throws Exception{
+  Class<?> type=Class.forName("be.drefsante.bloodbowl.ai.DialogAI");
+  Field uf=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");uf.setAccessible(true);
+  Object ai=((sun.misc.Unsafe)uf.get(null)).allocateInstance(type);
+  for(Field q:type.getDeclaredFields()){q.setAccessible(true);if(q.getName().equals("presenter"))q.set(ai,presenter);else if(q.getName().equals("utilities"))q.set(ai,presenter.getUtilities());else if(q.getType()==Team.class)q.set(ai,team);}
+  return ai;
+ }
+ static void installAI(Team team)throws Exception{
+  Object ai=dialogAI(team),dp=presenter.getDialogPresenter();
+  Method get=dp.getClass().getDeclaredMethod("getDialoger",Team.class);get.setAccessible(true);
+  for(Field q:dp.getClass().getDeclaredFields()){
+   if(Modifier.isStatic(q.getModifiers()))continue;q.setAccessible(true);
+   if(q.getType()!=Object.class&&q.getType().isInstance(ai))q.set(dp,ai);
+   else if(Map.class.isAssignableFrom(q.getType())&&q.get(dp) instanceof Map map&&q.getGenericType().getTypeName().contains("Dialog")){map.put(team,ai);}
+  }
+  Object actual=get.invoke(dp,team);
+  if(actual!=ai)throw new IllegalStateException("native DialogAI was not selected: "+(actual==null?"null":actual.getClass())+" fields="+Arrays.toString(dp.getClass().getDeclaredFields()));
+ }
+ static void setStock(Team team,int stock)throws Exception{
+  if(team.getReroll()==stock)return;
+  for(Method m:Team.class.getMethods())if(m.getName().equals("setReroll")&&Arrays.equals(m.getParameterTypes(),new Class<?>[]{int.class})){m.invoke(team,stock);if(team.getReroll()==stock)return;}
+  for(Field q:Team.class.getDeclaredFields())if(q.getType()==int.class&&q.getName().toLowerCase().contains("reroll")){q.setAccessible(true);int old=q.getInt(team);q.setInt(team,stock);if(team.getReroll()==stock)return;q.setInt(team,old);}
+  throw new IllegalStateException("native reroll stock cannot be initialized");
+ }
+ static void compareCombinedRerolls()throws Exception{
+  String[] skills={"-","Pro","Loner","Pro,Loner"};
+  for(int mode=0;mode<4;mode++)for(int stock=0;stock<2;stock++)for(int x:new int[]{11,18})for(int d:new int[]{1,6})for(int e:new int[]{1,6})for(int h:new int[]{1,6}){
+   reset();put("a",0,10,7,3,skills[mode]);put("e",1,15,7,3,"-");init();board.setBallLocation(x+7*26);select(player("a"));setStock(a,stock);installAI(a);seed(d,e,h);
+   boolean ok=presenter.askReroll(player("a"));
+   System.out.println("D07_REROLL_CHAIN|"+mode+"|"+stock+"|"+x+"|"+d+"|"+e+"|"+h+"|"+ok+"|"+a.getReroll()+"|"+((mode==1||mode==3)&&!player("a").hasSkillNotUsed(Skills.Skill.Pro)));
+  }
+ }
+ static void compareBloodLustTurnover()throws Exception{
+  Field active=Player.class.getDeclaredField("isBloodLustActive");active.setAccessible(true);
+  for(int mode=0;mode<4;mode++){
+   reset();role("a",10,7,"Vampire","BloodLust");role("b",11,7,"Thrall","-");role("c",13,7,"Vampire","BloodLust");put("e",1,18,8,3,"-");init();
+   board.setBallLocation(18+7*26);select(player("a"));active.setBoolean(player("a"),true);active.setBoolean(player("c"),mode>=2);
+   if((mode&1)!=0)player("a").setStatus(Player.Status.KNOCKED_DOWN);
+   seed(1,1,1);presenter.setTurnOver();
+   System.out.println("D07_LUST_TURNOVER|"+mode+"|"+(presenter.getPion(10+7*26)==player("a"))+"|"+(presenter.getPion(13+7*26)==player("c"))+"|"+active.getBoolean(player("a"))+"|"+active.getBoolean(player("c")));
+  }
+ }
  static void seedMixed(int d6,int d8)throws Exception{
   Field field=be.drefsante.boarding_game.dice.Dice.class.getDeclaredField("generator");field.setAccessible(true);
   Random nativeRandom=(Random)field.get(null),probe=new Random();
