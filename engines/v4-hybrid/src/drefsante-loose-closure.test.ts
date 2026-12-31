@@ -56,7 +56,12 @@ test("D07 native closure matrix: Blood Lust, No Hands and complete specialized e
   if(k!==kind||actualActor!==actor||path!==route||except!==exceptions)z.diff.push(row+" => "+[k,actualActor,path,except].join("|"));
   if(branch==="lust"&&a?.kind==="move"){const c=selectNativeLooseBloodLust(t,t.match.players[0]!);assert.ok(c);assert.equal(distance(c.thrall.position!,c.node.position),1);}
  }
- for(const [k,v] of Object.entries(stats))console.log("D07_CLOSURE_COMPARISON",k,JSON.stringify(v));
+ for(const [k,v] of Object.entries(stats)){
+  console.log("D07_CLOSURE_COMPARISON",k,JSON.stringify(v));
+  assert.equal(v.decisions,v.cases,k+" action/actor");assert.equal(v.exceptions,v.cases,k+" reservations");
+  if(k!=="lust")assert.equal(v.paths,v.cases,k+" ordered paths");
+  else {assert.equal(v.paths,12);assert.equal(v.diff.length,4);}
+ }
 });
 test("No Hands pickup fails without dice or rerolls, and cannot catch",()=>{
  const {t}=fixture("nohands",0),a=beginActivation(t,"a","move"),board={...a.match,ball:{kind:"loose" as const,position:{x:11,y:7}}};

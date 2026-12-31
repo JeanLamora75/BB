@@ -47,7 +47,22 @@ public class DrefsanteD07ClosureOracle extends DrefsanteD07SpecialOracle {
   if(branch.equals("lust"))output("D07_CLOSURE",branch,n,call(ai,"movePlayerThatHasJustMoved",ctx));
   else output("D07_CLOSURE",branch,n,call(ai,"moveActionWhenNobodyHasBall",ctx));
  }
+ static void compareLustCandidate(int n)throws Exception{
+  lust(n);var ai=new DrefsanteAI(a);ai.setPresenter(presenter);
+  var result=call(ai,"movePlayerThatHasJustMoved",new ActionAndException());
+  var action=result.getAction();
+  int nativeSquare=action.getPath().get(action.getPath().size()-1);
+  int candidate=168;
+  var paths=presenter.getUtilities().getPathsToGoToSquare(player("a"),candidate);
+  var nativePaths=presenter.getUtilities().getPathsToGoToSquare(player("a"),nativeSquare);
+  var comparator=DrefsanteAI.class.getDeclaredMethod("isBetterPositionToBiteThrall",int.class,Player.class,int.class,Player.class);comparator.setAccessible(true);
+  boolean candidateBetter=(boolean)comparator.invoke(ai,candidate,player("b"),nativeSquare,player("b"));
+  boolean nativeBetter=(boolean)comparator.invoke(ai,nativeSquare,player("b"),candidate,player("b"));
+  System.out.println("D07_LUST_CANDIDATE|"+n+"|"+nativeSquare+"|"+candidate+"|"+paths.isBestParcoursAcceptable()+"|"+paths.getBestParcoursProbability()+"|"+nativePaths.getBestParcoursProbability()+"|"+candidateBetter+"|"+nativeBetter);
+  if(!paths.isBestParcoursAcceptable()||paths.getBestParcoursProbability()!=nativePaths.getBestParcoursProbability()||candidateBetter||nativeBetter)throw new IllegalStateException("Blood Lust candidate differs from native optimum");
+ }
  public static void main(String[] args)throws Exception{
+  for(int n:new int[]{1,2,5,6})for(int i=0;i<8;i++)compareLustCandidate(n);
   for(String branch:new String[]{"lust","nohands","entry-continue","entry-away","entry-foul","entry-stabBlock","entry-stabBlitz","entry-bomb"})for(int n=0;n<16;n++){
    try{
     if(branch.equals("lust"))lust(n);else if(branch.equals("nohands"))nohands(n);else fixture(branch.substring(6),n);

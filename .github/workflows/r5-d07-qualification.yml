@@ -186,6 +186,8 @@ jobs:
           java -cp "$jar:$RUNNER_TEMP/d07-oracle" DrefsanteD07ClosureOracle > "$RUNNER_TEMP/d07-closure-native.txt"
           grep '^D07_CLOSURE' "$RUNNER_TEMP/d07-closure-native.txt"
           test "$(grep -c '^D07_CLOSURE' "$RUNNER_TEMP/d07-closure-native.txt")" -eq 128
+          grep '^D07_LUST_CANDIDATE|' "$RUNNER_TEMP/d07-closure-native.txt"
+          test "$(grep -c '^D07_LUST_CANDIDATE|' "$RUNNER_TEMP/d07-closure-native.txt")" -eq 32
 
       - name: Inspect native specialized physical decisions and bomb rethrow
         shell: bash
