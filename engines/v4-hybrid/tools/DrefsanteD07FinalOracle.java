@@ -1,0 +1,65 @@
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.stream.Collectors;
+import be.drefsante.bloodbowl.ai.*;
+import be.drefsante.bloodbowl.model.*;
+import be.drefsante.bloodbowl.model.utilities.*;
+
+/** Direct D07 branch probes against the supplied 0.8 JAR. */
+public class DrefsanteD07FinalOracle extends DrefsanteTacticalOracle {
+ static Method method(String name,Class<?>...types)throws Exception {
+  Method m=DrefsanteAI.class.getDeclaredMethod(name,types);m.setAccessible(true);return m;
+ }
+ static ActionAndException call(DrefsanteAI ai,String name,ActionAndException ctx,double... thresholds)throws Exception{
+  if(thresholds.length==0)return (ActionAndException)method(name,ActionAndException.class).invoke(ai,ctx);
+  if(thresholds.length==1)return (ActionAndException)method(name,ActionAndException.class,double.class).invoke(ai,ctx,thresholds[0]);
+  return (ActionAndException)method(name,ActionAndException.class,double.class,double.class).invoke(ai,ctx,thresholds[0],thresholds[1]);
+ }
+ static void output(String branch,int n,ActionAndException result)throws Exception{
+  var action=result.getAction();
+  var route=action==null||action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(","));
+  System.out.println("D07_FINAL|"+branch+"|"+n+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+ids(result.getExceptions()));
+ }
+ static void board(int layout,int variant){
+  reset();
+  // a can be a nearby picker, local striker or a remote unmarked player.
+  int[][] apos={{6,7},{2,2},{7,7},{10,7},{15,7},{2,12},{15,10},{7,6}};
+  put("a",0,apos[layout][0],apos[layout][1],variant==0?3:4,variant==0?"-":"Block");
+  if(layout==0||layout==2||layout==4||layout==7)put("b",0,5,10,3,"-");
+  if(layout==1||layout==5)put("b",0,18,12,3,"-");
+  if(layout>=2&&layout<=4||layout==7)put("e",1,9,7,3,"-");
+  if(layout==4||layout==7)put("f",1,9,9,3,"-");
+  if(layout==6)put("e",1,22,10,3,"-");
+  if(layout==3)player("a").setStatus(Player.Status.KNOCKED_DOWN);
+  init();board.setBallLocation((layout==6?2:8)+8*26);
+ }
+ static void scenario(int n,int layout,int variant,boolean excluded)throws Exception{
+  board(layout,variant);
+  var ai=new DrefsanteAI(a);ai.setPresenter(presenter);
+  Object score=method("getPlayerWithHighestProbabilityTopickUpBallAndScore").invoke(ai);
+  if(score!=null)throw new IllegalStateException("Native scoring stub returned candidate "+n);
+  for(String branch:new String[]{"closer99","closer87","unreachable","clear88","clear50","entry"}){
+   // Each call receives a fresh board, cache and exclusions, not the
+   // mutations caused by a previous native proposal.
+   board(layout,variant);ai=new DrefsanteAI(a);ai.setPresenter(presenter);
+   var ctx=new ActionAndException();if(excluded)ctx.addException(player("a"),"fixture");
+   try{
+    ActionAndException result=switch(branch){
+     case "closer99"->call(ai,"movePlayerCloserToBall",ctx,.99);
+     case "closer87"->call(ai,"movePlayerCloserToBall",ctx,.87);
+     case "unreachable"->call(ai,"moveThoseCannotReachNothing",ctx);
+     case "clear88"->call(ai,"blockOrBlitzNeighbourPlayerNextBall",ctx,.88,.88);
+     case "clear50"->call(ai,"blockOrBlitzNeighbourPlayerNextBall",ctx,.88,.5);
+     default->call(ai,"moveActionWhenNobodyHasBall",ctx);
+    };
+    output(branch,n,result);
+   }catch(InvocationTargetException e){
+    System.out.println("D07_FINAL_ERROR|"+branch+"|"+n+"|"+e.getCause().getClass().getName()+"|"+e.getCause().getMessage());
+   }
+  }
+  System.out.println("D07_SCORE_STUB|"+n+"|NULL");
+ }
+ public static void main(String[] args)throws Exception{
+  int n=0;for(int layout=0;layout<8;layout++)for(int variant=0;variant<2;variant++)for(boolean excluded:new boolean[]{false,true})scenario(n++,layout,variant,excluded);
+ }
+}

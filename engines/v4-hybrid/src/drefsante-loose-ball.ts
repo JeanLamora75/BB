@@ -13,8 +13,8 @@ type SecondPlayerStage=(t:TurnState,s:NativeDecisionState,picker:Player|undefine
  * This adapter preserves the native branch ordering, including reservations
  * around preparations; it is not itself a claim of full tactical parity. */
 export type NativeLooseBallStages=Readonly<{
- pickupAndScore:ThresholdStage;
- removeSpecificPlayers:NativeDecisionStage;
+ pickupAndScore?:ThresholdStage;
+ removeSpecificPlayers?:NativeDecisionStage;
  continueMovedPlayer:NativeDecisionStage;
  safeReceiver:ThresholdStage;
  unreachablePlayers:NativeDecisionStage;
@@ -30,6 +30,19 @@ export type NativeLooseBallStages=Readonly<{
  endTurn:NativeDecisionStage;
  picker?:(t:TurnState)=>NativePicker|undefined;
 }>& (Readonly<{secondPlayer:SecondPlayerStage;secondPlayerOptions?:never}> | Readonly<{secondPlayer?:never;secondPlayerOptions:NativeSecondPlayerOptions}>);
+/** Native getPlayerWithHighestProbabilityTopickUpBallAndScore is an
+ * unfinished stub: it visits the available roster and always returns null.
+ * Do not fabricate a new scoring tactic in an equivalence engine. */
+export const nativePickupAndScoreStage:ThresholdStage=(_t,s,_threshold)=>s;
+/** removeSpecificPlayers reserves ordinary unavailable Ball & Chain actors
+ * for their dedicated branch. Preserve any pre-existing selected action. */
+export const nativeReserveSpecificPlayers:NativeDecisionStage=(t,s)=>{
+ for(const p of t.match.players){
+  if(p.side===t.match.activeSide&&p.position&&!p.used&&p.posture!=="stunned"&&p.skills.some(x=>x.replace(/ /g,"").toLowerCase()==="ballandchain"))
+   s.exclusions.addException(p,"Ball&Chain Player");
+ }
+ return s;
+};
 const reason="Will take the ball";
 /** Enclose preparatory calls in the native temporary reservation. Existing
  * exclusions survive; only a newly inserted reservation is removed. */
@@ -48,8 +61,8 @@ export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisi
  const secondPlayer=d.secondPlayer??createNativeSecondPlayerStage(d.secondPlayerOptions!);
  return (t,input)=>{
   if(input.action)return input;
-  let s=d.pickupAndScore(t,input,.5);
-  s=d.removeSpecificPlayers(t,s);
+  let s=(d.pickupAndScore??nativePickupAndScoreStage)(t,input,.5);
+  s=(d.removeSpecificPlayers??nativeReserveSpecificPlayers)(t,s);
   const picker=(d.picker??selectNativePicker)(t);
   const doPickup=()=>{
    if(!picker||picker.pickupEstimate<=0)return false; // No Hands: refuse physically impossible pickup.

@@ -8,6 +8,9 @@ on:
       - 'engines/v4-hybrid/src/drefsante-loose-ball*'
       - 'engines/v4-hybrid/src/drefsante-second-player*'
       - 'engines/v4-hybrid/tools/DrefsanteLooseBallOracle.java'
+      - 'engines/v4-hybrid/tools/DrefsanteD07FinalOracle.java'
+      - 'engines/v4-hybrid/src/drefsante-loose-approach*'
+      - 'engines/v4-hybrid/src/drefsante-loose-combat*'
 permissions:
   contents: read
 jobs:
@@ -66,3 +69,31 @@ jobs:
           test "$(grep -c '^D07_SECOND|' "$RUNNER_TEMP/d07-native.txt")" -eq 64
           grep '^D07_REPEAT|' "$RUNNER_TEMP/d07-native.txt"
           test "$(grep -c '^D07_REPEAT|' "$RUNNER_TEMP/d07-native.txt")" -eq 48
+      - name: Inspect D07 rapprochement and combat candidate construction
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          for type in be.drefsante.bloodbowl.ai.DrefsanteAI be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.Utilities; do
+            javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-final.txt"
+            python3 - "$RUNNER_TEMP/d07-final.txt" <<'PY'
+          import sys,re
+          source=open(sys.argv[1]).read()
+          methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
+          for m in methods:
+              if re.search(r'^  .+\b(getBestSquareSameDistanceOrCloserToDestination|movePlayerCloserToBall|blockOrBlitzNeighbourPlayerNextBall|blockOrBlitzAction|getProbabilitiesToBlitz|isOppositeTeamCanStillScoreThisHalf|isSquareCanBeReached)\(',m):
+                  print("D07_FINAL_METHOD",m.splitlines()[0])
+                  print(m)
+          PY
+          done
+      - name: Run direct remaining-branch native matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          javac -cp "$jar:$RUNNER_TEMP/d07-oracle" -d "$RUNNER_TEMP/d07-oracle" "$tools/DrefsanteD07FinalOracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d07-oracle" DrefsanteD07FinalOracle > "$RUNNER_TEMP/d07-final-oracle.txt"
+          grep '^D07_' "$RUNNER_TEMP/d07-final-oracle.txt"
+          test "$(grep -c '^D07_SCORE_STUB|' "$RUNNER_TEMP/d07-final-oracle.txt")" -eq 32
+          test "$(grep -c '^D07_FINAL[_|]' "$RUNNER_TEMP/d07-final-oracle.txt")" -eq 192

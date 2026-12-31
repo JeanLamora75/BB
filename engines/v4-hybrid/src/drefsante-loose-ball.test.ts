@@ -5,7 +5,7 @@ import type {MatchState} from "./state.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {tacticalContext} from "./drefsante-tactical-context.js";
 import {selectNativePicker} from "./drefsante-picker.js";
-import {createNativeLooseBallStage,type NativeLooseBallStages} from "./drefsante-loose-ball.js";
+import {createNativeLooseBallStage,nativePickupAndScoreStage,nativeReserveSpecificPlayers,type NativeLooseBallStages} from "./drefsante-loose-ball.js";
 import type {NativeDecisionState} from "./drefsante-dispatch.js";
 const board:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],players:[
  {id:"a",side:0,position:{x:6,y:7},posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false}
@@ -65,4 +65,18 @@ test("D07 null picker reservation is temporary on loose ball with no reachable a
  const out=createNativeLooseBallStage({...f.d,picker:()=>undefined,secondPlayer:(_,s,p)=>{assert.equal(p,undefined);sawNull=s.exclusions.getExceptions().has(null);return s;}})(f.t,f.state);
  assert.equal(sawNull,true);
  assert.equal(out.exclusions.getExceptions().has(null),false);
+});
+
+test("D07 native pickup-and-score stub does not invent an action",()=>{
+ const f=fixture(.5);
+ assert.equal(nativePickupAndScoreStage(f.t,f.state,.5),f.state);
+});
+test("D07 native specific-player reservation excludes Ball and Chain from ordinary stages",()=>{
+ const f=fixture(.5);
+ const t=beginTurn({...board,players:[...board.players,{...board.players[0]!,id:"special",position:{x:4,y:4},skills:["Ball and Chain"]}]});
+ const s:NativeDecisionState={context:tacticalContext(t),exclusions:new DrefsanteDecisionExclusions()};
+ nativeReserveSpecificPlayers(t,s);
+ assert.equal(s.exclusions.allows("special","move"),false);
+ assert.equal(s.exclusions.reason("special"),"Ball&Chain Player");
+ assert.equal(s.exclusions.allows("a","move"),true);
 });
