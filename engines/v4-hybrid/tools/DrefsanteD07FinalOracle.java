@@ -18,7 +18,7 @@ public class DrefsanteD07FinalOracle extends DrefsanteTacticalOracle {
  static void output(String branch,int n,ActionAndException result)throws Exception{
   var action=result.getAction();
   var route=action==null||action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(","));
-  System.out.println("D07_FINAL|"+branch+"|"+n+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+ids(result.getExceptions()));
+  System.out.println("D07_FINAL|"+branch+"|"+n+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+(result.getExceptions()==null?"~null":ids(result.getExceptions())));
  }
  static void board(int layout,int variant){
   reset();

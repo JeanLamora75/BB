@@ -74,14 +74,14 @@ jobs:
         run: |
           set -euo pipefail
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
-          for type in be.drefsante.bloodbowl.ai.DrefsanteAI be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.Utilities; do
+          for type in be.drefsante.bloodbowl.ai.DrefsanteAI be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.Utilities be.drefsante.bloodbowl.model.utilities.BlockUtilities; do
             javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-final.txt"
             python3 - "$RUNNER_TEMP/d07-final.txt" <<'PY'
           import sys,re
           source=open(sys.argv[1]).read()
           methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
           for m in methods:
-              if re.search(r'^  .+\b(getBestSquareSameDistanceOrCloserToDestination|movePlayerCloserToBall|blockOrBlitzNeighbourPlayerNextBall|blockOrBlitzAction|getProbabilitiesToBlitz|isOppositeTeamCanStillScoreThisHalf|isSquareCanBeReached)\(',m):
+              if re.search(r'^  .+\b(getSquaresSameDistanceOrCloserToDestination|getDistanceFromDestination|getMinDistanceBetweenIOrJ|isTeamCanStillScoreThisHalf|getBestBlockOrBlitzAction|getBlitzBestBlockWithHighestChanceToPutKo|getCanBlitzPlayers|getBestProbabilityToBlitzWithHighestChanceToPutKo)\(',m):
                   print("D07_FINAL_METHOD",m.splitlines()[0])
                   print(m)
           PY
