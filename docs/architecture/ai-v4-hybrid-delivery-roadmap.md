@@ -506,3 +506,13 @@ Le 30 décembre 2026, l'utilisateur indique avoir décompressé les fichiers Dre
 - Limites corrigées : météo commune chemin/frappe, absence de menace future lorsque l'autre équipe a épuisé ses tours, relevage des soutiens explicitement éligibles et probabilité d'activation exigée pour les soutiens à compétence risquée.
 - Matrice de qualification V4 : 40 configurations combinant orientations, obstacles, budgets, Sprint et relevage/Jump Up ; comparaison des approches avec une recherche en largeur indépendante sans code de Reach ni estimateurs de combat. Vérification des arêtes de mouvement, du coût et du domaine des probabilités. Tests physiques via les macros existantes sur un soutien sélectionné et une menace de blitz ; contrôle des distributions et de l'immuabilité.
 - Critère de clôture fonctionnelle D05 ordinaire V4 : réussite de cette matrice, des tests D05 précédents et des contrôles V4/R5. Cette clôture locale ne constitue pas une preuve d'identité universelle avec une autre IA ; les actions spécialisées et la projection conjointe exacte restent en dehors de ce périmètre. Résultats CI à vérifier. R5 reste ouverte.
+
+
+### R5 — D06 : bilan de clôture comportementale (2026-12-31)
+
+- Référence de qualification : Drefsante 0.8, JAR de référence utilisé exclusivement pour les tests. V4 reste autonome.
+- Preuve : [CI D06](https://github.com/JeanLamora75/BB/actions/runs/52946625901/job/163925696894), commit `92370febe52249a4f01ab58781c5b8748b112d1c`.
+- Préparation 270/270 ; interceptions 130/130 ; compétences 150/150 ; compétences de course 30/30 ; météo 30/30. Décisions autonomes de score 182/182, acteurs 182/182, cibles 76/76, probabilités 140/140.
+- Itinéraires : 158/182 identiques ; 24 variantes optimales reconnues par le comparateur (18 transmissions, 6 passes). Les répétitions D068_REPEAT sur des états identiques démontrent une variation native des chemins de transmission. Ne pas imposer un chemin arbitraire issu d'une observation unique. V4 conserve sa sélection déterministe ; l'équivalence de distribution des chemins et la règle de départage des passes ne sont pas démontrées.
+- Passe de dernier recours : 90/92 itinéraires identiques. Deux divergences No Hands sont acceptées comme exception de légalité : V4 refuse une réception interdite. Ne pas reproduire une commande inexécutable.
+- Statut : D06 qualifié comportementalement sur les matrices observées, avec exception No Hands documentée ; identité stricte des chemins et équivalence universelle non revendiquées. R5 reste ouverte. Ce bilan prévaut sur les mentions antérieures de D06 dans la présente feuille de route.
