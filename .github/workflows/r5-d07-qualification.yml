@@ -6,6 +6,7 @@ on:
       - '.github/workflows/r5-d07-qualification.yml'
       - 'engines/v4-hybrid/src/drefsante-picker*'
       - 'engines/v4-hybrid/src/drefsante-loose-ball*'
+      - 'engines/v4-hybrid/src/drefsante-second-player*'
       - 'engines/v4-hybrid/tools/DrefsanteLooseBallOracle.java'
 permissions:
   contents: read
@@ -63,3 +64,5 @@ jobs:
           java -cp "$jar:$RUNNER_TEMP/d07-oracle" DrefsanteLooseBallOracle > "$RUNNER_TEMP/d07-native.txt"
           grep '^D07_SECOND|' "$RUNNER_TEMP/d07-native.txt"
           test "$(grep -c '^D07_SECOND|' "$RUNNER_TEMP/d07-native.txt")" -eq 64
+          grep '^D07_REPEAT|' "$RUNNER_TEMP/d07-native.txt"
+          test "$(grep -c '^D07_REPEAT|' "$RUNNER_TEMP/d07-native.txt")" -eq 48

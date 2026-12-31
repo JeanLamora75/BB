@@ -33,9 +33,10 @@ public class DrefsanteLooseBallOracle extends DrefsanteTacticalOracle {
   var action=second.getAction();
   var odds=presenter.getUtilities().getProbabilitiesTool().getProbabilityToGoAndPickUpBall(p.getPlayer());
   String route=action==null||action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(","));
-  System.out.println("D07_SECOND|"+n+"|"+layout+"|"+skill+"|"+excluded+"|"+p.getPlayer().getName()+"|"+p.getCaseProbability().getParcoursProbability()+"|"+odds.getProbabilityToNotTurnOver()+"|"+(action==null?"-":action.getPlayer().getName())+"|"+route+"|"+ids(second.getExceptions()));
+  System.out.println((n<64?"D07_SECOND|":"D07_REPEAT|")+n+"|"+layout+"|"+skill+"|"+excluded+"|"+p.getPlayer().getName()+"|"+p.getCaseProbability().getParcoursProbability()+"|"+odds.getProbabilityToNotTurnOver()+"|"+(action==null?"-":action.getPlayer().getName())+"|"+route+"|"+ids(second.getExceptions()));
  }
  public static void main(String[] args)throws Exception{
   int n=0;for(int layout=0;layout<8;layout++)for(String skill:new String[]{"-","Guard","Dodge","No Hands"})for(boolean excluded:new boolean[]{false,true})scenario(n++,layout,skill,excluded);
+  for(int layout:new int[]{1,3,4,7})for(int rep=0;rep<12;rep++)scenario(n++,layout,"-",false);
  }
 }

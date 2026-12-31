@@ -3,9 +3,11 @@ import type {Player} from "./state.js";
 import type {NativeDecisionStage,NativeDecisionState} from "./drefsante-dispatch.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {selectNativePicker,type NativePicker} from "./drefsante-picker.js";
+import {createNativeSecondPlayerStage,type NativeSecondPlayerOptions} from "./drefsante-second-player.js";
 
 type ThresholdStage=(t:TurnState,s:NativeDecisionState,threshold:number)=>NativeDecisionState;
-type CombatStage=(t:TurnState,s:NativeDecisionState,minSurvival:number,assistThreshold:number)=>NativeDecisionState;
+type CombatStage=(t:TurnState,s:NativeDecisionState,firstThreshold:number,secondThreshold:number)=>NativeDecisionState;
+type SecondPlayerStage=(t:TurnState,s:NativeDecisionState,picker:Player|undefined)=>NativeDecisionState;
 /** D07 entry point dependencies. All stage implementations are required:
  * unresolved specialized stages must not accidentally become EndTurn.
  * This adapter preserves the native branch ordering, including reservations
@@ -15,7 +17,6 @@ export type NativeLooseBallStages=Readonly<{
  removeSpecificPlayers:NativeDecisionStage;
  continueMovedPlayer:NativeDecisionStage;
  safeReceiver:ThresholdStage;
- secondPlayer:(t:TurnState,s:NativeDecisionState,picker:Player|undefined)=>NativeDecisionState;
  unreachablePlayers:NativeDecisionStage;
  neighbourCombat:CombatStage;
  ordinaryCombat:CombatStage;
@@ -28,21 +29,23 @@ export type NativeLooseBallStages=Readonly<{
  foulWithoutSupport:NativeDecisionStage;
  endTurn:NativeDecisionStage;
  picker?:(t:TurnState)=>NativePicker|undefined;
-}>;
+}>& (Readonly<{secondPlayer:SecondPlayerStage;secondPlayerOptions?:never}> | Readonly<{secondPlayer?:never;secondPlayerOptions:NativeSecondPlayerOptions}>);
 const reason="Will take the ball";
 /** Enclose preparatory calls in the native temporary reservation. Existing
  * exclusions survive; only a newly inserted reservation is removed. */
-function withPicker(s:NativeDecisionState,picker:NativePicker|undefined,run:(s:NativeDecisionState)=>NativeDecisionState):NativeDecisionState{
- if(!picker)return run(s);
- const inserted=!picker.player.used&&!s.exclusions.addException(picker.player,reason);
+function withPicker(s:NativeDecisionState,picker:NativePicker|undefined,run:(s:NativeDecisionState)=>NativeDecisionState,reserveNull=false):NativeDecisionState{
+ if(!picker&&!reserveNull)return run(s);
+ const actor=picker?.player??null;
+ const inserted=!actor?.used&&!s.exclusions.addException(actor,reason);
  const out=run(s);
- if(inserted)out.exclusions.release(picker.player.id);
+ if(inserted)out.exclusions.release(actor?.id??null);
  return out;
 }
 /** Native fallback can intentionally be called even after possession changes.
  * Recompute from the supplied board each invocation; never reuse an action
  * proposed before a support move, block or turnover. */
 export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisionStage{
+ const secondPlayer=d.secondPlayer??createNativeSecondPlayerStage(d.secondPlayerOptions!);
  return (t,input)=>{
   if(input.action)return input;
   let s=d.pickupAndScore(t,input,.5);
@@ -59,11 +62,11 @@ export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisi
     next=d.continueMovedPlayer(t,next);
     next=d.safeReceiver(t,next,.99);
    }
-   next=d.secondPlayer(t,next,picker?.player);
+   next=secondPlayer(t,next,picker?.player);
    next=d.unreachablePlayers(t,next);
    next=d.neighbourCombat(t,next,.88,.88);
    return d.neighbourCombat(t,next,.88,.5);
-  });
+  },t.match.ball.kind==="loose");
   if(picker){
    d.warmOpponentReach(t);
    s=withPicker(s,picker,current=>d.ordinaryCombat(t,current,.88,.88));

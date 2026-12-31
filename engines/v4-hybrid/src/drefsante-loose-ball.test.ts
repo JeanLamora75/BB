@@ -49,3 +49,20 @@ test("D07 an already chosen preparation is not replaced by a picker proposal",()
  assert.deepEqual(out.action,{kind:"endTurn"});
  assert.equal(out.exclusions.allows("a","move"),true);
 });
+
+test("D07 concrete second player is connected to the arbitration stage",()=>{
+ const f=fixture(.5);
+ const t=beginTurn({...board,players:[...board.players,{...board.players[0]!,id:"b",position:{x:6,y:9}}]});
+ const state:NativeDecisionState={context:tacticalContext(t),exclusions:new DrefsanteDecisionExclusions()};
+ const out=createNativeLooseBallStage({...f.d,picker:undefined,secondPlayer:undefined,secondPlayerOptions:{playerValue:()=>0}})(t,state);
+ assert.equal(out.action?.kind,"move");
+ assert.equal(out.action?.kind==="move"?out.action.playerId:undefined,"b");
+ assert.equal(out.exclusions.allows("a","move"),true);
+});
+test("D07 null picker reservation is temporary on loose ball with no reachable actor",()=>{
+ const f=fixture(.5);
+ let sawNull=false;
+ const out=createNativeLooseBallStage({...f.d,picker:()=>undefined,secondPlayer:(_,s,p)=>{assert.equal(p,undefined);sawNull=s.exclusions.getExceptions().has(null);return s;}})(f.t,f.state);
+ assert.equal(sawNull,true);
+ assert.equal(out.exclusions.getExceptions().has(null),false);
+});
