@@ -27,10 +27,19 @@ export function estimateReceiverAcquisition(t:TurnState,id:string,options:Receiv
  if(!carrier?.position||carrier.side!==receiver.side)return empty;
  alternatives.pass=estimateReceiverPass(t,id,options,cache)?.probability??0;
  alternatives.handoff=estimateReceiverHandoff(t,id,options,cache);
- for(const order of ["pass-then-handoff","handoff-then-pass"] as const)
-  alternatives[order]=estimateReceiverRelayTactical(t,id,order,options,cache)?.probability??0;
+ let location=receiver.position,highest=Math.max(alternatives.pass,alternatives.handoff);
+ for(const order of ["pass-then-handoff","handoff-then-pass"] as const){
+  const relay=estimateReceiverRelayTactical(t,id,order,options,cache);
+  alternatives[order]=relay?.probability??0;
+  // The aggregate exposes the first receiving square when a relay strictly
+  // improves on the direct alternatives, not the final destination.
+  if(relay&&relay.probability>highest+1e-12){
+   highest=relay.probability;
+   location=t.match.players.find(p=>p.id===relay.intermediateId)?.position??location;
+  }
+ }
  const probability=Math.max(...Object.values(alternatives));
- return {probability,receiverLocation:receiver.position,alternatives,
+ return {probability,receiverLocation:location,alternatives,
   bestKinds:probability>0?kinds.filter(k=>Math.abs(alternatives[k]-probability)<1e-12):[],alreadyCarried:false};
 }
 type DirectAction=NonNullable<ReturnType<typeof chooseReceiverPass>>["action"]|NonNullable<ReturnType<typeof chooseReceiverHandoff>>["action"];
