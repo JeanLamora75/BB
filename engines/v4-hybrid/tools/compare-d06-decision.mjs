@@ -6,6 +6,7 @@ import {DrefsanteDecisionExclusions} from '/tmp/r5-receiver/drefsante-action-ava
 import {dispatchNativeTactics} from '/tmp/r5-receiver/drefsante-dispatch.js';
 import {tacticalContext} from '/tmp/r5-receiver/drefsante-tactical-context.js';
 import {createReceiverPreparationStage,createReceiverTransferStage,createReceiverAwareDispatcher,selectReceiverDecision} from '/tmp/r5-receiver/receiver-decision-stage.js';
+import {chooseReceiverPass} from '/tmp/r5-receiver/receiver-pass.js';
 import {rankReceiverTransfers} from '/tmp/r5-receiver/receiver-transfer-arbitration.js';
 import {projectLuglMacro} from '/tmp/r5-receiver/lugl-macro-projection.js';
 import {hasNativeTackleZone} from '/tmp/r5-receiver/drefsante-block-metrics.js';
@@ -117,3 +118,62 @@ for(const side of [0,1]){
  assert.ok(!calls.includes('transfer'),'certain touchdown must precede D06 transfer');
 }
 console.log('D067 dispatcher qualification '+JSON.stringify(counts));
+
+ // Native action selection observations, distinct from the integration gates.
+ // The target policy here is explicitly the tested final receiver r; the
+ // native method is free to choose other receivers. Do not equate matches on
+ // type/actor with ordered path parity or claim this is the native policy.
+ const differential={observed:0,turn4:0,turn8:0,actualTransfers:0,actionType:0,actor:0,targetTotal:0,target:0,orderedPath:0,full:0,simpleObserved:0,simpleInactive:0,simpleActive:0,simpleTarget:0,simplePath:0};
+ for(const raw of fs.readFileSync(process.argv[3],'utf8').split(/\r?\n/)){
+  if(!raw.startsWith('D067_NATIVE|'))continue;
+  const [,method,sideText,layoutText,turnText,initialized,thresholdText,,actor,path,details]=raw.split('|');
+  assert.equal(initialized,'true');
+  const side=Number(sideText),layout=Number(layoutText),turn=Number(turnText),{t,options}=receiverFixture(side,layout);
+  const state={...t,match:{...t.match,turns:[turn,turn]}};
+  const type=details.match(/getType=([^,]+)/)?.[1]??'-';
+  const nativeKind=type==='MOVING_TO_GIVE_BALL'?'handoff':type==='MOVING_TO_THROW_BALL_AND_PASS'?'pass':type==='MOVE_AND_FINISH'?'move':'-';
+  const nativePath=path==='-'?[]:path.split(',').map(Number);
+  const index=q=>q.y*t.match.width+q.x;
+  const nativeTarget=nativeKind==='pass'||nativeKind==='handoff'?t.match.players.find(p=>p.position&&index(p.position)===nativePath.at(-1))?.id:undefined;
+  const actorPath=action=>{
+   if(!action||action.kind==='endTurn')return [];
+   const p=t.match.players.find(p=>p.id===action.playerId);
+   return [index(p.position),...action.path.map(e=>index(e.destination)),...('targetId' in action?[index(t.match.players.find(p=>p.id===action.targetId).position)]:[])];
+  };
+  if(method==='doSimplestPassLastTurn'){
+   differential.simpleObserved++;
+   if(turn!==8){assert.equal(nativeKind,'-');differential.simpleInactive++;continue;}
+   assert.equal(nativeKind,'pass');differential.simpleActive++;
+   const cache=new ReachCache();
+   const passes=t.match.players.filter(p=>p.side===side&&p.id!=='a').map(p=>chooseReceiverPass(state,p.id,options,cache)).filter(Boolean).sort((a,b)=>b.probability-a.probability);
+   const v4=passes[0]?.action;
+   if(v4?.targetId===nativeTarget)differential.simpleTarget++;
+   if(JSON.stringify(actorPath(v4))===JSON.stringify(nativePath))differential.simplePath++;
+   console.log('D067_SIMPLE_DIFF '+JSON.stringify({side,layout,nativeTarget,nativePath,v4,actualPath:actorPath(v4)}));
+   continue;
+  }
+  assert.equal(method,'movePlayerWithBall');
+  differential.observed++;differential[turn===8?'turn8':'turn4']++;
+  // Comparative probe of the composed V4, with explicit target/threshold
+  // inputs; this does not assert an unmeasured reference target policy.
+  const deps={availableActorIds:()=>['a'],cleanCache:()=>{},ownBeforeCarrier:[],ownAfterCarrier:[],
+   carrier:{boardInputs:()=>({activationCanFail:false,lastTeamToPlay:turn===8,checkDiagonal:true,threat:{safeTouchdownAccessible:false,inOpposingTackleZone:false,blockProbability:0,nextOpposingCarrierBlockProbability:0}}),
+    prepareThrall:identity,prepareRisk:identity,throwCarrier:identity,lastTurnPass:identity,finishTouchdown:(_t,s,p)=>({...s,action:p.action})},
+   protection:{minimumPathProbability:.95,supporterEligible:hasNativeTackleZone,opponentEligible:hasNativeTackleZone,blockOptions:()=>({})},
+   opponent:identity,fallback:(_t,s)=>({...s,action:{kind:'endTurn'}}),modifyForBloodLust:(_t,s)=>s.action,
+   receiverPreparation:{threshold:()=>undefined},receiverTransfer:{request:()=>turn===8?{receiverId:'r',threshold:.01,strict:true}:undefined,weather:()=>options},preparationPlacement:'after-carrier'};
+  const v4=createReceiverAwareDispatcher(deps)(state),typeMatch=v4.kind===nativeKind,actorMatch=v4.playerId===actor;
+  const isTransfer=nativeKind==='pass'||nativeKind==='handoff';
+  if(isTransfer){differential.actualTransfers++;differential.targetTotal++;if(v4.targetId===nativeTarget)differential.target++;}
+  const pathMatch=JSON.stringify(actorPath(v4))===JSON.stringify(nativePath);
+  if(typeMatch)differential.actionType++;if(actorMatch)differential.actor++;if(pathMatch)differential.orderedPath++;
+  if(typeMatch&&actorMatch&&(!isTransfer||v4.targetId===nativeTarget)&&pathMatch)differential.full++;
+  console.log('D067_CARRIER_DIFF '+JSON.stringify({side,layout,turn,threshold:Number(thresholdText),nativeKind,actor,nativeTarget,nativePath,v4,actualPath:actorPath(v4),typeMatch,actorMatch,pathMatch}));
+ }
+ console.log('D067 native action differential '+JSON.stringify(differential));
+ assert.equal(differential.observed,120);
+ assert.equal(differential.turn4,60);assert.equal(differential.turn8,60);
+ assert.equal(differential.actualTransfers,48);
+ assert.equal(differential.simpleObserved,40);
+ assert.equal(differential.simpleInactive,20);assert.equal(differential.simpleActive,20);
+ // Preserve raw divergences as a measured, explicit qualification boundary.

@@ -52,7 +52,7 @@ jobs:
           node engines/v4-hybrid/tools/compare-d06-relay.mjs /tmp/d06-observations.txt
           node engines/v4-hybrid/tools/compare-d06-special.mjs /tmp/d06-observations.txt
           node engines/v4-hybrid/tools/compare-d06-arbitration.mjs /tmp/d06-observations.txt
-          node engines/v4-hybrid/tools/compare-d06-decision.mjs /tmp/d06-observations.txt
+          node engines/v4-hybrid/tools/compare-d06-decision.mjs /tmp/d06-observations.txt /tmp/d067-native.txt
       - uses: actions/upload-artifact@v4
         with:
           name: d06-reference-observations
