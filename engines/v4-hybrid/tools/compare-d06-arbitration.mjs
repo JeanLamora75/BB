@@ -41,7 +41,9 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  if(target==='r'){
   const disabled={...t,resources:{...t.resources,pass:false,handoff:false}};
   assert.equal(rankReceiverTransfers(disabled,target,options,cache).length,0);
-  const ex=new DrefsanteDecisionExclusions();ex.addException(r,'arbitration test');
+  const ex=new DrefsanteDecisionExclusions(new Set([r.id])); // explicit reservation, even if the actor is DONE
+  const nativeInsert=new DrefsanteDecisionExclusions();nativeInsert.addException(r,'arbitration test');
+  assert.equal(nativeInsert.allows(r.id,'receive'),r.used);
   assert.equal(rankReceiverTransfers(t,target,{...options,exclusions:ex},cache).length,0);
   for(const kind of ['pass','handoff']){
    const state={...t,resources:{...t.resources,[kind]:false}};
