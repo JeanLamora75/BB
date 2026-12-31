@@ -95,7 +95,7 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
  static void compareInterceptionChoice()throws Exception{
   String[] skills={"-","Catch","Pro","VeryLongLegs","ExtraArms","NoHands","NervesOfSteel","Catch,VeryLongLegs"};
   for(int m=0;m<8;m++)for(int ag=2;ag<=5;ag++)for(int safe=0;safe<2;safe++){
-   reset();put("a",0,10,7,3,safe==1?"SafeThrow":"-");put("e",1,12,7,ag,skills[m]);put("f",1,14,8,3,"Catch");
+   reset();put("a",0,10,7,3,safe==1?"SafeThrow":"-");add(new String[]{"P","e","1","12","7","6",Integer.toString(ag),"standing","NOT_DONE",skills[m],"0"});put("f",1,14,8,3,"Catch");
    if(m==6)put("z",0,12,6,3,"-");
    init();board.setBallLocation(18+7*26);
    if(m==5&&ag==2)player("f").setStatus(Player.Status.KNOCKED_DOWN);
