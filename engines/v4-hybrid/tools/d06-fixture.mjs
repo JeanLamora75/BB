@@ -2,6 +2,17 @@ import {beginTurn} from '/tmp/r5-receiver/activation.js';
 export function receiverFixture(side,layout){
  const sign=side===0?1:-1,end=side===0?25:0,y=7,k=layout-12;
  const player=(id,team,x,y,extra={})=>({id,side:team,position:{x,y},posture:'standing',ma:6,st:3,ag:3,av:8,skills:[],used:false,...extra});
+ if(layout>=89){
+  const k=layout-89,cd=20,rd=k===11?5:2,bd=[11,12,13,14,13,12,13,12,13,12,13,14][k];
+  const a=player('a',side,end-cd*sign,y,{skills:['Pass']});
+  const r=player('r',side,end-rd*sign,y);
+  const b=player('b',side,end-bd*sign,y,{skills:[0,4,6,7,8].includes(k)?['Catch']:[1,5].includes(k)?['Pass']:[],used:k===6,posture:k===7?'prone':'standing'});
+  const players=[a,r,b];
+  if(k===9||k===10)players.push(player('c',side,end-10*sign,y+2,{skills:['Catch']}));
+  if(k===8)players.push(player('e',1-side,end-(bd-1)*sign,y));
+  const start=beginTurn({width:26,height:15,half:1,activeSide:side,turns:[0,0],score:[0,0],rerolls:[0,0],players,ball:{kind:'carried',playerId:'a'}});
+  return {t:{...start,match:{...start.match,players}},a,r,options:{rain:false}};
+ }
  if(layout>=81){
   const k=layout-81,d=[3,4,6].includes(k)?1:0,ry=[2,3,6].includes(k)?0:[4,7].includes(k)?14:7;
   const a=player('a',side,end-(d+3)*sign,ry,{skills:k>=6?[]:['Pass']});

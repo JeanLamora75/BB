@@ -1,0 +1,50 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {receiverFixture} from './d06-fixture.mjs';
+import {receiverRelayPlans,relayAfterFirstSuccess} from '/tmp/r5-receiver/receiver-relay.js';
+import {ReachCache} from '/tmp/r5-receiver/reach-cache.js';
+import {DrefsanteDecisionExclusions} from '/tmp/r5-receiver/drefsante-action-availability.js';
+const counts={observed:0,expanded:0,nativeReal:0,probabilityMatch:0,actorMatch:0,exact:0,degenerate:0,zero:0,plans:0,originalReal:0,originalExact:0};
+for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
+ if(!line.startsWith('D06_CATCH|'))continue;
+ const [,sideText,layoutText,method,target,result]=line.split('|');
+ if(target!=='r'||!['getBestProbabilityToPassThenHandoff','getBestProbabilityToHandoffThenPass'].includes(method))continue;
+ const side=Number(sideText),layout=Number(layoutText),{t,options}=receiverFixture(side,layout);
+ const order=method.includes('PassThen')?'pass-then-handoff':'handoff-then-pass';
+ const native=Number(result.match(/(?:^|[:,])getProbability=([^,]+)/)?.[1]);
+ const pass=result.match(/getWhoPass=([^,]+)/)?.[1],handoff=result.match(/getWhoHandOff=([^,]+)/)?.[1];
+ assert.ok(Number.isFinite(native)&&pass&&handoff);
+ const nativeFirst=order==='pass-then-handoff'?pass:handoff,relay=order==='pass-then-handoff'?handoff:pass;
+ const genuine=nativeFirst==='a'&&relay!=='a'&&relay!=='r'&&relay!=='null';
+ const plans=receiverRelayPlans(t,'r',order,options,new ReachCache()),best=plans[0];
+ counts.observed++;if(layout>=89)counts.expanded++;
+ for(const p of plans){
+  assert.equal(new Set([p.carrierId,p.relayId,p.receiverId]).size,3);
+  assert.equal(p.first.targetId,p.relayId);assert.equal(p.second.playerId,p.relayId);
+  assert.notEqual(p.first.kind,p.second.kind);assert.equal(p.second.targetId,'r');
+  const next=relayAfterFirstSuccess(t,p.first);
+  assert.equal(next.resources[p.first.kind],false);assert.equal(next.resources[p.second.kind],true);
+  assert.equal(next.match.ball.playerId,p.relayId);assert.equal(next.match.players.find(x=>x.id==='a').used,true);
+  assert.equal(t.match.ball.playerId,'a');assert.ok(p.probability>0&&p.probability<=1);
+  assert.equal(p.probability,p.firstEstimate*p.secondEstimate);
+ }
+ if(best)counts.plans++;
+ if(genuine){
+  counts.nativeReal++;if(layout<89)counts.originalReal++;
+  const probabilityMatch=Math.abs((best?.probability??0)-native)<1e-8,actorMatch=best?.relayId===relay;
+  if(probabilityMatch)counts.probabilityMatch++;
+  if(actorMatch)counts.actorMatch++;
+  if(probabilityMatch&&actorMatch){counts.exact++;if(layout<89)counts.originalExact++;}
+ }else if(native===0)counts.zero++;else counts.degenerate++;
+ if(layout===6){
+  const ex=new DrefsanteDecisionExclusions(),b=t.match.players.find(p=>p.id==='b');
+  ex.addException(b,'test');assert.equal(receiverRelayPlans(t,'r',order,{...options,exclusions:ex}).length,0);
+  assert.equal(receiverRelayPlans({...t,resources:{...t.resources,pass:false}},'r',order,options).length,0);
+ }
+ console.log('D06_RELAY '+JSON.stringify({side,layout,order,native,nativeFirst,relay,genuine,best:best?{relayId:best.relayId,probability:best.probability,first:best.firstEstimate,second:best.secondEstimate}:null,options:plans.map(p=>({id:p.relayId,p:p.probability}))}));
+}
+console.log('D06 relay matrix '+JSON.stringify(counts));
+assert.equal(counts.observed,232,'relay matrix incomplete');
+assert.equal(counts.expanded,48,'expanded relay matrix incomplete');
+assert.equal(counts.originalReal,10,'original real-relay matrix incomplete');
+assert.equal(counts.originalExact,counts.originalReal,'original real-relay comparison divergence');

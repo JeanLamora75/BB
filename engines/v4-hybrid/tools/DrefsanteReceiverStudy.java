@@ -35,6 +35,20 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
  }
  static void fixture(int side,int layout){
   reset();
+  if(layout>=89){
+   int k=layout-89,sign=side==0?1:-1,end=side==0?25:0,y=7;
+   int cd=20,rd=k==11?5:2,bd=new int[]{11,12,13,14,13,12,13,12,13,12,13,14}[k];
+   put("a",side,end-cd*sign,y,3,"Pass");
+   putReceiver(side,end-rd*sign,y,6,3,"-");
+   put("b",side,end-bd*sign,y,3,k==0||k==4||k==6||k==7||k==8?"Catch":k==1||k==5?"Pass":"-");
+   if(k==6)player("b").setMoveStatus(Player.Move.DONE);
+   if(k==7)player("b").setStatus(Player.Status.KNOCKED_DOWN);
+   if(k==9||k==10)put("c",side,end-10*sign,y+2,3,"Catch");
+   if(k==8)put("e",1-side,end-(bd-1)*sign,y,3,"-");
+   init();board.setSelectedTeam(side==0?a:b);
+   Player carrier=player("a");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+   return;
+  }
   if(layout>=81){
    int k=layout-81,sign=side==0?1:-1,end=side==0?25:0;
    int d=(k==3||k==4||k==6)?1:0,y=(k==2||k==3||k==6)?0:(k==4||k==7)?14:7;
@@ -187,7 +201,7 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
   Class<?> utilityType=Class.forName(args[0]);
   describe(utilityType);
   for(int side=0;side<2;side++)for(int layout:List.of(1,2,3,4,5,6,7,9,10,11,12,15,18,21,24,25,26,27,28,29,30,31,32,33,34,35))catchProbe(utilityType,side,layout);
-  for(int side=0;side<2;side++)for(int layout=69;layout<89;layout++)catchProbe(utilityType,side,layout);
+  for(int side=0;side<2;side++)for(int layout=69;layout<101;layout++)catchProbe(utilityType,side,layout);
   List<Method> methods=Arrays.stream(DrefsanteAI.class.getDeclaredMethods())
    .filter(m->m.getName().equals("moveReceiverInSafeTouchDownArea")).toList();
   if(methods.isEmpty())throw new IllegalStateException("receiver study entry point unavailable");

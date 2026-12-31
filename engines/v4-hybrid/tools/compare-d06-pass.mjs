@@ -10,6 +10,7 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  const [,sideText,layoutText,method,target,result]=line.split('|');
  if(target!=='r'||!['getBestProbabilityToPass','getProbabilityToCatchBall'].includes(method))continue;
  const side=Number(sideText),layout=Number(layoutText),{t,r,options}=receiverFixture(side,layout);
+ if(layout>=89)continue;
  const estimate=estimateReceiverPass(t,'r',options);
  const direct=method==='getProbabilityToCatchBall';
  const native=Number(result.match(/(?:^|[:,])getProbability=([^,]+)/)?.[1]);
