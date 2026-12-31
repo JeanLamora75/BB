@@ -13,7 +13,7 @@ export function replayLuglPath(t:TurnState,path:readonly PathStep[],initial:Skil
  let last:ReturnType<typeof replayLuglMoveStep>|null=null;
  for(const [i,step] of path.entries()){
   if(!turn.activation)break;
-  last=replayLuglMoveStep(turn,step.destination,skills,{...options,leap:step.leap,nativePathPickup:i===path.length-1?"final":"intermediate"},draw);
+  last=replayLuglMoveStep(turn,step.destination,skills,{...options,leap:step.leap??false,nativePathPickup:i===path.length-1?"final":"intermediate"},draw);
   turn=last.turn;
   const {dodge,sureFeet,sureHands}=last.state;
   skills={dodge,sureFeet,sureHands};

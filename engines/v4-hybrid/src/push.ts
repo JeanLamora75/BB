@@ -4,7 +4,7 @@ const equal=(a:Position,b:Position)=>a.x===b.x&&a.y===b.y;
 export function pushSquares(ap:Position,dp:Position):Position[]{
   const dx=Math.sign(dp.x-ap.x),dy=Math.sign(dp.y-ap.y);
   if(Math.max(Math.abs(dp.x-ap.x),Math.abs(dp.y-ap.y))!==1)throw new Error("invalid push origin");
-  const offsets=dx&&dy?[[dx,dy],[dx,0],[0,dy]]:dx?[[dx,0],[dx,1],[dx,-1]]:[[0,dy],[1,dy],[-1,dy]];
+  const offsets:[number,number][]=dx&&dy?[[dx,dy],[dx,0],[0,dy]]:dx?[[dx,0],[dx,1],[dx,-1]]:[[0,dy],[1,dy],[-1,dy]];
   return offsets.map(([x,y])=>({x:dp.x+x,y:dp.y+y}));
 }
 export function planPush(s:MatchState,ap:Position,defenderId:string):PushStep[]{

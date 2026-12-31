@@ -22,18 +22,10 @@ public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
  static void decision(Method method,int side,int layout,double threshold,boolean flag,int turn)throws Exception{
   fixture(side,layout);
   Team team=side==0?a:b;
-  // Only use a public scalar turn setter if present; never infer a private
-  // field or pretend that the requested turn was applied.
-  boolean turnSet=false;
-  for(Object owner:List.of(team,board)){
-   for(String name:List.of("setTurn","setCurrentTurn","setTurnNumber","setNumberOfTurn","setTurnCount","setRound","setCurrentRound","setRoundNumber")){
-    try{
-     Method setter=owner.getClass().getMethod(name,int.class);
-     setter.invoke(owner,turn);turnSet=true;break;
-    }catch(NoSuchMethodException ignored){}
-   }
-   if(turnSet)break;
-  }
+  board.setLeftTurn(turn);
+  board.setRightTurn(turn);
+  boolean turnSet=board.getTurn(team)==turn;
+  if(!turnSet)throw new IllegalStateException("native turn setup failed");
   var ai=new DrefsanteAI(team);ai.setPresenter(presenter);
   var ctx=new ActionAndException();
   var args=new ArrayList<Object>();
