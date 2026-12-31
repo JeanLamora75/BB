@@ -11,7 +11,7 @@ const {createNativeCarrierCombatStage}=await load("drefsante-defense-combat");
 const {createNativeLooseRiseStage}=await load("drefsante-loose-receiver");
 const {createNativeLooseStabStage}=await load("drefsante-loose-special");
 const {ReachCache}=await load("reach-cache");
-const {nativeCarrierScoringProjection}=await load("drefsante-carrier-stage");
+const {nativeLastDefendingTeam,nativeDefensiveCarrierCanScore}=await load("drefsante-defense-autonomous");
 function fixture(side,layout,turn,excluded){
  const cx=[13,3,7,10,5,2,18,8,2,11,6,0],ax=[9,5,6,9,10,2,14,4,5,8,3,3];
  const players=[];
@@ -38,8 +38,8 @@ for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
  const [,branch,side,layout,turn,excluded,threshold,wanted,kind,actor,path,details,ex,exBlock,exReceive,prob,nativeThreat,nativeLast,nativeZones]=line.split("|");
  const {t,state,carrier}=fixture(+side,+layout,+turn,excluded==="true");
  const rise=createNativeLooseRiseStage(createNativeLooseStabStage(false));
- const last=t.match.turns[0]===8&&t.match.turns[1]===8;
- const threat=nativeCarrierScoringProjection(t.match,{...carrier,used:false},carrier.position,false,0,2).turnsToScore===0;
+ const last=nativeLastDefendingTeam(t);
+ const threat=nativeDefensiveCarrierCanScore(t,carrier);
  const actual=branch==="pressure"?createNativePressureStage({lastTeamToPlay:()=>last,canReachTouchdown:()=>threat,riseBeforeRisk:rise},cache)(t,state,+threshold,+wanted):createNativeCarrierCombatStage({},cache)(t,state,carrier,.88,+threshold);
  const a=actual.action,actualKind=a?a.kind==="move"?"MOVE_AND_FINISH":a.kind.toUpperCase():"-",actualActor=a?.playerId??"-";
  const square=id=>{const p=t.match.players.find(p=>p.id===id).position;return p.y*26+p.x;};

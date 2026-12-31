@@ -5,6 +5,7 @@ import type {MatchState,Player} from "./state.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {tacticalContext} from "./drefsante-tactical-context.js";
 import {dispatchNativeTactics,type NativeDecisionState} from "./drefsante-dispatch.js";
+import {createNativeAutonomousDefenseStage,nativeDefensiveCarrierCanScore,nativeLastDefendingTeam} from "./drefsante-defense-autonomous.js";
 import {createNativePressureStage,defensiveTackleZones} from "./drefsante-defense-pressure.js";
 import {createNativeUrgentDefenseStage,createNativeOpponentBallStage,type NativeDefenseStages} from "./drefsante-defense.js";
 
@@ -93,4 +94,27 @@ test("pressure restores an adjacent prone marker without a path",()=>{
  const pressure=createNativePressureStage({lastTeamToPlay:()=>false,canReachTouchdown:()=>false,riseBeforeRisk:(_t,s)=>s});
  const t=beginTurn({...board,players:[{...a,posture:"prone"},e]});
  assert.deepEqual(pressure(t,context(t),.99,1).action,{kind:"move",playerId:a.id,path:[]});
+});
+
+test("autonomous defense resolves real pressure through the dispatch with blitz already consumed",()=>{
+ const distant={...a,position:{x:8,y:7}};
+ const started=beginTurn({...board,players:[distant,e]});
+ const t={...started,resources:{...started.resources,blitz:false}};
+ const notReached=()=>{throw new Error("unported defensive stage unexpectedly reached");};
+ const opponent=createNativeAutonomousDefenseStage({markReceiver:notReached,improvePosition:notReached,throwPlayer:notReached});
+ const action=dispatchNativeTactics(t,{availableActorIds:()=>[a.id],cleanCache:()=>{},own:notReached,opponent,fallback:notReached,modifyForBloodLust:(_t,s)=>s.action});
+ assert.equal(action.kind,"move");
+ if(action.kind==="move"){
+  const q=action.path.at(-1)?.destination;
+  assert.ok(q);
+  assert.equal(Math.max(Math.abs(q.x-e.position!.x),Math.abs(q.y-e.position!.y)),1);
+ }
+});
+test("defensive scoring gate uses the next activation and both team turns",()=>{
+ const t=turn();
+ assert.equal(nativeDefensiveCarrierCanScore(t,{...e,used:true}),true);
+ assert.equal(nativeDefensiveCarrierCanScore(t,{...e,position:{x:9,y:7}}),false);
+ assert.equal(nativeDefensiveCarrierCanScore(t,{...e,position:{x:9,y:7},skills:["Sprint"]}),true);
+ assert.equal(nativeLastDefendingTeam({...t,match:{...t.match,turns:[8,7]}}),false);
+ assert.equal(nativeLastDefendingTeam({...t,match:{...t.match,turns:[8,8]}}),true);
 });
