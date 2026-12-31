@@ -264,3 +264,45 @@ jobs:
           for(const row of lust){const [,d,ok,active]=row.split("|");assert.equal(ok,"true",row);assert.equal(active,d==="1"?"true":"false",row);}
           console.log("D07_PHYSICAL_ROLL_COMPARISON",rollRows.length,"strict armour/doubles",lust.length,"Blood Lust faces");
           JS
+
+      - name: Compare seeded physical event states against V4 replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
+          "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import {readFileSync} from "node:fs";
+          import {pathToFileURL} from "node:url";
+          const get=n=>import(pathToFileURL(process.env.RUNNER_TEMP+"/v4-build/"+n+".js"));
+          const {beginTurn,beginActivation}=await get("activation");
+          const {replayDrefsanteBombExplosion,replayDrefsanteBomb}=await get("drefsante-bomb-physical");
+          const {replayBloodLustFeed}=await get("drefsante-bloodlust-physical");
+          const p=(id,side,x,skills=[],rosterType)=>({id,side,position:{x,y:7},posture:"standing",ma:6,st:3,ag:3,av:8,skills,used:false,rosterType});
+          const board=(players)=>({width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],players,ball:{kind:"loose",position:{x:18,y:7}}});
+          const status=p=>({standing:"OK",prone:"KNOCKED_DOWN",stunned:"STUNNED"}[p.posture]);
+          const move=p=>p.used?"DONE":"NOT_DONE";
+          const rows=readFileSync(process.env.RUNNER_TEMP+"/d07-physical-native.txt","utf8").split(/\r?\n/).filter(x=>x.startsWith("D07_PHYSICAL_EVENT|"));
+          assert.equal(rows.length,6);
+          for(const row of rows){
+            const [,kind,id,...native]=row.split("|");const n=Number(id);let actual;
+            if(kind==="blast"){
+              const script=n?[0,1,0]:[0,0];
+              const r=replayDrefsanteBombExplosion(beginTurn(board([p("a",0,10),p("e",1,11)])),{x:11,y:7},()=>script.shift());
+              const [a,e]=r.turn.match.players;actual=[status(a),status(e),move(a)];
+              assert.equal(r.boundary.kind,n?"turnEnd":"continue");
+            }else if(kind==="catch"){
+              const script=n?[2,0]:[2,1];
+              const r=replayDrefsanteBomb(beginTurn(board([p("a",0,10,["Bombardier"]),p("e",1,13,n?["No Hands"]:[])])),"a",{x:13,y:7},()=>script.shift());
+              actual=[String(!!r.turn.pendingBomb),String(r.turn.pendingBomb?.holderId==="e"),status(r.turn.match.players[1])];
+            }else{
+              const t=beginActivation(beginTurn(board([p("a",0,10,["Blood Lust"],"Vampire"),p(n===12?"b":"v",0,11,[],n===12?"Thrall":"Vampire"),p("e",1,11+1)])),"a","move");
+              const r=replayBloodLustFeed({...t,activation:{...t.activation,bloodLustActive:true}},"a",()=>0);
+              actual=[String(r.fed),n===12?status(r.turn.match.players[1]):"-",n===12?move(r.turn.match.players[1]):"-"];
+              if(n!==12)assert.equal(r.turn.match.players[0].availability,"reserve");
+            }
+            assert.deepEqual(actual,native,row);
+          }
+          console.log("D07_PHYSICAL_EVENT_COMPARISON",rows.length,"strict states");
+          JS
