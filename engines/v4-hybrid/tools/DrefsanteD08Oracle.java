@@ -64,6 +64,27 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
    throw new IllegalStateException("D08 native probe failed: "+key,e.getCause());
   }
  }
+ static void direct(String kind,int side,int layout,int turn,boolean excluded,double threshold,int wanted)throws Exception{
+  fixture(side,layout,turn);
+  Team team=side==0?a:b;
+  var ai=new DrefsanteAI(team);ai.setPresenter(presenter);
+  var ctx=new ActionAndException();if(excluded)ctx.addException(player("a"),"fixture");
+  Player carrier=player("carrier");
+  var u=presenter.getUtilities();
+  Method m=kind.equals("pressure")?DrefsanteAI.class.getDeclaredMethod("movePlayerNextBallToBotherBallCarrier",ActionAndException.class,double.class,int.class):
+    DrefsanteAI.class.getDeclaredMethod("blockOrBlitzAction",ActionAndException.class,Player.class,double.class,double.class);
+  m.setAccessible(true);
+  var result=(ActionAndException)(kind.equals("pressure")?m.invoke(ai,ctx,threshold,wanted):m.invoke(ai,ctx,carrier,.88,threshold));
+  var action=result.getAction();
+  var path=action==null?null:action.getPath();
+  String route=path==null?"-":path.stream().map(Object::toString).collect(Collectors.joining(","));
+  double probability=Double.NaN;
+  if(path!=null&&path.size()>1&&action.getType().toString().equals("MOVE_AND_FINISH")){
+   var q=u.getPathsToGoToSquare(action.getPlayer(),path.get(path.size()-1));
+   if(q!=null)probability=q.getBestParcoursProbability();
+  }
+  System.out.println("D08_STAGE|"+kind+"|"+side+"|"+layout+"|"+turn+"|"+excluded+"|"+threshold+"|"+wanted+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+details(action)+"|"+ids(result.getExceptions())+"|"+ids(result.getExceptionsExceptBlock())+"|"+ids(result.getExceptionsExceptReceive())+"|"+probability+"|"+UtilitiesAI.isCanReachTDInOneTurn(carrier,u)+"|"+UtilitiesAI.isLastTeamToPlay(team,presenter)+"|"+u.getNumberTotalOppositeTacklingZone(carrier));
+ }
  public static void main(String[] args)throws Exception{
   for(String name:List.of("moveActionWhenOtherHasBall","moveWhenOtherIsAboutToScore")){
    var methods=Arrays.stream(DrefsanteAI.class.getDeclaredMethods()).filter(m->m.getName().equals(name)).toList();
@@ -76,6 +97,13 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
      for(double p:threshold?new double[]{.3,.4,.88}:new double[]{.4}){probe(method,side,layout,turn,excluded,p);count++;}
     System.out.println("D08_COMPLETED|"+name+"|"+count);
    }
+  }
+  for(int side=0;side<2;side++)for(int layout=0;layout<12;layout++)for(int turn:new int[]{4,8})for(boolean excluded:new boolean[]{false,true}){
+   direct("pressure",side,layout,turn,excluded,.99,1);
+   direct("pressure",side,layout,turn,excluded,.99,4);
+   direct("pressure",side,layout,turn,excluded,.6,1);
+   direct("carrierCombat",side,layout,turn,excluded,.8,0);
+   direct("carrierCombat",side,layout,turn,excluded,.4,0);
   }
  }
 }

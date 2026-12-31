@@ -92,13 +92,13 @@ export function collectNativeLooseBlitz(t:TurnState,exclusions:DrefsanteDecision
 /** Native targeted branch uses the first threshold for support and second
  * for survival. General branch reverses the arguments before entering
  * getBestBlockOrBlitzAction. Re-evaluate the board after any preparation. */
-export function createNativeLooseCombatStage(targeted:boolean,options:NativeLooseCombatOptions={},cache=new ReachCache()){
+export function createNativeLooseCombatStage(targeted:boolean,options:NativeLooseCombatOptions={},cache=new ReachCache(),selection?:Readonly<{targets?:(t:TurnState)=>ReadonlySet<string>;stationaryOnly?:boolean}>){
  return (t:TurnState,s:NativeDecisionState,first:number,second:number):NativeDecisionState=>{
   if(s.action)return s;
-  const targetIds=targeted?nativeBallNeighbourTargets(t):undefined;
+  const targetIds=selection?.targets?.(t)??(targeted?nativeBallNeighbourTargets(t):undefined);
   const collectOptions={...options,targetIds};
   const local=collectNativeLocalCombat(t,s.exclusions,collectOptions,cache);
-  const blitz=collectNativeLooseBlitz(t,s.exclusions,options,targetIds,cache);
+  const blitz=selection?.stationaryOnly?[]:collectNativeLooseBlitz(t,s.exclusions,options,targetIds,cache);
   const assist=targeted?first:second,min=targeted?second:first;
   const decision=chooseNativeOrdinaryCombat([...local,...blitz],assist,min,c=>{
    const a=t.match.players.find(p=>p.id===c.action.playerId)!,b=t.match.players.find(p=>p.id===c.action.targetId)!;

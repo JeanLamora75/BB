@@ -2,7 +2,7 @@
 
 ### Décision de clôture officielle D07 — 2026-12-31
 
-**Statut D07 : TERMINÉ — qualification fonctionnelle du périmètre recensé. D08 : autorisé, non engagé. R5 : reste ouvert.**
+**Statut D07 : TERMINÉ — qualification fonctionnelle du périmètre recensé. D08 : engagé, qualification en cours. R5 : reste ouvert.**
 
 Cette décision remplace les statuts provisoires D07 figurant dans le journal historique ci-dessous. Elle ne constitue pas une preuve mathématique d'équivalence universelle.
 
@@ -12,6 +12,14 @@ Cette décision remplace les statuts provisoires D07 figurant dans le journal hi
 - Preuves : [comparatifs combinés](https://github.com/JeanLamora75/BB/actions/runs/53021234388), [comparatifs de ligue et transitions](https://github.com/JeanLamora75/BB/actions/runs/53025585633), [non-régression V4](https://github.com/JeanLamora75/BB/actions/runs/53025585710), [audit natif Roster](https://github.com/JeanLamora75/BB/actions/runs/53027914079). L'indisponibilité est qualifiée par inspection de `Roster.willMissNextGame`, `Roster.reAddPlayersThatHaveMissedGame`, `Team.removeDead` et tests V4 ; pas d'oracle différentiel complet de sélection de roster. Cette limite est acceptée pour la clôture fonctionnelle D07.
 - Réserve transversale : [CI globale BB](https://github.com/JeanLamora75/BB/actions/runs/53027914027) et [références partagées](https://github.com/JeanLamora75/BB/actions/runs/53027914076) rouges. Ne pas déclarer la qualification globale verte ; conserver la barrière de distribution pour la qualification globale R5.
 - Reprise D08 : `moveActionWhenOtherHasBall`, `moveWhenOtherIsAboutToScore` ; pression, blitz, marquage des receveurs et urgence, seuils natifs .40/.30 selon branche. Utiliser uniquement le moteur autonome V4 et les références natives nécessaires ; conserver les tests D07 comme non-régression. Aucune modification Jira effectuée.
+
+### D08 — démarrage de la défense adverse (2026-12-31)
+
+- Base D07 : `10b6d09b007f9bfd0c762269339b526f2482dc80`. D08 demeure ouvert.
+- [Audit et oracle native 0.8](https://github.com/JeanLamora75/BB/actions/runs/53031408361/job/164208476031), JAR SHA-256 vérifié, **192 décisions observées** (96 pour chaque entrée, deux orientations, deux tours, douze configurations et présence/absence de réservation). Ce sont des observations natives, pas 192 comparaisons V4 réussies.
+- `drefsante-defense.ts` porte l'ordre des deux branches : traitements communs, combats sur porteur .88/.80 puis .65/.50, pression .99 (1 puis 4 marques), marquage receveur .95, urgence .60 puis .40/.30, bloc seul, préparation de zone, Stab et combat général. L'urgence distingue zéro, une ou plusieurs marques, le bord et la dernière équipe à jouer. Les étapes non portées sont encore des dépendances explicites (notamment le lancer de coéquipier sur le porteur), sans faux fallback.
+- `drefsante-defense-pressure.ts` propose un mouvement Reach effectif et gère le nombre de zones, les réservations, le risque et le relevage préventif. Les critères de sélection et les chemins doivent encore être confrontés à l'oracle direct. [CI V4](https://github.com/JeanLamora75/BB/actions/runs/53031408325/job/164208475917) : **431/431 tests réussis**, zéro échec ; l'enchaînement défensif et deux cas physiques élémentaires de pression sont testés. Aucun changement de D07.
+- Lot suivant : sélecteurs ciblés sur le porteur et bloc stationnaire, matrice directe de 480 appels de pression/combat, comparateur diagnostic détaillé (acteurs/actions, destinations, chemins, cibles, réservations, probabilités et contexte). Les taux seront consignés après exécution et les écarts devront être corrigés. Pas de qualification complète ni d'engagement D09.
 
 29 décembre 2026 — Amelia seule, BMAD. A0 en cours.
 ## Mandat

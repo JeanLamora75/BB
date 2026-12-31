@@ -51,7 +51,7 @@ export function createNativePressureStage(options:PressureOptions,cache=new Reac
   const own=board.players.filter(p=>p.side===board.activeSide&&p.position);
   if(last&&!t.resources.blitz&&!own.some(p=>!p.used&&p.posture!=="stunned"&&distance(p.position!,position)===1))return s;
   const emergency=marks===0&&threshold<.99&&!last&&options.canReachTouchdown(t,carrier);
-  const min=emergency?.1:threshold;
+  const min=emergency ? .1 : threshold;
   let best:Candidate|undefined;
   for(const p of own){
    if(p.used||p.posture==="stunned"||skill(p,"BallAndChain")||!emergency&&!s.exclusions.allows(p.id,"move"))continue;
