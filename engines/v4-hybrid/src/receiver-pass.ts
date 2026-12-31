@@ -106,8 +106,8 @@ export function chooseReceiverPass(t:TurnState,id:string,options:ReceiverPassOpt
  const pair=actors(t,id);
  if(!pair||has(pair.carrier,"NoHands")||has(pair.receiver,"NoHands")||options.exclusions?.allows(pair.carrier.id,"move")===false||options.exclusions?.allows(id,"receive")===false)return undefined;
  const best=estimateReceiverPass(t,id,options,cache);
- if(!best||t.match.turns[t.match.activeSide]!==8)return best;
- // Last-turn pass proposals prefer the first pitch square in row-major
+ if(!best)return best;
+ // Tactical pass proposals prefer the first pitch square in row-major
  // order among equally scored release squares (not minimum movement cost).
  const firstSquare=(a:ReceiverPassEstimate)=>{
   const q=a.action.path.at(-1)?.destination??pair.carrier.position!;
