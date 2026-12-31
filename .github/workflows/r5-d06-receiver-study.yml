@@ -7,6 +7,9 @@ on:
       - 'engines/v4-hybrid/tools/DrefsanteReceiverDecisionStudy.java'
       - 'engines/v4-hybrid/tools/compare-d06-decision.mjs'
       - 'engines/v4-hybrid/src/receiver-decision-stage.ts'
+      - 'engines/v4-hybrid/src/receiver-autonomous-decision.ts'
+      - 'engines/v4-hybrid/src/drefsante-carrier-stage.ts'
+      - 'engines/v4-hybrid/tools/compare-d06-autonomous.mjs'
       - 'engines/v4-hybrid/tools/compare-d06-handoff.mjs'
       - 'engines/v4-hybrid/tools/compare-d06-reservation.mjs'
       - 'engines/v4-hybrid/tools/d06-fixture.mjs'
@@ -53,6 +56,7 @@ jobs:
           node engines/v4-hybrid/tools/compare-d06-special.mjs /tmp/d06-observations.txt
           node engines/v4-hybrid/tools/compare-d06-arbitration.mjs /tmp/d06-observations.txt
           node engines/v4-hybrid/tools/compare-d06-decision.mjs /tmp/d06-observations.txt /tmp/d067-native.txt
+          node engines/v4-hybrid/tools/compare-d06-autonomous.mjs /tmp/d067-native.txt
       - uses: actions/upload-artifact@v4
         with:
           name: d06-reference-observations

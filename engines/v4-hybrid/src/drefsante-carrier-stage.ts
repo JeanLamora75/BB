@@ -193,6 +193,8 @@ export type CarrierStageDependencies=Readonly<{
  lastTurnPass:NativeDecisionStage;
  /** Optional V4 protection arbitration, called only after scoring branches. */
  beforeProgression?:(t:TurnState,s:NativeDecisionState,move:CarrierCandidate)=>NativeDecisionState;
+ /** Optional team scoring search, combining carrier and receiver proposals. */
+ touchdownProposal?:(t:TurnState,s:NativeDecisionState,carrier:NativeTouchdownProposal|undefined)=>NativeTouchdownProposal|undefined;
  finishTouchdown:(t:TurnState,s:NativeDecisionState,p:NativeTouchdownProposal)=>NativeDecisionState;
 }>;
 /** Native movePlayerWithBall composition. Dependencies are mandatory:
@@ -208,14 +210,15 @@ export function createNativeCarrierStage(d:CarrierStageDependencies):NativeDecis
    if(prepared.action)return prepared;
    return {...prepared,action:correctNativeCarrierStallingAction(t,stall.action),movingCarrierToSafeScore:true};
   }
-  let state=d.throwCarrier(t,s,a.touchdown?.probability);
+  const touchdown=d.touchdownProposal?d.touchdownProposal(t,s,a.touchdown):a.touchdown;
+  let state=d.throwCarrier(t,s,touchdown?.probability);
   if(state.action)return state;
-  if(a.touchdown&&acceptsCarrierTouchdown(t,a.touchdown.probability)){
-   state=d.prepareThrall(t,state,a.touchdown.action);
+  if(touchdown&&acceptsCarrierTouchdown(t,touchdown.probability)){
+   state=d.prepareThrall(t,state,touchdown.action);
    if(state.action)return state;
-   if(a.touchdown.probability<1)state=d.prepareRisk(t,state,true);
+   if(touchdown.probability<1)state=d.prepareRisk(t,state,true);
    if(state.action)return state;
-   return d.finishTouchdown(t,state,a.touchdown);
+   return d.finishTouchdown(t,state,touchdown);
   }
   state=d.lastTurnPass(t,state);
   if(state.action)return state;

@@ -6,6 +6,7 @@ import {prepareReceiverReservation,chooseReceiverPositioning} from "./receiver-r
 import {rankReceiverTransfers,type ReceiverTransferCandidate} from "./receiver-transfer-arbitration.js";
 import type {ReceiverPassOptions} from "./receiver-pass.js";
 import {ReachCache} from "./reach-cache.js";
+import {nativeTeamTouchdownProposal,nativeSimplestLastTurnPass,reserveScoringTransfer} from "./receiver-autonomous-decision.js";
 
 export type ReceiverDecisionRequest=Readonly<{
  receiverId:string;threshold:number;strict:boolean;
@@ -16,9 +17,9 @@ export type ReceiverPreparationOptions=Readonly<{
  weather?:(t:TurnState)=>DecisionOptions;
 }>;
 export type ReceiverDecisionOptions=Readonly<{
- /** The enclosing branch owns the target, threshold and strictness.
-  * Undefined is an explicit decline, not a guessed target or threshold. */
- request:(t:TurnState,s:NativeDecisionState)=>ReceiverDecisionRequest|undefined;
+ /** Optional compatibility/diagnostic override. Without it, the receiver
+  * and scoring threshold are selected autonomously in the D03/D06 chain. */
+ request?:(t:TurnState,s:NativeDecisionState)=>ReceiverDecisionRequest|undefined;
  weather?:(t:TurnState)=>DecisionOptions;
 }>;
 const own=(t:TurnState,s:NativeDecisionState)=>!s.action&&!t.activation&&s.context.possession==="own";
@@ -50,6 +51,10 @@ export function selectReceiverDecision(t:TurnState,s:NativeDecisionState,request
 export function createReceiverTransferStage(options:ReceiverDecisionOptions,cache=new ReachCache()):NativeDecisionStage{
  return (t,s)=>{
   if(!own(t,s))return s;
+  if(!options.request){
+   const pass=nativeSimplestLastTurnPass(t,{...options.weather?.(t),exclusions:s.exclusions},cache);
+   return pass?{...s,action:pass.action}:s;
+  }
   const request=options.request(t,s);
   if(!request)return s;
   const candidate=selectReceiverDecision(t,s,request,options.weather?.(t)??{},cache);
@@ -69,10 +74,16 @@ export type ReceiverAwareDispatchDependencies=ProtectedCarrierDispatchDependenci
 export function createReceiverAwareDispatcher(d:ReceiverAwareDispatchDependencies,cache=new ReachCache()):(t:TurnState)=>ReturnType<ReturnType<typeof createProtectedCarrierDispatcher>>{
  const prepare=createReceiverPreparationStage(d.receiverPreparation,cache);
  const transfer=createReceiverTransferStage(d.receiverTransfer,cache);
+ const autonomous=!d.receiverTransfer.request;
  return createProtectedCarrierDispatcher({...d,
   ownBeforeCarrier:d.preparationPlacement==="before-carrier"?[...d.ownBeforeCarrier,prepare]:d.ownBeforeCarrier,
   ownAfterCarrier:d.preparationPlacement==="after-carrier"?[prepare,...d.ownAfterCarrier]:d.ownAfterCarrier,
-  carrier:{...d.carrier,lastTurnPass:(t,s)=>{
+  carrier:{...d.carrier,...(autonomous?{
+   touchdownProposal:(t:TurnState,s:NativeDecisionState,direct:Parameters<NonNullable<ProtectedCarrierDispatchDependencies["carrier"]["touchdownProposal"]>>[2])=>
+    nativeTeamTouchdownProposal(t,{...d.receiverTransfer.weather?.(t),exclusions:s.exclusions},cache,direct),
+   finishTouchdown:(t:TurnState,s:NativeDecisionState,p:Parameters<ProtectedCarrierDispatchDependencies["carrier"]["finishTouchdown"]>[2])=>
+    d.carrier.finishTouchdown(t,reserveScoringTransfer(t,s,p),p)
+  }:{}),lastTurnPass:(t,s)=>{
    const next=transfer(t,s);
    return next.action?next:d.carrier.lastTurnPass(t,next);
   }}

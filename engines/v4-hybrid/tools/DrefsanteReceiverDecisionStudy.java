@@ -6,7 +6,26 @@ import be.drefsante.bloodbowl.model.*;
 
 /** Observational integration probe, separate from runtime decision code. */
 public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
- static boolean repeatProbe=false;
+ static boolean repeatProbe=false,autonomyProbe=false;
+ static void autonomousFixture(int side,int k){
+  reset();int sign=side==0?1:-1,end=side==0?25:0;
+  int cd=k==7?8:k==8?21:17;
+  putD06Actor("a",side,end-cd*sign,7,6,k==8?1:3,k==8?"-":"Pass");
+  if(k!=11){
+   int rd=k==2?10:k==6?12:k==9?0:k==8?2:3;
+   putReceiver(side,end-rd*sign,7,6,k==1?2:k==7?4:k==8?1:3,k==5?"No Hands":k==7?"Catch":"-");
+   if(k==3||k==9)player("r").setMoveStatus(Player.Move.DONE);
+   if(k==4)player("r").setStatus(Player.Status.KNOCKED_DOWN);
+   if(k!=8&&k!=9){
+    int bd=k==6?11:k==1?6:k==10?3:4;
+    putD06Actor("b",side,end-bd*sign,9,6,k==1?4:3,k==0||k==1?"Catch":"-");
+    if(k==12)player("b").setMoveStatus(Player.Move.DONE);
+   }
+   if(k==12)player("r").setStatus(Player.Status.STUNNED);
+  }
+  init();board.setSelectedTeam(side==0?a:b);
+  Player carrier=player("a");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+ }
  static String actionDetails(Object action)throws Exception{
   if(action==null)return "-";
   var fields=new ArrayList<String>();
@@ -21,7 +40,7 @@ public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
   return action.getClass().getSimpleName()+":"+String.join(",",fields);
  }
  static void decision(Method method,int side,int layout,double threshold,boolean flag,int turn)throws Exception{
-  fixture(side,layout);
+  if(autonomyProbe)autonomousFixture(side,layout);else fixture(side,layout);
   Team team=side==0?a:b;
   board.setLeftTurn(turn);
   board.setRightTurn(turn);
@@ -44,7 +63,7 @@ public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
    var action=selected.getAction();
    String path=action==null||action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(","));
    if(path.isEmpty())path="-";
-   System.out.println((repeatProbe?"D068_REPEAT|":"D067_NATIVE|")+key+"|"+actor(action)+"|"+path+"|"+actionDetails(action)+"|"+ids(selected.getExceptions())+"|"+ids(selected.getExceptionsExceptBlock())+"|"+ids(selected.getExceptionsExceptReceive()));
+   System.out.println((autonomyProbe?"D069_NATIVE|":repeatProbe?"D068_REPEAT|":"D067_NATIVE|")+key+"|"+actor(action)+"|"+path+"|"+actionDetails(action)+"|"+ids(selected.getExceptions())+"|"+ids(selected.getExceptionsExceptBlock())+"|"+ids(selected.getExceptionsExceptReceive()));
   }catch(InvocationTargetException e){
    System.out.println("D067_UNSUPPORTED|"+key+"|"+e.getCause().getClass().getSimpleName()+"|"+String.valueOf(e.getCause().getMessage()));
   }
@@ -76,5 +95,12 @@ public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
   repeatProbe=true;
   for(int side=0;side<2;side++)for(int layout:List.of(7,9,90))
    for(int i=0;i<8;i++)decision(repeated,side,layout,.95,false,8);
+  repeatProbe=false;autonomyProbe=true;
+  Method simplest=DrefsanteAI.class.getDeclaredMethod("doSimplestPassLastTurn",Player.class,ActionAndException.class);
+  simplest.setAccessible(true);
+  for(int side=0;side<2;side++)for(int layout=0;layout<=12;layout++)for(int turn:new int[]{4,8}){
+   decision(repeated,side,layout,.95,false,turn);
+   decision(simplest,side,layout,.95,false,turn);
+  }
  }
 }

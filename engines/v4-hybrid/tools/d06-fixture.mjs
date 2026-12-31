@@ -78,3 +78,19 @@ export function receiverFixture(side,layout){
  const start=beginTurn({width:26,height:15,half:1,activeSide:side,turns:[0,0],score:[0,0],rerolls:[0,0],players,ball:{kind:'carried',playerId:'a'}});
  return {t:{...start,match:{...start.match,players}},a,r,options:{rain:layout===35||layout===11}};
 }
+
+export function autonomousReceiverFixture(side,k){
+ const sign=side===0?1:-1,end=side===0?25:0,cd=k===7?8:k===8?21:17;
+ const player=(id,d,y,extra={})=>({id,side,position:{x:end-d*sign,y},posture:'standing',ma:6,st:3,ag:3,av:8,skills:[],used:false,...extra});
+ const a=player('a',cd,7,{ag:k===8?1:3,skills:k===8?[]:['Pass']});
+ const players=[a];
+ if(k!==11){
+  const rd=k===2?10:k===6?12:k===9?0:k===8?2:3;
+  const r=player('r',rd,7,{ag:k===1?2:k===7?4:k===8?1:3,skills:k===5?['No Hands']:k===7?['Catch']:[],used:k===3||k===9,posture:k===4?'prone':k===12?'stunned':'standing'});
+  players.push(r);
+  if(k!==8&&k!==9){const bd=k===6?11:k===1?6:k===10?3:4;
+   players.push(player('b',bd,9,{ag:k===1?4:3,skills:k===0||k===1?['Catch']:[],used:k===12}));}
+ }
+ const start=beginTurn({width:26,height:15,half:1,activeSide:side,turns:[0,0],score:[0,0],rerolls:[0,0],players,ball:{kind:'carried',playerId:'a'}});
+ return {t:{...start,match:{...start.match,players}},options:{}};
+}
