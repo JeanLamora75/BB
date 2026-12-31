@@ -25,11 +25,14 @@ public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
   // Only use a public scalar turn setter if present; never infer a private
   // field or pretend that the requested turn was applied.
   boolean turnSet=false;
-  for(String name:List.of("setTurn","setCurrentTurn","setTurnNumber","setNumberOfTurn","setTurnCount")){
-   try{
-    Method setter=team.getClass().getMethod(name,int.class);
-    setter.invoke(team,turn);turnSet=true;break;
-   }catch(NoSuchMethodException ignored){}
+  for(Object owner:List.of(team,board)){
+   for(String name:List.of("setTurn","setCurrentTurn","setTurnNumber","setNumberOfTurn","setTurnCount","setRound","setCurrentRound","setRoundNumber")){
+    try{
+     Method setter=owner.getClass().getMethod(name,int.class);
+     setter.invoke(owner,turn);turnSet=true;break;
+    }catch(NoSuchMethodException ignored){}
+   }
+   if(turnSet)break;
   }
   var ai=new DrefsanteAI(team);ai.setPresenter(presenter);
   var ctx=new ActionAndException();
@@ -54,7 +57,9 @@ public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
   }
  }
  public static void main(String[] args)throws Exception{
-  Arrays.stream(Team.class.getMethods()).filter(m->m.getName().toLowerCase().contains("turn")).forEach(m->System.out.println("D067_TURN_API|"+signature(m)));
+  fixture(0,1);
+  for(Class<?> type:List.of(Team.class,board.getClass()))
+   Arrays.stream(type.getMethods()).filter(m->m.getName().toLowerCase().contains("turn")||m.getName().toLowerCase().contains("round")).forEach(m->System.out.println("D067_TURN_API|"+type.getSimpleName()+"|"+signature(m)));
   var methods=Arrays.stream(DrefsanteAI.class.getDeclaredMethods()).filter(m->{
    String n=m.getName().toLowerCase();
    return n.equals("moveplayerwithball")||n.equals("move")||n.contains("pass")||n.contains("handoff")||n.contains("receiver");
