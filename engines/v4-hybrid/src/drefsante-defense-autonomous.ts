@@ -21,11 +21,11 @@ export function nativeDefensiveCarrierCanScore(t:TurnState,carrier:Player):boole
 /** Compose actual autonomous stages. The remaining throw-player dependency is
  * deliberately mandatory until its concrete native port is qualified. */
 export type NativeAutonomousDefenseOptions=Pick<NativeDefenseStages,"throwPlayer">&Partial<Pick<NativeDefenseStages,"markReceiver"|"improvePosition">>&Readonly<{combat?:NativeLooseCombatOptions;blizzard?:boolean}>;
-export function createNativeAutonomousDefenseStage(options:NativeAutonomousDefenseOptions,cache=new ReachCache()){
+export function createNativeDefenseStages(options:NativeAutonomousDefenseOptions,cache=new ReachCache()):NativeDefenseStages{
  const weather={blizzard:options.blizzard};
  const combat={...weather,...options.combat};
  const rise=createNativeLooseRiseStage(createNativeLooseStabStage(false,weather,cache),weather,cache);
- return createNativeOpponentBallStage({
+ return {
   continueMovedPlayer:createNativeLooseContinuationStage(weather,cache),
   carrierCombat:createNativeCarrierCombatStage(combat,cache),
   pressure:createNativePressureStage({lastTeamToPlay:nativeLastDefendingTeam,canReachTouchdown:nativeDefensiveCarrierCanScore,riseBeforeRisk:rise,...weather},cache),
@@ -42,5 +42,8 @@ export function createNativeAutonomousDefenseStage(options:NativeAutonomousDefen
   ordinaryCombat:createNativeLooseCombatStage(false,combat,cache),
   improvePosition:options.improvePosition??createNativeImproveDefenseStage(rise,options.blizzard,cache),
   stabBlitz:createNativeLooseStabStage(true,weather,cache),
- });
+ };
+}
+export function createNativeAutonomousDefenseStage(options:NativeAutonomousDefenseOptions,cache=new ReachCache()){
+ return createNativeOpponentBallStage(createNativeDefenseStages(options,cache));
 }

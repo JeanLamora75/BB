@@ -33,14 +33,18 @@ function compareBlocker(a:Player,b:Player){
  const diff=(n:string)=>Number(skill(b,n))-Number(skill(a,n));
  let cmp=diff("Chainsaw")||b.st-a.st;
  for(const n of ["Block","Dodge","Guard","FoulAppearance","MultipleBlock","MightyBlow","ThickSkull","Claws","Stab","Juggernaut","PilingOn","Stakes","StandFirm","Wrestle"])cmp ||= diff(n);
- return cmp;
+ for(const n of ["ReallyStupid","BoneHead","TakeRoot","KickOffReturn","Leader"])cmp ||= -diff(n);
+ cmp ||= a.ag-b.ag;
+ for(const n of ["Pass","Bombardier","Accurate","ExtraArms","SafeThrow","SureHands","TwoHeads","NervesOfSteel","Catch","Loner"])cmp ||= -diff(n);
+ return cmp||diff("Pro")||(b.experience??0)-(a.experience??0);
 }
 export function createNativeMarkReceiverStage(blizzard?:boolean,cache=new ReachCache()){
  return (t:TurnState,s:NativeDecisionState,threshold:number):NativeDecisionState=>{
   const c=carrier(t),board=t.match;
   if(s.action||!c||last(t)||canScore(board,c)||!nativeOpponentCanStillScore(t))return s;
-  const receivers=board.players.filter(p=>p.side===c.side&&p.id!==c.id&&canScore(board,p)&&!adjacent(board,p.position!,board.activeSide).some(hasNativeTackleZone)).sort((a,b)=>-compareNativeReceiverProfiles(a,b));
-  const actors=own(t).filter(p=>!skill(p,"BallAndChain")&&!receivers.some(r=>distance(p.position!,r.position!)===1)).sort(compareBlocker);
+  const potential=board.players.filter(p=>p.side===c.side&&p.id!==c.id&&p.posture==="standing"&&distance(p.position!,c.position!)!==1&&canScore(board,p));
+  const actors=own(t).filter(p=>!potential.some(r=>distance(p.position!,r.position!)===1)).sort(compareBlocker);
+  const receivers=potential.filter(p=>!adjacent(board,p.position!,board.activeSide).some(hasNativeTackleZone)).sort((a,b)=>-compareNativeReceiverProfiles(a,b));
   let best:{p:Player;n:ReachNode;r:Player}|undefined,prob=threshold;
   for(const r of receivers)for(const p of actors){
    const paths=reach(t,p,cache,blizzard);
@@ -78,14 +82,14 @@ export function createNativeImproveDefenseStage(rise:NativeDecisionStage,blizzar
     if(q.x===0||q.y===0||q.x===board.width-1||q.y===board.height-1||occupied(board,q)||adjacent(board,q,c.side).length)return false;
     const edge=q.x===1?{x:0,y:q.y}:q.x===board.width-2?{x:board.width-1,y:q.y}:q.y===1?{x:q.x,y:0}:q.y===board.height-2?{x:q.x,y:board.height-1}:undefined;
     return !freeCover(q)||!!edge&&!freeCover(edge);
-   }).sort((a,b)=>Math.abs(a.y-c.position!.y)-Math.abs(b.y-c.position!.y));
+   }).sort((a,b)=>Math.abs(a.x-c.position!.x)+Math.abs(a.y-c.position!.y)-Math.abs(b.x-c.position!.x)-Math.abs(b.y-c.position!.y));
    for(const q of eligible){
     let best:{p:Player;n:ReachNode}|undefined;
     for(const p of own(t)){
      if(!s.exclusions.allows(p.id,"receive")||distance(p.position!,c.position!)===1)continue;
      const n=reach(t,p,cache,blizzard).get(index(board,q));
      if(!n||n.probability<=threshold)continue;
-     if(!best||n.probability>best.n.probability||n.probability===best.n.probability&&distance(p.position!,q)<distance(best.p.position!,q))best={p,n};
+     if(!best||n.probability>best.n.probability||n.probability===best.n.probability&&distance(p.position!,q)>distance(best.p.position!,q))best={p,n};
     }
     if(!best)continue;
     if(best.n.probability<.99){s.exclusions.addException(best.p,"Player will improve defensive position -> we do not simply rise him up");s=rise(t,s);s.exclusions.release(best.p.id);if(s.action)return s;}

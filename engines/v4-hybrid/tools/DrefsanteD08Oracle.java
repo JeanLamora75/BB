@@ -114,6 +114,30 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
   String route=path==null?"-":path.stream().map(Object::toString).collect(Collectors.joining(","));
   System.out.println((repeating?"D08_REPEAT|":"D08_RESIDUAL|")+kind+"|"+side+"|"+k+"|"+turn+"|"+excluded+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+details(action)+"|"+ids(result.getExceptions())+"|"+ids(result.getExceptionsExceptBlock())+"|"+ids(result.getExceptionsExceptReceive()));
  }
+ static void throwFixture(int side,int k){
+  reset();
+  actor("carrier",1-side,k%3==2?7:4,7,3,"-",side);
+  actor("thrower",side,8+k%3,7,5,k==10?"-":k%4==1?"ThrowTeamMate,StrongArm":k%4==2?"ThrowTeamMate,AlwaysHungry":"ThrowTeamMate",side);
+  actor("ammo",side,8+k%3+(k%2==0?0:3),8,2,k==11?"-":"RightStuff",side);
+  if(k%4==3)actor("screen",1-side,9,6,3,"-",side);
+  if(k==8)player("ammo").setStatus(Player.Status.KNOCKED_DOWN);
+  if(k==9)player("thrower").setMoveStatus(Player.Move.DONE);
+  init();board.setSelectedTeam(side==0?a:b);
+  board.setLeftTurn(4);board.setRightTurn(4);
+  Player carrier=player("carrier");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+ }
+ static void throwProbe(int side,int k,boolean safe,boolean excluded)throws Exception{
+  throwFixture(side,k);
+  var ai=new DrefsanteAI(side==0?a:b);ai.setPresenter(presenter);
+  var ctx=new ActionAndException();if(excluded)ctx.addException(player("thrower"),"fixture");
+  Method m=DrefsanteAI.class.getDeclaredMethod("throwPlayerOnBallCarrier",ActionAndException.class,Player.class,boolean.class);
+  m.setAccessible(true);
+  var result=(ActionAndException)m.invoke(ai,ctx,player("carrier"),safe);
+  var action=result.getAction();
+  var path=action==null?null:action.getPath();
+  String route=path==null?"-":path.stream().map(Object::toString).collect(Collectors.joining(","));
+  System.out.println("D08_THROW|"+side+"|"+k+"|"+safe+"|"+excluded+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+details(action)+"|"+ids(result.getExceptions()));
+ }
  public static void main(String[] args)throws Exception{
   for(String name:List.of("moveActionWhenOtherHasBall","moveWhenOtherIsAboutToScore")){
    var methods=Arrays.stream(DrefsanteAI.class.getDeclaredMethods()).filter(m->m.getName().equals(name)).toList();
@@ -136,7 +160,8 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
    residual("receiver",side,layout,turn,excluded);
    residual("position",side,layout,turn,excluded);
   }
+  for(int side=0;side<2;side++)for(int k=0;k<12;k++)for(boolean safe:new boolean[]{false,true})for(boolean excluded:new boolean[]{false,true})throwProbe(side,k,safe,excluded);
   repeating=true;
-  for(int side=0;side<2;side++)for(int layout:new int[]{7,9})for(boolean excluded:new boolean[]{false,true})for(int rep=0;rep<24;rep++)residual("receiver",side,layout,4,excluded);
+  for(int side=0;side<2;side++)for(int layout=0;layout<12;layout++)for(boolean excluded:new boolean[]{false,true})for(int rep=0;rep<24;rep++)residual("receiver",side,layout,4,excluded);
  }
 }

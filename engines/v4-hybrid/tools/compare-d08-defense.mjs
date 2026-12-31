@@ -116,7 +116,7 @@ for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
  const [,branch,side,layout,turn,excluded,kind,actor,path]=line.split("|");
  const key=[branch,side,layout,turn,excluded].join("|"),list=repeats.get(key)??[];list.push([kind,actor,path].join("|"));repeats.set(key,list);
 }
-assert.equal(repeats.size,8);
+assert.equal(repeats.size,48);
 for(const [key,paths] of repeats){assert.equal(paths.length,24);console.log("D08_REPEAT_VARIANTS",key,JSON.stringify([...new Set(paths)]));}
 let accepted=0;
 for(const d of residualDiffs){
@@ -126,3 +126,29 @@ for(const d of residualDiffs){
 }
 console.log("D08_NATIVE_ALTERNATIVES_ACCEPTED",accepted,"UNRESOLVED",residualDiffs.length-accepted);
 assert.equal(residualDiffs.length-accepted,0,"Unresolved defensive departures");
+
+const {createNativeDefenseStages}=await load("drefsante-defense-autonomous");
+const {createNativeUrgentDefenseStage}=await load("drefsante-defense");
+const ordinaryOnlyThrow=(t,s)=>{
+ if(t.match.players.some(p=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()==="throwteammate")))throw new Error("specialized throw not in ordinary comparison");
+ return s;
+};
+const entryStats={},entryDiffs=[];
+for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
+ if(!line.startsWith("D08_NATIVE|"))continue;
+ const [,branch,side,layout,turn,excluded,threshold,kind,actor,path,details,ex,exBlock,exReceive]=line.split("|");
+ const {t,state}=fixture(+side,+layout,+turn,excluded==="true");
+ const options={throwPlayer:ordinaryOnlyThrow};
+ const actual=(branch==="moveActionWhenOtherHasBall"?createNativeAutonomousDefenseStage(options):createNativeUrgentDefenseStage(createNativeDefenseStages(options)))(t,state);
+ const a=actual.action,actualKind=a?a.kind==="move"?"MOVE_AND_FINISH":a.kind.toUpperCase():"-",actualActor=a?.playerId??"-";
+ const square=id=>{const p=t.match.players.find(p=>p.id===id).position;return p.y*26+p.x;};
+ const actualPath=a&&"path" in a?[square(a.playerId),...a.path.map(e=>e.destination.y*26+e.destination.x),...(a.kind==="blitz"?[square(a.targetId)]:[])].join(","):"-";
+ const actualEx=ids(actual.exclusions.getExceptions()),actualBlock=ids(actual.exclusions.getExceptionsExceptBlock()),actualReceive=ids(actual.exclusions.getExceptionsExceptReceive());
+ const c=entryStats[branch]??={cases:0,decisions:0,destinations:0,routes:0,reservations:0};c.cases++;
+ const decision=kind===actualKind&&actor===actualActor,dest=decision&&actualPath.split(",").at(-1)===path.split(",").at(-1),route=decision&&actualPath===path,reservation=actualEx===ex&&actualBlock===exBlock&&actualReceive===exReceive;
+ if(decision)c.decisions++;if(dest)c.destinations++;if(route)c.routes++;if(reservation)c.reservations++;
+ if(!decision||!route||!reservation)entryDiffs.push({branch,side,layout,turn,excluded,native:[kind,actor,path,ex,exBlock,exReceive],actual:[actualKind,actualActor,actualPath,actualEx,actualBlock,actualReceive]});
+}
+for(const [k,v] of Object.entries(entryStats)){assert.equal(v.cases,96);console.log("D08_ENTRY_COMPARISON",k,JSON.stringify(v));}
+console.log("D08_ENTRY_DIFFS",entryDiffs.length);
+for(const d of entryDiffs)console.log("D08_ENTRY_DIFF",JSON.stringify(d));
