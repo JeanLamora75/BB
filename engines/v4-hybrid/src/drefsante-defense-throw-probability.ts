@@ -28,14 +28,13 @@ export function nativeTeammateThrowContext(s:MatchState,p:Player,origin:Position
 
 /** Native strategy uses combat=false, throw=true, distinct from the physical
  * Wild Animal roll. A started activation has no new activation probability. */
-export function nativeTeammateThrowActivation(s:MatchState,p:Player,started=false):number {
+export function nativeTeammateThrowActivation(_s:MatchState,p:Player,started=false):number {
  if(started)return 1;
  let probability=1;
  if(transferHas(p,"BoneHead"))probability*=5/6;
- if(transferHas(p,"ReallyStupid")){
-  const support=!!p.position&&s.players.some(q=>q.id!==p.id&&q.side===p.side&&q.position&&q.posture==="standing"&&!transferHas(q,"ReallyStupid")&&distance(p.position!,q.position)===1);
-  probability*=(support?5:3)/6;
- }
+ // The native throw estimate passes true to getModifierForReallyStupid:
+ // it assumes the +2 modifier even without an adjacent teammate.
+ if(transferHas(p,"ReallyStupid"))probability*=5/6;
  if(transferHas(p,"TakeRoot"))probability*=5/6;
  if(transferHas(p,"WildAnimal"))probability*=5/6;
  if(p.posture!=="standing"&&p.ma<3)probability*=.5;
