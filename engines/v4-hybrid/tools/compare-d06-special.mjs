@@ -2,15 +2,26 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {receiverFixture} from './d06-fixture.mjs';
 import {estimateReceiverPass,estimateDirectReceiverCatch} from '/tmp/r5-receiver/receiver-pass.js';
-import {estimateReceiverHandoff} from '/tmp/r5-receiver/receiver-handoff.js';
+import {estimateReceiverHandoff,estimateVirtualReceiverHandoff} from '/tmp/r5-receiver/receiver-handoff.js';
 import {estimateReceiverRelayTactical} from '/tmp/r5-receiver/receiver-relay.js';
 import {ReachCache} from '/tmp/r5-receiver/reach-cache.js';
 import {estimateTacticalInterception} from '/tmp/r5-receiver/receiver-transfer-skills.js';
 import {luglInterceptor} from '/tmp/r5-receiver/lugl-pass-geometry.js';
 const cacheByFixture=new Map();
+let selfTotal=0,selfMatch=0;
 const counts={observed:0,unsupported:0,match:0,byMethod:{},byGroup:{}};
 for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  if(line.startsWith('D06_SPECIAL_UNSUPPORTED|')){counts.unsupported++;console.log(line);continue;}
+ if(line.startsWith('D06_SELF_HANDOFF|')){
+  const [,sideText,layoutText,result]=line.split('|');
+  const side=Number(sideText),layout=Number(layoutText),{t,options}=receiverFixture(side,layout);
+  const state={...t,match:{...t.match,ball:{kind:'carried',playerId:'r'}}};
+  const native=Number(result.match(/(?:^|[:,])getProbability=([^,]+)/)?.[1]);
+  const v4=estimateVirtualReceiverHandoff(state,'r',options);
+  const same=Math.abs(v4-native)<1e-8;selfTotal++;if(same)selfMatch++;
+  console.log('D06_SELF_HANDOFF_COMPARE '+JSON.stringify({side,layout,native,v4,same}));
+  continue;
+ }
  if(!line.startsWith('D06_SPECIAL|'))continue;
  const [,sideText,layoutText,method,result]=line.split('|');
  const side=Number(sideText),layout=Number(layoutText),k=layout-129,key=side+'|'+layout;
@@ -39,3 +50,7 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
 console.log('D06 special matrix '+JSON.stringify(counts));
 assert.equal(counts.observed+counts.unsupported,340,'special matrix incomplete');
 assert.equal(counts.unsupported,0,'special fixtures unsupported');
+
+console.log('D06 self handoff probe '+selfMatch+'/'+selfTotal);
+assert.equal(selfTotal,16,'self handoff probe incomplete');
+assert.equal(counts.match,counts.observed,'special transfer estimate divergence');

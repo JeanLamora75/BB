@@ -266,6 +266,14 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
    }
   }
  }
+ static void selfHandoffProbe(Class<?> type,int side,int layout)throws Exception{
+  fixture(side,layout);
+  Player carrier=player("r");
+  board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+  Method method=type.getDeclaredMethod("getBestProbabilityToHandoff",Player.class);method.setAccessible(true);
+  Object value=method.invoke(getUtility(type),carrier);
+  System.out.println("D06_SELF_HANDOFF|"+side+"|"+layout+"|"+resultSummary(value));
+ }
  static void specialProbe(Class<?> type,int side,int layout)throws Exception{
   for(String name:List.of("getProbabilityToCatchBall","getBestProbabilityToPass","getBestProbabilityToHandoff","getBestProbabilityToPassThenHandoff","getBestProbabilityToHandoffThenPass")){
    try{
@@ -295,6 +303,7 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
    }
   }
   for(int side=0;side<2;side++)for(int layout=129;layout<163;layout++)specialProbe(utilityType,side,layout);
+  for(int side=0;side<2;side++)for(int layout:List.of(1,9,31,32,143,144,157,158))selfHandoffProbe(utilityType,side,layout);
   List<Method> methods=Arrays.stream(DrefsanteAI.class.getDeclaredMethods())
    .filter(m->m.getName().equals("moveReceiverInSafeTouchDownArea")).toList();
   if(methods.isEmpty())throw new IllegalStateException("receiver study entry point unavailable");

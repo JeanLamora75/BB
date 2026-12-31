@@ -61,7 +61,11 @@ function evaluateReceiverHandoff(t:TurnState,receiverId:string,options:ReceiverH
  const {carrier,receiver}=pair;
  const route=bestHandoffApproach(t,carrier,receiver,options,cache);
  if(!route)return 0;
- const p=probability({target:agilityTarget(receiver.ag),modifier:1-Number(options.rain??false)+Number(has(receiver,"ExtraArms"))-disturbingPresence(t.match,receiver.side,receiver.position!)});
+ // The hypothetical self-reception retains the marking modifier on its
+ // original square; ordinary transfers to another actor omit it in this
+ // tactical estimator. No self-transfer macro is emitted.
+ const selfZones=carrier.id===receiver.id&&!has(receiver,"NervesOfSteel")?tackleZones(t.match,receiver.side,receiver.position!):0;
+ const p=probability({target:agilityTarget(receiver.ag),modifier:1-selfZones-Number(options.rain??false)+Number(has(receiver,"ExtraArms"))-disturbingPresence(t.match,receiver.side,receiver.position!)});
  return route.movementProbability*transferRetry(p,has(receiver,"Catch"),has(receiver,"Pro"));
 }
 
