@@ -2,6 +2,24 @@ import {beginTurn} from '/tmp/r5-receiver/activation.js';
 export function receiverFixture(side,layout){
  const sign=side===0?1:-1,end=side===0?25:0,y=7,k=layout-12;
  const player=(id,team,x,y,extra={})=>({id,side:team,position:{x,y},posture:'standing',ma:6,st:3,ag:3,av:8,skills:[],used:false,...extra});
+ if(layout>=129){
+  const k=layout-129,rd=3,gap=k===23?15:k>=24&&k<=26?10:k===33?11:7,cd=rd+gap;
+  const aSkill=([11,12,22].includes(k)?['Pass','Safe Throw']:k===18?['Pass','Accurate']:k===19?['Pass','Strong Arm']:k===20?['Pro']:k===21?['Pass','Nerves of Steel']:k===23?['Hail Mary Pass']:k===24?['Pass','Sure Feet']:k===25?['Pass','Sprint']:k===26?['Pass','Sure Feet','Sprint']:['Pass']);
+  const rSkill=k===13?['Extra Arms']:[14,15].includes(k)?['Nerves of Steel']:[16,28].includes(k)?['Diving Catch']:k===17?['Pro']:k===27?['Catch','Extra Arms']:[];
+  const a=player('a',side,end-cd*sign,y,{ma:1,skills:aSkill});
+  const r=player('r',side,end-rd*sign,y,{skills:rSkill}),players=[a,r];
+  if(k>=1&&k<=12){
+   const skills=k===5?['Catch']:k===6?['No Hands']:[9,12].includes(k)?['Very Long Legs']:[];
+   players.push(player('e',1-side,end-6*sign,k===2?6:k===3?5:7,{ag:k===4?4:3,skills,posture:k===7?'prone':k===8?'stunned':'standing'}));
+   if(k===10)players.push(player('e2',1-side,end-5*sign,y+1,{ag:4,skills:['Catch']}));
+  }
+  if([14,15,28].includes(k))players.push(player('e',1-side,end-(rd-1)*sign,y));
+  if(k===21)players.push(player('e',1-side,end-(cd+1)*sign,y));
+  if(k===29)players.push(player('e',1-side,end-(rd-2)*sign,y,{skills:['Disturbing Presence']}));
+  if(k===30)players.push(player('e',1-side,end-(cd+2)*sign,y,{skills:['Disturbing Presence']}));
+  const t=beginTurn({width:26,height:15,half:1,activeSide:side,turns:[0,0],score:[0,0],rerolls:[0,0],players,ball:{kind:'carried',playerId:'a'}});
+  return {t,a,r,options:{rain:k===15,sunny:k===31,blizzard:k>=32}};
+ }
  if(layout>=113){
   const k=layout-113,gap=14+k%8;
   const a=player('a',side,end-(gap+2)*sign,y,{skills:k>=8?['Pass']:[]});

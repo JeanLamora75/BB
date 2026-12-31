@@ -11,6 +11,7 @@ on:
       - 'engines/v4-hybrid/src/receiver-pass.ts'
       - 'engines/v4-hybrid/src/receiver-relay.ts'
       - 'engines/v4-hybrid/tools/compare-d06-relay.mjs'
+      - 'engines/v4-hybrid/tools/compare-d06-special.mjs'
       - 'engines/v4-hybrid/tools/compare-d06-pass.mjs'
       - 'engines/v4-hybrid/src/receiver-handoff.ts'
   workflow_dispatch:
@@ -40,6 +41,7 @@ jobs:
           node engines/v4-hybrid/tools/compare-d06-reservation.mjs /tmp/d06-observations.txt
           node engines/v4-hybrid/tools/compare-d06-pass.mjs /tmp/d06-observations.txt
           node engines/v4-hybrid/tools/compare-d06-relay.mjs /tmp/d06-observations.txt
+          node engines/v4-hybrid/tools/compare-d06-special.mjs /tmp/d06-observations.txt
       - uses: actions/upload-artifact@v4
         with:
           name: d06-reference-observations

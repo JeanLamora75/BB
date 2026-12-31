@@ -33,8 +33,47 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
   p.resetSkillNotUsed();p.setStatus(Player.Status.OK);p.setMoveStatus(Player.Move.NOT_DONE);
   players.put("r",p);(side==0?left:right).add(p);positions.put(p,y*26+x);
  }
+ static void putD06Actor(String id,int side,int x,int y,int ma,int ag,String skills){
+  Player p=new Player("Human","Lineman",id,players.size()+1,ma,3,ag,8,"G","ASP",RACE);
+  if(!skills.equals("-"))for(String sk:skills.split(","))p.addSkill(Skills.Skill.valueOf(sk.replace(" ","")));
+  p.resetSkillNotUsed();p.setStatus(Player.Status.OK);p.setMoveStatus(Player.Move.NOT_DONE);
+  players.put(id,p);(side==0?left:right).add(p);positions.put(p,y*26+x);
+ }
  static void fixture(int side,int layout){
   reset();
+  if(layout>=129){
+   int k=layout-129,sign=side==0?1:-1,end=side==0?25:0,y=7,rd=3;
+   int gap=k==23?15:(k>=24&&k<=26)?10:k==33?11:7,cd=rd+gap;
+   String aSkill=switch(k){
+    case 11,12,22->"Pass,Safe Throw";case 18->"Pass,Accurate";case 19->"Pass,Strong Arm";
+    case 20->"Pro";case 21->"Pass,Nerves of Steel";case 23->"Hail Mary Pass";
+    case 24->"Pass,Sure Feet";case 25->"Pass,Sprint";case 26->"Pass,Sure Feet,Sprint";default->"Pass";
+   };
+   String rSkill=switch(k){
+    case 13->"Extra Arms";case 14,15->"Nerves of Steel";case 16,28->"Diving Catch";
+    case 17->"Pro";case 27->"Catch,Extra Arms";default->"-";
+   };
+   putD06Actor("a",side,end-cd*sign,y,1,3,aSkill);
+   putReceiver(side,end-rd*sign,y,6,3,rSkill);
+   if(k>=1&&k<=12){
+    int ey=k==2?6:k==3?5:7;
+    String skill=k==5?"Catch":k==6?"No Hands":k==9||k==12?"Very Long Legs":"-";
+    putD06Actor("e",1-side,end-6*sign,ey,6,k==4?4:3,skill);
+    if(k==7)player("e").setStatus(Player.Status.KNOCKED_DOWN);
+    if(k==8)player("e").setStatus(Player.Status.STUNNED);
+    if(k==10)putD06Actor("e2",1-side,end-5*sign,y+1,6,4,"Catch");
+   }
+   if(k==14||k==15||k==28)putD06Actor("e",1-side,end-(rd-1)*sign,y,6,3,"-");
+   if(k==21)putD06Actor("e",1-side,end-(cd+1)*sign,y,6,3,"-");
+   if(k==29)putD06Actor("e",1-side,end-(rd-2)*sign,y,6,3,"Disturbing Presence");
+   if(k==30)putD06Actor("e",1-side,end-(cd+2)*sign,y,6,3,"Disturbing Presence");
+   init();board.setSelectedTeam(side==0?a:b);
+   Player carrier=player("a");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+   if(k==15)board.setWeather(Arrays.stream(Lrb6Rules.Weather.values()).filter(v->v.name().replace("_","").contains("RAIN")).findFirst().orElseThrow());
+   if(k==31)board.setWeather(Arrays.stream(Lrb6Rules.Weather.values()).filter(v->v.name().contains("SUN")).findFirst().orElseThrow());
+   if(k>=32)board.setWeather(Lrb6Rules.Weather.BLIZZARD);
+   return;
+  }
   if(layout>=113){
    int k=layout-113,sign=side==0?1:-1,end=side==0?25:0,y=7,gap=14+k%8;
    put("a",side,end-(gap+2)*sign,y,3,k>=8?"Pass":"-");
@@ -227,6 +266,20 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
    }
   }
  }
+ static void specialProbe(Class<?> type,int side,int layout)throws Exception{
+  for(String name:List.of("getProbabilityToCatchBall","getBestProbabilityToPass","getBestProbabilityToHandoff","getBestProbabilityToPassThenHandoff","getBestProbabilityToHandoffThenPass")){
+   try{
+    fixture(side,layout);
+    Method method=type.getDeclaredMethod(name,Player.class);method.setAccessible(true);
+    Object utility=getUtility(type);
+    Object value=method.invoke(utility,player("r"));
+    System.out.println("D06_SPECIAL|"+side+"|"+layout+"|"+name+"|"+resultSummary(value));
+   }catch(Exception e){
+    Throwable cause=e instanceof InvocationTargetException?e.getCause():e;
+    System.out.println("D06_SPECIAL_UNSUPPORTED|"+side+"|"+layout+"|"+name+"|"+cause.getClass().getSimpleName()+"|"+cause.getMessage());
+   }
+  }
+ }
  public static void main(String[] args)throws Exception{
   if(args.length!=1)throw new IllegalArgumentException("CatchUtilities class name required");
   Class<?> utilityType=Class.forName(args[0]);
@@ -241,6 +294,7 @@ public class DrefsanteReceiverStudy extends DrefsanteTacticalOracle {
     if(layout>=98)relayLegProbe(utilityType,side,layout,"c","r");
    }
   }
+  for(int side=0;side<2;side++)for(int layout=129;layout<163;layout++)specialProbe(utilityType,side,layout);
   List<Method> methods=Arrays.stream(DrefsanteAI.class.getDeclaredMethods())
    .filter(m->m.getName().equals("moveReceiverInSafeTouchDownArea")).toList();
   if(methods.isEmpty())throw new IllegalStateException("receiver study entry point unavailable");
