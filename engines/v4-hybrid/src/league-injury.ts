@@ -21,13 +21,15 @@ export function settlePlayerCasualties(p:Player):Player {
  const codes=p.casualtyDice??[],cursor=p.settledCasualties??0;
  if(!Number.isInteger(cursor)||cursor<0||cursor>codes.length)throw new Error("invalid casualty cursor");
  let q=p;
- for(const code of codes.slice(cursor)){
+ for(let i=cursor;i<codes.length;i++){
+  const code=codes[i]!;
   const effect=casualtyEffect(code);
   if(effect==="badlyHurt"||q.availability==="dead")continue;
   if(effect==="dead"){q={...q,position:null,availability:"dead"};continue;}
   q={...q,position:null,availability:"missNext"};
   if(effect==="niggling")q={...q,nigglingInjuries:(q.nigglingInjuries??0)+1};
   if(effect==="ma"||effect==="av"||effect==="ag"||effect==="st"){
+   if((effect==="ag"||effect==="st")&&codes.slice(0,i).includes(code))continue;
    const base=q.rosterCharacteristics??{ma:p.ma,av:p.av,ag:p.ag,st:p.st};
    q={...q,rosterCharacteristics:base,[effect]:Math.max(1,Math.min(q[effect],Math.max(base[effect]-2,q[effect]-1)))};
   }

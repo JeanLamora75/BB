@@ -36,3 +36,25 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
           "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
           node --test "$RUNNER_TEMP/v4-build/league-injury.test.js" "$RUNNER_TEMP/v4-build/injury.test.js"
+      - name: Compare native league effects and injury modifiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/league-oracle"
+          javac -cp "$jar" -d "$RUNNER_TEMP/league-oracle" "$tools/DrefsanteActionOracle.java" "$tools/DrefsanteTacticalOracle.java" "$tools/DrefsanteLeagueOracle.java"
+          java -cp "$jar:$RUNNER_TEMP/league-oracle" DrefsanteLeagueOracle > "$RUNNER_TEMP/league-native.txt"
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import {readFileSync} from "node:fs";
+          const {settlePlayerCasualties}=await import(process.env.RUNNER_TEMP+"/v4-build/league-injury.js");
+          const {classifyInjury}=await import(process.env.RUNNER_TEMP+"/v4-build/injury.js");
+          const rows=readFileSync(process.env.RUNNER_TEMP+"/league-native.txt","utf8").split(/\r?\n/);
+          const league=rows.filter(x=>x.startsWith("LEAGUE|")),mods=rows.filter(x=>x.startsWith("MOD|"));
+          assert.equal(league.length,192);assert.equal(mods.length,180);
+          const diffs=[];
+          for(const row of league){const [code,n,...want]=row.split("|").slice(1).map(Number);const p=settlePlayerCasualties({id:"a",side:0,position:null,posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false,casualtyDice:Array(n).fill(code)});const actual=[p.ma,p.st,p.ag,p.av,p.nigglingInjuries??0];if(JSON.stringify(actual)!==JSON.stringify(want))diffs.push({row,actual});}
+          for(const row of mods){const [n,a,b,total]=row.split("|").slice(1).map(Number);for(const thick of [false,true]){const want=total>=10?"cas":total>=(thick?9:8)?"ko":"stunned";const actual=classifyInjury(a+b,thick,n);if(actual!==want)diffs.push({row,thick,actual,want});}}
+          console.log("D07_LEAGUE_COMPARISON",league.length,"D07_MODIFIER_COMPARISON",mods.length*2,"DIFFERENCES",JSON.stringify(diffs));assert.equal(diffs.length,0);
+          JS
