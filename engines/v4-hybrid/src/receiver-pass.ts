@@ -62,12 +62,12 @@ function evaluateReceiverPass(t:TurnState,id:string,options:ReceiverPassOptions,
   const tz=has(carrier,"NervesOfSteel")?0:tackleZones(t.match,carrier.side,origin);
   const modifier=1-band-tz-Number(options.sunny??false)+Number(has(carrier,"Accurate"))+Number(band>0&&has(carrier,"StrongArm"));
   const accurateProbability=retry(probability({target:agilityTarget(carrier.ag),modifier}),has(carrier,"Pass"));
-  // The measured ordinary tactical passer scores a one-extra-step approach
-  // with the two-rush survival factor. Keep the actual R2 movement probability
-  // unchanged for the physical candidate. Special reroll/sprint variants are
-  // not generalized from the ordinary fixture.
-  const usesOneExtra=cost===carrier.ma+1&&!["Sprint","SureFeet","Pro"].some(k=>has(carrier,k));
-  const tacticalMovementProbability=move*(usesOneExtra?(options.blizzard?2/3:5/6):1);
+  // Ordinary tactical pass approximation: each rush is counted a second
+  // time. Observed for one and two rushes at successive range boundaries.
+  // Leave the actual R2 movement chance intact for physical projection.
+  // Special reroll/sprint variants are not inferred from ordinary fixtures.
+  const rushCount=["Sprint","SureFeet","Pro"].some(k=>has(carrier,k))?0:Math.max(0,cost-carrier.ma);
+  const tacticalMovementProbability=move*(options.blizzard?2/3:5/6)**rushCount;
   const joint=tacticalMovementProbability*(accurateProbability*accurateCatch+(1-accurateProbability)*inaccurateReturnProbability);
   if(!best||joint>best.probability+1e-12||Math.abs(joint-best.probability)<=1e-12&&cost<bestCost){
    best={action:{kind:"pass",playerId:carrier.id,targetId:receiver.id,path},probability:joint,movementProbability:move,tacticalMovementProbability,accurateProbability,catchProbability:accurateCatch,inaccurateReturnProbability,band};bestCost=cost;

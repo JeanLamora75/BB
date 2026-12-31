@@ -95,4 +95,5 @@ assert.equal(counts.exact,counts.nativeReal,'real relay comparison divergence');
 
 console.log('D06 long range probe '+JSON.stringify({longTotal,longFull,longNoRush,longRestricted}));
 assert.equal(longTotal,32,'long range matrix incomplete');
-assert.ok(virtualExact>=210,'virtual receiver-as-passer regression');
+assert.equal(longFull,longTotal,'long range pass divergence');
+assert.equal(virtualExact,virtualTotal,'virtual relay comparison divergence');
