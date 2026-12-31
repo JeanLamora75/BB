@@ -2,6 +2,8 @@ import type {TurnState} from "./activation.js";
 import {onPitch,type Player,type Position,type MatchState} from "./state.js";
 import {distance} from "./move-checks.js";
 import {ReachCache} from "./reach-cache.js";
+import {nativeHashSetOrder} from "./drefsante-hash-order.js";
+import {nativePathHash} from "./drefsante-path-hash.js";
 import {reconstructReachEdges,type ReachNode} from "./reach.js";
 import {DrefsanteDecisionExclusions,selectDrefsanteBlitzPath} from "./drefsante-action-availability.js";
 import {estimateNativeCombat,hasNativeTackleZone,type NativeCombatOptions} from "./drefsante-block-metrics.js";
@@ -18,7 +20,18 @@ export type NativeLooseCombatOptions=Readonly<{
  blockOptions?:(playerId:string,targetId:string)=>NativeCombatOptions;
  prepareStrike?:NativeCombatPreparation;
 }>;
-type BlitzCandidate=NativeRankedCombat&Readonly<{node:ReachNode}>;
+type BlitzCandidate=NativeRankedCombat&Readonly<{node:ReachNode;caseHash:number;blockHash:number}>;
+/** Java Double.hashCode, including its signed 32-bit folding. */
+export function nativeDoubleHash(value:number):number{
+ const view=new DataView(new ArrayBuffer(8));view.setFloat64(0,value);return view.getInt32(0)^view.getInt32(4);
+}
+const javaComposite=(fields:readonly number[])=>fields.reduce((h,v)=>(Math.imul(h,31)+v)|0,1);
+export function nativeBlitzCaseHash(square:number,pathSquares:readonly number[],leap:number|null,probability:number):number{
+ return javaComposite([square,nativePathHash(pathSquares,leap),nativeDoubleHash(probability)]);
+}
+export function nativeBlitzBlockHash(square:number,dice:number,push:number,ko:number,turnover:number,caseHash:number):number{
+ return javaComposite([square,dice,nativeDoubleHash(push),nativeDoubleHash(ko),nativeDoubleHash(turnover),caseHash]);
+}
 /** SquareBlockComparator uses .001 (not the actor comparator's .00001)
  * and then strength, matching gain and shortest approach. */
 export function compareNativeBlitzSquares(a:BlitzCandidate,b:BlitzCandidate):number{
@@ -60,9 +73,18 @@ export function collectNativeLooseBlitz(t:TurnState,exclusions:DrefsanteDecision
      const squares=[...nativeBlockImprovementMap(s,a,b,q,true,false)].map(([index,gain])=>({index,gain,guardOnly:false}));
      return nativeAssistGain(prepareNativeAssisters(t,a.id,squares,exclusions,{blizzard:options.blizzard,experience:options.experience},cache));
     };
-    variants.push({node:n,action:{kind:"blitz",playerId:a.id,targetId:b.id,path:reconstructReachEdges(n)},metrics:{turnSurvival:n.probability*odds.turnSurvival,putKo:n.probability*odds.putKo},pathProbability:n.probability,strengthDifference:odds.difference,carrier:ball.kind==="carried"&&ball.playerId===a.id,prone:a.posture==="prone",supportGain});
+    const path=reconstructReachEdges(n),pathSquares=path.length?[index(s,a.position),...path.slice(0,-1).map(e=>index(s,e.destination))]:[];
+    const leap=path.find(e=>e.kind==="leap");
+    const caseHash=nativeBlitzCaseHash(k,pathSquares,leap?index(s,leap.destination):null,n.probability);
+    const blockHash=nativeBlitzBlockHash(k,odds.signedDice,odds.push,odds.putKo,odds.turnoverRisk,caseHash);
+    variants.push({node:n,caseHash,blockHash,action:{kind:"blitz",playerId:a.id,targetId:b.id,path},metrics:{turnSurvival:n.probability*odds.turnSurvival,putKo:n.probability*odds.putKo},pathProbability:n.probability,strengthDifference:odds.difference,carrier:ball.kind==="carried"&&ball.playerId===a.id,prone:a.posture==="prone",supportGain});
    }
-   const best=variants.sort(compareNativeBlitzSquares)[0];if(best)out.push(best);
+   // Native builds a HashSet of CaseProbability, then a second HashSet
+   // of SquareBlockProbability before its stable comparator. Reproduce
+   // both deterministic hash orders, not geometric traversal ordering.
+   const cases=nativeHashSetOrder(variants,v=>v.caseHash);
+   const squares=nativeHashSetOrder(cases,v=>v.blockHash);
+   const best=squares.sort(compareNativeBlitzSquares)[0];if(best)out.push(best);
   }
  }
  return out;

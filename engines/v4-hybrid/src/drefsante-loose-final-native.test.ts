@@ -6,7 +6,7 @@ import {beginTurn} from "./activation.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {tacticalContext} from "./drefsante-tactical-context.js";
 import {createNativeLooseApproachStage,createNativeUnreachablePlayersStage,collectNativeLooseApproachCandidates} from "./drefsante-loose-approach.js";
-import {createNativeLooseCombatStage} from "./drefsante-loose-combat.js";
+import {createNativeLooseCombatStage,nativeBlitzCaseHash,nativeBlitzBlockHash} from "./drefsante-loose-combat.js";
 import {createNativeLooseReceiverStage,createNativeLooseRiseStage} from "./drefsante-loose-receiver.js";
 import {createNativeLooseBallStage,nativePickupAndScoreStage} from "./drefsante-loose-ball.js";
 import type {NativeDecisionState} from "./drefsante-dispatch.js";
@@ -57,7 +57,7 @@ test("D07 directly observed selection matrix: scoring stub, unreachable players,
   console.log("D07_BRANCH_COMPARISON",branch,JSON.stringify(s));
   assert.equal(s.cases,32);
   assert.equal(s.decisions,s.cases,branch+": "+s.errors.join("\n"));
-  if(branch==="closer99"||branch==="closer87"||branch==="unreachable"){
+  if(branch==="closer99"||branch==="closer87"||branch==="unreachable"||branch==="clear88"||branch==="clear50"){
    assert.equal(s.destinations,s.cases,branch+" destination");
    assert.equal(s.paths,s.cases,branch+" route");
   }
@@ -94,7 +94,7 @@ test("D07 native generic combat direct comparison (64 states, diagnostic)",()=>{
   if(actualKind===kind&&actualActor===actor){count.decisions++;if(path.split(",").at(-1)===nativePath?.split(",").at(-1))count.destinations++;if(path===nativePath)count.paths++;}
   if(actualKind!==kind||actualActor!==actor||path!==nativePath)count.differences.push(row+" => "+actualKind+"|"+actualActor+"|"+path);
  }
- for(const [branch,s] of Object.entries(stats)){assert.equal(s.cases,32);console.log("D07_GENERIC_COMBAT_COMPARISON",branch,JSON.stringify(s));assert.equal(s.decisions,s.cases,s.differences.join("\n"));}
+ for(const [branch,s] of Object.entries(stats)){assert.equal(s.cases,32);console.log("D07_GENERIC_COMBAT_COMPARISON",branch,JSON.stringify(s));assert.equal(s.decisions,s.cases,s.differences.join("\n"));assert.equal(s.paths,s.cases,s.differences.join("\n"));}
  assert.equal(rows.length,128);
 });
 
@@ -134,5 +134,15 @@ test("D07 integrated loose-ball entry, direct native ordinary fixtures",()=>{
   if(actualExcept===(except==="~null"?"":except))exceptions++;
   if(actualKind!==kind||actualActor!==actor||path!==nativePath||actualExcept!==(except==="~null"?"":except))differences.push(row+" => "+actualKind+"|"+actualActor+"|"+path+"|"+actualExcept);
  }
- console.log("D07_ENTRY_COMPARISON",JSON.stringify({cases:rows.length,decisions,paths,exceptions,differences}));assert.equal(rows.length,32);
+ console.log("D07_ENTRY_COMPARISON",JSON.stringify({cases:rows.length,decisions,paths,exceptions,differences}));assert.equal(rows.length,32);assert.equal(decisions,32,differences.join("\n"));assert.equal(paths,32,differences.join("\n"));assert.equal(exceptions,32,differences.join("\n"));
+});
+
+test("D07 native composite blitz hash reproduces stable oracle keys",()=>{
+ const examples=[
+  {square:192,route:[197,170,143,142,167],dice:2,push:8/36,ko:.75,turnover:1/36,caseHash:1072932940,blockHash:915129753},
+  {square:190,route:[163],dice:2,push:8/36,ko:.75,turnover:1/36,caseHash:1072910682,blockHash:857849193},
+  {square:164,route:[163],dice:2,push:8/36,ko:.75,turnover:1/36,caseHash:1072885696,blockHash:113466281},
+  {square:307,route:[275,250,251,278,279,280],dice:2,push:.18518518518518517,ko:.625,turnover:.18981481481481477,caseHash:1073068069,blockHash:-1022318168}
+ ];
+ for(const x of examples){const ch=nativeBlitzCaseHash(x.square,x.route,null,1);assert.equal(ch,x.caseHash);assert.equal(nativeBlitzBlockHash(x.square,x.dice,x.push,x.ko,x.turnover,ch),x.blockHash);}
 });
