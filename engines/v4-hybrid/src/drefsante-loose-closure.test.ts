@@ -60,7 +60,19 @@ test("D07 native closure matrix: Blood Lust, No Hands and complete specialized e
   console.log("D07_CLOSURE_COMPARISON",k,JSON.stringify(v));
   assert.equal(v.decisions,v.cases,k+" action/actor");assert.equal(v.exceptions,v.cases,k+" reservations");
   if(k!=="lust")assert.equal(v.paths,v.cases,k+" ordered paths");
-  else {assert.equal(v.paths,12);assert.equal(v.diff.length,4);}
+  else {
+   assert.equal(v.paths,12);assert.equal(v.diff.length,4);
+   const audit=readFileSync("engines/v4-hybrid/tools/drefsante-d07-bloodlust-candidates-native.txt","utf8").trim().split(/\r?\n/);
+   assert.equal(audit.length,32);
+   for(const n of [1,2,5,6]){
+    const observations=audit.map(r=>r.split("|")).filter(r=>Number(r[1])===n);
+    assert.equal(observations.length,8);
+    for(const r of observations)assert.deepEqual(r.slice(3),["168","true","1.0","1.0","false","false"]);
+    const delta=v.diff.find(r=>r.startsWith("D07_CLOSURE|lust|"+n+"|"));
+    assert.ok(delta?.endsWith(" => MOVE_AND_FINISH|a|192,167,168|"));
+   }
+   assert.ok(audit.some(r=>r.split("|")[2]==="168"),"native itself selects the V4 destination");
+  }
  }
 });
 test("No Hands pickup fails without dice or rerolls, and cannot catch",()=>{
