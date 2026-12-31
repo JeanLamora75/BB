@@ -13,13 +13,15 @@ import {replayMoveChecks,type ProjectedMoveState} from "./move-resolution.js";
 import {rushCheck} from "./dice.js";
 import {wantsOrdinaryTeamReroll,type OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
 import {replayLuglBlockEffect,type FollowDecision} from "./block-transition.js";
+import {resolveSpecialCasualty} from "./drefsante-special-injury.js";
 import {hasNativeTackleZone} from "./drefsante-block-metrics.js";
 export const skill=(p:Player,n:string)=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()===n.toLowerCase());
 export const patch=(s:MatchState,id:string,change:Partial<Player>):MatchState=>({...s,players:s.players.map(p=>p.id===id?{...p,...change}:p)});
-export function hurt(s:MatchState,p:Player,injury:Injury,draw:SelectiveDraw,rain=false){
+export function hurt(s:MatchState,p:Player,injury:Injury,draw:SelectiveDraw,rain=false,bite=false){
  if(injury==="prone")return s;
  const had=s.ball.kind==="carried"&&s.ball.playerId===p.id;
- let next=patch(s,p.id,{posture:injury==="stunned"?"stunned":"prone",...(p.rooted?{rooted:false}:{}),...(injury==="ko"||injury==="cas"?{position:null,availability:injury}:{})});
+ const casualty=injury==="cas"?resolveSpecialCasualty(s,p,draw,bite):undefined;
+ let next=patch(casualty?.match??s,p.id,{posture:injury==="stunned"?"stunned":"prone",...(p.rooted?{rooted:false}:{}),...(injury==="ko"||injury==="cas"?{position:null,availability:casualty?.availability??injury}:{})});
  if(had)next={...next,ball:replayLuglBallArrival(next,p.position!,draw,rain,"bounce")};
  return next;
 }
@@ -85,8 +87,13 @@ export function knock(s:MatchState,p:Player,injury:Injury,draw:SelectiveDraw,rai
  const next=patch(s,p.id,{posture:p.posture==="stunned"?"stunned":"prone",...(p.rooted?{rooted:false}:{}),used:p.used||p.side===s.activeSide});
  return s.ball.kind==="carried"&&s.ball.playerId===p.id?{...next,ball:replayLuglBallArrival(next,p.position!,draw,rain,"bounce")}:next;
 }
+export function specialRerollFacts(s:MatchState,p:Player,context:OrdinaryRerollFacts["context"]="ordinary"):OrdinaryRerollFacts{
+ const b=s.ball.kind==="loose"?s.ball.position:s.ball.kind==="carried"?s.players.find(q=>q.id===(s.ball.kind==="carried"?s.ball.playerId:""))?.position:undefined;
+ const d=b&&p.position?distance(b,p.position):Infinity;
+ return {onBall:d===0,nextBall:d===1,context,throwTeamMate:skill(p,"ThrowTeamMate")};
+}
 export function specialRetry(t:TurnState,p:Player,draw:SelectiveDraw,facts?:OrdinaryRerollFacts){
- let turn=t;const team=()=>{if(p.side!==turn.match.activeSide||!canUseTeamReroll(turn)||!facts||!wantsOrdinaryTeamReroll(turn,facts))return false;turn=consumeTeamReroll(turn);return !skill(p,"Loner")||draw([.5,.5])===1;};
+ let turn=t;const team=()=>{if(p.side!==turn.match.activeSide||!canUseTeamReroll(turn)||!wantsOrdinaryTeamReroll(turn,specialRerollFacts(turn.match,p,facts?.context)))return false;turn=consumeTeamReroll(turn);return !skill(p,"Loner")||draw([.5,.5])===1;};
  let retry=false;if(skill(p,"Pro")&&!turn.match.players.find(q=>q.id===p.id)?.usedSkills?.includes("Pro")){const used=turn.match.players.find(q=>q.id===p.id)?.usedSkills??[];turn={...turn,match:patch(turn.match,p.id,{usedSkills:[...used,"Pro"]})};retry=draw([.5,.5])===1;if(!retry&&team())retry=draw([.5,.5])===1;}else retry=team();
  return {turn,retry};
 }

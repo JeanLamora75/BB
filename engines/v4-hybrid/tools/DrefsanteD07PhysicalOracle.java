@@ -28,6 +28,8 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   compareInterceptionGeometry();
   compareInterceptionChoice();
   compareActivationTraits();
+  compareInjuryAndReroll();
+  compareBlastOrder();
   for(String team:new String[]{"HUMAN","KHEMRI","NECROMANTIC","UNDEAD","VAMPIRE"})for(int stakes=0;stakes<2;stakes++){
    reset();put("a",0,10,7,3,stakes==1?"Stab,Stakes":"Stab");put("e",1,11,7,3,"-");init();
    Team opponent=new Team("B",StartingRoster.RosterTeam.valueOf(team),new ArrayList<>(right),0,0,0,0,0,false,false,0,new ArrayList<>());
@@ -46,6 +48,56 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   }
  }
 
+ static void seedMixed(int d6,int d8)throws Exception{
+  Field field=be.drefsante.boarding_game.dice.Dice.class.getDeclaredField("generator");field.setAccessible(true);
+  Random nativeRandom=(Random)field.get(null),probe=new Random();
+  for(long i=0;i<5000000;i++){probe.setSeed(i);if((int)(probe.nextDouble()*6+1)==d6&&(int)(probe.nextDouble()*8+1)==d8){nativeRandom.setSeed(i);return;}}
+  throw new IllegalStateException("mixed dice seed not found");
+ }
+ static void compareInjuryAndReroll()throws Exception{
+  Class<?> type=Class.forName("be.drefsante.bloodbowl.ai.DialogAI");
+  Field uf=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");uf.setAccessible(true);
+  sun.misc.Unsafe unsafe=(sun.misc.Unsafe)uf.get(null);
+  Field util=type.getDeclaredField("utilities"),pres=type.getDeclaredField("presenter");util.setAccessible(true);pres.setAccessible(true);
+  Field dice=InjuryRollData.class.getDeclaredField("dice");dice.setAccessible(true);
+  Method regen=Lrb6Rules.class.getDeclaredMethod("rollRegeneration",FullBoardPresenter.class,Player.class,int.class,int.class);regen.setAccessible(true);
+  for(int bite=0;bite<2;bite++)for(int d=1;d<=6;d++)for(int e=1;e<=8;e++){
+   reset();put("a",0,10,7,3,"-");init();seedMixed(d,e);
+   Object result=Lrb6Rules.getAndSetCasualtyEffect(player("a"),board,bite==1);
+   System.out.println("D07_CASUALTY_DICE|"+bite+"|"+d+"|"+e+"|"+dice.getInt(result));
+  }
+  for(int d=1;d<=6;d++){
+   reset();put("a",0,10,7,3,"Regeneration");init();player("a").addInjury(11);seed(d);
+   boolean yes=(boolean)regen.invoke(null,presenter,player("a"),11,0);
+   System.out.println("D07_REGEN|"+d+"|"+yes);
+  }
+  reset();put("a",0,10,7,3,"-");init();Object dialog=unsafe.allocateInstance(type);util.set(dialog,presenter.getUtilities());pres.set(dialog,presenter);
+  Method apo=type.getMethod("askForApothecary",Player.class,int.class);
+  boolean last=be.drefsante.bloodbowl.ai.UtilitiesAI.isLastTurn(player("a").getTeam(),presenter);
+  for(int d=1;d<=6;d++)for(int e=1;e<=8;e++){int code=10*d+e;System.out.println("D07_APO|"+code+"|"+last+"|"+apo.invoke(dialog,player("a"),code));}
+  Constructor<?> ctor=InjuryRollData.class.getDeclaredConstructor(int.class,String.class);ctor.setAccessible(true);
+  Method keep=type.getMethod("askKeepApothecaryResult",Player.class,InjuryRollData.class,InjuryRollData.class);
+  for(int x:new int[]{11,38,57,68})for(int y:new int[]{11,38,57,68})System.out.println("D07_APO_KEEP|"+x+"|"+y+"|"+keep.invoke(dialog,player("a"),ctor.newInstance(x,""),ctor.newInstance(y,"")));
+  Method rr=type.getMethod("askForReroll",Player.class);
+  Field context=null;
+  for(Field q:FullBoardPresenter.class.getDeclaredFields())if(q.getType()==FullBoardPresenter.Context.class){context=q;break;}
+  if(context==null)throw new IllegalStateException("native reroll context missing");context.setAccessible(true);
+  for(int m=0;m<4;m++)for(int sk=0;sk<2;sk++)for(int x:new int[]{10,11,18}){
+   reset();put("a",0,10,7,3,sk==1?"ThrowTeamMate":"-");init();board.setBallLocation(x+7*26);
+   if(m!=0)context.set(presenter,new FullBoardPresenter.Context[]{null,FullBoardPresenter.Context.THROW_TEAM_MATE,FullBoardPresenter.Context.LANDING_AT_DESTINATION,FullBoardPresenter.Context.BLOOD_LUST}[m]);
+   dialog=unsafe.allocateInstance(type);util.set(dialog,presenter.getUtilities());pres.set(dialog,presenter);
+   System.out.println("D07_REROLL_DIALOG|"+m+"|"+sk+"|"+x+"|"+player("a").getTeam().getReroll()+"|"+board.getTurn(player("a").getTeam())+"|"+rr.invoke(dialog,player("a")));
+  }
+ }
+ static void compareBlastOrder()throws Exception{
+  Method bomb=Lrb6Rules.class.getDeclaredMethod("bombExplodes",int.class,FullBoardPresenter.class);bomb.setAccessible(true);
+  for(int aHit=0;aHit<2;aHit++)for(int eHit=0;eHit<2;eHit++){
+   reset();put("a",0,10,8,3,"-");put("e",1,11,6,3,"-");init();board.setBallLocation(18+7*26);
+   List<Integer> faces=new ArrayList<>();faces.add(aHit==1?4:3);if(aHit==1){faces.add(1);faces.add(1);}faces.add(eHit==1?4:3);if(eHit==1){faces.add(1);faces.add(1);}
+   seed(faces.stream().mapToInt(Integer::intValue).toArray());bomb.invoke(null,11+7*26,presenter);
+   System.out.println("D07_MULTI_BLAST|"+aHit+"|"+eHit+"|"+player("a").getStatus()+"|"+player("e").getStatus()+"|"+player("a").getMoveStatus());
+  }
+ }
  static String flags(Player p)throws Exception{
   var flags=new TreeMap<String,Boolean>();for(Field f:Player.class.getDeclaredFields())if(f.getType()==boolean.class&&f.getName().matches("(?i).*(BoneHead|ReallyStupid|WildAnimal|WideAnimal|TakeRoot|BloodLust|Hypnotize).*")){f.setAccessible(true);flags.put(f.getName(),f.getBoolean(p));}
   return flags.toString().replace(" ","");

@@ -34,7 +34,7 @@ export function replayBloodLustFeed(t:TurnState,playerId:string,draw:SelectiveDr
  const p=t.match.players.find(p=>p.id===playerId);if(!p)throw new Error("Blood Lust actor missing");
  const victim=unfedTurnover?undefined:selectDrefsanteFeedVictim(t.match,adjacentThralls(t.match,p));let match=t.match;
  const carrierBite=!!victim&&match.ball.kind==="carried"&&match.ball.playerId===victim.id;
- if(victim){const total=draw(Array.from({length:11},(_,i)=>(6-Math.abs(5-i))/36))+2;match=hurt(match,victim,nativeSpecialInjury(victim,total),draw,rain);match=patch(patch(match,victim.id,{used:true}),p.id,{used:true});}
+ if(victim){const total=draw(Array.from({length:11},(_,i)=>(6-Math.abs(5-i))/36))+2;match=hurt(match,victim,nativeSpecialInjury(victim,total),draw,rain,true);match=patch(patch(match,victim.id,{used:true}),p.id,{used:true});}
  else if(p.position){const carried=match.ball.kind==="carried"&&match.ball.playerId===p.id;match=patch(match,p.id,{position:null,availability:"reserve",used:true});if(carried)match={...match,ball:replayLuglBallArrival(match,p.position,draw,rain,"bounce")};}
  match=patch(match,p.id,{bloodLustActive:false});
  const turn={...t,match,activation:t.activation?{...t.activation,bloodLustActive:false}:null};

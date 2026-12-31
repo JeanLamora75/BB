@@ -101,3 +101,26 @@ test("D07 bomb blast consumes neighbour rolls in native column order",()=>{
  const script=[1,0,0];const r=replayDrefsanteBombExplosion(beginTurn(board),{x:5,y:7},()=>script.shift()!);
  assert.equal(r.turn.match.players[0]?.posture,"prone");assert.equal(r.turn.match.players[1]?.posture,"standing");assert.equal(r.boundary.kind,"turnEnd");
 });
+
+import {hurt,specialRerollFacts} from "./drefsante-special-physical.js";
+test("D07 casualty Regeneration, Decay and Apothecary consume the native resources",()=>{
+ const victim={...b,skills:["Regeneration","Decay"]};
+ const dice=[47,0,1];const r=hurt({...s,players:[a,victim],apothecaries:[0,1]},victim,"cas",()=>dice.shift()!);
+ assert.equal(r.players[1]?.availability,"reserve");assert.deepEqual(r.apothecaries,[0,1]);assert.equal(dice.length,0);
+ const normal={...b,skills:[]};const ap=[47,0];const q=hurt({...s,players:[a,normal],apothecaries:[0,1]},normal,"cas",()=>ap.shift()!);
+ assert.equal(q.players[1]?.availability,"reserve");assert.deepEqual(q.apothecaries,[0,0]);assert.equal(ap.length,0);
+ const bite={...b,skills:["Regeneration"]};const br=[47,0];const e=hurt({...s,players:[a,bite],apothecaries:[0,1]},bite,"cas",()=>br.shift()!,false,true);
+ assert.equal(e.players[1]?.availability,"cas");assert.deepEqual(e.apothecaries,[0,1]);
+});
+test("D07 special reroll recomputes ball proximity for actual actor, and never spends opponent stock",()=>{
+ const board={...s,rerolls:[1,1] as const,ball:{kind:"loose" as const,position:a.position!}};
+ const t=beginTurn(board);assert.equal(specialRerollFacts(t.match,a).onBall,true);
+ assert.equal(specialRetry(t,a,()=>{throw new Error("no Pro or Loner");},facts()).turn.match.rerolls[0],0);
+ assert.equal(specialRetry(t,b,()=>0,{...facts(),onBall:true}).retry,false);
+});
+test("D07 mandatory bomb chain preserves ball through successive catch and rethrow",()=>{
+ const board={...s,players:[{...a,skills:["Bombardier"]},{...b,position:{x:8,y:7}},{...a,id:"c",position:{x:11,y:7},skills:[]}]};
+ const dice=[2,1,2,1,2];let t=beginTurn(board);
+ for(const [id,x,next] of [["a",8,"b"],["b",11,"c"],["c",14,undefined]] as const){const r=replayDrefsanteBomb(t,id,{x,y:7},()=>dice.shift()!);t=r.turn;assert.equal(t.pendingBomb?.holderId,next);}
+ assert.equal(dice.length,0);assert.deepEqual(t.match.ball,board.ball);
+});
