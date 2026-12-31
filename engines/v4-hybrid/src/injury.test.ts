@@ -35,3 +35,16 @@ test("armour validation is shared",()=>{
   assert.throws(()=>resolveInjury(av,false,1),/invalid armour/);
  }
 });
+
+ test("persistent injuries add to injury only, including Mighty Blow and Thick Skull",()=>{
+ for(let n=0;n<=4;n++)for(const thick of [false,true])for(const mighty of [false,true]){
+ const counts:Record<Injury,number>={prone:0,stunned:0,ko:0,cas:0};
+ for(let a=2;a<=12;a++)for(let b=2;b<=12;b++){
+ const total=b+n+Number(mighty&&a>8);
+ const outcome:Injury=a+Number(mighty)<=8?"prone":total>=10?"cas":total>=(thick?9:8)?"ko":"stunned";
+ counts[outcome]+=(6-Math.abs(7-a))*(6-Math.abs(7-b));
+ }
+ const actual=projectInjury(8,thick,mighty,n);
+ for(const outcome of Object.keys(counts) as Injury[])assert.equal(actual.find(x=>x.outcome===outcome)?.probability??0,counts[outcome]/1296);
+ }
+ });

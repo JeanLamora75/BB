@@ -100,13 +100,14 @@ export function specialRetry(t:TurnState,p:Player,draw:SelectiveDraw,facts?:Ordi
 
 /** Native injury table's Stunty and Ball & Chain exceptions. */
 export function nativeSpecialInjury(p:Player,total:number):Injury{
+ total+=p.nigglingInjuries??0;
  const stunty=skill(p,"Stunty"),thick=skill(p,"ThickSkull");
  const stunned=total<=(stunty?6:7)||total===8&&thick;
  if(stunned)return skill(p,"BallAndChain")?"ko":"stunned";
  return total<=(stunty?8:9)?"ko":"cas";
 }
 export function specialInjury(p:Player,av:number,draw:SelectiveDraw):Injury{
- if(!skill(p,"Stunty")&&!skill(p,"BallAndChain"))return replayLuglInjury(av,skill(p,"ThickSkull"),false,draw);
+ if(!skill(p,"Stunty")&&!skill(p,"BallAndChain"))return replayLuglInjury(av,skill(p,"ThickSkull"),false,draw,p.nigglingInjuries??0);
  let broken=0;for(let i=2;i<=12;i++)if(i>av)broken+=(6-Math.abs(7-i))/36;
  if(draw([1-broken,broken])===0)return "prone";
  const pr=[0,0,0];for(let i=2;i<=12;i++){const kind=nativeSpecialInjury(p,i);pr[kind==="stunned"?0:kind==="ko"?1:2]!+=(6-Math.abs(7-i))/36;}

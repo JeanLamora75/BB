@@ -26,7 +26,7 @@ export function applyBlock(s:MatchState,attackerId:string,defenderId:string,effe
     for(const step of steps){
       if(step.crowd){
         const had=holds(step.playerId),r=twoD6(seed);seed=r.seed;
-        const injury=classifyInjury(r.value,false);
+        const injury=classifyInjury(r.value,false,player(step.playerId).nigglingInjuries??0);
         patch(step.playerId,crowdPatch(injury));
         events.push("crowd:"+step.playerId+":"+injury);
         if(had){match={...match,ball:{kind:"offPitch"}};bounce(step.from,true);}
@@ -42,7 +42,7 @@ export function applyBlock(s:MatchState,attackerId:string,defenderId:string,effe
   }
   function knockDown(id:string,mightyBlow=false){
     const p=player(id);if(!p.position)return;
-    const had=holds(id),r=resolveInjury(p.av,p.skills.includes("Thick Skull"),seed,mightyBlow);seed=r.seed;
+    const had=holds(id),r=resolveInjury(p.av,p.skills.includes("Thick Skull"),seed,mightyBlow,p.nigglingInjuries??0);seed=r.seed;
     patch(id,blockInjuryPatch(r.outcome));
     if(p.side===match.activeSide)turnover=true;
     events.push("knockDown:"+id+":"+r.outcome);
@@ -111,10 +111,10 @@ function projectBlockBounce(b:PhysicalBranch,at:Position,rain:boolean,crowd=fals
  const r=projectBallArrival(b.match,at,rain,crowd?"throwIn":"bounce");
  return {branches:r.branches.map(x=>({match:{...b.match,ball:x.ball},probability:b.probability*x.probability})),unresolvedProbability:b.probability*r.unresolvedProbability};
 }
-function projectCrowdInjury(){
+function projectCrowdInjury(niggling=0){
  const counts=new Map<Injury,number>();
  for(let total=2;total<=12;total++){
-  const injury=classifyInjury(total,false);
+  const injury=classifyInjury(total,false,niggling);
   counts.set(injury,(counts.get(injury)??0)+6-Math.abs(7-total));
  }
  return [...counts].map(([injury,count])=>({injury,probability:count/36}));
@@ -138,7 +138,7 @@ export function projectBlockPush(s:MatchState,attackerId:string,defenderId:strin
   for(const b of branches){
    if(step.crowd){
     const had=blockHolds(b.match,step.playerId);
-    for(const injury of projectCrowdInjury()){
+    for(const injury of projectCrowdInjury(b.match.players.find(p=>p.id===step.playerId)!.nigglingInjuries??0)){
      const match=patchBlockPlayer(b.match,step.playerId,crowdPatch(injury.injury));
      const out={match,probability:b.probability*injury.probability};
      if(had)bounce({...out,match:{...match,ball:{kind:"offPitch"}}},step.from,true);
@@ -177,7 +177,7 @@ export function projectBlock(s:MatchState,attackerId:string,defenderId:string,ef
    const p=b.match.players.find(p=>p.id===id)!;
    if(!p.position){next.push(b);continue;}
    const had=blockHolds(b.match,id),turnover=b.turnover||p.side===b.match.activeSide;
-   for(const injury of projectInjury(p.av,p.skills.includes("Thick Skull"),mightyBlow)){
+   for(const injury of projectInjury(p.av,p.skills.includes("Thick Skull"),mightyBlow,p.nigglingInjuries??0)){
     const match=patchBlockPlayer(b.match,id,blockInjuryPatch(injury.outcome));
     const probability=b.probability*injury.probability;
     if(had){
@@ -218,7 +218,8 @@ export function replayLuglBlockEffect(s:MatchState,attackerId:string,defenderId:
     for(const step of steps){
       if(step.crowd){
         const had=holds(step.playerId);
-        const cas=luglP2d6Ge(10),stun=Math.fround(1-luglP2d6Ge(8));
+        const n=player(step.playerId).nigglingInjuries??0;
+        const cas=luglP2d6Ge(10-n),stun=Math.fround(1-luglP2d6Ge(8-n));
         const injury=(["stunned","ko","cas"] as const)[draw([stun,Math.fround(Math.fround(1-stun)-cas),cas])]!;
         patch(step.playerId,crowdPatch(injury));
         events.push("crowd:"+step.playerId+":"+injury);
@@ -235,7 +236,7 @@ export function replayLuglBlockEffect(s:MatchState,attackerId:string,defenderId:
   }
   function knockDown(id:string,mightyBlow=false){
     const p=player(id);if(!p.position)return;
-    const had=holds(id),outcome=replayLuglInjury(p.av,p.skills.includes("Thick Skull"),mightyBlow,draw);
+    const had=holds(id),outcome=replayLuglInjury(p.av,p.skills.includes("Thick Skull"),mightyBlow,draw,p.nigglingInjuries??0);
     patch(id,blockInjuryPatch(outcome));
     if(p.side===match.activeSide)turnover=true;
     events.push("knockDown:"+id+":"+outcome);

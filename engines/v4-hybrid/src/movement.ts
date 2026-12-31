@@ -36,7 +36,7 @@ export function executeMoveStep(t:TurnState,destination:Position,
  const events:string[]=[];
  const bounce=()=>{const r=resolveBounce(match,destination,seed,options.rain);seed=r.seed;match={...match,ball:r.ball};events.push(...r.events);};
  if(rolls.failure==="rush"||rolls.failure==="dodge"||rolls.failure==="leap"){
-  const injury=resolveInjury(p.av,p.skills.includes("Thick Skull"),seed);seed=injury.seed;
+  const injury=resolveInjury(p.av,p.skills.includes("Thick Skull"),seed,false,p.nigglingInjuries??0);seed=injury.seed;
   match=patchPlayer(match,p.id,injuryPatch(injury.outcome));
   events.push("knockDown:"+p.id+":"+injury.outcome);
   if(ballAtFall(match,p.id,destination))bounce();
@@ -93,7 +93,7 @@ export function projectMoveStep(t:TurnState,destination:Position,
    for(const b of result.branches)finish({...match,ball:b.ball},weight*b.probability);
   };
   if(roll.failure==="rush"||roll.failure==="dodge"||roll.failure==="leap"){
-   for(const injury of projectInjury(p.av,p.skills.includes("Thick Skull"))){
+   for(const injury of projectInjury(p.av,p.skills.includes("Thick Skull"),false,p.nigglingInjuries??0)){
     const match=patchPlayer(moved,p.id,injuryPatch(injury.outcome)),weight=roll.probability*injury.probability;
     if(ballAtFall(match,p.id,destination))bounce(match,weight);else finish(match,weight);
    }
@@ -119,7 +119,7 @@ export function replayLuglMoveStep(t:TurnState,destination:Position,
  let match=movePlayer(turn.match,p.id,destination);
  const bounce=()=>{match={...match,ball:replayLuglBallArrival(match,destination,draw,options.rain,"bounce")};};
  if(rolls.failure==="rush"||rolls.failure==="dodge"||rolls.failure==="leap"){
-  match=patchPlayer(match,p.id,injuryPatch(replayLuglInjury(p.av,p.skills.includes("Thick Skull"),false,draw)));
+  match=patchPlayer(match,p.id,injuryPatch(replayLuglInjury(p.av,p.skills.includes("Thick Skull"),false,draw,p.nigglingInjuries??0)));
   // Native macro knock_down bounces only a previously carried ball.
   if(options.nativePathPickup ? match.ball.kind==="carried"&&match.ball.playerId===p.id : ballAtFall(match,p.id,destination))bounce();
  }else if(rolls.failure==="pickup")bounce();
