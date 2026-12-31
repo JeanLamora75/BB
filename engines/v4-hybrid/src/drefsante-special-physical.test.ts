@@ -96,10 +96,10 @@ test("D07 Take Root allows stationary strike but prevents the movement action",(
  const board={...s,players:[{...a,skills:["TakeRoot","Stab"]},b]};
  for(const [kind,moving] of [["block",false],["blitz",true]] as const){const r=replayDrefsanteActivationTraits(beginActivation(beginTurn(board),"a",kind),moving,()=>0);assert.equal(r.ok,!moving);assert.equal(r.turn.match.players[0]?.rooted,true);}
 });
-test("D07 bomb blast consumes neighbour rolls in native column order",()=>{
+test("D07 bomb blast consumes neighbour rolls in native row order",()=>{
  const board={...s,players:[{...a,position:{x:4,y:8}},{...b,position:{x:5,y:6}}]};
  const script=[1,0,0];const r=replayDrefsanteBombExplosion(beginTurn(board),{x:5,y:7},()=>script.shift()!);
- assert.equal(r.turn.match.players[0]?.posture,"prone");assert.equal(r.turn.match.players[1]?.posture,"standing");assert.equal(r.boundary.kind,"turnEnd");
+ assert.equal(r.turn.match.players[0]?.posture,"standing");assert.equal(r.turn.match.players[1]?.posture,"prone");assert.equal(r.boundary.kind,"continue");
 });
 
 import {hurt,specialRerollFacts} from "./drefsante-special-physical.js";

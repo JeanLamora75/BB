@@ -340,6 +340,9 @@ jobs:
           const blasts=nativeLines.filter(x=>x.startsWith("D07_MULTI_BLAST|"));assert.equal(blasts.length,4);
           for(const row of blasts){const [,a,e,...want]=row.split("|"),script=[+a,...(a==="1"?[0]:[]),+e,...(e==="1"?[0]:[])];const r=replayDrefsanteBombExplosion(beginTurn(board([{...p("a",0,10),position:{x:10,y:8}},{...p("e",1,11),position:{x:11,y:6}}])),{x:11,y:7},()=>script.shift());assert.deepEqual([status(r.turn.match.players[0]),status(r.turn.match.players[1]),move(r.turn.match.players[0])],want,row);}
           console.log("D07_MULTI_BLAST_COMPARISON",blasts.length,"strict");
+          const chains=nativeLines.filter(x=>x.startsWith("D07_BOMB_CHAIN|"));assert.equal(chains.length,3);
+          for(const row of chains){const [,m,...want]=row.split("|"),players=[p("a",0,10,["Bombardier"]),p("e",1,13,m==="1"?["Catch"]:[]),p("c",0,16)],s={...board(players),ball:{kind:"loose",position:{x:4,y:7}}};let t=beginTurn(s),hops=[];const script=m==="0"?[2,1,2,1,2]:m==="1"?[2,0,1,2,1,2]:[2,1,2,1,0,0];for(const [id,x] of [["a",13],["e",16],["c",20]]){if(id!=="a"&&t.pendingBomb?.holderId!==id)break;const r=replayDrefsanteBomb(t,id,{x,y:7},()=>script.shift());t=r.turn;if(t.pendingBomb)hops.push(t.pendingBomb.holderId);}assert.deepEqual([hops.join(","),t.pendingBomb?.holderId??"~",status(t.match.players[1]),status(t.match.players[2]),String(t.match.ball.position.y*26+t.match.ball.position.x)],want,row);}
+          console.log("D07_BOMB_CHAIN_COMPARISON",chains.length,"strict chains");
           JS
 
       - name: Audit interception, activation and remaining native dialog decisions
@@ -355,7 +358,7 @@ jobs:
           source=open(sys.argv[1]).read()
           methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
           for m in methods:
-              if re.search(r'^  .+\b(\w*[Ii]ntercept\w*|getNeighbourSquaresId|tryActivationRoll|tryBoneHead\w*|tryReallyStupid\w*|tryWildAnimal\w*|tryWideAnimal\w*|tryTakeRoot\w*|getModifierForReallyStupid|getModifierForWildAnimal|getModifierForWideAnimal|askReroll|askForReroll|askProIsSuccessfull|checkProResult|processRerollAnswer|getAndSetCasualtyEffect|rollRegeneration|askForApothecary\w*|askKeepApothecaryResult|askApothecary\w*|rollCasualty|sendToCasualtyArea|askIfPlayerUsesApothecary|askVictimToFeed|askUsingBribe|askIfPlayerUsesSkill)\(',m):
+              if re.search(r'^  .+\b(\w*[Ii]ntercept\w*|getNeighbourSquaresId|tryActivationRoll|tryBoneHead\w*|tryReallyStupid\w*|tryWildAnimal\w*|tryWideAnimal\w*|tryTakeRoot\w*|getModifierForReallyStupid|getModifierForWildAnimal|getModifierForWideAnimal|askReroll|askForReroll|askProIsSuccessfull|checkProResult|processRerollAnswer|getAndSetCasualtyEffect|rollRegeneration|askForApothecary\w*|askKeepApothecaryResult|askApothecary\w*|rollCasualty|sendToCasualtyArea|askIfPlayerUsesApothecary|askVictimToFeed|askUsingBribe|askIfPlayerUsesSkill|isLastTurn|askIgor|askForIgor)\(',m):
                   print("D07_LAST_AUDIT",sys.argv[2],m.splitlines()[0])
                   print(m)
           PY

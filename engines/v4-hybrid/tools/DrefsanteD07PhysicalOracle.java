@@ -30,6 +30,7 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   compareActivationTraits();
   compareInjuryAndReroll();
   compareBlastOrder();
+  compareBombChain();
   for(String team:new String[]{"HUMAN","KHEMRI","NECROMANTIC","UNDEAD","VAMPIRE"})for(int stakes=0;stakes<2;stakes++){
    reset();put("a",0,10,7,3,stakes==1?"Stab,Stakes":"Stab");put("e",1,11,7,3,"-");init();
    Team opponent=new Team("B",StartingRoster.RosterTeam.valueOf(team),new ArrayList<>(right),0,0,0,0,0,false,false,0,new ArrayList<>());
@@ -87,6 +88,22 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
    if(m!=0)context.set(presenter,new FullBoardPresenter.Context[]{null,FullBoardPresenter.Context.THROW_TEAM_MATE,FullBoardPresenter.Context.LANDING_AT_DESTINATION,FullBoardPresenter.Context.BLOOD_LUST}[m]);
    dialog=unsafe.allocateInstance(type);util.set(dialog,presenter.getUtilities());pres.set(dialog,presenter);
    System.out.println("D07_REROLL_DIALOG|"+m+"|"+sk+"|"+x+"|"+player("a").getTeam().getReroll()+"|"+board.getTurn(player("a").getTeam())+"|"+rr.invoke(dialog,player("a")));
+  }
+ }
+ static class ChainPresenter extends FullBoardPresenter {
+  final List<String> hops=new ArrayList<>();
+  ChainPresenter(FullBoardModel b){super(b,false,0);}
+  @Override public void askToThrowBomb(){hops.add(id(getPlayerWithBomb()));}
+ }
+ static void compareBombChain()throws Exception{
+  for(int m=0;m<3;m++){
+   reset();put("a",0,10,7,3,"Bombardier");put("e",1,13,7,3,m==1?"Catch":"-");put("c",0,16,7,3,"-");init();
+   ChainPresenter chain=new ChainPresenter(board);presenter=chain;board.setBallLocation(4+7*26);board.setPlayerWithBomb(player("a"));select(player("a"));
+   if(m==0)seed(6,6,6,6,6);else if(m==1)seed(6,1,6,6,6,6);else seed(6,6,6,6,1,1,1);
+   Lrb6Rules.playerThrowsBomb(player("a"),13+7*26,chain,true);
+   if(chain.getPlayerWithBomb()==player("e"))Lrb6Rules.playerThrowsBomb(player("e"),16+7*26,chain,false);
+   if(chain.getPlayerWithBomb()==player("c"))Lrb6Rules.playerThrowsBomb(player("c"),20+7*26,chain,false);
+   System.out.println("D07_BOMB_CHAIN|"+m+"|"+String.join(",",chain.hops)+"|"+id(chain.getPlayerWithBomb())+"|"+player("e").getStatus()+"|"+player("c").getStatus()+"|"+chain.getBallLocation());
   }
  }
  static void compareBlastOrder()throws Exception{

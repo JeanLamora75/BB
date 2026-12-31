@@ -15,7 +15,7 @@ import type {SelectiveDraw} from "./lugl-enumeration.js";
 import type {OrdinaryRerollFacts} from "./ordinary-reroll-policy.js";
 type Options={rain?:boolean;sunny?:boolean;blizzard?:boolean;rushFacts?:OrdinaryRerollFacts};
 const slot=(s:MatchState,q:Position)=>s.players.find(p=>p.position&&distance(p.position,q)===0);
-const blastDirs=[{x:-1,y:-1},{x:-1,y:0},{x:-1,y:1},{x:0,y:-1},{x:0,y:1},{x:1,y:-1},{x:1,y:0},{x:1,y:1}] as const;
+const blastDirs=[{x:-1,y:-1},{x:0,y:-1},{x:1,y:-1},{x:-1,y:0},{x:1,y:0},{x:-1,y:1},{x:0,y:1},{x:1,y:1}] as const;
 const zones=(s:MatchState,p:Player)=>skill(p,"NervesOfSteel")?0:tackleZones(s,p.side,p.position!);
 const check=(p:Player,modifier:number,draw:SelectiveDraw)=>{const pr=probability({target:agilityTarget(p.ag),modifier});return draw([1-pr,pr])===1;};
 /** Native explosion: guaranteed centre, each occupied neighbour on 4+.
