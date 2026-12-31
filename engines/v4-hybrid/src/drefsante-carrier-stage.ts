@@ -193,6 +193,8 @@ export type CarrierStageDependencies=Readonly<{
  lastTurnPass:NativeDecisionStage;
  /** Optional V4 protection arbitration, called only after scoring branches. */
  beforeProgression?:(t:TurnState,s:NativeDecisionState,move:CarrierCandidate)=>NativeDecisionState;
+ /** Native explicit minimum from the caller's tactical policy; default uses the D03 contextual gate. */
+ minimumTouchdownProbability?:(t:TurnState,s:NativeDecisionState)=>number;
  /** Optional team scoring search, combining carrier and receiver proposals. */
  touchdownProposal?:(t:TurnState,s:NativeDecisionState,carrier:NativeTouchdownProposal|undefined)=>NativeTouchdownProposal|undefined;
  finishTouchdown:(t:TurnState,s:NativeDecisionState,p:NativeTouchdownProposal)=>NativeDecisionState;
@@ -213,7 +215,10 @@ export function createNativeCarrierStage(d:CarrierStageDependencies):NativeDecis
   const touchdown=d.touchdownProposal?d.touchdownProposal(t,s,a.touchdown):a.touchdown;
   let state=d.throwCarrier(t,s,touchdown?.probability);
   if(state.action)return state;
-  if(touchdown&&acceptsCarrierTouchdown(t,touchdown.probability)){
+  const minimum=d.minimumTouchdownProbability?.(t,state);
+  if(minimum!==undefined&&(!Number.isFinite(minimum)||minimum<0||minimum>1))throw new Error("invalid tactical touchdown minimum");
+  const accepts=touchdown&&(minimum===undefined||t.match.turns[t.match.activeSide]===8?acceptsCarrierTouchdown(t,touchdown.probability):touchdown.probability>minimum);
+  if(touchdown&&accepts){
    state=d.prepareThrall(t,state,touchdown.action);
    if(state.action)return state;
    if(touchdown.probability<1)state=d.prepareRisk(t,state,true);

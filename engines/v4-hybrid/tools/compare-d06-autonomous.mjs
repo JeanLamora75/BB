@@ -8,17 +8,17 @@ import {optimalReceiverHandoffApproaches} from '/tmp/r5-receiver/receiver-handof
 import {ReachCache} from '/tmp/r5-receiver/reach-cache.js';
 import {hasNativeTackleZone} from '/tmp/r5-receiver/drefsante-block-metrics.js';
 import {acceptsCarrierTouchdown} from '/tmp/r5-receiver/drefsante-tactical-context.js';
-const counts={original:{n:0,kind:0,actor:0,targetTotal:0,target:0,path:0,behavior:0,scoreTotal:0,score:0},expanded:{n:0,kind:0,actor:0,targetTotal:0,target:0,path:0,behavior:0,scoreTotal:0,score:0},simpleOriginal:{n:0,kind:0,targetTotal:0,target:0,path:0},simpleExpanded:{n:0,kind:0,targetTotal:0,target:0,path:0}};
+const counts={original:{n:0,kind:0,actor:0,targetTotal:0,target:0,path:0,behavior:0,scoreTotal:0,score:0},expanded:{n:0,kind:0,actor:0,targetTotal:0,target:0,path:0,behavior:0,scoreTotal:0,score:0},threshold:{n:0,kind:0,actor:0,targetTotal:0,target:0,path:0,behavior:0,scoreTotal:0,score:0},simpleOriginal:{n:0,kind:0,targetTotal:0,target:0,path:0},simpleExpanded:{n:0,kind:0,targetTotal:0,target:0,path:0}};
 const identity=(_t,s)=>s;
 let loggedScore;
 for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  const logged=line.match(/Best Probability to TD = ([0-9.Ee+-]+)/);
  if(logged)loggedScore=Number(logged[1]);
- if(line.startsWith('D069_THRESHOLD|')||line.startsWith('D068_REPEAT|')||line.startsWith('D067_UNSUPPORTED|'))loggedScore=undefined;
- if(!line.startsWith('D067_NATIVE|')&&!line.startsWith('D069_NATIVE|'))continue;
+ if(line.startsWith('D068_REPEAT|')||line.startsWith('D067_UNSUPPORTED|'))loggedScore=undefined;
+ if(!line.startsWith('D067_NATIVE|')&&!line.startsWith('D069_NATIVE|')&&!line.startsWith('D069_THRESHOLD|'))continue;
  const [tag,method,sideText,layoutText,turnText,initialized,thresholdText,,actor,path,details,general]=line.split('|');
  const nativeScore=loggedScore;loggedScore=undefined;
- const expanded=tag==='D069_NATIVE',side=Number(sideText),layout=Number(layoutText),turn=Number(turnText);
+ const thresholdProbe=tag==='D069_THRESHOLD',expanded=tag==='D069_NATIVE'||thresholdProbe,side=Number(sideText),layout=Number(layoutText),turn=Number(turnText);
  assert.equal(initialized,'true');
  const {t,options}=expanded?autonomousReceiverFixture(side,layout):receiverFixture(side,layout);
  const state={...t,match:{...t.match,turns:[turn,turn]}},cache=new ReachCache();
@@ -40,11 +40,11 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
   if(!kindMatch||!targetMatch||!pathMatch)console.log('D069_SIMPLE_DIFF '+JSON.stringify({expanded,side,layout,turn,nativeKind,nativeTarget,nativePath,v4,actualPath:actorPath(v4)}));
   continue;
  }
- const c=counts[expanded?'expanded':'original'],proposal=nativeTeamTouchdownProposal(state,options,cache);
+ const c=counts[thresholdProbe?'threshold':expanded?'expanded':'original'],proposal=nativeTeamTouchdownProposal(state,options,cache);
  let reserved=[],selectedProposal;
  const deps={availableActorIds:()=>state.match.players.filter(p=>p.side===side&&!p.used&&p.position&&p.posture!=='stunned').map(p=>p.id),
   cleanCache:()=>{},ownBeforeCarrier:[],ownAfterCarrier:[],
-  carrier:{boardInputs:()=>({activationCanFail:false,lastTeamToPlay:turn===8,checkDiagonal:true,threat:{safeTouchdownAccessible:false,inOpposingTackleZone:false,blockProbability:0,nextOpposingCarrierBlockProbability:0}}),
+  carrier:{minimumTouchdownProbability:()=>Number(thresholdText),boardInputs:()=>({activationCanFail:false,lastTeamToPlay:turn===8,checkDiagonal:true,threat:{safeTouchdownAccessible:false,inOpposingTackleZone:false,blockProbability:0,nextOpposingCarrierBlockProbability:0}}),
    prepareThrall:identity,prepareRisk:identity,throwCarrier:identity,lastTurnPass:identity,finishTouchdown:(_t,s,p)=>{selectedProposal=p;reserved=[...s.exclusions.getExceptions()].sort();return {...s,action:p.action};}},
   protection:{minimumPathProbability:.95,supporterEligible:hasNativeTackleZone,opponentEligible:hasNativeTackleZone,blockOptions:()=>({})},
   opponent:identity,fallback:(_t,s)=>({...s,action:{kind:'endTurn'}}),modifyForBloodLust:(_t,s)=>s.action,
@@ -53,7 +53,8 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  const actorMatch=(v4.playerId??'-')===actor,targetMatch=!isTransfer||v4.targetId===nativeTarget;
  const actualPath=actorPath(v4),pathMatch=JSON.stringify(actualPath)===JSON.stringify(nativePath);
  const handoffSupported=nativeKind==='handoff'&&nativeTarget&&optimalReceiverHandoffApproaches(state,nativeTarget,options,cache,true).some(a=>JSON.stringify(actorPath(a.action))===JSON.stringify(nativePath));
- const behavior=kindMatch&&actorMatch&&targetMatch&&(pathMatch||handoffSupported);
+ const passSupported=nativeKind==='pass'&&nativeTarget&&optimalReceiverPassApproaches(state,nativeTarget,options,cache,true).some(a=>JSON.stringify(actorPath(a.action))===JSON.stringify(nativePath));
+ const behavior=kindMatch&&actorMatch&&targetMatch&&(pathMatch||handoffSupported||passSupported);
  c.n++;if(kindMatch)c.kind++;if(actorMatch)c.actor++;if(isTransfer){c.targetTotal++;if(targetMatch)c.target++;}if(pathMatch)c.path++;if(behavior)c.behavior++;
  const scoreMatch=nativeScore===undefined||Math.abs((proposal?.probability??0)-nativeScore)<=1e-8;
  if(nativeScore!==undefined){c.scoreTotal++;if(scoreMatch)c.score++;}
@@ -66,5 +67,6 @@ assert.equal(counts.expanded.n,52);assert.equal(counts.simpleExpanded.n,52);
 assert.equal(counts.original.behavior,counts.original.n,'original autonomous dispatcher divergence');
 assert.equal(counts.simpleOriginal.path,counts.simpleOriginal.n,'original autonomous simple pass divergence');
 assert.equal(counts.expanded.score,counts.expanded.scoreTotal,'joint scoring probability divergence');
-assert.ok(counts.expanded.behavior>=50,'expanded executable decision regression');
+assert.equal(counts.expanded.behavior,counts.expanded.n,'expanded executable decision divergence');
+assert.equal(counts.threshold.n,10);assert.equal(counts.threshold.kind,10);assert.equal(counts.threshold.actor,10);assert.equal(counts.threshold.target,counts.threshold.targetTotal);
 assert.equal(counts.simpleExpanded.target,22,'legal fallback target regression');
