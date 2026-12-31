@@ -80,3 +80,19 @@ test("D07 native approach candidate set differential, all 80 roster/threshold ro
  console.log("D07_APPROACH_SET_COMPARISON",JSON.stringify({cases:rows.length,equal,differences}));
  assert.equal(equal,rows.length,differences.join("\n"));
 });
+
+test("D07 native generic combat direct comparison (64 states, diagnostic)",()=>{
+ const rows=readFileSync("engines/v4-hybrid/tools/drefsante-d07-extra-native.txt","utf8").trim().split(/\r?\n/);
+ const stats:Record<string,{cases:number;decisions:number;destinations:number;paths:number;differences:string[]}>={};
+ for(const row of rows){
+  const [,branch,id,kind,actor,nativePath]=row.split("|");
+  if(branch!=="ordinary88"&&branch!=="ordinary50")continue;
+  const {t,state}=fixture(Number(id)),actual=createNativeLooseCombatStage(false)(t,state,branch==="ordinary88"?.88:.5,.88);
+  const act=actual.action,actualKind=act?act.kind==="move"?"MOVE_AND_FINISH":act.kind.toUpperCase():"-",actualActor=act&&act.kind!=="endTurn"?act.playerId:"-";
+  const path=route(t,actual),count=stats[branch]??={cases:0,decisions:0,destinations:0,paths:0,differences:[]};count.cases++;
+  if(actualKind===kind&&actualActor===actor){count.decisions++;if(path.split(",").at(-1)===nativePath?.split(",").at(-1))count.destinations++;if(path===nativePath)count.paths++;}
+  if(actualKind!==kind||actualActor!==actor||path!==nativePath)count.differences.push(row+" => "+actualKind+"|"+actualActor+"|"+path);
+ }
+ for(const [branch,s] of Object.entries(stats)){assert.equal(s.cases,32);console.log("D07_GENERIC_COMBAT_COMPARISON",branch,JSON.stringify(s));}
+ assert.equal(rows.length,128);
+});
