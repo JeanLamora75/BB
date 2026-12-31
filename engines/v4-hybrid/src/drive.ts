@@ -2,7 +2,7 @@ import { assertState, rollD6, type MatchState, type Side } from "./state.js";
 export function prepareDrive(match: MatchState, seed: number) {
   const recovered: string[] = [];
   const players = match.players.map(p => {
-    if (p.availability === "cas" || p.availability === "sentOff") return p;
+    if (p.availability === "cas" || p.availability === "sentOff" || p.availability === "missNext" || p.availability === "dead") return p;
     if (p.availability === "ko") {
       const r = rollD6(seed); seed = r.seed;
       if (r.value < 4) return p;

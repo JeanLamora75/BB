@@ -13,7 +13,10 @@ export type Player = Readonly<{
   rosterType?: string; rosterTeam?: string; journeyman?: boolean; mercenary?: boolean; starPlayer?: boolean; experience?: number;
   /** Retained native D68 casualty codes, in event order (league recording mode). */
   casualtyDice?: readonly number[];
-  availability?: "reserve" | "ko" | "cas" | "sentOff";
+  settledCasualties?: number;
+  nigglingInjuries?: number;
+  rosterCharacteristics?: Readonly<{ma:number;st:number;ag:number;av:number}>;
+  availability?: "reserve" | "ko" | "cas" | "sentOff" | "missNext" | "dead";
 }>;
 export const hasNoHands=(p:Player)=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()==="nohands");
 export type Ball =
