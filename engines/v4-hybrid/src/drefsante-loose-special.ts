@@ -63,7 +63,7 @@ export function createNativeLooseRetreatStage(rise:NativeDecisionStage,options:N
    if(!available(t,p)||p.posture!=="standing"||!s.exclusions.allows(p.id,"move")||distance(p.position!,ball)===1)continue;
    const threat=nativeLooseBlockThreat(t,p);if(threat<=.5)continue;
    const {reach}=reachFor(t,p,cache,options.blizzard);
-   const candidates=[...reach.bestPaths.values()].filter(n=>n.steps>0&&n.probability>0&&!nativeCarrierInBorder(board,p,n.position)&&!board.players.some(e=>e.id!==p.id&&e.position&&e.side!==p.side&&distance(e.position,n.position)===1));
+   const candidates=[...reach.bestPaths.values()].filter(n=>n.steps>0&&n.probability>0&&!nativeCarrierInBorder(board,p,n.position)&&!board.players.some(e=>e.id!==p.id&&e.position&&distance(e.position,n.position)===1));
    candidates.sort((a,b)=>Math.round(b.probability*10000)-Math.round(a.probability*10000)||a.steps-b.steps||index(board,a.position)-index(board,b.position));
    const n=candidates[0];if(!n||n.probability<=1-threat||n.probability<threshold||best&&n.probability<=best.n.probability)continue;
    best={p,n};
@@ -144,7 +144,7 @@ export function createNativeLooseFoulStage(rise:NativeDecisionStage,options:Nati
     if(!best||c.ejection<best.ejection||c.ejection===best.ejection&&(c.breakArmor>best.breakArmor||c.breakArmor===best.breakArmor&&(options.playerValue(b)>options.playerValue(best.b)||options.playerValue(b)===options.playerValue(best.b)&&n.steps<best.n.steps)))best=c;
    }
   }
-  if(!best||!last&&best.n.probability*best.breakArmor<2*(1-best.n.probability+best.n.probability*best.ejection))return s;
+  if(!best||!last&&best.n.probability*best.breakArmor<=2*(1-best.n.probability+best.n.probability*best.ejection))return s;
   const next=rise(t,s);return next.action?next:withAction(next,{kind:"foul",playerId:best.a.id,targetId:best.b.id,path:reconstructReachEdges(best.n)});
  };
 }

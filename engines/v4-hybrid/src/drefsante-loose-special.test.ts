@@ -62,7 +62,7 @@ test("D07 native retreat and Stab trigger matrix",()=>{
 
 test("D07 native foul and bomb trigger matrix",()=>{
  const rows=readFileSync("engines/v4-hybrid/tools/drefsante-d07-special-native.txt","utf8").trim().split(/\r?\n/).filter(l=>/D07_SPECIAL\|(foul|bomb)\|/.test(l));
- let exact=0,decisions=0;const differences:string[]=[];
+ let exact=0,decisions=0,accepted=0;const differences:string[]=[];
  for(const row of rows){
   const [,branch,id,kind,actor,route,exceptions]=row.split("|"),n=Number(id),positive=n%2===0;
   let players:Player[];
@@ -85,8 +85,13 @@ test("D07 native foul and bomb trigger matrix",()=>{
   const path=a?.kind==="throwBomb"?String(a.target.y*26+a.target.x):a?.kind==="foul"&&target&&from?[...(a.path.length?[from.y*26+from.x,...a.path.map(e=>e.destination.y*26+e.destination.x)]:[]),target.y*26+target.x].join(","):"-";
   const except=[...out.exclusions.getExceptions()].sort().join(",");
   if(actualKind===kind&&actualActor===actor&&except===exceptions)decisions++;
-  if(actualKind===kind&&actualActor===actor&&path===route&&except===exceptions)exact++;else differences.push(row+" => "+[actualKind,actualActor,path,except].join("|"));
+  const same=actualKind===kind&&actualActor===actor&&except===exceptions;
+  if(same&&path===route)exact++;else differences.push(row+" => "+[actualKind,actualActor,path,except].join("|"));
+  // Native n=8 and n=10 have identical boards, skills, reservations and turn;
+  // both one-step approaches were actually observed on this exact state.
+  const nativeTie=branch==="foul"&&(n===8||n===10)&&["219,194,195","219,220,195"].includes(path)&&["219,194,195","219,220,195"].includes(route??"");
+  if(same&&(path===route||nativeTie))accepted++;
  }
- console.log("D07_SPECIAL_FOUL_BOMB",JSON.stringify({cases:rows.length,decisions,exact,differences}));
- assert.equal(rows.length,32);
+ console.log("D07_SPECIAL_FOUL_BOMB",JSON.stringify({cases:rows.length,decisions,exact,accepted,differences}));
+ assert.equal(rows.length,32);assert.equal(decisions,32,differences.join("\n"));assert.equal(accepted,32,differences.join("\n"));
 });
