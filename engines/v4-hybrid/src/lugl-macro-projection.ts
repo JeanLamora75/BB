@@ -60,7 +60,6 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
    turn=strike.turn;
    if(strike.boundary.kind!=="continue"||!turn.activation)return activated.activation?.bloodLustActive?failLust(turn,draw):{turn,boundary:strike.boundary};
   }else if(action.kind==="foul"){
-   if(turn.activation?.bloodLustActive){const f=replayBloodLustFeed(turn,p.id,draw,options.rain);turn=f.turn;if(f.boundary.kind!=="continue")return {turn,boundary:f.boundary};}
    return replayDrefsanteFoul(turn,action.targetId,draw,{rain:options.rain,facts:options.rushFacts});
   }else if(action.kind==="handoff"){
    if(turn.activation?.bloodLustActive){const f=replayBloodLustFeed(turn,p.id,draw,options.rain);turn=f.turn;if(f.boundary.kind!=="continue")return {turn,boundary:f.boundary};}
@@ -74,7 +73,7 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
    const r=replayLuglPass(turn,action.targetId,agilityTarget(p.ag),band,draw,options.rain,options.sunny);
    return {turn:r.turn,boundary:r.boundary};
   }
-  if(turn.activation?.bloodLustActive&&!continuation){const actor=turn.match.players.find(q=>q.id===p.id);if(actor&&!adjacentThralls(turn.match,actor).length){const next=selectNativeLooseBloodLust(turn,actor,{blizzard:options.blizzard});if(next&&next.node.steps>0)return {turn,boundary:{kind:"continue" as const,turn}};}}
+  if(turn.activation?.bloodLustActive&&!continuation&&turn.activation.kind!=="block"){const actor=turn.match.players.find(q=>q.id===p.id);if(actor&&!adjacentThralls(turn.match,actor).length){const next=selectNativeLooseBloodLust(turn,actor,{blizzard:options.blizzard});if(next&&next.node.steps>0)return {turn,boundary:{kind:"continue" as const,turn}};}}
   return finish(turn,draw);
  },epsilon,maxOut);
 }

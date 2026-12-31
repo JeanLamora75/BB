@@ -45,7 +45,16 @@ test("D07 Blood Lust failure feeds Thrall without armour, otherwise leaves pitch
  const r=replayBloodLustFeed(active,"a",()=>0);assert.equal(r.fed,true);assert.equal(r.turn.match.players[1]?.posture,"stunned");
  const f=replayBloodLustFeed({...active,match:{...active.match,players:[active.match.players[0]!]}}, "a",()=>0);assert.equal(f.boundary.kind,"turnEnd");assert.equal(f.turn.match.players[0]?.availability,"reserve");
 });
-test("D07 Stakes and bribe physical branches",()=>{
+test("D07 Stakes modifier on the Undead roster",()=>{
  const r=projectLuglMacro(beginTurn({...s,players:[{...a,skills:["Stab","Stakes"]},{...b,rosterTeam:"UNDEAD"}]}),{kind:"block",playerId:"a",targetId:"b",strike:"stab"},options,0,512);
  const standing=r.outcomes.filter(o=>o.state.turn.match.players[1]?.posture==="standing").reduce((z,o)=>z+o.probability,0);assert.ok(Math.abs(standing-21/36)<1e-6);
+});
+
+import {replayDrefsanteFoul} from "./drefsante-special-physical.js";
+test("D07 bribe stock consumed before ejection; Chainsaw kickback prevents victim injury",()=>{
+ const plain=beginActivation(beginTurn({...s,bribes:[1,0],players:[{...a,skills:[]},{...b,posture:"prone"}]}),"a","foul");
+ let n=0;const bribe=replayDrefsanteFoul(plain,"b",()=>n++===0?0:1);
+ assert.equal(bribe.turn.match.bribes?.[0],0);assert.equal(bribe.turn.match.players[0]?.availability,undefined);assert.equal(bribe.boundary.kind,"continue");
+ const saw=beginActivation(beginTurn({...s,players:[{...a,skills:["Chainsaw"]},{...b,posture:"prone"}]}),"a","foul");
+ const kick=replayDrefsanteFoul(saw,"b",()=>0);assert.equal(kick.boundary.kind,"turnEnd");assert.equal(kick.turn.match.players[0]?.posture,"prone");assert.equal(kick.turn.match.players[1]?.posture,"prone");
 });

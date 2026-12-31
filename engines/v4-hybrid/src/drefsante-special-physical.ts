@@ -1,3 +1,5 @@
+import {stabArmorModifier,foulArmorSkillModifier} from "./drefsante-special-modifiers.js";
+import {replayBloodLustFeed} from "./drefsante-bloodlust-physical.js";
 import type {TurnState} from "./activation.js";
 import {finishActivation,canUseTeamReroll,consumeTeamReroll} from "./activation.js";
 import type {MatchState,Player} from "./state.js";
@@ -38,7 +40,7 @@ export function replayDrefsanteStab(t:TurnState,targetId:string,initial:Skills,o
   if(rush.failure){const physical=replayLuglBlockEffect(turn.match,p.id,b.id,{attackerDown:true,defenderDown:false,push:false},draw,options.rain,options.follow);const boundary=resolveActionBoundary({...turn,match:physical.match},true);return {turn:boundary.turn,boundary,skills};}
  }
  const appearanceFails=skill(b,"FoulAppearance")&&draw([1/6,5/6])===0;
- if(!appearanceFails){const injury=replayLuglInjury(Math.max(1,b.av-Number(skill(p,"Stakes")&&["KHEMRI","NECROMANTIC","UNDEAD","VAMPIRE"].includes((b.rosterTeam??"").toUpperCase()))),skill(b,"ThickSkull"),false,draw);turn={...turn,match:hurt(turn.match,b,injury,draw,options.rain)};}
+ if(!appearanceFails){const injury=replayLuglInjury(Math.max(1,b.av-stabArmorModifier(skill(p,"Stakes"),b.rosterTeam)),skill(b,"ThickSkull"),false,draw);turn={...turn,match:hurt(turn.match,b,injury,draw,options.rain)};}
  turn={...turn,activation:{...a,blockSpent:true,movementSpent:a.movementSpent+Number(a.kind==="blitz")}};
  if(a.kind==="block"&&!turn.activation?.bloodLustActive)turn=finishActivation(turn);
  const boundary=resolveActionBoundary(turn,false);return {turn:boundary.turn,boundary,skills};
@@ -54,13 +56,15 @@ export function replayDrefsanteFoul(t:TurnState,targetId:string,draw:SelectiveDr
   const roll=()=>draw([1/6,5/6])===1;let ok=roll();
   if(!ok){const r=specialRetry(turn,p,draw,options.facts);turn=r.turn;if(r.retry)ok=roll();}
   if(!ok){const match=knock(turn.match,p,replayLuglInjury(Math.max(1,p.av-3),skill(p,"ThickSkull"),false,draw),draw,options.rain);const boundary=resolveActionBoundary(finishActivation({...turn,match}),true);return {turn:boundary.turn,boundary};}
-  modifier+=3;
+
  }
  for(const q of t.match.players)if(q.id!==p.id&&q.id!==b.id&&hasNativeTackleZone(q)&&distance(q.position!,b.position)===1&&!t.match.players.some(e=>e.side!==q.side&&hasNativeTackleZone(e)&&distance(e.position!,q.position!)===1))modifier+=q.side===p.side?1:-1;
- const armour=dicePairs[draw(probabilities)]!,dirty=skill(p,"DirtyPlayer"),usedDirty=dirty&&armour.sum+modifier===b.av;
- const broken=armour.sum+modifier+Number(usedDirty)>b.av;
+ const armour=dicePairs[draw(probabilities)]!,dirty=skill(p,"DirtyPlayer"),saw=skill(p,"Chainsaw"),skillModifier=foulArmorSkillModifier(saw,dirty,modifier,armour.sum,b.av),usedDirty=skillModifier>(saw?3:0);
+ const broken=armour.sum+modifier+skillModifier>b.av;
  let injuryDouble=false,match=turn.match;
  if(broken){const injury=dicePairs[draw(probabilities)]!;injuryDouble=injury.doubles;match=hurt(match,b,classifyInjury(Math.min(12,injury.sum+Number(dirty&&!usedDirty)),skill(b,"ThickSkull")),draw,options.rain);}
+ let lustTurnover=false;
+ if(turn.activation?.bloodLustActive){const fed=replayBloodLustFeed({...turn,match},p.id,draw,options.rain);turn=fed.turn;match=turn.match;lustTurnover=fed.boundary.kind!=="continue";}
  let sent=armour.doubles||injuryDouble;
  if(sent&&match.bribes?.[p.side]){
   const bribes:[number,number]=[...match.bribes];bribes[p.side]--;match={...match,bribes};
@@ -72,7 +76,7 @@ export function replayDrefsanteFoul(t:TurnState,targetId:string,draw:SelectiveDr
   const held=match.ball.kind==="carried"&&match.ball.playerId===p.id;
   match=patch(match,p.id,{position:null,availability:"sentOff"});if(held)match={...match,ball:replayLuglBallArrival(match,p.position,draw,options.rain,"bounce")};
  }
- const boundary=resolveActionBoundary(finishActivation({...turn,match}),sent);return {turn:boundary.turn,boundary};
+ const closed=turn.activation?finishActivation({...turn,match}):{...turn,match};const boundary=resolveActionBoundary(closed,sent||lustTurnover);return {turn:boundary.turn,boundary};
 }
 
 export function knock(s:MatchState,p:Player,injury:Injury,draw:SelectiveDraw,rain=false):MatchState{

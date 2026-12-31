@@ -12,6 +12,10 @@ on:
       - 'engines/v4-hybrid/tools/DrefsanteD07SpecialOracle.java'
       - 'engines/v4-hybrid/tools/DrefsanteD07ClosureOracle.java'
       - 'engines/v4-hybrid/src/drefsante-loose-special*'
+      - 'engines/v4-hybrid/src/drefsante-special-*'
+      - 'engines/v4-hybrid/src/drefsante-bomb-physical.ts'
+      - 'engines/v4-hybrid/src/drefsante-bloodlust-physical.ts'
+      - 'engines/v4-hybrid/tools/DrefsanteD07PhysicalOracle.java'
       - 'engines/v4-hybrid/src/drefsante-loose-approach*'
       - 'engines/v4-hybrid/src/drefsante-loose-combat*'
       - 'engines/v4-hybrid/src/drefsante-loose-receiver*'
@@ -218,10 +222,37 @@ jobs:
           import sys,re
           source=open(sys.argv[1]).read()
           methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
-          names=r'bombExplodes|tryCatchBall|checkForFeed|tryBloodLustRoll|rollPass|rollPassHelper|checkIfUseHailMaryPass|executeInterceptionAction|tryInterception|sendToReserveArea|biteThrall|playerBitesThrall|playerFoulsPlayer|getArmorRollModifierForFoul|getArmorRollModifierForStab|getModifierForFoul|executeStabAction|rollArmor|rollInjury|askBribe|useBribe|getBestSquareToThrowBomb|getPassType|getPassModifier|getCatchModifier|getProbabilityToThrowBall|getProbabilityToCatchBall|dice6'
+          names=r'bombExplodes|tryCatchBall|checkForFeed|tryBloodLustRoll|rollPass|rollPassHelper|checkIfUseHailMaryPass|executeInterceptionAction|tryInterception|sendToReserveArea|biteThrall|playerBitesThrall|playerFoulsPlayer|getArmorRollModifierForFoul|getArmorRollModifierForStab|getModifierForFoul|executeStabAction|rollArmor|rollInjury|askBribe|useBribe|getBestSquareToThrowBomb|getPassType|getPassModifier|getCatchModifier|getProbabilityToThrowBall|getProbabilityToCatchBall|dice6|diceN|rollInjuryTable|setKnockDown|askVictimToFeed|usesBribe|usesChainSaw|rollHailMaryPass|rollAgility|getAgilityModifier|askChangeBlockToMove|lambda\\$96'
           for m in methods:
               if re.search(r'^  .+\b('+names+r')\(',m):
                   print("D07_PHYSICAL_REFINEMENT",m.splitlines()[0])
                   print(m)
           PY
           done
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare native physical armour modifiers with V4
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          javac -cp "$jar:$RUNNER_TEMP/d07-oracle" -d "$RUNNER_TEMP/d07-oracle" "$tools/DrefsanteD07PhysicalOracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d07-oracle" DrefsanteD07PhysicalOracle > "$RUNNER_TEMP/d07-physical-native.txt"
+          grep '^D07_PHYSICAL|' "$RUNNER_TEMP/d07-physical-native.txt"
+          export D07_PHYSICAL_NATIVE="$RUNNER_TEMP/d07-physical-native.txt"
+          node --experimental-strip-types --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import {readFileSync} from "node:fs";
+          import {stabArmorModifier,foulArmorSkillModifier} from "./engines/v4-hybrid/src/drefsante-special-modifiers.ts";
+          const rows=readFileSync(process.env.D07_PHYSICAL_NATIVE,"utf8").split(/\r?\n/).filter(x=>x.startsWith("D07_PHYSICAL|"));
+          assert.equal(rows.length,142);
+          for(const row of rows){
+            const [,kind,a,b,c,d,e]=row.split("|");
+            const v=kind==="stab"?stabArmorModifier(b==="1",a):foulArmorSkillModifier(a==="1",b==="1",Number(c),Number(d),8);
+            assert.equal(v,Number(kind==="stab"?c:e),row);
+          }
+          console.log("D07_PHYSICAL_MODIFIER_COMPARISON",rows.length,"strict matches");
+          JS

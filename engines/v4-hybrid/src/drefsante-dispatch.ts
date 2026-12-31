@@ -24,6 +24,7 @@ export type NativeDispatchStages=Readonly<{
 export function dispatchNativeTactics(t:TurnState,stages:NativeDispatchStages):MacroAction{
  if(t.pendingBomb||t.activation?.bloodLustActive){
   const forced=(t.pendingBomb?createNativeLooseBombStage():createNativeLooseContinuationStage())(t,{context:tacticalContext(t),exclusions:new DrefsanteDecisionExclusions()}).action;
+  if(!forced&&t.activation?.bloodLustActive&&!t.pendingBomb)return {kind:"move",playerId:t.activation.playerId,path:[]};
   if(!forced)throw new Error("mandatory specialized continuation unresolved");
   return forced;
  }

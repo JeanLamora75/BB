@@ -1,3 +1,4 @@
+import {stabArmorModifier} from "./drefsante-special-modifiers.js";
 import type {TurnState} from "./activation.js";
 import type {Player,Position,MatchState} from "./state.js";
 import {onPitch} from "./state.js";
@@ -27,7 +28,6 @@ export function createNativeLooseContinuationStage(options:NativeLooseApproachOp
   if(a.bloodLustActive){
    const bite=selectNativeLooseBloodLust(t,p,options,cache);
    if(bite)return {...s,action:{kind:"move",playerId:p.id,path:reconstructReachEdges(bite.node)},exclusions:new DrefsanteDecisionExclusions(s.exclusions.getExceptions())};
-   return {...s,action:{kind:"move",playerId:p.id,path:[]}};
   }
   if(!a.blockSpent||a.kind!=="blitz"||p.skills.some(k=>k.replace(/ /g,"").toLowerCase()==="ballandchain")||t.match.turns.every(n=>n===8))return s;
   const c=selectNativeLooseApproach(t,s,.99,options,cache,[p]);
@@ -94,7 +94,7 @@ export function createNativeLooseStabStage(blitz:boolean,options:NativeLooseAppr
    if(skill(b,"FoulAppearance"))survival*=5/6;
    if(blitz&&spent+n.steps>=a.ma)survival*=skill(a,"SureFeet")?35/36:5/6;
    if(survival<.99)return;
-   const ko=armour(b.av)*survival;if(!ko)return;
+   const ko=armour(b.av-stabArmorModifier(skill(a,"Stakes"),b.rosterTeam))*survival;if(!ko)return;
    const action:MacroAction=blitz?{kind:"blitz",playerId:a.id,targetId:b.id,path:reconstructReachEdges(n),strike:"stab"}:{kind:a.posture==="prone"?"jumpUpBlock":"block",playerId:a.id,targetId:b.id,strike:"stab"};
    if(!best||survival>best.survival||survival===best.survival&&(ko>best.ko||ko===best.ko&&n.steps<best.steps))best={action,survival,ko,steps:n.steps};
   };

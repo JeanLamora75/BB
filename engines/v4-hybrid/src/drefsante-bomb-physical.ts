@@ -37,14 +37,14 @@ export function replayDrefsanteBomb(t:TurnState,playerId:string,target:Position,
  const originalThrowerId=pending?.originalThrowerId??p.id,catchUsed=new Set(pending?.catchUsed??[]);
  const caught=(q:Player)=>{const next={...turn,pendingBomb:{holderId:q.id,originalThrowerId,catchUsed:[...catchUsed]}};return {turn:next,boundary:{kind:"continue" as const,turn:next},result:"caught" as const};};
  const retry=(q:Player)=>{const r=specialRetry(turn,q,draw,options.rushFacts);turn=r.turn;return r.retry;};
- const modifierFor=(q:Player,accurate:boolean)=>Number(accurate)-zones(turn.match,q)-Number(options.rain)+Number(skill(q,"ExtraArms"))+Number(accurate&&skill(q,"DivingCatch"))-disturbingPresence(turn.match,q.side,q.position!);
+ const modifierFor=(q:Player,accurate:boolean)=>Number(accurate)-zones(turn.match,q)-Number(!!options.rain)+Number(skill(q,"ExtraArms"))+Number(accurate&&skill(q,"DivingCatch"))-disturbingPresence(turn.match,q.side,q.position!);
  if(!hailMary){
   const candidates=estimateTacticalInterception(turn.match,p,p.position,target,options.rain).interceptors;
   const i=candidates.reduce<typeof candidates[number]|undefined>((best,q)=>!best||q.probability>best.probability?q:best,undefined);
   const q=i&&turn.match.players.find(q=>q.id===i.playerId);
   if(q&&!q.distracted){const roll=()=>check(q,modifierFor(q,false)-2+Number(skill(q,"VeryLongLegs")),draw);let intercepted=roll();if(!intercepted&&skill(q,"Catch"))intercepted=roll();if(intercepted&&skill(p,"SafeThrow")&&!skill(q,"VeryLongLegs"))intercepted=!check(p,0,draw);if(intercepted)return caught(q);}
  }
- const mod=1-(band??0)-zones(turn.match,p)-Number(options.sunny)+Number(skill(p,"Accurate"))+Number((band??0)>0&&skill(p,"StrongArm"))-disturbingPresence(turn.match,p.side,p.position);
+ const mod=1-(band??0)-zones(turn.match,p)-Number(!!options.sunny)+Number(skill(p,"Accurate"))+Number((band??0)>0&&skill(p,"StrongArm"))-disturbingPresence(turn.match,p.side,p.position);
  const pr=drefsanteBombPassDistribution(p,mod,hailMary);let outcome=draw(pr);
  if(outcome!==2&&!hailMary&&(skill(p,"Pass")||retry(p)))outcome=draw(pr);
  if(hailMary&&outcome===0&&(skill(p,"Pass")||retry(p)))outcome=draw(pr);
