@@ -1,0 +1,75 @@
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.stream.Collectors;
+import be.drefsante.bloodbowl.ai.*;
+import be.drefsante.bloodbowl.model.*;
+
+/** Observational integration probe, separate from runtime decision code. */
+public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
+ static String actionDetails(Object action)throws Exception{
+  if(action==null)return "-";
+  var fields=new ArrayList<String>();
+  for(Method m:action.getClass().getMethods()){
+   Class<?> t=m.getReturnType();
+   if(m.getParameterCount()!=0||!m.getName().startsWith("get")||m.getDeclaringClass()==Object.class)continue;
+   if(!(t.isEnum()||t.isPrimitive()||Player.class.isAssignableFrom(t)||Number.class.isAssignableFrom(t)))continue;
+   try{fields.add(m.getName()+"="+observableValue(m.invoke(action)));}
+   catch(ReflectiveOperationException ignored){}
+  }
+  Collections.sort(fields);
+  return action.getClass().getSimpleName()+":"+String.join(",",fields);
+ }
+ static void decision(Method method,int side,int layout,double threshold,boolean flag,int turn)throws Exception{
+  fixture(side,layout);
+  Team team=side==0?a:b;
+  // Only use a public scalar turn setter if present; never infer a private
+  // field or pretend that the requested turn was applied.
+  boolean turnSet=false;
+  for(String name:List.of("setTurn","setCurrentTurn","setTurnNumber","setNumberOfTurn","setTurnCount")){
+   try{
+    Method setter=team.getClass().getMethod(name,int.class);
+    setter.invoke(team,turn);turnSet=true;break;
+   }catch(NoSuchMethodException ignored){}
+  }
+  var ai=new DrefsanteAI(team);ai.setPresenter(presenter);
+  var ctx=new ActionAndException();
+  var args=new ArrayList<Object>();
+  for(Class<?> type:method.getParameterTypes()){
+   if(type==ActionAndException.class)args.add(ctx);
+   else if(type==Player.class)args.add(player("a"));
+   else if(type==double.class)args.add(threshold);
+   else if(type==float.class)args.add((float)threshold);
+   else if(type==boolean.class)args.add(flag);
+  }
+  String key=method.getName()+"|"+side+"|"+layout+"|"+turn+"|"+turnSet+"|"+threshold+"|"+flag;
+  try{
+   Object value=method.invoke(ai,args.toArray());
+   var selected=value instanceof ActionAndException result?result:ctx;
+   var action=selected.getAction();
+   String path=action==null||action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(","));
+   if(path.isEmpty())path="-";
+   System.out.println("D067_NATIVE|"+key+"|"+actor(action)+"|"+path+"|"+actionDetails(action)+"|"+ids(selected.getExceptions())+"|"+ids(selected.getExceptionsExceptBlock())+"|"+ids(selected.getExceptionsExceptReceive()));
+  }catch(InvocationTargetException e){
+   System.out.println("D067_UNSUPPORTED|"+key+"|"+e.getCause().getClass().getSimpleName()+"|"+String.valueOf(e.getCause().getMessage()));
+  }
+ }
+ public static void main(String[] args)throws Exception{
+  Arrays.stream(Team.class.getMethods()).filter(m->m.getName().toLowerCase().contains("turn")).forEach(m->System.out.println("D067_TURN_API|"+signature(m)));
+  var methods=Arrays.stream(DrefsanteAI.class.getDeclaredMethods()).filter(m->{
+   String n=m.getName().toLowerCase();
+   return n.equals("moveplayerwithball")||n.equals("move")||n.contains("pass")||n.contains("handoff")||n.contains("receiver");
+  }).sorted(Comparator.comparing(DrefsanteReceiverStudy::signature)).toList();
+  for(Method method:methods)System.out.println("D067_ENTRY|"+signature(method));
+  for(Method method:methods){
+   String n=method.getName().toLowerCase();
+   if(!(n.equals("moveplayerwithball")||n.contains("pass")||n.contains("handoff")))continue;
+   if(!supported(method)){System.out.println("D067_BINDING_REQUIRED|"+signature(method));continue;}
+   method.setAccessible(true);
+   boolean threshold=Arrays.stream(method.getParameterTypes()).anyMatch(t->t==double.class||t==float.class);
+   boolean flag=Arrays.asList(method.getParameterTypes()).contains(boolean.class);
+   for(int side=0;side<2;side++)for(int layout:List.of(1,3,7,9,10,89,90,95,98,100))
+    for(int turn:new int[]{4,8})for(double p:threshold?new double[]{.6,.95}:new double[]{.95})
+     for(boolean f:flag?new boolean[]{false,true}:new boolean[]{false})decision(method,side,layout,p,f,turn);
+  }
+ }
+}

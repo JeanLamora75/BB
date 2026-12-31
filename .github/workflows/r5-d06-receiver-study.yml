@@ -4,6 +4,9 @@ on:
     paths:
       - '.github/workflows/r5-d06-receiver-study.yml'
       - 'engines/v4-hybrid/tools/DrefsanteReceiverStudy.java'
+      - 'engines/v4-hybrid/tools/DrefsanteReceiverDecisionStudy.java'
+      - 'engines/v4-hybrid/tools/compare-d06-decision.mjs'
+      - 'engines/v4-hybrid/src/receiver-decision-stage.ts'
       - 'engines/v4-hybrid/tools/compare-d06-handoff.mjs'
       - 'engines/v4-hybrid/tools/compare-d06-reservation.mjs'
       - 'engines/v4-hybrid/tools/d06-fixture.mjs'
@@ -37,16 +40,20 @@ jobs:
           C=$(jar tf "$J" | grep '/CatchUtilities.class$' | sed 's@/@.@g;s/\.class$//')
           test -n "$C"
           mkdir -p /tmp/r5-java
-          javac -cp "$J" -d /tmp/r5-java engines/v4-hybrid/tools/Drefsante{ActionOracle,TacticalOracle,ReceiverStudy}.java
+          javac -cp "$J" -d /tmp/r5-java engines/v4-hybrid/tools/Drefsante{ActionOracle,TacticalOracle,ReceiverStudy,ReceiverDecisionStudy}.java
           java -Djava.awt.headless=true -cp "$J:/tmp/r5-java" DrefsanteReceiverStudy "$C" | tee /tmp/d06-observations.txt
-          npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module commonjs --outDir /tmp/r5-receiver engines/v4-hybrid/src/receiver-handoff.ts engines/v4-hybrid/src/receiver-reservation.ts engines/v4-hybrid/src/receiver-pass.ts engines/v4-hybrid/src/receiver-relay.ts engines/v4-hybrid/src/receiver-transfer-arbitration.ts
+          java -Djava.awt.headless=true -cp "$J:/tmp/r5-java" DrefsanteReceiverDecisionStudy | tee /tmp/d067-native.txt
+          npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module commonjs --outDir /tmp/r5-receiver engines/v4-hybrid/src/receiver-handoff.ts engines/v4-hybrid/src/receiver-reservation.ts engines/v4-hybrid/src/receiver-pass.ts engines/v4-hybrid/src/receiver-relay.ts engines/v4-hybrid/src/receiver-transfer-arbitration.ts engines/v4-hybrid/src/receiver-decision-stage.ts
           node engines/v4-hybrid/tools/compare-d06-handoff.mjs /tmp/d06-observations.txt
           node engines/v4-hybrid/tools/compare-d06-reservation.mjs /tmp/d06-observations.txt
           node engines/v4-hybrid/tools/compare-d06-pass.mjs /tmp/d06-observations.txt
           node engines/v4-hybrid/tools/compare-d06-relay.mjs /tmp/d06-observations.txt
           node engines/v4-hybrid/tools/compare-d06-special.mjs /tmp/d06-observations.txt
           node engines/v4-hybrid/tools/compare-d06-arbitration.mjs /tmp/d06-observations.txt
+          node engines/v4-hybrid/tools/compare-d06-decision.mjs /tmp/d06-observations.txt
       - uses: actions/upload-artifact@v4
         with:
           name: d06-reference-observations
-          path: /tmp/d06-observations.txt
+          path: |
+            /tmp/d06-observations.txt
+            /tmp/d067-native.txt
