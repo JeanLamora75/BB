@@ -8,7 +8,7 @@ export function distance(a: Position, b: Position): number {
 }
 // Ordinary tackle zones only; skill/status exceptions need the later rule context.
 export function tackleZones(s: MatchState, side: Side, at: Position): number {
-  return s.players.filter(p => p.side !== side && p.posture === "standing" &&
+  return s.players.filter(p => p.side !== side && p.posture === "standing" && !p.distracted &&
     p.position !== null && distance(p.position, at) === 1).length;
 }
 export function prepareMove(t: TurnState, destination: Position, blizzard = false): readonly MoveCheck[] {

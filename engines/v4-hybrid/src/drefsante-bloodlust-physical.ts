@@ -10,8 +10,8 @@ export function replayBloodLustRoll(t:TurnState,draw:SelectiveDraw,facts?:Ordina
  const a=t.activation,p=t.match.players.find(p=>p.id===a?.playerId);
  if(!a||!p||!skill(p,"BloodLust")||a.bloodLustRollDone||a.bloodLustActive)return t;
  let turn=t,failed=draw([1/6,5/6])===0;
- if(failed){const r=specialRetry(turn,p,draw,facts);turn=r.turn;if(r.retry)failed=draw([1/6,5/6])===0;}
- return {...turn,activation:{...a,bloodLustRollDone:true,bloodLustActive:failed}};
+ if(failed){const r=specialRetry(turn,p,draw,{onBall:false,nextBall:false,throwTeamMate:false,...facts,context:"bloodLust"});turn=r.turn;if(r.retry)failed=draw([1/6,5/6])===0;}
+ return {...turn,match:patch(turn.match,p.id,{bloodLustActive:failed}),activation:{...a,bloodLustRollDone:true,bloodLustActive:failed}};
 }
 export function adjacentThralls(s:MatchState,p:Player):Player[]{
  if(!p.position)return [];
@@ -36,6 +36,7 @@ export function replayBloodLustFeed(t:TurnState,playerId:string,draw:SelectiveDr
  const carrierBite=!!victim&&match.ball.kind==="carried"&&match.ball.playerId===victim.id;
  if(victim){const total=draw(Array.from({length:11},(_,i)=>(6-Math.abs(5-i))/36))+2;match=hurt(match,victim,nativeSpecialInjury(victim,total),draw,rain);match=patch(patch(match,victim.id,{used:true}),p.id,{used:true});}
  else if(p.position){const carried=match.ball.kind==="carried"&&match.ball.playerId===p.id;match=patch(match,p.id,{position:null,availability:"reserve",used:true});if(carried)match={...match,ball:replayLuglBallArrival(match,p.position,draw,rain,"bounce")};}
+ match=patch(match,p.id,{bloodLustActive:false});
  const turn={...t,match,activation:t.activation?{...t.activation,bloodLustActive:false}:null};
  const boundary=resolveActionBoundary(turn,!victim||carrierBite);return {turn:boundary.turn,boundary,fed:!!victim,victimId:victim?.id};
 }

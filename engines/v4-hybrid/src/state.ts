@@ -7,6 +7,7 @@ export type Player = Readonly<{
   ma: number; st: number; ag: number; av: number;
   skills: readonly string[]; used: boolean;
   distracted?: boolean;
+  boneHeadActive?: boolean; reallyStupidActive?: boolean; rooted?: boolean; bloodLustActive?: boolean;
   usedSkills?: readonly string[];
   /** Native roster metadata, not inferred from the presence of Blood Lust. */
   rosterType?: string; rosterTeam?: string; journeyman?: boolean; experience?: number;

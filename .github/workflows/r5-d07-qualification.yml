@@ -14,6 +14,7 @@ on:
       - 'engines/v4-hybrid/src/drefsante-loose-special*'
       - 'engines/v4-hybrid/src/drefsante-special-*'
       - 'engines/v4-hybrid/src/drefsante-bomb-physical.ts'
+      - 'engines/v4-hybrid/src/drefsante-activation-traits.ts'
       - 'engines/v4-hybrid/src/drefsante-bomb-interception.ts'
       - 'engines/v4-hybrid/src/drefsante-bloodlust-physical.ts'
       - 'engines/v4-hybrid/tools/DrefsanteD07PhysicalOracle.java'
@@ -324,6 +325,13 @@ jobs:
           const diffs=[];for(const row of choices){const [,m,g,safe,want]=row.split("|"),mode=Number(m),ag=Number(g);const skills=[[],["Catch"],["Pro"],["VeryLongLegs"],["ExtraArms"],["NoHands"],["NervesOfSteel"],["Catch","VeryLongLegs"]];const a=p("a",0,10,safe==="1"?["SafeThrow"]:[]),e={...p("e",1,12,skills[mode]),ag},f={...p("f",1,14,["Catch"]),position:{x:14,y:8},posture:mode===5&&ag===2?"prone":"standing"};const players=[a,e,f];if(mode===6)players.push({...p("z",0,12),position:{x:12,y:6}});const actual=selectDrefsanteBombInterceptor(board(players),a,a.position,{x:18,y:7})?.id??"~";if(actual!==want)diffs.push({row,actual});}
           console.log("D07_INTERCEPTION_CHOICE_DIFFERENCES",diffs.length,JSON.stringify(diffs));assert.equal(diffs.length,0);
           console.log("D07_INTERCEPTION_CHOICE_COMPARISON",choices.length,"strict choices");
+          const {replayDrefsanteActivationTraits}=await get("drefsante-activation-traits");
+          const traitRows=readFileSync(process.env.RUNNER_TEMP+"/d07-physical-native.txt","utf8").split(/\r?\n/).filter(x=>x.startsWith("D07_ACTIVATION|"));
+          assert.equal(traitRows.length,108);
+          const traitSkills=[["BoneHead"],["ReallyStupid"],["WildAnimal"],["TakeRoot"],["BoneHead","ReallyStupid","Blood Lust"]];
+          const traitDiff=[];for(const row of traitRows){const [,m,h,act,d,ok,mv,tz,flags]=row.split("|"),mode=Number(m),support=Number(h),die=Number(d),a=p("a",0,10,traitSkills[mode]),e=p("e",1,11);const players=[a,e];if(support)players.push({...p("b",0,10,support===2?["ReallyStupid"]:[]),position:{x:10,y:8}});const t=beginActivation(beginTurn(board(players)),"a",act==="1"?"blitz":"move");const res=replayDrefsanteActivationTraits(t,act==="1",pr=>die<=Math.round(pr[0]*6)?0:1);const q=res.turn.match.players[0];const actual=[String(res.ok),q.used?"DONE":act==="1"?"BLITZ":"NOT_DONE",String(!q.distracted),String(!!q.boneHeadActive),String(!!q.reallyStupidActive),String(!!q.rooted),String(!!res.turn.activation.bloodLustActive)];const exp=[ok,mv,tz,...["isBoneHeadActive","isReallyStupidActive","isTakeRootActive","isBloodLustActive"].map(k=>String(flags.includes(k+"=true")))];if(JSON.stringify(actual)!==JSON.stringify(exp))traitDiff.push({row,actual,exp});}
+          console.log("D07_ACTIVATION_DIFFERENCES",traitDiff.length,JSON.stringify(traitDiff));assert.equal(traitDiff.length,0);
+          console.log("D07_ACTIVATION_COMPARISON",traitRows.length,"strict native gates");
           JS
 
       - name: Audit interception, activation and remaining native dialog decisions
@@ -339,7 +347,7 @@ jobs:
           source=open(sys.argv[1]).read()
           methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
           for m in methods:
-              if re.search(r'^  .+\b(\w*[Ii]ntercept\w*|getNeighbourSquaresId|tryActivationRoll|tryBoneHead\w*|tryReallyStupid\w*|tryWildAnimal\w*|tryWideAnimal\w*|tryTakeRoot\w*|getModifierForReallyStupid|getModifierForWildAnimal|getModifierForWideAnimal|askReroll|askForReroll|askApothecary\w*|rollCasualty|sendToCasualtyArea|askIfPlayerUsesApothecary|askVictimToFeed|askUsingBribe|askIfPlayerUsesSkill)\(',m):
+              if re.search(r'^  .+\b(\w*[Ii]ntercept\w*|getNeighbourSquaresId|tryActivationRoll|tryBoneHead\w*|tryReallyStupid\w*|tryWildAnimal\w*|tryWideAnimal\w*|tryTakeRoot\w*|getModifierForReallyStupid|getModifierForWildAnimal|getModifierForWideAnimal|askReroll|askForReroll|askProIsSuccessfull|checkProResult|processRerollAnswer|getAndSetCasualtyEffect|rollRegeneration|askForApothecary\w*|askKeepApothecaryResult|askApothecary\w*|rollCasualty|sendToCasualtyArea|askIfPlayerUsesApothecary|askVictimToFeed|askUsingBribe|askIfPlayerUsesSkill)\(',m):
                   print("D07_LAST_AUDIT",sys.argv[2],m.splitlines()[0])
                   print(m)
           PY

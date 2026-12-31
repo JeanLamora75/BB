@@ -19,7 +19,7 @@ export const patch=(s:MatchState,id:string,change:Partial<Player>):MatchState=>(
 export function hurt(s:MatchState,p:Player,injury:Injury,draw:SelectiveDraw,rain=false){
  if(injury==="prone")return s;
  const had=s.ball.kind==="carried"&&s.ball.playerId===p.id;
- let next=patch(s,p.id,{posture:injury==="stunned"?"stunned":"prone",...(injury==="ko"||injury==="cas"?{position:null,availability:injury}:{})});
+ let next=patch(s,p.id,{posture:injury==="stunned"?"stunned":"prone",...(p.rooted?{rooted:false}:{}),...(injury==="ko"||injury==="cas"?{position:null,availability:injury}:{})});
  if(had)next={...next,ball:replayLuglBallArrival(next,p.position!,draw,rain,"bounce")};
  return next;
 }
@@ -56,7 +56,7 @@ export function replayDrefsanteFoul(t:TurnState,targetId:string,draw:SelectiveDr
  if(skill(p,"Chainsaw")){
   const roll=()=>draw([1/6,5/6])===1;let ok=roll();
   if(!ok){const r=specialRetry(turn,p,draw,options.facts);turn=r.turn;if(r.retry)ok=roll();}
-  if(!ok){const match=knock(turn.match,p,specialInjury(p,Math.max(1,p.av-3),draw),draw,options.rain);let failed={...turn,match};if(failed.activation?.bloodLustActive)failed=replayBloodLustFeed(failed,p.id,draw,options.rain,true).turn;const boundary=resolveActionBoundary(failed.activation?finishActivation(failed):failed,true);return {turn:boundary.turn,boundary};}
+  if(!ok){const match=knock(turn.match,p,specialKnockInjury(p,Math.max(1,p.av-3),draw),draw,options.rain);let failed={...turn,match};if(failed.activation?.bloodLustActive)failed=replayBloodLustFeed(failed,p.id,draw,options.rain,true).turn;const boundary=resolveActionBoundary(failed.activation?finishActivation(failed):failed,true);return {turn:boundary.turn,boundary};}
 
  }
  for(const q of t.match.players)if(q.id!==p.id&&q.id!==b.id&&hasNativeTackleZone(q)&&distance(q.position!,b.position)===1&&!t.match.players.some(e=>e.side!==q.side&&hasNativeTackleZone(e)&&distance(e.position!,q.position!)===1))modifier+=q.side===p.side?1:-1;
@@ -82,7 +82,7 @@ export function replayDrefsanteFoul(t:TurnState,targetId:string,draw:SelectiveDr
 
 export function knock(s:MatchState,p:Player,injury:Injury,draw:SelectiveDraw,rain=false):MatchState{
  if(injury!=="prone")return hurt(p.side===s.activeSide?patch(s,p.id,{used:true}):s,p,injury,draw,rain);
- const next=patch(s,p.id,{posture:p.posture==="stunned"?"stunned":"prone",used:p.used||p.side===s.activeSide});
+ const next=patch(s,p.id,{posture:p.posture==="stunned"?"stunned":"prone",...(p.rooted?{rooted:false}:{}),used:p.used||p.side===s.activeSide});
  return s.ball.kind==="carried"&&s.ball.playerId===p.id?{...next,ball:replayLuglBallArrival(next,p.position!,draw,rain,"bounce")}:next;
 }
 export function specialRetry(t:TurnState,p:Player,draw:SelectiveDraw,facts?:OrdinaryRerollFacts){
@@ -104,4 +104,11 @@ export function specialInjury(p:Player,av:number,draw:SelectiveDraw):Injury{
  if(draw([1-broken,broken])===0)return "prone";
  const pr=[0,0,0];for(let i=2;i<=12;i++){const kind=nativeSpecialInjury(p,i);pr[kind==="stunned"?0:kind==="ko"?1:2]!+=(6-Math.abs(7-i))/36;}
  return (["stunned","ko","cas"] as const)[draw(pr)]!;
+}
+
+/** Native setKnockDown bypasses armour on a Ball & Chain victim. */
+export function specialKnockInjury(p:Player,av:number,draw:SelectiveDraw):Injury{
+ if(!skill(p,"BallAndChain"))return specialInjury(p,av,draw);
+ const total=draw(Array.from({length:11},(_,i)=>(6-Math.abs(5-i))/36))+2;
+ return nativeSpecialInjury(p,total);
 }

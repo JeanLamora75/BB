@@ -5,7 +5,7 @@ export type TurnResources = Readonly<{
   blitz: boolean; pass: boolean; handoff: boolean; foul: boolean; teamReroll?: boolean;
 }>;
 export type Activation = Readonly<{
-  playerId: string; kind: ActivationKind; movementSpent: number; blockSpent?: boolean; leapUsed?: boolean; bloodLustActive?: boolean; bloodLustRollDone?: boolean;
+  playerId: string; kind: ActivationKind; movementSpent: number; blockSpent?: boolean; leapUsed?: boolean; bloodLustActive?: boolean; bloodLustRollDone?: boolean; traitRollsDone?: boolean;
 }>;
 export type TurnState = Readonly<{
   match: MatchState; resources: TurnResources; activation: Activation | null;

@@ -8,7 +8,8 @@ import {luglPassBand,type MacroAction} from "./lugl-actions.js";
 import {replayDrefsanteJumpUp} from "./drefsante-jump-up.js";
 import {replayDrefsanteStab,replayDrefsanteFoul} from "./drefsante-special-physical.js";
 import {replayDrefsanteBomb} from "./drefsante-bomb-physical.js";
-import {adjacentThralls,replayBloodLustRoll,replayBloodLustFeed} from "./drefsante-bloodlust-physical.js";
+import {adjacentThralls,replayBloodLustFeed} from "./drefsante-bloodlust-physical.js";
+import {replayDrefsanteActivationTraits} from "./drefsante-activation-traits.js";
 import {selectNativeLooseBloodLust} from "./drefsante-loose-special.js";
 import {reconstructReachEdges} from "./reach.js";
 import type {SelectiveDraw} from "./lugl-enumeration.js";
@@ -34,7 +35,9 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
  if(action.kind==="jumpUpBlock")return enumerateLugl(draw=>{
   const gate=replayDrefsanteJumpUp(t,p.id,action.targetId,options.jumpUpFacts,draw);
   if(!gate.success)return {turn:gate.turn,boundary:gate.boundary};
-  const activated=replayBloodLustRoll(gate.turn,draw,options.rushFacts);
+  const traits=replayDrefsanteActivationTraits(gate.turn,false,draw,options.rushFacts);
+  if(!traits.ok){const boundary=resolveActionBoundary(finishActivation(traits.turn),false);return {turn:boundary.turn,boundary};}
+  const activated=traits.turn;
   const strike=(action.strike==="stab"?replayDrefsanteStab:replayLuglBlockAction)(activated,action.targetId,{dodge:p.skills.includes("Dodge"),sureFeet:p.skills.includes("Sure Feet"),sureHands:p.skills.includes("Sure Hands")},options,draw);
   if(activated.activation?.bloodLustActive&&strike.boundary.kind!=="continue")return failLust(strike.turn,draw);
   if(strike.turn.activation?.bloodLustActive)return finish(strike.turn,draw);
@@ -47,7 +50,10 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
  }
  const skills={dodge:p.skills.includes("Dodge"),sureFeet:p.skills.includes("Sure Feet"),sureHands:p.skills.includes("Sure Hands")};
  return enumerateLugl(draw=>{
-  let activated=replayBloodLustRoll(start,draw,options.rushFacts);
+  const requiresMovement=action.kind==="move"||action.kind==="blitz"||("path" in action&&action.path.length>0);
+  const gate=replayDrefsanteActivationTraits(start,requiresMovement,draw,options.rushFacts);
+  if(!gate.ok||requiresMovement&&gate.turn.match.players.find(q=>q.id===p.id)?.rooted){const boundary=resolveActionBoundary(finishActivation(gate.turn),false);return {turn:boundary.turn,boundary};}
+  let activated=gate.turn;
   if(action.kind==="block"&&activated.activation?.bloodLustActive&&!adjacentThralls(activated.match,p).length){
    const choice=selectNativeLooseBloodLust(activated,p,{blizzard:options.blizzard});
    if(choice){activated={...activated,activation:{...activated.activation,kind:"move"}};const move=replayLuglPath(activated,reconstructReachEdges(choice.node).map(e=>({destination:e.destination,leap:e.kind==="leap"})),skills,options,draw);return move.last?.failure?failLust(move.turn,draw):finish(move.turn,draw);}

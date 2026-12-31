@@ -75,3 +75,29 @@ test("D07 Pro is consumed once across special checks and active Blood Lust is no
  const active={...first.turn,activation:{...first.turn.activation!,bloodLustActive:true}};
  assert.equal(replayBloodLustRoll(active,()=>{throw new Error("Blood Lust already active");}),active);
 });
+
+import {replayDrefsanteActivationTraits} from "./drefsante-activation-traits.js";
+test("D07 activation failure consumes actor but not team turn; Really Stupid checks neighbour",()=>{
+ const board={...s,players:[{...a,skills:["ReallyStupid","Bombardier"]},b]};
+ const start=beginActivation(beginTurn(board),"a","move");
+ const gate=replayDrefsanteActivationTraits(start,false,pr=>{assert.equal(pr[0],.5);return 0});
+ assert.equal(gate.ok,false);assert.equal(gate.turn.match.players[0]?.distracted,true);assert.equal(gate.turn.match.players[0]?.used,true);
+ const r=replayDrefsanteBomb(beginTurn(board),"a",{x:8,y:7},()=>0);
+ assert.equal(r.result,"activationFailed");assert.equal(r.boundary.kind,"continue");assert.equal(r.turn.activation,null);
+});
+test("D07 trait order is evaluated even after Bone Head failure and Blood Lust uses its own context",()=>{
+ const t=beginActivation(beginTurn({...s,players:[{...a,skills:["BoneHead","ReallyStupid","Blood Lust"]},b]}),"a","move");let n=0;
+ const r=replayDrefsanteActivationTraits(t,false,()=>{n++;return 0});
+ assert.equal(n,3);assert.equal(r.ok,false);assert.equal(r.turn.activation?.bloodLustActive,true);assert.equal(r.turn.match.players[0]?.bloodLustActive,true);
+ const rr=beginActivation(beginTurn({...s,rerolls:[1,0],players:[{...a,skills:["Blood Lust"]},b]}),"a","move");
+ const dice=[0,1];const rolled=replayBloodLustRoll(rr,()=>dice.shift()!,facts());assert.equal(rolled.activation?.bloodLustActive,false);assert.equal(rolled.match.rerolls[0],0);
+});
+test("D07 Take Root allows stationary strike but prevents the movement action",()=>{
+ const board={...s,players:[{...a,skills:["TakeRoot","Stab"]},b]};
+ for(const [kind,moving] of [["block",false],["blitz",true]] as const){const r=replayDrefsanteActivationTraits(beginActivation(beginTurn(board),"a",kind),moving,()=>0);assert.equal(r.ok,!moving);assert.equal(r.turn.match.players[0]?.rooted,true);}
+});
+test("D07 bomb blast consumes neighbour rolls in native column order",()=>{
+ const board={...s,players:[{...a,position:{x:4,y:8}},{...b,position:{x:5,y:6}}]};
+ const script=[1,0,0];const r=replayDrefsanteBombExplosion(beginTurn(board),{x:5,y:7},()=>script.shift()!);
+ assert.equal(r.turn.match.players[0]?.posture,"prone");assert.equal(r.turn.match.players[1]?.posture,"standing");assert.equal(r.boundary.kind,"turnEnd");
+});
