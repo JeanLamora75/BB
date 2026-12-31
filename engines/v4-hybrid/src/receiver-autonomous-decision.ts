@@ -73,3 +73,12 @@ export function reserveScoringTransfer(t:TurnState,s:NativeDecisionState,p:Nativ
  for(const player of t.match.players)if(ids.has(player.id))s.exclusions.addException(player,"scoring transfer");
  return s;
 }
+
+/** Native pre-risk rise: a safe standing-up activation precedes the risky
+ * scoring transfer; it does not reserve or spend the pass/handoff resource. */
+export function prepareAutonomousScoringRisk(t:TurnState,s:NativeDecisionState):NativeDecisionState{
+ if(s.action)return s;
+ const p=t.match.players.find(p=>p.side===t.match.activeSide&&p.position&&p.posture==="prone"&&!p.used&&!p.distracted&&p.ma>=3&&
+  !p.skills.some(skill=>["bonehead","reallystupid","wildanimal","bloodlust","take root","takeroot"].includes(skill.replace(/ /g,"").toLowerCase()))&&s.exclusions.allows(p.id,"move"));
+ return p?{...s,action:{kind:"move",playerId:p.id,path:[]}}:s;
+}

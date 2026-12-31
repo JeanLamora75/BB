@@ -6,7 +6,7 @@ import {prepareReceiverReservation,chooseReceiverPositioning} from "./receiver-r
 import {rankReceiverTransfers,type ReceiverTransferCandidate} from "./receiver-transfer-arbitration.js";
 import type {ReceiverPassOptions} from "./receiver-pass.js";
 import {ReachCache} from "./reach-cache.js";
-import {nativeTeamTouchdownProposal,nativeSimplestLastTurnPass,reserveScoringTransfer} from "./receiver-autonomous-decision.js";
+import {nativeTeamTouchdownProposal,nativeSimplestLastTurnPass,reserveScoringTransfer,prepareAutonomousScoringRisk} from "./receiver-autonomous-decision.js";
 
 export type ReceiverDecisionRequest=Readonly<{
  receiverId:string;threshold:number;strict:boolean;
@@ -82,7 +82,8 @@ export function createReceiverAwareDispatcher(d:ReceiverAwareDispatchDependencie
    touchdownProposal:(t:TurnState,s:NativeDecisionState,direct:Parameters<NonNullable<ProtectedCarrierDispatchDependencies["carrier"]["touchdownProposal"]>>[2])=>
     nativeTeamTouchdownProposal(t,{...d.receiverTransfer.weather?.(t),exclusions:s.exclusions},cache,direct),
    finishTouchdown:(t:TurnState,s:NativeDecisionState,p:Parameters<ProtectedCarrierDispatchDependencies["carrier"]["finishTouchdown"]>[2])=>
-    d.carrier.finishTouchdown(t,reserveScoringTransfer(t,s,p),p)
+    {const next=p.probability<1&&(p.action.kind==="pass"||p.action.kind==="handoff")?prepareAutonomousScoringRisk(t,s):s;
+     return next.action?next:d.carrier.finishTouchdown(t,reserveScoringTransfer(t,next,p),p);}
   }:{}),lastTurnPass:(t,s)=>{
    const next=transfer(t,s);
    return next.action?next:d.carrier.lastTurnPass(t,next);

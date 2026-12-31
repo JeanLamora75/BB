@@ -6,7 +6,7 @@ import be.drefsante.bloodbowl.model.*;
 
 /** Observational integration probe, separate from runtime decision code. */
 public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
- static boolean repeatProbe=false,autonomyProbe=false;
+ static boolean repeatProbe=false,autonomyProbe=false,thresholdProbe=false;
  static void autonomousFixture(int side,int k){
   reset();int sign=side==0?1:-1,end=side==0?25:0;
   int cd=k==7?8:k==8?21:17;
@@ -63,7 +63,7 @@ public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
    var action=selected.getAction();
    String path=action==null||action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(","));
    if(path.isEmpty())path="-";
-   System.out.println((autonomyProbe?"D069_NATIVE|":repeatProbe?"D068_REPEAT|":"D067_NATIVE|")+key+"|"+actor(action)+"|"+path+"|"+actionDetails(action)+"|"+ids(selected.getExceptions())+"|"+ids(selected.getExceptionsExceptBlock())+"|"+ids(selected.getExceptionsExceptReceive()));
+   System.out.println((thresholdProbe?"D069_THRESHOLD|":autonomyProbe?"D069_NATIVE|":repeatProbe?"D068_REPEAT|":"D067_NATIVE|")+key+"|"+actor(action)+"|"+path+"|"+actionDetails(action)+"|"+ids(selected.getExceptions())+"|"+ids(selected.getExceptionsExceptBlock())+"|"+ids(selected.getExceptionsExceptReceive()));
   }catch(InvocationTargetException e){
    System.out.println("D067_UNSUPPORTED|"+key+"|"+e.getCause().getClass().getSimpleName()+"|"+String.valueOf(e.getCause().getMessage()));
   }
@@ -102,5 +102,7 @@ public class DrefsanteReceiverDecisionStudy extends DrefsanteReceiverStudy {
    decision(repeated,side,layout,.95,false,turn);
    decision(simplest,side,layout,.95,false,turn);
   }
+  thresholdProbe=true;
+  for(int side=0;side<2;side++)for(double minimum:new double[]{.5,.6,.7,.75,.95})decision(repeated,side,1,minimum,false,4);
  }
 }

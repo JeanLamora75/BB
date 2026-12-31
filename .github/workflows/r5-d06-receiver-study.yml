@@ -47,6 +47,8 @@ jobs:
           java -Djava.awt.headless=true -cp "$J:/tmp/r5-java" DrefsanteReceiverStudy "$C" | tee /tmp/d06-observations.txt
           javap -p -classpath "$J" be.drefsante.bloodbowl.model.FullBoardModel | grep -i turn || true
           javap -c -p -classpath "$J" be.drefsante.bloodbowl.ai.DrefsanteAI | awk '/^  (public|private|protected).*doSimplestPassLastTurn/ {p=1; next} /^  (public|private|protected) / {p=0} p && index($0,"//") {print}'
+          javap -p -c -classpath "$J" be.drefsante.bloodbowl.ai.DrefsanteAI | awk '/^  (public|private|protected).*movePlayerWithBall\(/ {p=1; next} /^  (public|private|protected) / {p=0} p {print}' > /tmp/d069-carrier-bytecode.txt
+          cat /tmp/d069-carrier-bytecode.txt | grep -E 'double|Probability|prob|Turn|touchdown|Touchdown|dload|dcmp|dstore' || true
           java -Djava.awt.headless=true -cp "$J:/tmp/r5-java" DrefsanteReceiverDecisionStudy | tee /tmp/d067-native.txt
           npx --yes --package typescript@5.8.3 tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --target ES2022 --module commonjs --outDir /tmp/r5-receiver engines/v4-hybrid/src/receiver-handoff.ts engines/v4-hybrid/src/receiver-reservation.ts engines/v4-hybrid/src/receiver-pass.ts engines/v4-hybrid/src/receiver-relay.ts engines/v4-hybrid/src/receiver-transfer-arbitration.ts engines/v4-hybrid/src/receiver-decision-stage.ts engines/v4-hybrid/src/lugl-macro-projection.ts
           node engines/v4-hybrid/tools/compare-d06-handoff.mjs /tmp/d06-observations.txt

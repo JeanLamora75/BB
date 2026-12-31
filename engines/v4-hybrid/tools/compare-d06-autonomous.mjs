@@ -14,6 +14,7 @@ let loggedScore;
 for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  const logged=line.match(/Best Probability to TD = ([0-9.Ee+-]+)/);
  if(logged)loggedScore=Number(logged[1]);
+ if(line.startsWith('D069_THRESHOLD|')||line.startsWith('D068_REPEAT|')||line.startsWith('D067_UNSUPPORTED|'))loggedScore=undefined;
  if(!line.startsWith('D067_NATIVE|')&&!line.startsWith('D069_NATIVE|'))continue;
  const [tag,method,sideText,layoutText,turnText,initialized,thresholdText,,actor,path,details,general]=line.split('|');
  const nativeScore=loggedScore;loggedScore=undefined;
@@ -58,8 +59,12 @@ for(const line of fs.readFileSync(process.argv[2],'utf8').split(/\r?\n/)){
  if(nativeScore!==undefined){c.scoreTotal++;if(scoreMatch)c.score++;}
  console.log('D069_DECISION '+JSON.stringify({expanded,side,layout,turn,threshold:Number(thresholdText),nativeKind,actor,nativeTarget,nativePath,nativeScore,proposal:proposal?{receiver:proposal.playerId,p:proposal.probability,acq:proposal.acquisitionProbability,move:proposal.scoringMovementProbability,first:proposal.action}:null,actual:v4,actualPath,behavior,scoreMatch,reserved,nativeReserved:general,selected:!!selectedProposal}));
 }
+// Illegal native No Hands targets are tracked independently from executable equivalence.
 console.log('D069 autonomous comparison '+JSON.stringify(counts));
 assert.equal(counts.original.n,120);assert.equal(counts.simpleOriginal.n,40);
 assert.equal(counts.expanded.n,52);assert.equal(counts.simpleExpanded.n,52);
 assert.equal(counts.original.behavior,counts.original.n,'original autonomous dispatcher divergence');
 assert.equal(counts.simpleOriginal.path,counts.simpleOriginal.n,'original autonomous simple pass divergence');
+assert.equal(counts.expanded.score,counts.expanded.scoreTotal,'joint scoring probability divergence');
+assert.ok(counts.expanded.behavior>=50,'expanded executable decision regression');
+assert.equal(counts.simpleExpanded.target,22,'legal fallback target regression');
