@@ -206,3 +206,22 @@ jobs:
                   print(m)
           PY
           done
+
+      - name: Audit D07 physical continuations and skill modifiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          for type in be.drefsante.bloodbowl.presenter.Lrb6Rules be.drefsante.bloodbowl.presenter.FullBoardPresenter be.drefsante.bloodbowl.model.utilities.PassUtilities be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.FoulUtilities be.drefsante.bloodbowl.model.utilities.ProbabilitiesTool be.drefsante.boarding_game.dice.Dice; do
+            javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-refinement.txt"
+            python3 - "$RUNNER_TEMP/d07-refinement.txt" <<'PY'
+          import sys,re
+          source=open(sys.argv[1]).read()
+          methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
+          names=r'bombExplodes|tryCatchBall|checkForFeed|tryBloodLustRoll|rollPass|rollPassHelper|checkIfUseHailMaryPass|executeInterceptionAction|tryInterception|sendToReserveArea|biteThrall|playerBitesThrall|playerFoulsPlayer|getArmorRollModifierForFoul|getArmorRollModifierForStab|getModifierForFoul|executeStabAction|rollArmor|rollInjury|askBribe|useBribe|getBestSquareToThrowBomb|getPassType|getPassModifier|getCatchModifier|getProbabilityToThrowBall|getProbabilityToCatchBall|dice6'
+          for m in methods:
+              if re.search(r'^  .+\b('+names+r')\(',m):
+                  print("D07_PHYSICAL_REFINEMENT",m.splitlines()[0])
+                  print(m)
+          PY
+          done
