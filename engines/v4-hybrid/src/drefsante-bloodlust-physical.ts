@@ -15,12 +15,24 @@ export function replayBloodLustRoll(t:TurnState,draw:SelectiveDraw,facts?:Ordina
 }
 export function adjacentThralls(s:MatchState,p:Player):Player[]{
  if(!p.position)return [];
- return s.players.filter(q=>q.id!==p.id&&q.side===p.side&&q.position&&q.rosterType==="Thrall"&&distance(p.position!,q.position)===1)
-  .sort((a,b)=>Number(!!b.journeyman)-Number(!!a.journeyman)||Number(b.posture==="stunned")-Number(a.posture==="stunned")||Number(b.posture!=="standing")-Number(a.posture!=="standing")||(a.experience??0)-(b.experience??0));
+ return s.players.filter(q=>q.id!==p.id&&q.side===p.side&&q.position&&q.rosterType==="Thrall"&&distance(p.position!,q.position)===1);
+}
+/** Native physical dialog differs from the tactical movement-to-Thrall comparator.
+ * Preserve the first admissible candidate on a tie; do not sort by posture. */
+export function selectDrefsanteFeedVictim(s:MatchState,candidates:readonly Player[]):Player|undefined{
+ const ball=s.ball.kind==="loose"?s.ball.position:s.ball.kind==="carried"?s.players.find(p=>p.id===(s.ball.kind==="carried"?s.ball.playerId:""))?.position:undefined;
+ const carrier=(q:Player)=>s.ball.kind==="carried"&&s.ball.playerId===q.id;
+ const nextBall=(q:Player)=>!!ball&&!!q.position&&distance(q.position,ball)===1;
+ let best=candidates[0];
+ for(const q of candidates.slice(1)){
+  if(!best||carrier(q))continue;
+  if(carrier(best)||nextBall(best)&&!nextBall(q)||!best.used&&q.used||(best.experience??0)>(q.experience??0))best=q;
+ }
+ return best;
 }
 export function replayBloodLustFeed(t:TurnState,playerId:string,draw:SelectiveDraw,rain=false,unfedTurnover=false){
  const p=t.match.players.find(p=>p.id===playerId);if(!p)throw new Error("Blood Lust actor missing");
- const victim=unfedTurnover?undefined:adjacentThralls(t.match,p)[0];let match=t.match;
+ const victim=unfedTurnover?undefined:selectDrefsanteFeedVictim(t.match,adjacentThralls(t.match,p));let match=t.match;
  const carrierBite=!!victim&&match.ball.kind==="carried"&&match.ball.playerId===victim.id;
  if(victim){const total=draw(Array.from({length:11},(_,i)=>(6-Math.abs(5-i))/36))+2;match=hurt(match,victim,nativeSpecialInjury(victim,total),draw,rain);match=patch(patch(match,victim.id,{used:true}),p.id,{used:true});}
  else if(p.position){const carried=match.ball.kind==="carried"&&match.ball.playerId===p.id;match=patch(match,p.id,{position:null,availability:"reserve",used:true});if(carried)match={...match,ball:replayLuglBallArrival(match,p.position,draw,rain,"bounce")};}

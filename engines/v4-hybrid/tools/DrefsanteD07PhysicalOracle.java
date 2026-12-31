@@ -24,6 +24,7 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   compareBloodLustRoll();
   comparePassRolls();
   compareEvents();
+  compareFeedDialog();
   for(String team:new String[]{"HUMAN","KHEMRI","NECROMANTIC","UNDEAD","VAMPIRE"})for(int stakes=0;stakes<2;stakes++){
    reset();put("a",0,10,7,3,stakes==1?"Stab,Stakes":"Stab");put("e",1,11,7,3,"-");init();
    Team opponent=new Team("B",StartingRoster.RosterTeam.valueOf(team),new ArrayList<>(right),0,0,0,0,0,false,false,0,new ArrayList<>());
@@ -89,6 +90,25 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   }
  }
 
+ static void compareFeedDialog()throws Exception{
+  // Exercise the real AI dialog without opening the headless human UI.
+  Class<?> type=Class.forName("be.drefsante.bloodbowl.ai.DialogAI");
+  Field uf=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");uf.setAccessible(true);
+  sun.misc.Unsafe unsafe=(sun.misc.Unsafe)uf.get(null);
+  Field utilities=type.getDeclaredField("utilities");utilities.setAccessible(true);
+  Method choose=type.getMethod("askVictimToFeed",Player.class,List.class);
+  for(int mode=0;mode<5;mode++)for(int done=0;done<4;done++){
+   reset();role("a",10,7,"Vampire","BloodLust");role("b",9,7,"Thrall","-");role("c",11,7,"Thrall","-");init();
+   board.setBallLocation((mode==1?8:mode==2?12:18)+7*26);
+   if(mode==3||mode==4){Player carrier=player(mode==3?"b":"c");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);}
+   if((done&1)!=0)player("b").setMoveStatus(Player.Move.DONE);
+   if((done&2)!=0)player("c").setMoveStatus(Player.Move.DONE);
+   Object dialog=unsafe.allocateInstance(type);utilities.set(dialog,presenter.getUtilities());
+   List<Player> candidates=new ArrayList<>(List.of(player("b"),player("c")));
+   int choice=(int)choose.invoke(dialog,player("a"),candidates);
+   System.out.println("D07_FEED_DIALOG|"+mode+"|"+done+"|"+id(candidates.get(choice)));
+  }
+ }
  static void comparePassRolls()throws Exception{
   Method roll=Lrb6Rules.class.getDeclaredMethod("rollPass",Player.class,int.class,FullBoardPresenter.class,boolean.class,Player.class);roll.setAccessible(true);
   for(int mode=0;mode<5;mode++)for(int band=0;band<4;band++)for(int d=1;d<=6;d++){
