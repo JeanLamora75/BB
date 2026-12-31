@@ -55,6 +55,9 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   for(long i=0;i<5000000;i++){probe.setSeed(i);if((int)(probe.nextDouble()*6+1)==d6&&(int)(probe.nextDouble()*8+1)==d8){nativeRandom.setSeed(i);return;}}
   throw new IllegalStateException("mixed dice seed not found");
  }
+ static class EighthTurnBoard extends FullBoardModel {
+  @Override public int getTurn(Team team){return 8;}
+ }
  static void compareInjuryAndReroll()throws Exception{
   Class<?> type=Class.forName("be.drefsante.bloodbowl.ai.DialogAI");
   Field uf=sun.misc.Unsafe.class.getDeclaredField("theUnsafe");uf.setAccessible(true);
@@ -76,6 +79,15 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   Method apo=type.getMethod("askForApothecary",Player.class,int.class);
   boolean last=be.drefsante.bloodbowl.ai.UtilitiesAI.isLastTurn(player("a").getTeam(),presenter);
   for(int d=1;d<=6;d++)for(int e=1;e<=8;e++){int code=10*d+e;System.out.println("D07_APO|"+code+"|"+last+"|"+apo.invoke(dialog,player("a"),code));}
+  Method igor=type.getMethod("askIgor",Player.class,int.class);
+  for(int phase=0;phase<2;phase++){
+   if(phase==1){
+    EighthTurnBoard end=new EighthTurnBoard();end.setLeftTeam(a);end.setRightTeam(b);end.setSelectedTeam(a);end.setMode(FullBoardModel.Mode.PLAY);
+    presenter=new FullBoardPresenter(end,false,0);pres.set(dialog,presenter);util.set(dialog,presenter.getUtilities());
+   }
+   boolean finalTurn=be.drefsante.bloodbowl.ai.UtilitiesAI.isLastTurn(player("a").getTeam(),presenter);
+   for(int d=1;d<=6;d++)for(int e=1;e<=8;e++){int code=10*d+e;System.out.println("D07_IGOR_DIALOG|"+code+"|"+finalTurn+"|"+igor.invoke(dialog,player("a"),code));if(phase==1)System.out.println("D07_APO_EIGHTH|"+code+"|"+finalTurn+"|"+apo.invoke(dialog,player("a"),code));}
+  }
   Constructor<?> ctor=InjuryRollData.class.getDeclaredConstructor(int.class,String.class);ctor.setAccessible(true);
   Method keep=type.getMethod("askKeepApothecaryResult",Player.class,InjuryRollData.class,InjuryRollData.class);
   for(int x:new int[]{11,38,57,68})for(int y:new int[]{11,38,57,68})System.out.println("D07_APO_KEEP|"+x+"|"+y+"|"+keep.invoke(dialog,player("a"),ctor.newInstance(x,""),ctor.newInstance(y,"")));

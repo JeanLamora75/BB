@@ -18,11 +18,18 @@ export function resolveSpecialCasualty(s:MatchState,p:Player,draw:SelectiveDraw,
  if(!decay&&!regen&&!apo)return {match,availability:"cas"};
  let first=nativeCasualtyDice(draw,bite),second=0;
  if(decay)second=nativeCasualtyDice(draw,bite);
- else if(apo&&wantsNativeApothecary(p,first,s.half===2&&s.turns[p.side]===8)){
+ else if(apo&&wantsNativeApothecary(p,first,s.turns[p.side]>=8)){
   const apothecaries:[number,number]=[...s.apothecaries!];apothecaries[p.side]--;match={...match,apothecaries};
   const replacement=nativeCasualtyDice(draw);
   if(keepNativeApothecary(first,replacement))first=replacement<=38?0:replacement;
  }
- if(Math.max(first,second)===0||regen&&nativeRegeneration(draw))return {match,availability:"reserve"};
+ if(Math.max(first,second)===0)return {match,availability:"reserve"};
+ if(regen){
+  let healed=nativeRegeneration(draw);
+  while(!healed&&match.igor?.[p.side]&&wantsNativeApothecary(p,first,s.turns[p.side]>=8)){
+   const igor:[number,number]=[...match.igor];igor[p.side]--;match={...match,igor};healed=nativeRegeneration(draw);
+  }
+  if(healed)return {match,availability:"reserve"};
+ }
  return {match,availability:"cas"};
 }

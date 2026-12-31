@@ -124,3 +124,11 @@ test("D07 mandatory bomb chain preserves ball through successive catch and rethr
  for(const [id,x,next] of [["a",8,"b"],["b",11,"c"],["c",14,undefined]] as const){const r=replayDrefsanteBomb(t,id,{x,y:7},()=>dice.shift()!);t=r.turn;assert.equal(t.pendingBomb?.holderId,next);}
  assert.equal(dice.length,0);assert.deepEqual(t.match.ball,board.ball);
 });
+
+test("D07 Igor follows native casualty decision and eighth turn means end of either half",()=>{
+ const victim={...b,skills:["Regeneration","Decay"]};const dice=[47,0,0,1];
+ const r=hurt({...s,players:[a,victim],igor:[0,1],apothecaries:[0,1]},victim,"cas",()=>dice.shift()!);
+ assert.equal(r.players[1]?.availability,"reserve");assert.deepEqual(r.igor,[0,0]);assert.deepEqual(r.apothecaries,[0,1]);
+ const normal={...b,skills:[]};const ap=[32,0];const q=hurt({...s,turns:[7,8],players:[a,normal],apothecaries:[0,1]},normal,"cas",()=>ap.shift()!);
+ assert.equal(q.players[1]?.availability,"reserve");assert.deepEqual(q.apothecaries,[0,0]);
+});

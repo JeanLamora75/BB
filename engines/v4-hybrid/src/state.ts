@@ -23,6 +23,7 @@ export type MatchState = Readonly<{
   activeSide: Side; turns: readonly [number, number];
   score: readonly [number, number]; rerolls: readonly [number, number];
   players: readonly Player[]; ball: Ball;
+  igor?: readonly [number,number];
   apothecaries?: readonly [number,number];
   bribes?: readonly [number,number];
 }>;
