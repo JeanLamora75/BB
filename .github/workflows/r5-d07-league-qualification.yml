@@ -1,0 +1,38 @@
+name: R5 D07 league injury qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/r5-d07-league-qualification.yml'
+      - 'engines/v4-hybrid/src/league-injury*'
+      - 'engines/v4-hybrid/src/injury*'
+permissions:
+  contents: read
+jobs:
+  native-league:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect native injury persistence and modifiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          echo "657bdaff452e605e5a30a9795d247dd90fa6b1a8baf11976a003caa9587f1157  $jar" | sha256sum --check
+          for type in be.drefsante.bloodbowl.model.Player be.drefsante.bloodbowl.presenter.Lrb6Rules be.drefsante.bloodbowl.model.Team; do
+            javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/league.txt"
+            python3 - "$RUNNER_TEMP/league.txt" <<'PY'
+          import sys,re
+          for m in re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read()):
+              if re.search(r'^  .*?(injur|casual|niggl|nextmatch|missnext|heal)',m.splitlines()[0],re.I):
+                  print(m)
+          PY
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run V4 league and injury tests
+        working-directory: engines/v4-hybrid
+        run: |
+          npm ci
+          npm test
