@@ -74,14 +74,14 @@ jobs:
         run: |
           set -euo pipefail
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
-          for type in be.drefsante.bloodbowl.ai.DrefsanteAI be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.Utilities be.drefsante.bloodbowl.model.utilities.BlockUtilities be.drefsante.bloodbowl.ai.ReceiversPositionAnalyzer; do
+          for type in be.drefsante.bloodbowl.ai.DrefsanteAI be.drefsante.bloodbowl.ai.UtilitiesAI be.drefsante.bloodbowl.model.utilities.Utilities be.drefsante.bloodbowl.model.utilities.BlockUtilities be.drefsante.bloodbowl.ai.ReceiversPositionAnalyzer be.drefsante.bloodbowl.ai.SquareSafety; do
             javap -p -c -classpath "$jar" "$type" > "$RUNNER_TEMP/d07-final.txt"
             python3 - "$RUNNER_TEMP/d07-final.txt" <<'PY'
           import sys,re
           source=open(sys.argv[1]).read()
           methods=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',source)
           for m in methods:
-              if re.search(r'^  .+\b(getSquaresSameDistanceOrCloserToDestination|getDistanceFromDestination|getMinDistanceBetweenIOrJ|isCanReachTDBeforeEnd|moveReceiverInSafeTouchDownArea|getBlitzSquaresWithBlockDices|isCanBlitz|getBestProbability|getBestBlitzer|isAtLeastTwoSquaresFromTeammateWithTacklingZone|getNeighbourPlayers|isInTDArea|isReceiverShouldNotMove|isSingleAvailableCatcher|blockWithCatcherInsteadOfMoving|getCurrentBestReceiver|isBetterReceiverPosition|getPathOfBestReceiver|getBestSquare|isCanReachTDBeforeEndIfPlayerMoveThisTurnTogivenPosition|isNextBall|riseUpPlayerBeforeToTakeRiskyAction|evaluateIfFindBetterPosition|getNumberOfTurnNeededForTouchDown|getRemainingTurn)\(',m):
+              if re.search(r'^  .+\b(getSquaresSameDistanceOrCloserToDestination|getDistanceFromDestination|getMinDistanceBetweenIOrJ|isCanReachTDBeforeEnd|moveReceiverInSafeTouchDownArea|getBlitzSquaresWithBlockDices|isCanBlitz|getBestProbability|getBestBlitzer|isAtLeastTwoSquaresFromTeammateWithTacklingZone|getNeighbourPlayers|isInTDArea|isReceiverShouldNotMove|isSingleAvailableCatcher|blockWithCatcherInsteadOfMoving|getCurrentBestReceiver|isBetterReceiverPosition|getPathOfBestReceiver|getBestSquare|isCanReachTDBeforeEndIfPlayerMoveThisTurnTogivenPosition|isNextBall|riseUpPlayerBeforeToTakeRiskyAction|evaluateIfFindBetterPosition|getNumberOfTurnNeededForTouchDown|getRemainingTurn|getDistanceFromOppositePlayerInTurnToGetInContact|getIDistanceFromBall|getNumberOfFriendsOnSameRow|isAtLeastTwoSquareFromBoard|getNumberTurnsNeeded|riseUpPlayerExceptIfNextBorder|movePlayerNextOppositePlayerWhoCanReachBall)\(',m):
                   print("D07_FINAL_METHOD",m.splitlines()[0])
                   print(m)
           PY
@@ -99,6 +99,7 @@ jobs:
           test "$(grep -c '^D07_FINAL[_|]' "$RUNNER_TEMP/d07-final-oracle.txt")" -eq 192
           test "$(grep -c '^D07_EXTRA|' "$RUNNER_TEMP/d07-final-oracle.txt")" -eq 128
           test "$(grep -c '^D07_EXTRA_ERROR|' "$RUNNER_TEMP/d07-final-oracle.txt" || true)" -eq 0
+          test "$(grep -c '^D07_COMBAT_REPEAT|' "$RUNNER_TEMP/d07-final-oracle.txt")" -eq 128
       - name: Resolve D07 position and blitz predicates from native bootstrap targets
         shell: bash
         run: |
@@ -118,7 +119,7 @@ jobs:
               match=re.match(r'  (\d+):',c)
               if not match: continue
               i=int(match.group(1))
-              if (sys.argv[3].endswith("DrefsanteAI") and i in (24,25,26,27,28,29,30,31,38,39,55,1)) or (sys.argv[3].endswith("BlockUtilities") and i==2):
+              if (sys.argv[3].endswith("DrefsanteAI") and i in (24,25,26,27,28,29,30,31,38,39,55,66,1)) or (sys.argv[3].endswith("BlockUtilities") and i==2):
                   print("D07_BOOTSTRAP",c[:1200])
                   for n in re.findall(r'\.([$\w]+):\(',c):
                       if "lambda" in n:names.add(n)
@@ -128,4 +129,4 @@ jobs:
                   print("D07_PREDICATE",m)
           PY
           done
-          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.SquareBlockComparator
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.SquareBlockComparator be.drefsante.bloodbowl.ai.ReceiverComparator

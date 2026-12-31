@@ -86,7 +86,15 @@ public class DrefsanteD07FinalOracle extends DrefsanteTacticalOracle {
   System.out.println("D07_SCORE_STUB|"+n+"|NULL");
   candidateRows(n,layout,variant,excluded);
  }
+ static void repeatCombat()throws Exception{
+  for(int n:new int[]{8,18,26,30})for(String branch:new String[]{"clear88","clear50","ordinary88","ordinary50"})for(int k=0;k<8;k++){
+   board(n/4,(n/2)%2);var ai=new DrefsanteAI(a);ai.setPresenter(presenter);var ctx=new ActionAndException();
+   var result=branch.startsWith("clear")?call(ai,"blockOrBlitzNeighbourPlayerNextBall",ctx,.88,branch.equals("clear88")?.88:.5):call(ai,"blockOrBlitzAction",ctx,branch.equals("ordinary88")?.88:.5,.88);
+   output("D07_COMBAT_REPEAT",branch,n,result);
+  }
+ }
  public static void main(String[] args)throws Exception{
   int n=0;for(int layout=0;layout<8;layout++)for(int variant=0;variant<2;variant++)for(boolean excluded:new boolean[]{false,true})scenario(n++,layout,variant,excluded);
+  repeatCombat();
  }
 }

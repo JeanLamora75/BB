@@ -93,6 +93,6 @@ test("D07 native generic combat direct comparison (64 states, diagnostic)",()=>{
   if(actualKind===kind&&actualActor===actor){count.decisions++;if(path.split(",").at(-1)===nativePath?.split(",").at(-1))count.destinations++;if(path===nativePath)count.paths++;}
   if(actualKind!==kind||actualActor!==actor||path!==nativePath)count.differences.push(row+" => "+actualKind+"|"+actualActor+"|"+path);
  }
- for(const [branch,s] of Object.entries(stats)){assert.equal(s.cases,32);console.log("D07_GENERIC_COMBAT_COMPARISON",branch,JSON.stringify(s));}
+ for(const [branch,s] of Object.entries(stats)){assert.equal(s.cases,32);console.log("D07_GENERIC_COMBAT_COMPARISON",branch,JSON.stringify(s));assert.equal(s.decisions,s.cases,s.differences.join("\n"));}
  assert.equal(rows.length,128);
 });
