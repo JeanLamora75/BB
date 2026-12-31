@@ -82,7 +82,7 @@ export function createNativeLooseBallStage(d:NativeLooseBallStages):NativeDecisi
   s=(d.removeSpecificPlayers??nativeReserveSpecificPlayers)(t,s);
   const picker=(d.picker??selectNativePicker)(t);
   const doPickup=()=>{
-   if(!picker||picker.pickupEstimate<=0)return false; // No Hands: refuse physically impossible pickup.
+   if(!picker)return false; // Native also proposes a zero-estimate No Hands move; resolution forces the failed pickup.
    s={...s,action:picker.action,exclusions:new DrefsanteDecisionExclusions(s.exclusions.getExceptions())};
    return true;
   };

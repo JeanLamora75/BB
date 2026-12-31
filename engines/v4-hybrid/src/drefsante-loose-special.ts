@@ -24,6 +24,10 @@ export function createNativeLooseContinuationStage(options:NativeLooseApproachOp
   if(s.action||!t.activation||t.match.ball.kind!=="loose")return s;
   const a=t.activation,p=t.match.players.find(p=>p.id===a.playerId);
   if(!p?.position||p.used||p.posture!=="standing"||p.side!==t.match.activeSide)return s;
+  if(a.bloodLustActive){
+   const bite=selectNativeLooseBloodLust(t,p,options,cache);
+   if(bite)return {...s,action:{kind:"move",playerId:p.id,path:reconstructReachEdges(bite.node)},exclusions:new DrefsanteDecisionExclusions(s.exclusions.getExceptions())};
+  }
   if(!a.blockSpent||a.kind!=="blitz"||p.skills.some(k=>k.replace(/ /g,"").toLowerCase()==="ballandchain")||t.match.turns.every(n=>n===8))return s;
   const c=selectNativeLooseApproach(t,s,.99,options,cache,[p]);
   if(!c)return s;
@@ -177,4 +181,34 @@ export function createNativeLooseBombStage(options:NativeLooseApproachOptions={}
   squares.sort((x,y)=>near(y)-near(x)||count(y,false)-count(x,false)||count(x,true)-count(y,true)||(count(x,true)?impact(y)-impact(x)||Number(border(x))-Number(border(y)):0));
   return squares[0]?withAction(s,{kind:"throwBomb",playerId:a.id,target:squares[0]}):s;
  };
+}
+
+/** Native movePlayerThatHasJustMoved, Blood Lust branch. The candidate
+ * roster is exactly Thralls (or the current carrier), not every non-vampire.
+ * Tied native optima may vary because the native adjacent set is unordered. */
+export function selectNativeLooseBloodLust(t:TurnState,p:Player,options:NativeLooseApproachOptions={},cache=new ReachCache()):{thrall:Player;node:ReachNode}|undefined{
+ const board=t.match,a=t.activation;if(!p.position||!a||a.playerId!==p.id||!a.bloodLustActive)return undefined;
+ const carrier=board.ball.kind==="carried"?board.ball.playerId:undefined;
+ const roster=board.players.filter(q=>q.id!==p.id&&q.side===p.side&&q.position&&(q.rosterType==="Thrall"||q.id===carrier));
+ const reach=cache.drefsante(board,p.id,{spent:a.movementSpent,leapUsed:a.leapUsed,blizzard:options.blizzard});
+ type Choice={thrall:Player;node:ReachNode};
+ const rank=(c:Choice)=>{
+  const q=c.node.position,h=c.thrall;
+  return [Number(!nativeCarrierInBorder(board,h,q)),Number(!!h.journeyman),Number(h.posture==="stunned"),Number(h.posture!=="standing"),Number(board.players.some(e=>e.side!==h.side&&e.posture==="standing"&&e.position&&distance(e.position,q)===1)),-(h.experience??0)];
+ };
+ const better=(x:Choice,y:Choice)=>{
+  if(x.node.probability!==y.node.probability)return x.node.probability>y.node.probability;
+  const u=rank(x),v=rank(y);for(let i=0;i<u.length;i++)if(u[i]!==v[i])return u[i]!>v[i]!;
+  return false;
+ };
+ let best:Choice|undefined;
+ for(const thrall of roster){
+  if(distance(p.position,thrall.position!)===1)return {thrall,node:{position:p.position,steps:0,probability:1,previous:null}};
+  for(const q of neighbours(board,thrall.position!)){
+   if(board.players.some(o=>o.position&&distance(o.position,q)===0))continue;
+   const node=reach.bestPaths.get(index(board,q));if(!node||node.probability<=0)continue;
+   const c={thrall,node};if(!best||better(c,best))best=c;
+  }
+ }
+ return best;
 }

@@ -26,6 +26,7 @@ export function resolveMoveChecks(
   if (!Number.isSafeInteger(state.teamRerolls) || state.teamRerolls < 0)
     throw new Error("invalid reroll stock");
   for (const check of checks) {
+    if(check.automaticFailure)return {state,events,failure:check.kind};
     const roll = (source: RollEvent["source"]) => {
       const r = resolveCheck(check.check, state.seed);
       state = { ...state, seed: r.seed };
@@ -82,6 +83,7 @@ export function projectMoveChecks(checks:readonly MoveCheck[],initial:ProjectedM
   const p=probability(check.check),next:MoveProjectionBranch[]=[];
   for(const b of branches){
    if(b.failure!==null){next.push(b);continue;}
+   if(check.automaticFailure){next.push({...b,failure:check.kind});continue;}
    const add=(state:ProjectedMoveState,weight:number,failure:MoveProjectionBranch["failure"])=>{
     if(weight>0)next.push({state,probability:b.probability*weight,failure});
    };
@@ -126,6 +128,7 @@ export function replayMoveChecks(checks:readonly MoveCheck[],initial:ProjectedMo
  let state={...initial};
  const strip=({seed,...rest}:MoveRollState):ProjectedMoveState=>rest;
  for(const check of checks){
+  if(check.automaticFailure)return {state,failure:check.kind};
   const p=Math.fround(probability(check.check));
   const roll=()=>draw([Math.fround(1-p),p])===1;
   if(roll())continue;

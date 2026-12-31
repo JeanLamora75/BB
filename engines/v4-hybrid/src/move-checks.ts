@@ -1,8 +1,8 @@
-import { onPitch, type Position, type MatchState, type Side } from "./state.js";
+import { onPitch, hasNoHands, type Position, type MatchState, type Side } from "./state.js";
 import type { TurnState } from "./activation.js";
 import { dodgeCheck, pickupCheck, rushCheck, type Check } from "./dice.js";
 
-export type MoveCheck = Readonly<{ kind: "dodge" | "rush" | "pickup" | "leap"; check: Check }>;
+export type MoveCheck = Readonly<{ kind: "dodge" | "rush" | "pickup" | "leap"; check: Check; automaticFailure?: boolean }>;
 export function distance(a: Position, b: Position): number {
   return Math.max(Math.abs(a.x-b.x), Math.abs(a.y-b.y));
 }
@@ -13,7 +13,7 @@ export function tackleZones(s: MatchState, side: Side, at: Position): number {
 }
 export function prepareMove(t: TurnState, destination: Position, blizzard = false): readonly MoveCheck[] {
   const a = t.activation;
-  if (!a || !["move","blitz","pass","handoff"].includes(a.kind)) throw new Error("move or blitz or transfer activation required");
+  if (!a || !["move","blitz","pass","handoff","foul"].includes(a.kind)) throw new Error("move or blitz or transfer activation required");
   const p = t.match.players.find(p => p.id === a.playerId);
   if (!p || !p.position || p.posture !== "standing") throw new Error("standing player required");
   if (!onPitch(t.match, destination) || distance(p.position, destination) !== 1)
@@ -29,6 +29,6 @@ export function prepareMove(t: TurnState, destination: Position, blizzard = fals
   if (tackleZones(t.match, p.side, p.position) > 0)
     checks.push({ kind: "dodge", check: dodgeCheck(p.ag, zones) });
   if (t.match.ball.kind === "loose" && distance(t.match.ball.position, destination) === 0)
-    checks.push({ kind: "pickup", check: pickupCheck(p.ag, zones) });
+    checks.push({ kind: "pickup", check: pickupCheck(p.ag, zones), ...(hasNoHands(p)?{automaticFailure:true}:{}) });
   return checks;
 }

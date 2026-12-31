@@ -7,8 +7,11 @@ export type Player = Readonly<{
   ma: number; st: number; ag: number; av: number;
   skills: readonly string[]; used: boolean;
   distracted?: boolean;
+  /** Native roster metadata, not inferred from the presence of Blood Lust. */
+  rosterType?: string; journeyman?: boolean; experience?: number;
   availability?: "reserve" | "ko" | "cas" | "sentOff";
 }>;
+export const hasNoHands=(p:Player)=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()==="nohands");
 export type Ball =
   | Readonly<{ kind: "loose"; position: Position }>
   | Readonly<{ kind: "carried"; playerId: string }>

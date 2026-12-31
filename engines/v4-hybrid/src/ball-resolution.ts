@@ -1,4 +1,4 @@
-import { nextRandom, rollD6, onPitch, type MatchState, type Position, type Ball } from "./state.js";
+import { hasNoHands, nextRandom, rollD6, onPitch, type MatchState, type Position, type Ball } from "./state.js";
 import { tackleZones } from "./move-checks.js";
 import { agilityTarget, resolveCheck, probability } from "./dice.js";
 type Pending = { kind: "bounce" | "throwIn" | "arrive"; at: Position };
@@ -35,7 +35,7 @@ export function resolveBallArrival(s: MatchState, from: Position, seed: number, 
     }
     const p=occupant(at);
     if(!p) return {ball:{kind:"loose",position:at},seed,events};
-    if(p.posture==="standing"){
+    if(p.posture==="standing"&&!hasNoHands(p)){
       const check=catchCheck(s,p,at,rain);
       let r=resolveCheck(check,seed);seed=r.seed;
       if(!r.success&&p.skills.includes("Catch")){r=resolveCheck(check,seed);seed=r.seed;}
@@ -109,8 +109,8 @@ export function projectBallArrival(s:MatchState,from:Position,rain=false,initial
    }else{
     const p=occupant(at);
     if(!p){finish({kind:"loose",position:at},weight);continue;}
-    let chance=p.posture==="standing"?probability(catchCheck(s,p,at,rain)):0;
-    if(p.posture==="standing"&&p.skills.includes("Catch"))chance=1-(1-chance)**2;
+    let chance=p.posture==="standing"&&!hasNoHands(p)?probability(catchCheck(s,p,at,rain)):0;
+    if(p.posture==="standing"&&!hasNoHands(p)&&p.skills.includes("Catch"))chance=1-(1-chance)**2;
     if(chance>0)finish({kind:"carried",playerId:p.id},weight*chance);
     addPending({kind:"bounce",at},weight*(1-chance));
    }
@@ -132,7 +132,7 @@ export function replayLuglBallArrival(s:MatchState,from:Position,draw:SelectiveD
   const center={x:Math.floor(s.width/2),y:Math.floor(s.height/2)};
   const loose=occupant(q)?center:q;
   if(!occupant(loose))return {kind:"loose",position:loose};
-  const p=s.players.find(p=>p.position&&p.posture==="standing");
+  const p=s.players.find(p=>p.position&&p.posture==="standing"&&!hasNoHands(p));
   return p?{kind:"carried",playerId:p.id}:{kind:"offPitch"};
  };
  const arrive=(at:Position,depth:number):Ball=>{
@@ -140,7 +140,7 @@ export function replayLuglBallArrival(s:MatchState,from:Position,draw:SelectiveD
   if(!onPitch(s,at))return throwIn({x:Math.max(0,Math.min(s.width-1,at.x)),y:Math.max(0,Math.min(s.height-1,at.y))},depth);
   const p=occupant(at);
   if(!p)return {kind:"loose",position:at};
-  if(p.posture==="standing"){
+  if(p.posture==="standing"&&!hasNoHands(p)){
    const check=catchCheck(s,p,at,rain);
    const chance=Math.fround(probability({...check,modifier:check.modifier+(depth===0?catchModifier:0)}));
    const roll=()=>draw([Math.fround(1-chance),chance])===1;

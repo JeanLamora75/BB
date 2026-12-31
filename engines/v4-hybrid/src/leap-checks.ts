@@ -1,4 +1,4 @@
-import {onPitch,type MatchState,type Player,type Position} from "./state.js";
+import {onPitch,hasNoHands,type MatchState,type Player,type Position} from "./state.js";
 import {distance} from "./move-checks.js";
 import {agilityTarget,rushCheck,pickupCheck,type Check} from "./dice.js";
 import {tackleZones} from "./move-checks.js";
@@ -28,10 +28,10 @@ export function prepareLeapChecks(match:MatchState,player:Player,from:Position,t
  const remaining=player.ma+(player.skills.includes("Sprint")?3:2)-spent;
  if(!Number.isSafeInteger(spent)||spent<0||!leapDestinations(match,player,from,remaining,leapUsed).some(p=>distance(p,to)===0))
   throw new Error("illegal leap");
- const checks:{kind:"rush"|"leap"|"pickup";check:Check}[]=[];
+ const checks:{kind:"rush"|"leap"|"pickup";check:Check;automaticFailure?:boolean}[]=[];
  for(let i=0;i<LEAP_MOVEMENT_COST;i++)if(spent+i>=player.ma)checks.push({kind:"rush",check:rushCheck(blizzard)});
  checks.push({kind:"leap",check:leapAgilityCheck(player)});
  if(match.ball.kind==="loose"&&distance(match.ball.position,to)===0)
-  checks.push({kind:"pickup",check:pickupCheck(player.ag,tackleZones(match,player.side,to))});
+  checks.push({kind:"pickup",check:pickupCheck(player.ag,tackleZones(match,player.side,to)),...(hasNoHands(player)?{automaticFailure:true}:{})});
  return {movementCost:LEAP_MOVEMENT_COST,leapUsed:true,checks};
 }
