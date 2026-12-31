@@ -48,7 +48,7 @@ jobs:
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
           import {readFileSync} from "node:fs";
-          const {settlePlayerCasualties}=await import(process.env.RUNNER_TEMP+"/v4-build/league-injury.js");
+          const {settlePlayerCasualties,prepareNextMatch}=await import(process.env.RUNNER_TEMP+"/v4-build/league-injury.js");
           const {classifyInjury}=await import(process.env.RUNNER_TEMP+"/v4-build/injury.js");
           const rows=readFileSync(process.env.RUNNER_TEMP+"/league-native.txt","utf8").split(/\r?\n/);
           const league=rows.filter(x=>x.startsWith("LEAGUE|")),mods=rows.filter(x=>x.startsWith("MOD|"));
@@ -56,5 +56,8 @@ jobs:
           const diffs=[];
           for(const row of league){const [code,n,...want]=row.split("|").slice(1).map(Number);const p=settlePlayerCasualties({id:"a",side:0,position:null,posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false,casualtyDice:Array(n).fill(code)});const actual=[p.ma,p.st,p.ag,p.av,p.nigglingInjuries??0];if(JSON.stringify(actual)!==JSON.stringify(want))diffs.push({row,actual});}
           for(const row of mods){const [n,a,b,total,crowd]=row.split("|").slice(1).map(Number);for(const thick of [false,true]){const want=total>=10?"cas":total>=(thick?9:8)?"ko":"stunned";const actual=classifyInjury(a+b,thick,crowd?0:n);if(actual!==want)diffs.push({row,thick,actual,want});}}
+          const next=rows.filter(x=>x.startsWith("NEXT|"));assert.equal(next.length,48);
+          for(const row of next){const [code,...want]=row.split("|").slice(1).map(Number);const p={id:"a",side:0,position:null,posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false,casualtyDice:[code]};const full=players=>({width:26,height:15,half:2,turns:[8,8],score:[0,0],rerolls:[0,0],activeSide:0,players,ball:{kind:"offPitch"},recordCasualtyDetails:true});const first=prepareNextMatch(full([p]),0,[0,0]);const q=prepareNextMatch(full(first.players),1,[0,0]).players[0];const actual=[q.ma,q.st,q.ag,q.av,q.nigglingInjuries??0];if(JSON.stringify(actual)!==JSON.stringify(want))diffs.push({row,actual});}
+          console.log("D07_NEXT_MATCH_COMPARISON",next.length);
           console.log("D07_LEAGUE_COMPARISON",league.length,"D07_MODIFIER_COMPARISON",mods.length*2,"DIFFERENCES",JSON.stringify(diffs));assert.equal(diffs.length,0);
           JS

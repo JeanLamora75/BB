@@ -9,6 +9,10 @@ public class DrefsanteLeagueOracle extends DrefsanteTacticalOracle {
    for(int i=0;i<count;i++)p.addInjury(code);
    System.out.println("LEAGUE|"+code+"|"+count+"|"+p.getMove()+"|"+p.getStrength()+"|"+p.getAgility()+"|"+p.getArmour()+"|"+p.getNumberNigglingInjuries());
   }
+  for(int d=1;d<=6;d++)for(int u=1;u<=8;u++){
+   reset();put("a",0,10,7,3,"-");init();Player p=player("a");int code=d*10+u;p.addInjury(code);p.resetBeforeMatch();p.resetBeforeMatch();
+   System.out.println("NEXT|"+code+"|"+p.getMove()+"|"+p.getStrength()+"|"+p.getAgility()+"|"+p.getArmour()+"|"+p.getNumberNigglingInjuries());
+  }
   for(int n=0;n<=4;n++)for(int a=1;a<=6;a++)for(int b=1;b<=6;b++){
    reset();put("a",0,10,7,3,"-");put("e",1,11,7,3,"-");init();
    for(int i=0;i<n;i++)player("e").addInjury(51);
