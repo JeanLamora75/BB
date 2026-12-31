@@ -33,6 +33,7 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
   compareBombChain();
   compareCombinedRerolls();
   compareBloodLustTurnover();
+  compareCasualtyChains();
   for(String team:new String[]{"HUMAN","KHEMRI","NECROMANTIC","UNDEAD","VAMPIRE"})for(int stakes=0;stakes<2;stakes++){
    reset();put("a",0,10,7,3,stakes==1?"Stab,Stakes":"Stab");put("e",1,11,7,3,"-");init();
    Team opponent=new Team("B",StartingRoster.RosterTeam.valueOf(team),new ArrayList<>(right),0,0,0,0,0,false,false,0,new ArrayList<>());
@@ -86,12 +87,36 @@ public class DrefsanteD07PhysicalOracle extends DrefsanteD07ClosureOracle {
  }
  static void compareBloodLustTurnover()throws Exception{
   Field active=Player.class.getDeclaredField("isBloodLustActive");active.setAccessible(true);
-  for(int mode=0;mode<4;mode++){
+  for(int mode=0;mode<8;mode++){
    reset();role("a",10,7,"Vampire","BloodLust");role("b",11,7,"Thrall","-");role("c",13,7,"Vampire","BloodLust");put("e",1,18,8,3,"-");init();
-   board.setBallLocation(18+7*26);select(player("a"));active.setBoolean(player("a"),true);active.setBoolean(player("c"),mode>=2);
+   board.setBallLocation(18+7*26);select(player(mode>=4?"c":"a"));active.setBoolean(player("a"),true);active.setBoolean(player("c"),mode>=2);
    if((mode&1)!=0)player("a").setStatus(Player.Status.KNOCKED_DOWN);
    seed(1,1,1);presenter.setTurnOver();
    System.out.println("D07_LUST_TURNOVER|"+mode+"|"+(presenter.getPion(10+7*26)==player("a"))+"|"+(presenter.getPion(13+7*26)==player("c"))+"|"+active.getBoolean(player("a"))+"|"+active.getBoolean(player("c")));
+  }
+ }
+ static class CasualtyPresenter extends FullBoardPresenter {
+  String area="";
+  CasualtyPresenter(FullBoardModel b){super(b,false,0);}
+  @Override public void sendToReserveArea(Player p){area="reserve";super.sendToReserveArea(p);}
+  @Override public void sendToBHArea(Player p){area="bh";super.sendToBHArea(p);}
+  @Override public void sendToInjuryArea(Player p){area="injury";super.sendToInjuryArea(p);}
+  @Override public void sendToRipArea(Player p){area="rip";super.sendToRipArea(p);}
+ }
+ static void compareCasualtyChains()throws Exception{
+  Method roll=Lrb6Rules.class.getDeclaredMethod("rollCasualty",Player.class,FullBoardPresenter.class,boolean.class);roll.setAccessible(true);
+  Field generator=be.drefsante.boarding_game.dice.Dice.class.getDeclaredField("generator");generator.setAccessible(true);
+  String[] skills={"-","Decay","Regeneration","Decay,Regeneration"};
+  for(int m=0;m<4;m++)for(int bite=0;bite<2;bite++)for(int c:new int[]{11,48,57,68})for(int regen:new int[]{1,6}){
+   reset();put("a",0,10,7,3,skills[m]);put("e",1,15,7,3,"-");init();board.setBallLocation(18+7*26);
+   CasualtyPresenter cp=new CasualtyPresenter(board);presenter=cp;
+   List<Double> values=new ArrayList<>(List.of((c/10-.5)/6,(c%10-.5)/8));
+   if((m&1)!=0){values.add((6-.5)/6);values.add((8-.5)/8);}
+   if(m>=2)values.add((regen-.5)/6);
+   Random old=(Random)generator.get(null);
+   generator.set(null,new Random(){int i=0;public double nextDouble(){if(i>=values.size())throw new IllegalStateException("unexpected native casualty draw");return values.get(i++);}});
+   try{roll.invoke(null,player("a"),cp,bite==1);}finally{generator.set(null,old);}
+   System.out.println("D07_CASUALTY_CHAIN|"+m+"|"+bite+"|"+c+"|"+regen+"|"+cp.area+"|"+(cp.getPion(10+7*26)==player("a")));
   }
  }
  static void seedMixed(int d6,int d8)throws Exception{

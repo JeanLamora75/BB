@@ -134,13 +134,21 @@ test("D07 Igor follows native casualty decision and eighth turn means end of eit
 });
 
 import {settleDrefsanteBloodLustTurnover} from "./drefsante-bloodlust-physical.js";
-test("D07 turnover removes every unfed active vampire while leaving the Thrall untouched",()=>{
+test("D07 turnover removes only the selected unfed vampire while leaving the Thrall untouched",()=>{
  const vampire={...a,skills:["Blood Lust"],rosterType:"Vampire",bloodLustActive:true};
  const thrall={...b,side:0 as const,rosterType:"Thrall"};
  const c={...vampire,id:"c",position:{x:12,y:7}};
  const t=beginActivation(beginTurn({...s,players:[vampire,thrall,c]}),vampire.id,"move");
  const r=settleDrefsanteBloodLustTurnover(t,()=>{throw new Error("no ball bounce");});
  assert.equal(r.boundary.kind,"turnEnd");assert.equal(r.turn.match.players[0]?.availability,"reserve");
- assert.equal(r.turn.match.players[1]?.posture,"standing");assert.equal(r.turn.match.players[2]?.availability,"reserve");
- assert.equal(r.turn.match.players[0]?.bloodLustActive,false);
+ assert.equal(r.turn.match.players[1]?.posture,"standing");assert.equal(r.turn.match.players[2]?.availability,undefined);
+ assert.equal(r.turn.match.players[0]?.bloodLustActive,true);
+});
+
+test("D07 persistent casualty recording retains both Decay injuries and excludes healed rolls",()=>{
+ const victim={...b,skills:["Decay","Regeneration"],casualtyDice:[41]};
+ const dice=[47,0,0];const r=hurt({...s,recordCasualtyDetails:true,players:[a,victim]},victim,"cas",()=>dice.shift()!);
+ assert.deepEqual(r.players[1]?.casualtyDice,[41,68,11]);assert.equal(r.players[1]?.availability,"cas");
+ const dice2=[47,0,1];const healed=hurt({...s,recordCasualtyDetails:true,players:[a,victim]},victim,"cas",()=>dice2.shift()!);
+ assert.deepEqual(healed.players[1]?.casualtyDice,[41]);assert.equal(healed.players[1]?.availability,"reserve");
 });

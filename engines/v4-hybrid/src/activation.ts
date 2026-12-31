@@ -9,6 +9,8 @@ export type Activation = Readonly<{
 }>;
 export type TurnState = Readonly<{
   match: MatchState; resources: TurnResources; activation: Activation | null;
+  /** Native selected pawn may remain selected after its unsuccessful activation. */
+  unfedSelectedId?: string;
   pendingBomb?: Readonly<{holderId:string;originalThrowerId:string;catchUsed?:readonly string[]}>;
 }>;
 export function beginTurn(match: MatchState): TurnState {
@@ -32,12 +34,12 @@ export function beginActivation(t: TurnState, playerId: string, kind: Activation
     if (!resources[kind]) throw new Error("team action already used");
     resources = { ...resources, [kind]: false };
   }
-  return { ...t, resources, activation: { playerId, kind, movementSpent: 0, blockSpent: false } };
+  return { ...t, ...(t.unfedSelectedId?{unfedSelectedId:undefined}:{}), resources, activation: { playerId, kind, movementSpent: 0, blockSpent: false } };
 }
 export function finishActivation(t: TurnState): TurnState {
   if (!t.activation) throw new Error("no active player");
   const id = t.activation.playerId;
-  return { ...t, activation: null, match: { ...t.match,
+  return { ...t, ...(t.match.players.find(p=>p.id===id)?.bloodLustActive?{unfedSelectedId:id}:{}), activation: null, match: { ...t.match,
     players: t.match.players.map(p => p.id === id ? { ...p, used: true } : p) } };
 }
 // This module only models the activation lifecycle. Action legality, turnover,

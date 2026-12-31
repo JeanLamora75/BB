@@ -31,7 +31,7 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
   if(turn.activation?.bloodLustActive){const f=replayBloodLustFeed(turn,p.id,draw,options.rain);turn=f.turn;if(f.boundary.kind!=="continue")return {turn,boundary:f.boundary};}
   const boundary=resolveActionBoundary(turn.activation?finishActivation(turn):turn,false);return {turn:boundary.turn,boundary};
  };
- const failLust=(turn:TurnState,draw:SelectiveDraw)=>settleDrefsanteBloodLustTurnover(turn,draw,options.rain);
+ const failLust=(turn:TurnState,draw:SelectiveDraw)=>settleDrefsanteBloodLustTurnover(turn,draw,options.rain,p.id);
  if(action.kind==="jumpUpBlock")return enumerateLugl(draw=>{
   const gate=replayDrefsanteJumpUp(t,p.id,action.targetId,options.jumpUpFacts,draw);
   if(!gate.success)return {turn:gate.turn,boundary:gate.boundary};

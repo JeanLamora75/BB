@@ -11,6 +11,8 @@ export type Player = Readonly<{
   usedSkills?: readonly string[];
   /** Native roster metadata, not inferred from the presence of Blood Lust. */
   rosterType?: string; rosterTeam?: string; journeyman?: boolean; mercenary?: boolean; starPlayer?: boolean; experience?: number;
+  /** Retained native D68 casualty codes, in event order (league recording mode). */
+  casualtyDice?: readonly number[];
   availability?: "reserve" | "ko" | "cas" | "sentOff";
 }>;
 export const hasNoHands=(p:Player)=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()==="nohands");
@@ -23,6 +25,8 @@ export type MatchState = Readonly<{
   activeSide: Side; turns: readonly [number, number];
   score: readonly [number, number]; rerolls: readonly [number, number];
   players: readonly Player[]; ball: Ball;
+  /** Opt into unaggregated casualty records for persistent match execution. */
+  recordCasualtyDetails?: boolean;
   igor?: readonly [number,number];
   apothecaries?: readonly [number,number];
   bribes?: readonly [number,number];
