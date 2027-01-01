@@ -1,0 +1,39 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {beginTurn} from "./activation.js";
+import type {Player,MatchState} from "./state.js";
+import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
+import {collectNativeLooseBlitz} from "./drefsante-loose-combat.js";
+import {chooseNativeOrdinaryCombat,compareNativeCombat} from "./drefsante-ordinary-decision.js";
+import {chooseNativeBlockPreparation} from "./drefsante-block-preparation.js";
+import {ReachCache} from "./reach-cache.js";
+
+test("D12 direct native Blitz decision matrix",{skip:!process.env.D12_ORACLE},()=>{
+ const rows=readFileSync(process.env.D12_ORACLE!,"utf8").split(/\r?\n/).filter(l=>l.startsWith("ORACLE|D12B|"));
+ assert.equal(rows.length,36);
+ const failures:string[]=[];
+ for(const row of rows){
+  const [,,id,sa,sb,gap,threshold,count,kind,actor,path]=row.split("|");
+  const p=(id:string,side:0|1,x:number,y:number,st:number,skills:string[]):Player=>({id,side,position:{x,y},posture:"standing",ma:6,st,ag:3,av:8,skills,used:false});
+  const players=[p("a",0,10-Number(gap),7,Number(sa),["Block"]),p("b",1,11,7,Number(sb),[]),p("c",0,17,7,3,["Block"]),p("d",1,18,7,3,[])];
+  if(Number(id)%2===1)players.push(p("e",0,8,5,3,["Guard"]));
+  const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],ball:{kind:"offPitch"},players};
+  const t=beginTurn(m),ex=new DrefsanteDecisionExclusions(),cache=new ReachCache();
+  const candidates=collectNativeLooseBlitz(t,ex,{},undefined,cache);
+  const index=(q:{x:number;y:number})=>q.y*26+q.x;
+  const decision=chooseNativeOrdinaryCombat(candidates,Number(threshold),Number(threshold),c=>{
+   const a=players.find(p=>p.id===c.action.playerId)!,b=players.find(p=>p.id===c.action.targetId)!;
+   const path=c.action.kind==="blitz"?c.action.path:[];
+   const bestBlitzer=[...candidates].sort(compareNativeCombat).find(b=>b.action.playerId!==a.id)?.action.playerId;
+   return chooseNativeBlockPreparation(t,a,b,path.at(-1)?.destination??a.position!,true,Number(threshold),ex,{bestBlitzer,blitzPath:new Set([index(a.position!),...path.map(e=>index(e.destination))])},cache);
+  },()=>undefined);
+  const action=decision?.action;
+  const actualKind=action?.kind==="blitz"?"BLITZ":action?.kind==="move"?"MOVE_AND_FINISH":action?.kind??"-";
+  const actualActor=action&&"playerId" in action?action.playerId:"-";
+  const start=players.find(p=>p.id===actualActor)?.position;
+  const actualPath=action&&"path" in action&&start?[index(start),...action.path.map(e=>index(e.destination))].join(","):"-";
+  if(actualKind!==kind||actualActor!==actor||actualPath!==path||candidates.length!==Number(count))failures.push(id+": native "+[count,kind,actor,path].join("|")+" V4 "+[candidates.length,actualKind,actualActor,actualPath].join("|"));
+ }
+ assert.deepEqual(failures,[]);
+});
