@@ -20,7 +20,7 @@ export type NativeLooseCombatOptions=Readonly<{
  blockOptions?:(playerId:string,targetId:string)=>NativeCombatOptions;
  prepareStrike?:NativeCombatPreparation;
 }>;
-type BlitzCandidate=NativeRankedCombat&Readonly<{node:ReachNode;caseHash:number;blockHash:number}>;
+type BlitzCandidate=NativeRankedCombat&Readonly<{node:ReachNode;caseHash:number;blockHash:number;squarePutKo:number}>;
 /** Java Double.hashCode, including its signed 32-bit folding. */
 export function nativeDoubleHash(value:number):number{
  const view=new DataView(new ArrayBuffer(8));view.setFloat64(0,value);return view.getInt32(0)^view.getInt32(4);
