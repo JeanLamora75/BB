@@ -39,12 +39,15 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
           "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
-          D11_EXTENDED_ORACLE="$RUNNER_TEMP/d11/all.txt" node --test "$RUNNER_TEMP/v4-build/drefsante-block-metrics.test.js" "$RUNNER_TEMP/v4-build/drefsante-ordinary-decision.test.js"
-      - name: Inspect remaining native D11 gates
+          D11_EXTENDED_ORACLE="$RUNNER_TEMP/d11/all.txt" node --test "$RUNNER_TEMP/v4-build/"*.test.js
+      - name: Locate and inspect native getBestProbability
         run: |
+          set -euo pipefail
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
-          jar tf "$jar" | grep -E '/Lrb6Rules\.class$' | while read -r entry; do
-            cls=$(echo "$entry" | sed 's/\.class$//;s|/|.|g')
-            javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/d11/$(basename "$entry").txt"
+          jar tf "$jar" | grep -E '/ai/.*\.class | while read -r entry; do
+            if unzip -p "$jar" "$entry" | grep -a -q getBestProbability; then
+              cls=$(echo "$entry" | sed 's/\.class$//;s|/|.|g')
+              javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/d11/$(basename "$entry").txt"
+              grep -n -A 110 -E '^  .* getBestProbability\(' "$RUNNER_TEMP/d11/$(basename "$entry").txt" || true
+            fi
           done
-          grep -n -A 145 'public static .*getNumberOfBlockDices(' "$RUNNER_TEMP/d11/Lrb6Rules.class.txt"
