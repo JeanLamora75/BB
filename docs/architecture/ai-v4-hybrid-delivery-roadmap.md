@@ -651,3 +651,10 @@ Le 30 décembre 2026, l'utilisateur indique avoir décompressé les fichiers Dre
 
 ### D07 — qualification des blessures persistantes
 - [Oracle natif](https://github.com/JeanLamora75/BB/actions/runs/53025585633) : 192 effets cumulés D68, 720 comparatifs de malus (dont exclusion du public), 48 persistances après deux resets natifs, zéro divergence. Total physique cumulé : 4731/4731. [CI V4](https://github.com/JeanLamora75/BB/actions/runs/53025585710) verte. Les tests V4 vérifient également l'exclusion du joueur blessé au match suivant, son retour au deuxième et l'exclusion définitive du mort. L'équivalence native de cette sélection de roster reste à vérifier séparément ; audit Roster ajouté. La CI globale BB reste rouge, distincte de la qualification V4. D07 non clôturé sans cette dernière preuve.
+
+### D09 — Qualification du placement défensif (2027-01-01)
+
+- Correction du classement des cases par distance de déplacement, avec conservation de l'ordre de génération à distance égale : `591aa2cd0537e0fa0d330b2aaba18364c8460ecd`.
+- Oracle natif : 128/128 décisions, acteurs, destinations, itinéraires et réservations conformes (32 nouveaux scénarios de bord inclus). Deux divergences reproductibles corrigées ; aucune divergence résiduelle dans la qualification native (run `53122491560`).
+- Contrôles V4 hybrid et LUGL block oracle réussis. Qualification globale des références en échec, cause non investiguée.
+- D09 reste ouvert : compléter la qualification de la couverture, des menaces et de la distinction portée géométrique / trajet légal avant clôture intégrale.
