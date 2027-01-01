@@ -113,7 +113,7 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
    Method friendly=DrefsanteAI.class.getDeclaredMethod("getUncoveredByTackleSquares",List.class);
    Method enemy=DrefsanteAI.class.getDeclaredMethod("getUncoveredByEnemyTackleSquares",List.class);
    squares.setAccessible(true);friendly.setAccessible(true);enemy.setAccessible(true);
-   for(int radius=1;radius<=3;radius++){
+   for(int radius=1;radius<=5;radius++){
     Object raw=squares.invoke(ai,radius),free=friendly.invoke(ai,raw),eligible=enemy.invoke(ai,free);
     System.out.println("D09_COVER_TRACE|"+side+"|"+radius+"|"+raw+"|"+free+"|"+eligible);
    }
