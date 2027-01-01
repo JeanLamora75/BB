@@ -91,3 +91,24 @@ export function ordinaryCombatLeaders(candidates:readonly OrdinaryCombatCandidat
  return eligible.filter(c=>!eligible.some(other=>other!==c&&compareCombatPrimary(other.metrics,c.metrics)<0));
 }
 
+
+/** ProbabilityToBlock$2: raw square PutKo, approach-weighted survival.
+ * Support gain is supplied by the native-equivalent preparation evaluator.
+ * Preserve the native carrier asymmetry even when both candidates carry.
+ */
+export type NativeCombatRank=Readonly<{
+ turnSurvival:number; squarePutKo:number; carrier:boolean; blitz:boolean;
+ ballAndChain:boolean; strengthDifference:number; supportGain:number; prone:boolean;
+}>;
+export function compareNativeCombatRank(a:NativeCombatRank,b:NativeCombatRank):number{
+ const primary=compareCombatPrimary({turnSurvival:a.turnSurvival,putKo:a.squarePutKo},{turnSurvival:b.turnSurvival,putKo:b.squarePutKo});
+ if(primary)return primary;
+ if(a.carrier)return 1;
+ if(b.carrier)return -1;
+ if(a.blitz!==b.blitz)return a.blitz?1:-1;
+ if(a.ballAndChain!==b.ballAndChain)return a.ballAndChain?-1:1;
+ if(a.ballAndChain&&b.ballAndChain)return 0;
+ if(a.strengthDifference!==b.strengthDifference)return Math.sign(b.strengthDifference-a.strengthDifference);
+ if(a.supportGain!==b.supportGain)return Math.sign(b.supportGain-a.supportGain);
+ return Number(b.prone)-Number(a.prone);
+}
