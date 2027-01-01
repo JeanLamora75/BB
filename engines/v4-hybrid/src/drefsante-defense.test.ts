@@ -7,6 +7,7 @@ import {tacticalContext} from "./drefsante-tactical-context.js";
 import {dispatchNativeTactics,type NativeDecisionState} from "./drefsante-dispatch.js";
 import {createNativeAutonomousDefenseStage,nativeDefensiveCarrierCanScore,nativeLastDefendingTeam} from "./drefsante-defense-autonomous.js";
 import {createNativePressureStage,defensiveTackleZones} from "./drefsante-defense-pressure.js";
+import {nativeDefensiveSquares} from "./drefsante-defense-residual.js";
 import {createNativeUrgentDefenseStage,createNativeOpponentBallStage,type NativeDefenseStages} from "./drefsante-defense.js";
 
 const a:Player={id:"a",side:0,position:{x:4,y:7},posture:"standing",ma:6,st:3,ag:3,av:8,skills:[],used:false};
@@ -117,4 +118,17 @@ test("defensive scoring gate uses the next activation and both team turns",()=>{
  assert.equal(nativeDefensiveCarrierCanScore(t,{...e,position:{x:9,y:7},skills:["Sprint"]}),true);
  assert.equal(nativeLastDefendingTeam({...t,match:{...t.match,turns:[8,7]}}),false);
  assert.equal(nativeLastDefendingTeam({...t,match:{...t.match,turns:[8,8]}}),true);
+});
+
+test("D09 defensive coverage rejects invalid radius without emitting duplicate or out-of-board squares",()=>{
+ for(const invalid of [-1,0,1.5,NaN,Infinity])assert.deepEqual(nativeDefensiveSquares(board,e,invalid),[]);
+ assert.deepEqual(nativeDefensiveSquares(board,e,7),[]);
+ for(let radius=1;radius<=e.ma;radius++){
+  const squares=nativeDefensiveSquares(board,e,radius);
+  assert.equal(new Set(squares.map(q=>`${q.x},${q.y}`)).size,squares.length);
+  for(const q of squares){
+   assert.ok(q.x>=0&&q.x<board.width&&q.y>=0&&q.y<board.height);
+   assert.equal(Math.max(Math.abs(q.x-e.position!.x),Math.abs(q.y-e.position!.y)),radius);
+  }
+ }
 });
