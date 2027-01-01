@@ -1,0 +1,48 @@
+name: R5 D09 native safety qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/r5-d09-qualification.yml'
+      - 'engines/v4-hybrid/tools/DrefsanteSafetyOracle.java'
+      - 'engines/v4-hybrid/src/drefsante-square-safety*'
+permissions:
+  contents: read
+jobs:
+  safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compare ordered native lists with retained membership fixture
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/d09"
+          javac -cp "$jar" -d "$RUNNER_TEMP/d09" "$tools/DrefsanteActionOracle.java" "$tools/DrefsanteTacticalOracle.java" "$tools/DrefsanteSafetyOracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d09" DrefsanteSafetyOracle --ordered > "$RUNNER_TEMP/d09-ordered.txt"
+          python3 - "$RUNNER_TEMP/d09-ordered.txt" "$tools/drefsante-safety-native.txt" <<'PY'
+          import sys
+          def rows(path):
+              return {tuple(p[:5]):p[5:] for l in open(path) if l.startswith('ORACLE|S|') for p in [l.rstrip('\n').split('|')]}
+          native,fixture=map(rows,sys.argv[1:])
+          assert len(native)==len(fixture)==1560 and native.keys()==fixture.keys()
+          mismatches=0
+          for k,v in native.items():
+              expected=fixture[k]
+              assert v[:2]==expected[:2],k
+              assert [sorted(x.split(',')) for x in v[2:]]==[sorted(x.split(',')) for x in expected[2:]],k
+              if v!=expected:
+                  mismatches+=1
+                  if mismatches<=10: print('D09_ORDER_DIFF',k,v,expected)
+          print('D09_MEMBERSHIP',len(native),'D09_ORDER_DIFFS',mismatches)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d09-native-ordered
+          path: ${{ runner.temp }}/d09-ordered.txt
