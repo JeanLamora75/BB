@@ -35,7 +35,7 @@ export function nativeBlitzBlockHash(square:number,dice:number,push:number,ko:nu
 /** SquareBlockComparator uses .001 (not the actor comparator's .00001)
  * and then strength, matching gain and shortest approach. */
 export function compareNativeBlitzSquares(a:BlitzCandidate,b:BlitzCandidate):number{
- for(const [x,y] of [[a.metrics.turnSurvival,b.metrics.turnSurvival],[a.squarePutKo,b.squarePutKo]]){
+ for(const [x,y] of [[a.metrics.turnSurvival,b.metrics.turnSurvival],[a.squarePutKo,b.squarePutKo]] as const){
   if(x+.001<y)return 1;
   if(x>y+.001)return -1;
  }
