@@ -107,3 +107,5 @@ jobs:
           open(p,'w').write(s)
           PY
           V4_ORACLE_DIR="$dir" node --test --test-name-pattern='native exclusions and local block opportunity oracle' "$RUNNER_TEMP/v4-build/drefsante-action-oracle.test.js"
+      - name: Full V4 regression
+        run: node --test "$RUNNER_TEMP"/v4-build/*.test.js
