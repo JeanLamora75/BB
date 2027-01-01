@@ -52,3 +52,8 @@ jobs:
               grep -n -A 110 -E '^  .* getBestProbability\(' "$RUNNER_TEMP/d11/bytecode.txt" || true
             fi
           done < "$RUNNER_TEMP/d11/classes.txt"
+      - name: Inspect native comparator construction
+        run: |
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          javap -p -classpath "$jar" be.drefsante.bloodbowl.ai.ProbabilityToBlock
+          javap -p -classpath "$jar" 'be.drefsante.bloodbowl.ai.ProbabilityToBlock$2'
