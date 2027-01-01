@@ -82,7 +82,7 @@ export function createNativeImproveDefenseStage(rise:NativeDecisionStage,blizzar
     if(q.x===0||q.y===0||q.x===board.width-1||q.y===board.height-1||occupied(board,q)||adjacent(board,q,c.side).length)return false;
     const edge=q.x===1?{x:0,y:q.y}:q.x===board.width-2?{x:board.width-1,y:q.y}:q.y===1?{x:q.x,y:0}:q.y===board.height-2?{x:q.x,y:board.height-1}:undefined;
     return !freeCover(q)||!!edge&&!freeCover(edge);
-   }).sort((a,b)=>Math.abs(a.x-c.position!.x)+Math.abs(a.y-c.position!.y)-Math.abs(b.x-c.position!.x)-Math.abs(b.y-c.position!.y));
+   }).sort((a,b)=>distance(a,c.position!)-distance(b,c.position!));
    for(const q of eligible){
     let best:{p:Player;n:ReachNode}|undefined;
     for(const p of own(t)){
