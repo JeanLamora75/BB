@@ -94,6 +94,47 @@ jobs:
               if re.match(r'^  .* (\w*(?:ThrowPlayer|ThrowTeamMate|ThrownPlayer|Landing|AlwaysHungry)\w*|getPassType|getAgilityModifier|getProbabilityToActivate|checkNervesOfSteel|checkDisturbingPresence|getModifierForReallyStupid)\(',chunk,re.I): print(chunk)
           PY
           done
+      - name: Audit teammate throw candidate ordering
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          ai=be.drefsante.bloodbowl.ai.DrefsanteAI
+          sed -n '/BootstrapMethods:/,$p' "$RUNNER_TEMP/defense-verbose.txt" | sed -n '/^  7:/,/^  18:/p'
+          for cls in ProbabilityToThrowPlayer CaseProbability; do javap -p -c -classpath "$jar" "be.drefsante.bloodbowl.model.utilities.$cls"; done
+          python3 - "$RUNNER_TEMP/defense-bytecode.txt" <<'PY'
+          import sys,re
+          for chunk in re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read()):
+              if 'lambda
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/d08"
+          javac -cp "$jar" -d "$RUNNER_TEMP/d08" "$tools/DrefsanteActionOracle.java" "$tools/DrefsanteTacticalOracle.java" "$tools/DrefsanteD08Oracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d08" DrefsanteD08Oracle | tee "$RUNNER_TEMP/d08-native.txt"
+          test "$(grep -c '^D08_COMPLETED|' "$RUNNER_TEMP/d08-native.txt")" -ge 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare native pressure and carrier combat with V4
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
+          "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
+          node engines/v4-hybrid/tools/compare-d08-defense.mjs "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d08-native.txt" | tee "$RUNNER_TEMP/d08-comparison.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d08-native-defense
+          path: |
+            ${{ runner.temp }}/d08-native.txt
+            ${{ runner.temp }}/defense-bytecode.txt
+            ${{ runner.temp }}/d08-comparison.txt
+ in chunk.split('\n')[0] and ('ProbabilityToThrowPlayer' in chunk.split('\n')[0] or 'ThrowTeamMate' in chunk or 'RightStuff' in chunk): print(chunk)
+          PY
       - name: Execute native defensive decisions
         shell: bash
         run: |

@@ -190,3 +190,40 @@ for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
 assert.equal(throwProbabilityCases,1064);
 assert.equal(boardThrowCases,1064);
 console.log("D08_THROW_PROBABILITY_COMPARISON",JSON.stringify({cases:throwProbabilityCases,matched:throwProbabilityCases,boardThrowCases,bands:[...throwBands],modifiers:[...throwModifiers]}));
+
+const {selectNativeDefenseThrow,nativeThrowMovement}=await load("drefsante-defense-throw-selector");
+const throwRows=readFileSync(file,"utf8").split(/\r?\n/);
+const throwRepeats=new Map();
+for(const line of throwRows){
+ if(!line.startsWith("D08_THROW_REPEAT|"))continue;
+ const [,side,k,safe,excluded,kind,actor,path]=line.split("|");
+ const key=[side,k,safe].join("|"),list=throwRepeats.get(key)??new Set();
+ list.add([kind,actor,path].join("|"));throwRepeats.set(key,list);
+}
+const throwStats={cases:0,decisions:0,strictPaths:0,observedPaths:0,nativeDestinationInCandidates:0,reservations:0};
+for(const line of throwRows){
+ if(!line.startsWith("D08_THROW|"))continue;
+ const [,side,k,safe,excluded,kind,actor,path,details,ex]=line.split("|");
+ const sideN=Number(side),kN=Number(k),players=[];
+ const add=(id,team,x,y,st,skills,posture="standing",used=false)=>players.push({id,side:team,position:{x:sideN===0?x:25-x,y},ma:6,st,ag:3,av:8,skills,posture,used});
+ add("carrier",1-sideN,kN%3===2?7:4,7,3,[]);
+ add("thrower",sideN,8+kN%3,7,5,kN===10?[]:kN%4===1?["ThrowTeamMate","StrongArm"]:kN%4===2?["ThrowTeamMate","AlwaysHungry"]:["ThrowTeamMate"],"standing",kN===9);
+ add("ammo",sideN,8+kN%3+(kN%2===0?0:3),8,2,kN===11?[]:["RightStuff"],kN===8?"prone":"standing");
+ if(kN%4===3)add("screen",1-sideN,9,6,3,[]);
+ const match={width:26,height:15,half:1,activeSide:sideN,turns:[4,4],score:[0,0],rerolls:[0,0],players,ball:{kind:"carried",playerId:"carrier"}};
+ const t={...beginTurn({...match,turns:[3,3]}),match};
+ const sel=selectNativeDefenseThrow(t,players[0],safe==="true");
+ const sq=q=>q.y*26+q.x;
+ const enc=(candidate,kind)=>[sq((kind==="throw"?candidate.thrower:candidate.ammo).position),...nativeThrowMovement(candidate,kind).map(e=>sq(e.destination)),...(kind==="throw"?[sq(candidate.target)]:[])].join(",");
+ const ak=sel?sel.kind==="throw"?"THROW_PLAYER":"MOVE_AND_FINISH":"-",aa=sel?sel.kind==="throw"?sel.selected.thrower.id:sel.selected.ammo.id:"-",ap=sel?enc(sel.selected,sel.kind):"-";
+ const dec=ak===kind&&aa===actor,strict=dec&&ap===path,observed=strict||(throwRepeats.get([side,k,safe].join("|"))?.has([ak,aa,ap].join("|"))??false);
+ const dest=kind==="THROW_PLAYER"?path.split(",").at(-2):path.split(",").at(-1);
+ const candidateDest=dec&&(!sel||sel.alternatives.some(c=>String(sq(sel.kind==="throw"?c.origin:c.ammoPath.position))===dest));
+ const reservation=(excluded==="true"?"thrower":"")===ex;
+ throwStats.cases++;if(dec)throwStats.decisions++;if(strict)throwStats.strictPaths++;if(observed)throwStats.observedPaths++;if(candidateDest)throwStats.nativeDestinationInCandidates++;if(reservation)throwStats.reservations++;
+ if(!observed||!candidateDest||!reservation)console.log("D08_THROW_SELECTOR_DIFF",JSON.stringify({side,k,safe,excluded,native:[kind,actor,path,ex],actual:[ak,aa,ap],candidateDest,alts:sel?.alternatives.map(c=>[enc(c,sel.kind),c.probability]).slice(0,20)}));
+}
+assert.equal(throwStats.cases,96);
+console.log("D08_THROW_SELECTOR_COMPARISON",JSON.stringify(throwStats));
+// Actor/action mismatches are diagnostic until exact native path comparator
+// and preparation iteration order are established; do not claim qualification.

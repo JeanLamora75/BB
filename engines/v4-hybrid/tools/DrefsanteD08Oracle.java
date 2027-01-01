@@ -136,7 +136,7 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
   var action=result.getAction();
   var path=action==null?null:action.getPath();
   String route=path==null?"-":path.stream().map(Object::toString).collect(Collectors.joining(","));
-  System.out.println("D08_THROW|"+side+"|"+k+"|"+safe+"|"+excluded+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+details(action)+"|"+ids(result.getExceptions()));
+  System.out.println((repeating?"D08_THROW_REPEAT|":"D08_THROW|")+side+"|"+k+"|"+safe+"|"+excluded+"|"+(action==null?"-":action.getType())+"|"+(action==null?"-":id(action.getPlayer()))+"|"+route+"|"+details(action)+"|"+ids(result.getExceptions()));
  }
  static void throwProbabilityFixture(int side,int k){
   reset();
@@ -193,6 +193,7 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
   for(int side=0;side<2;side++)for(int k=0;k<12;k++)throwProbabilityProbe(side,k,false,false);
   for(int side=0;side<2;side++)for(int k=0;k<32;k++)for(boolean sunny:new boolean[]{false,true})throwProbabilityProbe(side,k,true,sunny);
   repeating=true;
+  for(int side=0;side<2;side++)for(int k:new int[]{0,1,3,4,6,7})for(boolean safe:new boolean[]{false,true})for(int rep=0;rep<12;rep++)throwProbe(side,k,safe,false);
   for(int side=0;side<2;side++)for(int layout=0;layout<12;layout++)for(boolean excluded:new boolean[]{false,true})for(int rep=0;rep<24;rep++)residual("receiver",side,layout,4,excluded);
  }
 }
