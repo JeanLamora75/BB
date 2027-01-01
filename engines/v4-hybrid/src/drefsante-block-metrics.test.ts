@@ -7,9 +7,8 @@ import {beginTurn} from "./activation.js";
 const file="engines/v4-hybrid/tools/drefsante-tactical-native.txt";
 const arr=(s:string)=>s==="-"?[]:s.split(",");
 const p=(id:string,side:0|1,x:number,y:number,st:number,skills:readonly string[]):Player=>({id,side,position:{x,y},posture:"standing",ma:6,st,ag:3,av:8,skills,used:false});
-test("D11 native combat odds on the JAR-generated 1040-case matrix",()=>{
- const rows=readFileSync(file,"utf8").trim().split(/\r?\n/).filter(s=>s.startsWith("ORACLE|C|"));
- assert.equal(rows.length,1040);
+function compareRows(rows:string[],count:number){
+ assert.equal(rows.length,count);
  const failures:string[]=[];
  for(const row of rows){
   const [,,stA,stB,as,ds,blitz,gfi,crowd,carry,blizzard,extra,dice,difference,surf,activation,risk,putKo,push]=row.split("|");
@@ -24,7 +23,9 @@ test("D11 native combat odds on the JAR-generated 1040-case matrix",()=>{
   if(actual.some((x,i)=>Math.abs(x-expect[i]!)>1e-12))failures.push(row+" => "+actual.join("|"));
  }
  assert.equal(failures.length,0,failures.slice(0,30).join("\n"));
-});
+}
+test("D11 native combat odds on the JAR-generated 1040-case matrix",()=>compareRows(readFileSync(file,"utf8").trim().split(/\r?\n/).filter(s=>s.startsWith("ORACLE|C|")),1040));
+test("D11 extended native Dauntless matrix",{skip:!process.env.D11_EXTENDED_ORACLE},()=>compareRows(readFileSync(process.env.D11_EXTENDED_ORACLE!,"utf8").trim().split(/\r?\n/).filter(s=>s.startsWith("ORACLE|D11|")),120));
 
 import {compareNativeCombatRank,type NativeCombatRank} from "./drefsante-tactical-context.js";
 test("D11 native comparator precedence, tolerance and terminal ties",()=>{
