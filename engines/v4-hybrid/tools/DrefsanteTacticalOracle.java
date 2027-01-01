@@ -34,6 +34,8 @@ public class DrefsanteTacticalOracle extends DrefsanteActionOracle {
   var u=presenter.getUtilities();var a=player("a");var b=player("b");var x=player("x");var y=player("y");
   var pa=u.getProbabilitiesTool().getProbabilityToBlock(a,x,a.getSquareId(),false,!blitzA,false,false);
   var pb=u.getProbabilitiesTool().getProbabilityToBlock(b,y,b.getSquareId(),false,!blitzB,false,false);
+  pa.setSquareMoveProbability(new CaseProbability(a.getSquareId(),new Parcours(a.getSquareId())));
+  pb.setSquareMoveProbability(new CaseProbability(b.getSquareId(),new Parcours(b.getSquareId())));
   var ca=new ProbabilityToBlock(a,x,pa,blitzA,false,false);var cb=new ProbabilityToBlock(b,y,pb,blitzB,false,false);
   var cmp=ProbabilityToBlock.getChanceToTurnover(u,Collections.emptyList());
   System.out.println("ORACLE|R11|"+String.join("|",""+sa,""+sb,skA,skB,""+blitzA,""+blitzB,""+(1-pa.getProbabilityToTurnOverWithoutTakingMove()),""+pa.getProbabilityToPutKo(),""+(1-pb.getProbabilityToTurnOverWithoutTakingMove()),""+pb.getProbabilityToPutKo(),""+Integer.signum(cmp.compare(ca,cb))));
