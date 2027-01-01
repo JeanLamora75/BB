@@ -87,7 +87,7 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
  }
  static void residualFixture(int side,int k,int turn){
   reset();
-  actor("carrier",1-side,k%3==0?16:k%3==1?11:7,7,3,"-",side);
+  actor("carrier",1-side,k>=12?new int[]{2,5,8,12}[k%4]:k%3==0?16:k%3==1?11:7,k>=12?(k%2==0?1:13):7,3,"-",side);
   actor("a",side,5+k%3,6,3,k%4==0?"Block":"-",side);
   actor("b",side,9,10,3,k%4==1?"Tackle":"-",side);
   actor("receiver",1-side,2+k%5,3,3,k%4==0?"Catch":"-",side);
@@ -204,6 +204,7 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
   for(int side=0;side<2;side++)for(int k=0;k<16;k++)for(boolean safe:new boolean[]{false,true})for(boolean excluded:new boolean[]{false,true})throwProbe(side,k,safe,excluded);
   for(int side=0;side<2;side++)for(int k=0;k<12;k++)throwProbabilityProbe(side,k,false,false);
   for(int side=0;side<2;side++)for(int k=0;k<32;k++)for(boolean sunny:new boolean[]{false,true})throwProbabilityProbe(side,k,true,sunny);
+  for(int side=0;side<2;side++)for(int k=12;k<16;k++)for(int turn:new int[]{4,8})for(boolean excluded:new boolean[]{false,true})residual("position",side,k,turn,excluded);
   repeating=true;
   for(int side=0;side<2;side++)for(int k:new int[]{0,1,3,4,6,7,12,13,14,15})for(boolean safe:new boolean[]{false,true})for(int rep=0;rep<12;rep++)throwProbe(side,k,safe,false);
   for(int side=0;side<2;side++)for(int layout=0;layout<12;layout++)for(boolean excluded:new boolean[]{false,true})for(int rep=0;rep<24;rep++)residual("receiver",side,layout,4,excluded);
