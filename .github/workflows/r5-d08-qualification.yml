@@ -12,6 +12,7 @@ on:
       - 'engines/v4-hybrid/src/lugl-actions.ts'
       - 'engines/v4-hybrid/src/lugl-actions.test.ts'
       - 'engines/v4-hybrid/tools/compare-d08-throw-physical.mjs'
+      - 'engines/v4-hybrid/tools/compare-d08-combat-physical.mjs'
 permissions:
   contents: read
 jobs:
@@ -139,6 +140,13 @@ jobs:
           tools=engines/v4-hybrid/tools
           oracle="$RUNNER_TEMP/d08"
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.presenter.Lrb6Rules > "$RUNNER_TEMP/d08-physical-bytecode.txt"
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.DialogAI > "$RUNNER_TEMP/d08-dialog-bytecode.txt"
+          python3 - "$RUNNER_TEMP/d08-dialog-bytecode.txt" <<'PY'
+          import re,sys
+          chunks=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read())
+          for chunk in chunks:
+              if re.match(r'^  .* (\w*(?:Push|Follow)\w*)\(',chunk,re.I): print(chunk)
+          PY
           python3 - "$RUNNER_TEMP/d08-physical-bytecode.txt" <<'PY'
           import re,sys
           chunks=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read())
@@ -177,11 +185,11 @@ jobs:
               @Override public double nextDouble(){double d=i++==0?(face-.5)/6:i==2?.55:.1;draws.add(d);return d;}
             }
             static void combat(Field generator,Random original)throws Exception{
-              for(int mode=0;mode<6;mode++)for(int face=1;face<=6;face++){
+              for(int side=0;side<2;side++)for(int y:new int[]{5,7,9})for(int mode=0;mode<6;mode++)for(int face=1;face<=6;face++){
                 reset();
                 String as=mode==1||mode==4?"Block":mode==3?"Tackle":mode==5?"Stab":"-";
                 String es=mode==2||mode==3?"Dodge":mode==4?"Block":"-";
-                put("a",0,10,7,3,as);put("e",1,11,7,3,es);init();
+                put("a",side,side==0?10:15,y,3,as);put("e",1-side,side==0?11:14,y,3,es);init();board.setSelectedTeam(side==0?a:b);
                 TracePresenter trace=new TracePresenter(board);presenter=trace;
                 board.setBallLocation(player("e").getSquareId());board.setPlayerWithBall(player("e"));
                 select(player("a"));setStock(a,0);setStock(b,0);installAI(a);installAI(b);
@@ -192,9 +200,9 @@ jobs:
                 }
                 CombatRandom random=new CombatRandom(face);generator.set(null,random);
                 try{Lrb6Rules.playerBlocksPlayer(player("a"),player("e"),presenter,mode==5,false);}finally{generator.set(null,original);}
-                System.out.println("D08_COMBAT_PHYSICAL|"+mode+"|"+face+"|"+nativeFace+"|"+trace.turnover+"|"+presenter.getBallLocation()+"|"+physicalState(player("a"))+"|"+physicalState(player("e"))+"|"+random.draws);
+                System.out.println("D08_COMBAT_PHYSICAL|"+side+"|"+y+"|"+mode+"|"+face+"|"+nativeFace+"|"+trace.turnover+"|"+presenter.getBallLocation()+"|"+physicalState(player("a"))+"|"+physicalState(player("e"))+"|"+random.draws);
               }
-              System.out.println("D08_COMBAT_PHYSICAL_COMPLETED|36");
+              System.out.println("D08_COMBAT_PHYSICAL_COMPLETED|216");
             }
             public static void main(String[] args)throws Exception{
               Field generator=be.drefsante.boarding_game.dice.Dice.class.getDeclaredField("generator");generator.setAccessible(true);
@@ -224,8 +232,9 @@ jobs:
           timeout 90s java -cp "$jar:$oracle" DrefsanteD08PhysicalOracle | tee "$RUNNER_TEMP/d08-physical-native.txt"
           test "$(grep -c '^D08_THROW_PHYSICAL|' "$RUNNER_TEMP/d08-physical-native.txt")" -eq 128
           grep -q '^D08_THROW_PHYSICAL_COMPLETED|128$' "$RUNNER_TEMP/d08-physical-native.txt"
-          test "$(grep -c '^D08_COMBAT_PHYSICAL|' "$RUNNER_TEMP/d08-physical-native.txt")" -eq 36
+          test "$(grep -c '^D08_COMBAT_PHYSICAL|' "$RUNNER_TEMP/d08-physical-native.txt")" -eq 216
           node "$tools/compare-d08-throw-physical.mjs" "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d08-physical-native.txt" | tee "$RUNNER_TEMP/d08-physical-comparison.txt"
+          node "$tools/compare-d08-combat-physical.mjs" "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d08-physical-native.txt" | tee "$RUNNER_TEMP/d08-combat-comparison.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -237,3 +246,5 @@ jobs:
             ${{ runner.temp }}/d08-physical-bytecode.txt
             ${{ runner.temp }}/d08-physical-native.txt
             ${{ runner.temp }}/d08-physical-comparison.txt
+            ${{ runner.temp }}/d08-dialog-bytecode.txt
+            ${{ runner.temp }}/d08-combat-comparison.txt
