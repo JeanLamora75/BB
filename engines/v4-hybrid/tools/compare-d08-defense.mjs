@@ -116,7 +116,7 @@ for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
  const [,branch,side,layout,turn,excluded,kind,actor,path]=line.split("|");
  const key=[branch,side,layout,turn,excluded].join("|"),list=repeats.get(key)??[];list.push([kind,actor,path].join("|"));repeats.set(key,list);
 }
-assert.equal(repeats.size,48);
+assert.equal(repeats.size,50);
 for(const [key,paths] of repeats){assert.equal(paths.length,24);console.log("D08_REPEAT_VARIANTS",key,JSON.stringify([...new Set(paths)]));}
 let accepted=0;
 for(const d of residualDiffs){
