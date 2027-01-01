@@ -208,5 +208,6 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
   repeating=true;
   for(int side=0;side<2;side++)for(int k:new int[]{0,1,3,4,6,7,12,13,14,15})for(boolean safe:new boolean[]{false,true})for(int rep=0;rep<12;rep++)throwProbe(side,k,safe,false);
   for(int side=0;side<2;side++)for(int layout=0;layout<12;layout++)for(boolean excluded:new boolean[]{false,true})for(int rep=0;rep<24;rep++)residual("receiver",side,layout,4,excluded);
+  for(int side=0;side<2;side++)for(int rep=0;rep<24;rep++)residual("position",side,13,4,true);
  }
 }
