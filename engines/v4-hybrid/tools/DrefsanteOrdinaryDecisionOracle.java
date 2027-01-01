@@ -179,6 +179,7 @@ static void multiSupport(int n,int strength,int defenderStrength,int gap,double 
   Method m=DrefsanteAI.class.getDeclaredMethod("getBestBlockOrBlitzAction",ActionAndException.class,double.class,double.class,ProbabilityToBlock.class,List.class,List.class,List.class,List.class);
   m.setAccessible(true);
   var result=(ActionAndException)m.invoke(ai,e,threshold,threshold,null,local,blitzes,new ArrayList<>(),new ArrayList<>());
+  if(n==13){for(var candidate:blitzes)System.out.println("D12TRACE|"+candidate.getAttacker().getName()+"|"+candidate.getProbabilityToNotTurnOver()+"|"+candidate.getSquareBlockProbability().getSquareMoveProbability().getPathWithDestination());}
   var action=result.getAction();
   System.out.println("ORACLE|D12C|"+n+"|"+skill+"|"+prone+"|"+helper+"|"+blitz+"|"+threshold+"|"+(action==null?"-|-|-":action.getType()+"|"+action.getPlayer().getName()+"|"+(action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(",")))));
  }
