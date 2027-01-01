@@ -41,7 +41,22 @@ public class DrefsanteTacticalOracle extends DrefsanteActionOracle {
   var cmp=ProbabilityToBlock.getChanceToTurnover(u,Collections.emptyList());
   System.out.println("ORACLE|R11|"+String.join("|",""+sa,""+sb,skA,skB,""+blitzA,""+blitzB,""+(1-pa.getProbabilityToTurnOverWithoutTakingMove()),""+pa.getProbabilityToPutKo(),""+(1-pb.getProbabilityToTurnOverWithoutTakingMove()),""+pb.getProbabilityToPutKo(),""+Integer.signum(cmp.compare(ca,cb)),""+carrier,""+chain));
  }
+ static void rankBoundary(double delta,boolean ko,int prone){
+  reset();put("a",0,5,4,3,"-");put("b",0,15,10,3,"-");put("x",1,6,4,3,"-");put("y",1,16,10,3,"-");init();
+  var u=presenter.getUtilities();var a=player("a");var b=player("b");var x=player("x");var y=player("y");
+  if((prone&1)!=0)a.setStatus(Player.Status.KNOCKED_DOWN);
+  if((prone&2)!=0)b.setStatus(Player.Status.KNOCKED_DOWN);
+  var pa=new SquareBlockProbability(a.getSquareId());var pb=new SquareBlockProbability(b.getSquareId());
+  pa.setProbabilityToTurnOver(0.25);pb.setProbabilityToTurnOver(0.25+(ko?0:delta));
+  pa.setProbabilityToPutKo(0.5);pb.setProbabilityToPutKo(0.5+(ko?delta:0));
+  pa.setSquareMoveProbability(new CaseProbability(a.getSquareId(),new Parcours(a.getSquareId())));
+  pb.setSquareMoveProbability(new CaseProbability(b.getSquareId(),new Parcours(b.getSquareId())));
+  var ca=new ProbabilityToBlock(a,x,pa,false,false,false);var cb=new ProbabilityToBlock(b,y,pb,false,false,false);
+  var cmp=ProbabilityToBlock.getChanceToTurnover(u,Collections.emptyList());
+  System.out.println("ORACLE|B11|"+String.join("|",""+ca.getProbabilityToNotTurnOver(),""+pa.getProbabilityToPutKo(),""+cb.getProbabilityToNotTurnOver(),""+pb.getProbabilityToPutKo(),""+prone,""+Integer.signum(cmp.compare(ca,cb))));
+ }
  public static void main(String[] args)throws Exception{
+  for(double delta:new double[]{-0.00002,-0.00001,-0.000009,0,0.000009,0.00001,0.00002})for(boolean ko:new boolean[]{false,true})for(int prone:new int[]{0,1,2,3})rankBoundary(delta,ko,prone);
   String[] ats={"-","Block","Wrestle","Block,Wrestle","Tackle","Block,Tackle","Juggernaut","Block,Pro","Wrestle,Pro","Sure Feet","Horns","BoneHead","WildAnimal","Dauntless"};
   String[] dfs={"-","Block","Dodge","Block,Dodge","Wrestle","Block,Wrestle","StandFirm","FoulAppearance","SideStep"};
   int[][] strengths={{1,4},{2,3},{3,3},{3,2},{4,1}};
