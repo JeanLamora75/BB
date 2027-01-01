@@ -42,10 +42,8 @@ jobs:
       - name: Inspect remaining native D11 gates
         run: |
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
-          jar tf "$jar" | grep -E '/Utilities\.class$|/ProbabilitiesTool\.class$' | while read -r entry; do
+          jar tf "$jar" | grep -E '/Lrb6Rules\.class$' | while read -r entry; do
             cls=$(echo "$entry" | sed 's/\.class$//;s|/|.|g')
             javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/d11/$(basename "$entry").txt"
           done
-          grep -n -A 34 'public .*getModifierForReallyStupid(' "$RUNNER_TEMP/d11/Utilities.class.txt" || true
-          sed -n '1524,1626p' "$RUNNER_TEMP/d11/ProbabilitiesTool.class.txt"
-          sed -n '1710,1721p' "$RUNNER_TEMP/d11/ProbabilitiesTool.class.txt"
+          grep -n -A 145 'public static .*getNumberOfBlockDices(' "$RUNNER_TEMP/d11/Lrb6Rules.class.txt"
