@@ -128,3 +128,35 @@ test("D12 direct native future Blitz Thrall preparation",{skip:!process.env.D12_
  }
  assert.deepEqual(failures,[]);
 });
+
+test("D12 direct native mixed combat with possession",{skip:!process.env.D12_ORACLE},()=>{
+ const rows=readFileSync(process.env.D12_ORACLE!,"utf8").split(/\r?\n/).filter(l=>/^ORACLE\|D12V\|/.test(l));
+ assert.equal(rows.length,24);
+ const failures:string[]=[];
+ for(const row of rows){
+  const [,mode,id,sa,holder,threshold,count,kind,actor,path]=row.split("|");
+  const p=(id:string,side:0|1,x:number,y:number,st:number,skills:string[]):Player=>({id,side,position:{x,y},posture:"standing",ma:6,st,ag:3,av:8,skills,used:false});
+  const players=[p("a",0,8,7,Number(sa),["Block"]),p("b",1,11,7,3,[]),p("c",0,17,7,3,["Block"]),p("d",1,18,7,3,[])];
+  const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],ball:{kind:"carried",playerId:holder},players};
+  const t=beginTurn(m),ex=new DrefsanteDecisionExclusions(),cache=new ReachCache();
+  const candidates=collectNativeLooseBlitz(t,ex,{},undefined,cache);
+  const index=(q:{x:number;y:number})=>q.y*26+q.x;
+  const local=collectNativeLocalCombat(t,ex,{},cache);
+  const decision=chooseNativeOrdinaryCombat([...local,...candidates],Number(threshold),Number(threshold),c=>{
+   const a=players.find(p=>p.id===c.action.playerId)!,b=players.find(p=>p.id===c.action.targetId)!;
+   const path=c.action.kind==="blitz"?c.action.path:[];
+   const bestBlitzer=[...candidates].sort(compareNativeCombat).find(b=>b.action.playerId!==a.id)?.action.playerId;
+   return chooseNativeBlockPreparation(t,a,b,path.at(-1)?.destination??a.position!,c.action.kind==='blitz',Number(threshold),ex,{bestBlitzer,blitzPath:new Set([index(a.position!),...path.map(e=>index(e.destination))])},cache);
+  },()=>undefined);
+  const action=decision?.action;
+  const actualKind=action?.kind==="blitz"?"BLITZ":action?.kind==="move"?"MOVE_AND_FINISH":action?.kind==="block"?"BLOCK":action?.kind??"-";
+  const actualActor=action&&"playerId" in action?action.playerId:"-";
+  const start=players.find(p=>p.id===actualActor)?.position;
+  // Native Blitz paths append the defender square; V4 stores it as targetId.
+  // Compare both the approach and the actual strike target.
+  const target=action?.kind==="blitz"?players.find(p=>p.id===action.targetId)?.position:undefined;
+  const actualPath=action?.kind==="block"&&start?String(index(players.find(p=>p.id===action.targetId)!.position!)):action&&"path" in action&&start?[index(start),...action.path.map(e=>index(e.destination)),...(target?[index(target)]:[])].join(","):"-";
+  if(actualKind!==kind||actualActor!==actor||actualPath!==path||candidates.length!==Number(count))failures.push(mode+":"+id+": native "+[count,kind,actor,path].join("|")+" V4 "+[candidates.length,actualKind,actualActor,actualPath].join("|"));
+ }
+ assert.deepEqual(failures,[]);
+});
