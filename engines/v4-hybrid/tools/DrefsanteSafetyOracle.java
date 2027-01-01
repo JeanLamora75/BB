@@ -7,8 +7,10 @@ import be.drefsante.bloodbowl.model.*;
 public class DrefsanteSafetyOracle extends DrefsanteTacticalOracle {
  @SuppressWarnings("unchecked") static String list(SquareSafety square,String field)throws Exception{
   Field f=SquareSafety.class.getDeclaredField(field);f.setAccessible(true);
-  return ids((Collection<Player>)f.get(square));
+  if(!ordered)return ids((Collection<Player>)f.get(square));
+  return ((Collection<Player>)f.get(square)).stream().map(p->id(p)).collect(Collectors.joining(","));
  }
+ static boolean ordered=false;
  static void scenario(int n)throws Exception{
   reset();put("a",0,5,7,3,"-");put("b",0,8,7,3,"Sprint");put("c",0,17,10,3,"JumpUp");
   put("d",1,12,8,3,"-");put("e",1,20,3,3,"Sprint");put("f",1,2,2,3,"-");
@@ -27,5 +29,5 @@ public class DrefsanteSafetyOracle extends DrefsanteTacticalOracle {
    }
   }
  }
- public static void main(String[] args)throws Exception{scenario(0);scenario(1);}
+ public static void main(String[] args)throws Exception{ordered=Arrays.asList(args).contains("--ordered");scenario(0);scenario(1);}
 }
