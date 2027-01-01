@@ -189,3 +189,16 @@ test("D12 native specialized moving Blitz selection",{skip:!process.env.D12_ORAC
  }
  assert.deepEqual(failures,[]);
 });
+
+import {nativeBloodLustProbability} from "./drefsante-block-metrics.js";
+test("D12 direct native Blood Lust feeding probability",{skip:!process.env.D12_ORACLE},()=>{
+ const rows=readFileSync(process.env.D12_ORACLE!,"utf8").split(/\r?\n/).filter(l=>l.startsWith("ORACLE|D12F|"));
+ assert.equal(rows.length,8);
+ for(const row of rows){
+  const [,,id,type,carrier,adjacent,probability]=row.split("|");
+  const a:Player={id:"a",side:0,position:{x:10,y:7},posture:"standing",ma:6,st:5,ag:3,av:8,skills:["Block","BloodLust"],used:false};
+  const h:Player={...a,id:"h",position:{x:adjacent==="true"?9:7,y:7},st:3,skills:[],rosterType:type};
+  const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],ball:carrier==="true"?{kind:"carried",playerId:"h"}:{kind:"offPitch"},players:[a,h]};
+  assert.ok(Math.abs(nativeBloodLustProbability(beginTurn(m),a,a.position!)-Number(probability))<1e-9,row);
+ }
+});
