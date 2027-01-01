@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/r5-d11-qualification.yml'
       - 'engines/v4-hybrid/src/drefsante-block-metrics*'
+      - 'engines/v4-hybrid/src/drefsante-ordinary-decision*'
+      - 'engines/v4-hybrid/src/drefsante-loose-combat.ts'
+      - 'engines/v4-hybrid/src/drefsante-tactical-context*'
       - 'engines/v4-hybrid/tools/DrefsanteTacticalOracle.java'
 permissions:
   contents: read
@@ -35,7 +38,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
           "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
-          node --test "$RUNNER_TEMP/v4-build/drefsante-block-metrics.test.js"
+          node --test "$RUNNER_TEMP/v4-build/drefsante-block-metrics.test.js" "$RUNNER_TEMP/v4-build/drefsante-ordinary-decision.test.js"
       - name: Inspect native probability selection and activation contracts
         run: |
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
@@ -56,3 +59,13 @@ jobs:
             if [ -f "$f" ]; then cat "$f"; fi
           done
           grep -n -A 100 'getProbabilityToBlock(' "$RUNNER_TEMP/d11/ProbabilitiesTool.class.txt" || true
+      - name: Inspect remaining native D11 gates
+        run: |
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          jar tf "$jar" | grep -E '/Utilities\.class$|/Lrb6Rules\.class$' | while read -r entry; do
+            cls=$(echo "$entry" | sed 's/\.class$//;s|/|.|g')
+            javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/d11/$(basename "$entry").txt"
+          done
+          grep -n -A 110 'public .*getModifierForReallyStupid(' "$RUNNER_TEMP/d11/Utilities.class.txt" || true
+          sed -n '1425,1720p' "$RUNNER_TEMP/d11/ProbabilitiesTool.class.txt"
+          sed -n '1710,1721p' "$RUNNER_TEMP/d11/ProbabilitiesTool.class.txt"
