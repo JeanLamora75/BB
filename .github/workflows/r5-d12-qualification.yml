@@ -47,6 +47,8 @@ jobs:
           grep -in -C 18 -E "bloodlust|bloodLust" "$RUNNER_TEMP/d12/utilities.txt" || true
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.model.utilities.ProbabilitiesTool > "$RUNNER_TEMP/d12/probabilities.txt" || true
           grep -in -C 18 -E "bloodlust|bloodLust" "$RUNNER_TEMP/d12/probabilities.txt" || true
+          grep -n -A 45 -E "lambda\$|lambda\\\$" "$RUNNER_TEMP/d12/probabilities.txt" | tail -180 || true
+          sed -n '2051,2185p;9340,9485p' "$RUNNER_TEMP/d12/ai.txt"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
