@@ -63,3 +63,18 @@ test("D11 completed activation does not repeat trait gates",()=>{
   assert.deepEqual(estimateNativeCombat(pending,a,b,a.position!,true,{activationProbability:.5}),estimateNativeCombat(t,a,b,a.position!,true,{activationProbability:.5}));
  }
 });
+
+test("D11 Really Stupid uses native adjacent standing non-stupid teammate rule",()=>{
+ const a=p("a",0,5,7,3,["Really Stupid"]),b=p("b",1,6,7,3,[]);
+ const h=p("h",0,4,7,3,[]);
+ const cases:readonly [readonly Player[],number][]=[
+ [[],.5],[[h],5/6],[[{...h,posture:"prone"}],.5],
+ [[{...h,skills:["Really Stupid"]}],.5],[[{...h,position:{x:3,y:7}}],.5],
+ [[{...h,distracted:true}],5/6],[[{...h,side:1}],.5]
+ ];
+ for(const [helpers,probability] of cases){
+  const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],players:[a,b,...helpers],ball:{kind:"offPitch"}};
+  const t=beginTurn(m);
+  for(const blitz of [false,true])assert.deepEqual(estimateNativeCombat(t,a,b,a.position!,blitz),estimateNativeCombat(t,a,b,a.position!,blitz,{activationProbability:probability}));
+ }
+});
