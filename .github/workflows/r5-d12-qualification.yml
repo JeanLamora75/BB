@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/r5-d12-qualification.yml'
       - 'engines/v4-hybrid/tools/DrefsanteOrdinaryDecisionOracle.java'
+      - 'engines/v4-hybrid/src/drefsante-d12-blitz.test.ts'
       - 'engines/v4-hybrid/src/drefsante-loose-combat*'
       - 'engines/v4-hybrid/src/drefsante-block-preparation*'
 permissions:
@@ -34,7 +35,17 @@ jobs:
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.DrefsanteAI > "$RUNNER_TEMP/d12/ai.txt"
           javap -p -classpath "$jar" be.drefsante.bloodbowl.ai.ProbabilityToBlock
           grep -n -E 'getBestBlockOrBlitzAction|moveFreePlayerToImproveBlock|matchAssisterAndSquare|[Bb]litz' "$RUNNER_TEMP/d12/ai.txt"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare native Blitz decisions with V4
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/v4-tools" typescript@5.9.3 @types/node@22
+          "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
+          D12_ORACLE="$RUNNER_TEMP/d12/stationary.txt" node --test "$RUNNER_TEMP/v4-build/drefsante-d12-blitz.test.js"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: d12-native-baseline
           path: ${{ runner.temp }}/d12/*.txt
