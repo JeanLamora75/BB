@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {ReachCache} from "./reach-cache.js";
 import {assessNativeSquareSafety} from "./drefsante-square-safety.js";
 import type {MatchState,Player,Side} from "./state.js";
 const mk=(id:string,side:Side,x:number,y:number,ma=6,skills:readonly string[]=[],posture:Player["posture"]="standing",used=false):Player=>({id,side,position:{x,y},posture,ma,st:3,ag:3,av:8,skills,used});
@@ -35,4 +36,15 @@ test("D09 geometric exposure is independent of action availability and preserves
  assert.ok([...fresh.values()].some(q=>q.reach.includes("a")));
  assert.ok([...limited.values()].every(q=>!q.reach.includes("a")));
  assert.deepEqual([...limited.values()].map(q=>q.contact),[...fresh.values()].map(q=>q.contact));
+});
+
+test("D09 geometric contact does not imply a legal movement destination",()=>{
+ const board=scenario(0);
+ const safety=assessNativeSquareSafety(board,0);
+ const occupied=7*26+8;
+ assert.ok(safety.get(occupied)!.contact.includes("g"));
+ const standing={...board,players:board.players.map(p=>p.id==="g"?{...p,posture:"standing" as const}:p)};
+ const paths=new ReachCache().drefsante(standing,"g").bestPaths;
+ assert.equal(paths.has(occupied),false);
+ assert.ok(assessNativeSquareSafety(standing,0).get(occupied)!.contact.includes("g"));
 });
