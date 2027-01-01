@@ -10,7 +10,7 @@ import {estimateNativeCombat,hasNativeTackleZone,type NativeCombatOptions} from 
 import {chooseNativeOrdinaryCombat,collectNativeLocalCombat,compareNativeCombat,type NativeRankedCombat,type NativeCombatPreparation} from "./drefsante-ordinary-decision.js";
 import {nativeBlockImprovementMap} from "./drefsante-assist-geometry.js";
 import {nativeAssistGain,prepareNativeAssisters} from "./drefsante-assist-matching.js";
-import {chooseNativeReallyStupidPreparation,chooseNativeBlockPreparation} from "./drefsante-block-preparation.js";
+import {chooseNativeThrallPreparation,chooseNativeReallyStupidPreparation,chooseNativeBlockPreparation} from "./drefsante-block-preparation.js";
 import type {NativeDecisionState} from "./drefsante-dispatch.js";
 
 const skill=(p:Player,n:string)=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()===n.toLowerCase());
@@ -110,6 +110,8 @@ export function createNativeLooseCombatStage(targeted:boolean,options:NativeLoos
    if(prior)return prior;
    const a=t.match.players.find(p=>p.id===c.action.playerId)!;
    const path=c.action.kind==="blitz"?c.action.path:[];
+   const thrall=chooseNativeThrallPreparation(t,a,s.exclusions,{blizzard:options.blizzard,destination:path.at(-1)?.destination,previous:path.length>1?path.at(-2)?.destination:path.length===1?a.position!:undefined},cache);
+   if(thrall)return thrall;
    return chooseNativeReallyStupidPreparation(t,a,s.exclusions,{blizzard:options.blizzard,blitzPath:new Set(path.map(e=>index(t.match,e.destination)))},cache);
   });
   return decision?{...s,action:decision.action,exclusions:new DrefsanteDecisionExclusions(s.exclusions.getExceptions())}:s;
