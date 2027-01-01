@@ -60,14 +60,10 @@ export function nativeAssistGain(positions:readonly NativeAssistAssignment[]):nu
  * generic adjacent-square heuristic). */
 export function prepareNativeAssisters(t:TurnState,attackerId:string,squares:readonly NativeAssistSquare[],exclusions:DrefsanteDecisionExclusions,options:{bestBlitzer?:string;blizzard?:boolean;experience?:ReadonlyMap<string,number>;excludeCarrier?:boolean;eligiblePlayerIds?:ReadonlySet<string>}={},cache=new ReachCache()):readonly (NativeAssistAssignment&{action:MacroAction})[]{
  const s=t.match;
- // The public native overload supplies getPlayersAvailableToAssistSafely,
- // rather than every unused teammate. Marked standing players are not free
- // to prepare another support; the safely-rising prone case remains eligible.
- const enemyZones=(p:Player)=>s.players.filter(o=>o.side!==p.side&&o.position&&o.posture==="standing"&&Math.max(Math.abs(o.position.x-p.position!.x),Math.abs(o.position.y-p.position!.y))===1).length;
- const actorList=s.players.filter(p=>p.side===s.activeSide&&p.position!==null&&!p.used&&p.posture!=="stunned"&&p.id!==attackerId&&(!options.eligiblePlayerIds||options.eligiblePlayerIds.has(p.id))&&exclusions.allows(p.id,"move")&&(!options.excludeCarrier||s.ball.kind!=="carried"||s.ball.playerId!==p.id)&&(enemyZones(p)===0||p.posture==="prone"&&enemyZones(p)<=1));
+ const actorList=s.players.filter(p=>p.side===s.activeSide&&p.position!==null&&!p.used&&p.posture!=="stunned"&&p.id!==attackerId&&(!options.eligiblePlayerIds||options.eligiblePlayerIds.has(p.id))&&exclusions.allows(p.id,"move")&&(!options.excludeCarrier||s.ball.kind!=="carried"||s.ball.playerId!==p.id));
  const snapshots=new Map(actorList.map(p=>[p.id,p.posture==="prone"?{...s,players:s.players.map(q=>q.id===p.id?{...q,posture:"standing" as const}:q)}:s]));
  const path=(p:Player,square:number)=>cache.drefsante(snapshots.get(p.id)!,p.id,{...(options.blizzard===undefined?{}:{blizzard:options.blizzard}),spent:p.posture==="prone"&&!skill(p,"JumpUp")?3:0}).bestPaths.get(square);
- const assignments=matchNativeAssisters(s,squares,actorList.map(player=>{const experience=options.experience?.get(player.id);return experience===undefined?{player}:{player,experience};}),(p,q)=>path(p,q)?.probability??0,options.bestBlitzer);
+ const assignments=matchNativeAssisters(s,squares,actorList.map(player=>{const experience=options.experience?.get(player.id);return experience===undefined?{player}:{player,experience};}),(p,q)=>(path(p,q)?.probability??0)*(skill(p,"BloodLust")?5/6:1),options.bestBlitzer);
  return assignments.map(a=>{
   const p=actorList.find(p=>p.id===a.playerId)!,node=path(p,a.square);
   if(!node)throw new Error("native support path missing");
