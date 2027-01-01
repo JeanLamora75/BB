@@ -42,7 +42,8 @@ jobs:
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.UtilitiesAI > "$RUNNER_TEMP/d12/utilities.txt"
           grep -in -C 12 -E 'thrall|bloodlust|reallystupid|standup' "$RUNNER_TEMP/d12/ai.txt" > "$RUNNER_TEMP/d12/preparation.txt" || true
           grep -in -C 12 -E 'thrall|bloodlust|reallystupid|standup' "$RUNNER_TEMP/d12/utilities.txt" >> "$RUNNER_TEMP/d12/preparation.txt" || true
-          cat "$RUNNER_TEMP/d12/preparation.txt"
+          sed -n '8489,8670p;9480,9585p;9860,10052p' "$RUNNER_TEMP/d12/ai.txt" > "$RUNNER_TEMP/d12/preparation-contracts.txt"
+          cat "$RUNNER_TEMP/d12/preparation-contracts.txt"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
