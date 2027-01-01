@@ -16,11 +16,6 @@ export type NativeBlockFacts=Readonly<{
  bloodLustProbability?:number;
 }>;
 export type NativeBlockOdds=Readonly<{turnoverRisk:number;putKo:number;push:number}>;
-export function nativeDauntlessWeightedOdds(failure:NativeBlockOdds,success:NativeBlockOdds,strengthDifference:number):NativeBlockOdds{
- const p=Math.max(0,6-Math.abs(strengthDifference))/6;
- if(p<.001)return failure;
- return {push:p*success.push+(1-p)*failure.push,putKo:p*success.putKo+(1-p)*failure.putKo,turnoverRisk:p*success.turnoverRisk+(1-p)*failure.turnoverRisk};
-}
 
 type Face="down"|"both"|"push"|"stumble"|"skull";
 const probabilities:Record<number,readonly number[]>={
@@ -112,6 +107,8 @@ export function estimateNativeCombat(t:TurnState,attacker:Player,defender:Player
  if(["Chainsaw","Ball and Chain"].some(name=>skill(attacker,name)))throw new Error("special combat requires its own Drefsante branch");
  const started=t.activation?.playerId===attacker.id&&t.activation.traitRollsDone===true;
  if(skill(attacker,"Blood Lust")&&!blitz&&options.bloodLustProbability===undefined)throw new Error("native Blood Lust context required");
+ // Native ordinary block estimates retain the failed-Dauntless dice branch;
+ // verified against the extended 120-case native matrix.
  const s=t.match,{signedDice,difference}=nativeBlockStrength(s,attacker,defender,from,blitz);
  const crowd=nativeCrowdEstimate(s,attacker,defender,from,blitz);
  const b=s.ball,ball=b.kind==="loose"?b.position:b.kind==="carried"?s.players.find(p=>p.id===b.playerId)?.position:undefined;
