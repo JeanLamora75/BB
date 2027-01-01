@@ -106,7 +106,7 @@ export type NativeCombatOptions=Readonly<{blizzard?:boolean;gfi?:boolean;proUsed
 export function estimateNativeCombat(t:TurnState,attacker:Player,defender:Player,from:Position,blitz:boolean,options:NativeCombatOptions={}):NativeBlockOdds&CombatMetrics&{signedDice:number;difference:number;crowd:boolean}{
  if(["Chainsaw","Ball and Chain"].some(name=>skill(attacker,name)))throw new Error("special combat requires its own Drefsante branch");
  const started=t.activation?.playerId===attacker.id&&t.activation.traitRollsDone===true;
- if(skill(attacker,"Blood Lust")&&!blitz&&options.bloodLustProbability===undefined)throw new Error("native Blood Lust context required");
+
  // Native ordinary block estimates retain the failed-Dauntless dice branch;
  // verified against the extended 120-case native matrix.
  const s=t.match,{signedDice,difference}=nativeBlockStrength(s,attacker,defender,from,blitz);
@@ -128,6 +128,13 @@ export function estimateNativeCombat(t:TurnState,attacker:Player,defender:Player
  }
  if(options.activationProbability!==undefined)activation=options.activationProbability;
  const gfi=options.gfi?(skill(attacker,"Sure Feet")&&!options.sureFeetUsed?(options.blizzard?32/36:35/36):(options.blizzard?2/3:5/6)):1;
- const odds=nativeBlockOdds({signedDice,attackerBlock:skill(attacker,"Block"),defenderBlock:skill(defender,"Block"),defenderDodge:skill(defender,"Dodge")&&!skill(attacker,"Tackle"),attackerWrestle:skill(attacker,"Wrestle"),juggernaut:blitz&&skill(attacker,"Juggernaut"),standFirm:skill(defender,"Stand Firm"),pro:skill(attacker,"Pro")&&!options.proUsed,ballAtAttackerSquare:!!ball&&!!attacker.position&&distance(ball,attacker.position)===0,attackerHasBall:hasBall,crowd,activationProbability:activation,gfiProbability:gfi,foulAppearance:skill(defender,"Foul Appearance"),bloodLustProbability:blitz?1:options.bloodLustProbability??1});
+ const odds=nativeBlockOdds({signedDice,attackerBlock:skill(attacker,"Block"),defenderBlock:skill(defender,"Block"),defenderDodge:skill(defender,"Dodge")&&!skill(attacker,"Tackle"),attackerWrestle:skill(attacker,"Wrestle"),juggernaut:blitz&&skill(attacker,"Juggernaut"),standFirm:skill(defender,"Stand Firm"),pro:skill(attacker,"Pro")&&!options.proUsed,ballAtAttackerSquare:!!ball&&!!attacker.position&&distance(ball,attacker.position)===0,attackerHasBall:hasBall,crowd,activationProbability:activation,gfiProbability:gfi,foulAppearance:skill(defender,"Foul Appearance"),bloodLustProbability:blitz?1:options.bloodLustProbability??nativeBloodLustProbability(t,attacker,from)});
  return {...odds,...combatMetrics(odds.turnoverRisk,odds.putKo),signedDice,difference,crowd};
+}
+
+/** Native ProbabilitiesTool.getProbabilityToSuccessBloodLust and lambda$0. */
+export function nativeBloodLustProbability(t:TurnState,a:Player,from:Position):number{
+ if(!skill(a,"Blood Lust")||(t.activation?.playerId===a.id&&t.activation.traitRollsDone))return 1;
+ const s=t.match;
+ return s.players.some(p=>p.id!==a.id&&p.side===a.side&&p.position&&distance(p.position,from)===1&&p.rosterType==="Thrall"&&!(s.ball.kind==="carried"&&s.ball.playerId===p.id))?1:5/6;
 }
