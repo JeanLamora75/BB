@@ -23,6 +23,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Inspect native movement probability API
+        run: |
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.ProbabilityToBlock
+          javap -p -classpath "$jar" be.drefsante.bloodbowl.model.utilities.CaseProbability
       - name: Reproduce native combat matrix
         run: |
           set -euo pipefail
