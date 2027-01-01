@@ -50,7 +50,7 @@ public class DrefsanteOrdinaryDecisionOracle extends DrefsanteTacticalOracle {
  }
  static void preAction(int n,String skill,boolean prone,boolean helper,boolean blitz,double threshold)throws Exception{
   reset();put("a",0,10,7,5,skill.equals("-")?"Block":"Block,"+skill);put("b",1,11,7,3,"-");
-  if(helper)put("h",0,9,7,3,"Thrall");
+  if(helper)put("h",0,9,7,3,"-");
   init();
   var attacker=player("a");var defender=player("b");
   if(prone)attacker.setStatus(Player.Status.KNOCKED_DOWN);
