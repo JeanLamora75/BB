@@ -8,6 +8,7 @@ on:
       - 'engines/v4-hybrid/src/drefsante-d12-blitz.test.ts'
       - 'engines/v4-hybrid/src/drefsante-loose-combat*'
       - 'engines/v4-hybrid/src/drefsante-block-preparation*'
+      - 'engines/v4-hybrid/src/drefsante-assist-matching.ts'
 permissions:
   contents: read
 jobs:
