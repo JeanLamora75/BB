@@ -82,12 +82,12 @@ test("D11 Really Stupid uses native adjacent standing non-stupid teammate rule",
 
 test("D11 direct native comparator matrix",{skip:!process.env.D11_EXTENDED_ORACLE},()=>{
  const rows=readFileSync(process.env.D11_EXTENDED_ORACLE!,"utf8").split(/\r?\n/).filter(s=>s.startsWith("ORACLE|R11|"));
- assert.equal(rows.length,144);
+ assert.equal(rows.length,432);
  const failures:string[]=[];
  for(const row of rows){
-  const [,,sa,sb,skA,skB,ba,bb,survA,koA,survB,koB,expected]=row.split("|");
-  const rank=(st:string,blitz:string,survival:string,ko:string):NativeCombatRank=>({turnSurvival:Number(survival),squarePutKo:Number(ko),carrier:false,blitz:blitz==="true",ballAndChain:false,strengthDifference:Number(st)-3,supportGain:0,prone:false});
-  const actual=compareNativeCombatRank(rank(sa!,ba!,survA!,koA!),rank(sb!,bb!,survB!,koB!));
+  const [,,sa,sb,skA,skB,ba,bb,survA,koA,survB,koB,expected,carrier]=row.split("|");
+  const rank=(st:string,blitz:string,survival:string,ko:string,hasBall:boolean):NativeCombatRank=>({turnSurvival:Number(survival),squarePutKo:Number(ko),carrier:hasBall,blitz:blitz==="true",ballAndChain:false,strengthDifference:Number(st)-3,supportGain:0,prone:false});
+  const actual=compareNativeCombatRank(rank(sa!,ba!,survA!,koA!,carrier==="1"),rank(sb!,bb!,survB!,koB!,carrier==="2"));
   if(actual!==Number(expected))failures.push(row+" => "+actual);
  }
  assert.equal(failures.length,0,failures.slice(0,30).join("\n"));
