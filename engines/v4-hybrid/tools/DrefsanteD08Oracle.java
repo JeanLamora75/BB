@@ -108,6 +108,16 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
   Method m=kind.equals("receiver")?DrefsanteAI.class.getDeclaredMethod("moveNextOppositeReceiverPlayer",ActionAndException.class,double.class):
     DrefsanteAI.class.getDeclaredMethod("movePlayerToImproveDefensivePosition",ActionAndException.class,double.class,Player.class);
   m.setAccessible(true);
+  if(!repeating&&kind.equals("position")&&k==13&&turn==4&&excluded){
+   Method squares=DrefsanteAI.class.getDeclaredMethod("getSquaresToDefend",int.class);
+   Method friendly=DrefsanteAI.class.getDeclaredMethod("getUncoveredByTackleSquares",List.class);
+   Method enemy=DrefsanteAI.class.getDeclaredMethod("getUncoveredByEnemyTackleSquares",List.class);
+   squares.setAccessible(true);friendly.setAccessible(true);enemy.setAccessible(true);
+   for(int radius=1;radius<=3;radius++){
+    Object raw=squares.invoke(ai,radius),free=friendly.invoke(ai,raw),eligible=enemy.invoke(ai,free);
+    System.out.println("D09_COVER_TRACE|"+side+"|"+radius+"|"+raw+"|"+free+"|"+eligible);
+   }
+  }
   var result=(ActionAndException)(kind.equals("receiver")?m.invoke(ai,ctx,.95):m.invoke(ai,ctx,.88,null));
   var action=result.getAction();
   var path=action==null?null:action.getPath();
