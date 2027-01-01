@@ -12,8 +12,8 @@ export type MacroPath=ReadonlyArray<Readonly<{destination:Position;kind:"move"|"
 export type MacroAction=
  | Readonly<{kind:"endTurn"}>
  | Readonly<{kind:"move";playerId:string;path:MacroPath}>
- | Readonly<{kind:"block"|"jumpUpBlock";playerId:string;targetId:string;strike?:"stab"}>
- | Readonly<{kind:"blitz"|"pass"|"handoff";playerId:string;targetId:string;path:MacroPath;strike?:"stab"}>
+ | Readonly<{kind:"block"|"jumpUpBlock";playerId:string;targetId:string;strike?:"stab";nativeDefensePush?:true}>
+ | Readonly<{kind:"blitz"|"pass"|"handoff";playerId:string;targetId:string;path:MacroPath;strike?:"stab";nativeDefensePush?:true}>
  | Readonly<{kind:"foul";playerId:string;targetId:string;path:MacroPath}>
  | Readonly<{kind:"throwBomb";playerId:string;target:Position}>
  | Readonly<{kind:"throwPlayer";playerId:string;ammoId:string;target:Position;path:MacroPath}>;

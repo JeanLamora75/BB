@@ -15,7 +15,7 @@ const follow=drefsanteFollowFromState(()=>({
  otherOpponentPreventsMarking:false,fromTouchdownArea:false,defenderHasZone:true,preservesUsefulAssist:false,
  blitz:false,closerPredicate:false,allDefenderNeighboursFinished:false,enemyStrengths:[],enemyHasBlock:false,enemyHasTackle:false
 }));
-const options={surf:false,follow,rushFacts:{onBall:false,nextBall:true,context:"ordinary",throwTeamMate:false}};
+const options={surf:false,follow,nativeDefensePush:true,rushFacts:{onBall:false,nextBall:true,context:"ordinary",throwTeamMate:false}};
 const initial={dodge:false,sureFeet:false,sureHands:false};
 const faces={ATTACKER_DOWN:1,BOTH_DOWN:2,PUSHED:3,DEFENDER_STUMBLES:5,DEFENDER_DOWN:6};
 const state=p=>[p.position?p.position.y*26+p.position.x:-1,p.posture,p.used];

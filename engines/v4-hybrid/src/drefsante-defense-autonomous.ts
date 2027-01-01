@@ -59,5 +59,9 @@ export function createNativeDefenseStages(options:NativeAutonomousDefenseOptions
  };
 }
 export function createNativeAutonomousDefenseStage(options:NativeAutonomousDefenseOptions={},cache=new ReachCache()){
- return createNativeOpponentBallStage(createNativeDefenseStages(options,cache));
+ const stage=createNativeOpponentBallStage(createNativeDefenseStages(options,cache));
+ return (t:TurnState,s:NativeDecisionState):NativeDecisionState=>{
+  const r=stage(t,s),a=r.action;
+  return !s.action&&a&&(a.kind==="block"||a.kind==="blitz"||a.kind==="jumpUpBlock")?{...r,action:{...a,nativeDefensePush:true}}:r;
+ };
 }

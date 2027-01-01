@@ -28,7 +28,7 @@ export function executeBlockAction(t:BlockActionTurn,defenderId:string,seed:numb
 }
 export function executeBlitzBlockWithRush(t:BlockActionTurn,defenderId:string,
  initial:Omit<MoveRollState,"teamRerolls"|"teamRerollUsed">,
- options:BlockOptions & {blizzard?:boolean;rushFacts:OrdinaryRerollFacts}){
+ options:BlockOptions & {blizzard?:boolean;nativeDefensePush?:boolean;rushFacts:OrdinaryRerollFacts}){
  const a=t.activation;
  if(!a||a.kind!=="blitz"||a.blockSpent)throw new Error("blitz block unavailable");
  const p=t.match.players.find(p=>p.id===a.playerId),d=t.match.players.find(p=>p.id===defenderId);
@@ -133,7 +133,7 @@ export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initia
   if(rush.state.teamRerolls<t.match.rerolls[t.match.activeSide])turn=consumeTeamReroll(t);
   const {dodge,sureFeet,sureHands}=rush.state;skills={dodge,sureFeet,sureHands};
   if(rush.failure){
-   const physical=replayLuglBlockEffect(turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},draw,options.rain,options.follow);
+   const physical=replayLuglBlockEffect(turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},draw,options.rain,options.follow,options.nativeDefensePush);
    const boundary=resolveActionBoundary({...turn,match:physical.match},true);
    return {turn:boundary.turn,boundary,skills,blockExecuted:false};
   }
@@ -145,7 +145,7 @@ export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initia
   turn=consumeTeamReroll(turn);
   effect=pick();
  }
- const physical=replayLuglBlockEffect(turn.match,p.id,d.id,effect,draw,options.rain,options.follow);
+ const physical=replayLuglBlockEffect(turn.match,p.id,d.id,effect,draw,options.rain,options.follow,options.nativeDefensePush);
  const boundary=finishBlockBoundary(turn,physical.match,physical.turnover);
  return {turn:boundary.turn,boundary,skills,blockExecuted:true};
 }

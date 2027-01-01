@@ -40,7 +40,7 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
   const traits=replayDrefsanteActivationTraits(gate.turn,false,draw,options.rushFacts);
   if(!traits.ok){const boundary=resolveActionBoundary(finishActivation(traits.turn),false);return {turn:boundary.turn,boundary};}
   const activated=traits.turn;
-  const strike=(action.strike==="stab"?replayDrefsanteStab:replayLuglBlockAction)(activated,action.targetId,{dodge:p.skills.includes("Dodge"),sureFeet:p.skills.includes("Sure Feet"),sureHands:p.skills.includes("Sure Hands")},options,draw);
+  const strike=(action.strike==="stab"?replayDrefsanteStab:replayLuglBlockAction)(activated,action.targetId,{dodge:p.skills.includes("Dodge"),sureFeet:p.skills.includes("Sure Feet"),sureHands:p.skills.includes("Sure Hands")},{...options,nativeDefensePush:action.nativeDefensePush},draw);
   if(activated.activation?.bloodLustActive&&strike.boundary.kind!=="continue")return failLust(strike.turn,draw);
   if(strike.turn.activation?.bloodLustActive)return finish(strike.turn,draw);
   return {turn:strike.turn,boundary:strike.boundary};
@@ -64,7 +64,7 @@ export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroPro
   let turn=approach.turn;
   if(!turn.activation||approach.last?.failure||approach.last&&approach.last.boundary.kind!=="continue")return activated.activation?.bloodLustActive?failLust(turn,draw):{turn,boundary:approach.last?.boundary??null};
   if(action.kind==="block"||action.kind==="blitz"){
-   const strike=(action.strike==="stab"?replayDrefsanteStab:replayLuglBlockAction)(turn,action.targetId,approach.skills,options,draw);
+   const strike=(action.strike==="stab"?replayDrefsanteStab:replayLuglBlockAction)(turn,action.targetId,approach.skills,{...options,nativeDefensePush:action.nativeDefensePush},draw);
    turn=strike.turn;
    if(strike.boundary.kind!=="continue"||!turn.activation)return activated.activation?.bloodLustActive?failLust(turn,draw):{turn,boundary:strike.boundary};
   }else if(action.kind==="foul"){
