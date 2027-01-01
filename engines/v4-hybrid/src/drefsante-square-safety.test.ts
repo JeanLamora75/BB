@@ -21,3 +21,18 @@ test("D09 every square for both teams on native boards including Sprint, prone, 
  }
  assert.equal(mismatches.length,0,mismatches.slice(0,20).join("\n"));
 });
+
+test("D09 geometric exposure is independent of action availability and preserves cumulative threat tiers",()=>{
+ const board=scenario(0);
+ const fresh=assessNativeSquareSafety(board,1);
+ const used=assessNativeSquareSafety({...board,players:board.players.map(p=>({...p,used:true}))},1);
+ assert.deepEqual(used,fresh);
+ for(const q of fresh.values()){
+  assert.ok(q.reach.every(id=>q.reachOneGfi.includes(id)));
+  assert.ok(q.reachOneGfi.every(id=>q.reachTwoGfi.includes(id)));
+ }
+ const limited=assessNativeSquareSafety(board,1,new Map([["a",{movementSpent:6,remainingGfi:0}]]));
+ assert.ok([...fresh.values()].some(q=>q.reach.includes("a")));
+ assert.ok([...limited.values()].every(q=>!q.reach.includes("a")));
+ assert.deepEqual([...limited.values()].map(q=>q.contact),[...fresh.values()].map(q=>q.contact));
+});
