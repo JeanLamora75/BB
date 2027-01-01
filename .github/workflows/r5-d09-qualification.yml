@@ -67,6 +67,9 @@ jobs:
           jar tf "$jar" | grep '^be/drefsante/bloodbowl/ai/.*\.class$' | sed 's/\.class$//;s|/|.|g' | xargs javap -p -c -classpath "$jar" > "$RUNNER_TEMP/d09-ai-bytecode.txt"
           grep -n -B 5 -A 10 -E 'Method .*SquareSafety\.(get|is|can)' "$RUNNER_TEMP/d09-ai-bytecode.txt" || true
           grep -RnE 'assessNativeSquareSafety|\.reachOneGfi|\.reachTwoGfi' engines/v4-hybrid/src --include='*.ts' || true
+      - name: Inspect derived native safety methods
+        run: |
+          javap -p -c -classpath references/Drefsante_AI-0.8/bloodbowl-0.8.jar be.drefsante.bloodbowl.ai.SquareSafety
       - name: Inspect native threat ordering and mobility
         run: |
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
