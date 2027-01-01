@@ -2,7 +2,7 @@ import type {TurnState} from "./activation.js";
 import type {MacroAction} from "./lugl-actions.js";
 import {DrefsanteDecisionExclusions,drefsanteLocalBlockOpportunities,type BlockAvailabilityContext} from "./drefsante-action-availability.js";
 import {estimateNativeCombat,type NativeCombatOptions} from "./drefsante-block-metrics.js";
-import {combatInterest,compareCombatPrimary,type CombatMetrics} from "./drefsante-tactical-context.js";
+import {combatInterest,compareNativeCombatRank,type CombatMetrics} from "./drefsante-tactical-context.js";
 import {nativeBlockImprovementMap} from "./drefsante-assist-geometry.js";
 import {nativeAssistGain,prepareNativeAssisters} from "./drefsante-assist-matching.js";
 import {chooseNativeBlockPreparation} from "./drefsante-block-preparation.js";
@@ -13,18 +13,16 @@ type Strike=Readonly<{kind:"block"|"jumpUpBlock";playerId:string;targetId:string
  * of the LUGL outcome projection; support gain is evaluated only on ties. */
 export type NativeRankedCombat=Readonly<{
  action:Strike;metrics:CombatMetrics;strengthDifference:number;
- pathProbability:number;carrier:boolean;prone:boolean;supportGain:()=>number;
+ pathProbability:number;squarePutKo?:number;carrier:boolean;prone:boolean;supportGain:()=>number;
  ballAndChain?:boolean;specialized?:boolean;
 }>;
 export function compareNativeCombat(a:NativeRankedCombat,b:NativeRankedCombat):number{
- const primary=compareCombatPrimary(a.metrics,b.metrics);
- if(primary)return primary;
- // Two strikes by the same carrier are a native comparator contract defect.
- // Equal carrier flags intentionally fall through rather than violate antisymmetry.
- const role=Number(a.carrier)-Number(b.carrier)||Number(a.action.kind==="blitz")-Number(b.action.kind==="blitz")||Number(!!b.ballAndChain)-Number(!!a.ballAndChain);
- if(role)return role;
- if(a.ballAndChain&&b.ballAndChain)return 0;
- return b.strengthDifference-a.strengthDifference||b.supportGain()-a.supportGain()||Number(b.prone)-Number(a.prone);
+ const rank=(c:NativeRankedCombat)=>({
+  turnSurvival:c.metrics.turnSurvival,squarePutKo:c.squarePutKo??c.metrics.putKo,
+  carrier:c.carrier,blitz:c.action.kind==="blitz",ballAndChain:!!c.ballAndChain,
+  strengthDifference:c.strengthDifference,get supportGain(){return c.supportGain();},prone:c.prone
+ });
+ return compareNativeCombatRank(rank(a),rank(b));
 }
 export type NativeCombatPreparation=(candidate:NativeRankedCombat)=>MacroAction|undefined;
 export type OrdinaryDecision=Readonly<{kind:"prepare"|"strike";action:MacroAction;candidate:NativeRankedCombat}>;
@@ -63,7 +61,7 @@ export function collectNativeLocalCombat(t:TurnState,exclusions:DrefsanteDecisio
   const a=t.match.players.find(p=>p.id===c.playerId)!,b=t.match.players.find(p=>p.id===c.targetId)!;
   const {turnSurvival,putKo,difference}=estimateNativeCombat(t,a,b,a.position!,false,{...(options.blizzard===undefined?{}:{blizzard:options.blizzard}),...options.blockOptions?.(a.id,b.id)});
   const action:Strike={kind:c.requiresJumpUp?"jumpUpBlock":"block",playerId:a.id,targetId:b.id};
-  return {action,metrics:{turnSurvival,putKo},strengthDifference:difference,pathProbability:1,carrier:ball.kind==="carried"&&ball.playerId===a.id,prone:c.requiresJumpUp,supportGain:()=>{
+  return {action,metrics:{turnSurvival,putKo},strengthDifference:difference,pathProbability:1,squarePutKo:putKo,carrier:ball.kind==="carried"&&ball.playerId===a.id,prone:c.requiresJumpUp,supportGain:()=>{
    if(options.supportGain)return options.supportGain(a.id,b.id);
    const squares=[...nativeBlockImprovementMap(t.match,a,b,a.position!,false,false)].map(([index,gain])=>({index,gain,guardOnly:false}));
    return nativeAssistGain(prepareNativeAssisters(t,a.id,squares,exclusions,{...(options.blizzard===undefined?{}:{blizzard:options.blizzard}),...(options.experience===undefined?{}:{experience:options.experience})},cache));
