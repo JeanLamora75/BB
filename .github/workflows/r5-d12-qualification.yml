@@ -50,6 +50,7 @@ jobs:
           grep -n -A 45 -E "lambda\$|lambda\\\$" "$RUNNER_TEMP/d12/probabilities.txt" | tail -180 || true
           sed -n '2051,2185p;9340,9485p' "$RUNNER_TEMP/d12/ai.txt"
           grep -n -A 240 ' matchAssisterAndSquare(' "$RUNNER_TEMP/d12/utilities.txt" || true
+          grep -n -A 85 ' getBestBlitzer(' "$RUNNER_TEMP/d12/ai.txt" || true
           grep -n -A 220 ' moveFreePlayerToImproveBlock(' "$RUNNER_TEMP/d12/ai.txt" || true
       - uses: actions/setup-node@v4
         with:
