@@ -15,7 +15,7 @@ test("D11 secondary criteria: carrier penalty, block, strength, support, prone",
  assert.ok(compareNativeCombat(c("b",{strengthDifference:1}),a)<0);
  assert.ok(compareNativeCombat(c("b",{supportGain:()=>1}),a)<0);
  assert.ok(compareNativeCombat(c("b",{prone:true}),a)<0);
- assert.equal(compareNativeCombat(c("b",{carrier:true}),c("a",{carrier:true})),0);
+ assert.equal(compareNativeCombat(c("b",{carrier:true}),c("a",{carrier:true})),1);
 });
 test("D12 prepares support before strike, then replan; zero probability terminates",()=>{
  const a=c("a"),dead=c("dead",{metrics:{turnSurvival:0,putKo:0}});
@@ -44,4 +44,11 @@ test("D11-D12 local native candidate source respects exclusion roles and picks e
  assert.equal(candidates.length,1);
  ex.addExceptionButNotForBlock(t.match.players[0]!,"may block");
  assert.equal(collectNativeLocalCombat(t,ex,opts).length,2);
+});
+
+test("D11 ranks raw square PutKo independently of weighted decision metrics",()=>{
+ const a=c("a",{squarePutKo:.6,metrics:{turnSurvival:.8,putKo:.3}});
+ const b=c("b",{squarePutKo:.5,metrics:{turnSurvival:.8,putKo:.4}});
+ assert.equal(compareNativeCombat(a,b),-1);
+ assert.equal(chooseNativeOrdinaryCombat([b,a],.7,.7,none,none)?.candidate,a);
 });
