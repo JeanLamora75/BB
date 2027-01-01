@@ -39,6 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          jar tf "$jar" | grep -i "SquareBlockComparator" | while read -r cls; do cls="${cls%.class}"; javap -p -c -classpath "$jar" "${cls//\//.}"; done
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.UtilitiesAI > "$RUNNER_TEMP/d12/utilities.txt"
           grep -in -C 12 -E 'thrall|bloodlust|reallystupid|standup' "$RUNNER_TEMP/d12/ai.txt" > "$RUNNER_TEMP/d12/preparation.txt" || true
           grep -in -C 12 -E 'thrall|bloodlust|reallystupid|standup' "$RUNNER_TEMP/d12/utilities.txt" >> "$RUNNER_TEMP/d12/preparation.txt" || true
