@@ -75,3 +75,25 @@ export function chooseNativeReallyStupidPreparation(t:TurnState,a:Player,exclusi
  }
  return undefined;
 }
+
+/** Stationary native Thrall preparation; moving strike destinations and
+ * native multi-helper ordering require separate differential qualification. */
+export function chooseNativeThrallPreparation(t:TurnState,a:Player,exclusions:DrefsanteDecisionExclusions,options:Readonly<{blizzard?:boolean}>={},cache=new ReachCache()):MacroAction|undefined{
+ const s=t.match;
+ if(!a.position||a.used||t.activation||!skill(a,"BloodLust")||a.rosterTeam?.toLowerCase()!=="vampire"||s.ball.kind!=="carried"||s.ball.playerId!==a.id)return undefined;
+ const origin=a.position;
+ const thrall=(p:Player)=>p.side===a.side&&p.rosterType?.toLowerCase()==="thrall"&&p.position!==null;
+ if(s.players.some(p=>thrall(p)&&distance(p.position!,origin)===1))return undefined;
+ for(const p of s.players){
+  if(!thrall(p)||p.used||p.posture==="stunned"||!exclusions.allows(p.id,"move"))continue;
+  const snapshot:MatchState=p.posture==="prone"?{...s,players:s.players.map(q=>q.id===p.id?{...q,posture:"standing" as const}:q)}:s;
+  const reach=cache.drefsante(snapshot,p.id,{spent:p.posture==="prone"&&!skill(p,"JumpUp")?3:0,blizzard:options.blizzard});
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   const x=origin.x+dx,y=origin.y+dy,i=y*s.width+x;
+   if(!(dx||dy)||x<0||y<0||x>=s.width||y>=s.height||unsafeBorder(s,p,i)||s.players.some(q=>q.position?.x===x&&q.position.y===y))continue;
+   const node=reach.bestPaths.get(i);
+   if(node&&node.probability===1)return {kind:"move",playerId:p.id,path:reconstructReachEdges(node)};
+  }
+ }
+ return undefined;
+}
