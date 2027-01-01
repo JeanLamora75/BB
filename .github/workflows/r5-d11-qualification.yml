@@ -42,12 +42,13 @@ jobs:
           D11_EXTENDED_ORACLE="$RUNNER_TEMP/d11/all.txt" node --test "$RUNNER_TEMP/v4-build/"*.test.js
       - name: Locate and inspect native getBestProbability
         run: |
-          set -euo pipefail
+          set -eu
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
-          jar tf "$jar" | grep -E '/ai/.*\.class | while read -r entry; do
-            if unzip -p "$jar" "$entry" | grep -a -q getBestProbability; then
+          jar tf "$jar" | grep '/ai/.*\.class$' > "$RUNNER_TEMP/d11/classes.txt"
+          while IFS= read -r entry; do
+            if unzip -p "$jar" "$entry" | grep -a getBestProbability > /dev/null; then
               cls=$(echo "$entry" | sed 's/\.class$//;s|/|.|g')
-              javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/d11/$(basename "$entry").txt"
-              grep -n -A 110 -E '^  .* getBestProbability\(' "$RUNNER_TEMP/d11/$(basename "$entry").txt" || true
+              javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/d11/bytecode.txt"
+              grep -n -A 110 -E '^  .* getBestProbability\(' "$RUNNER_TEMP/d11/bytecode.txt" || true
             fi
-          done
+          done < "$RUNNER_TEMP/d11/classes.txt"
