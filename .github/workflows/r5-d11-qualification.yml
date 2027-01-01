@@ -27,7 +27,9 @@ jobs:
         run: |
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.ProbabilityToBlock
-          javap -p -classpath "$jar" be.drefsante.bloodbowl.model.utilities.CaseProbability
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.model.utilities.CaseProbability
+          javap -p -classpath "$jar" be.drefsante.bloodbowl.model.utilities.Parcours
+          javap -p -classpath "$jar" be.drefsante.bloodbowl.model.utilities.SquareBlockProbability
       - name: Reproduce native combat matrix
         run: |
           set -euo pipefail
