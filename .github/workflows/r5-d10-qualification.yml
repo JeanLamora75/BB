@@ -68,3 +68,42 @@ jobs:
             grep -c '^ORACLE|B|' "$dir/drefsante-action-native.txt"
             V4_ORACLE_DIR="$dir" node --test --test-name-pattern='native exclusions and local block opportunity oracle' "$RUNNER_TEMP/v4-build/drefsante-action-oracle.test.js"
           done
+      - name: Compare activation and skill combinations
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          dir="$RUNNER_TEMP/d10-activation"
+          mkdir -p "$dir"
+          python3 - "$dir/drefsante-action-scenarios.txt" <<'PY'
+          import sys
+          with open(sys.argv[1],'w') as f:
+              i=0
+              for posture in ('standing','prone','stunned'):
+                  for move in ('NOT_DONE','BLOCK','MOVING','DONE'):
+                      for skills in ('-','Jump Up','Stab','Jump Up,Stab','Ball and Chain,Stab'):
+                          for checked in (0,1):
+                              i+=1
+                              x=(i-1)%8*3
+                              y=((i-1)//8)%5*3
+                              # Each independent board contains one actor and one target.
+                              if i>1: f.write('S\n')
+                              f.write(f'P|a|0|{x}|{y}|4|3|{posture}|{move}|{skills}|{checked}\n')
+                              f.write(f'P|e|1|{x+1}|{y}|4|3|standing|NOT_DONE|-|0\nI\n')
+                              f.write(f'X|reset_{i}|main|reset|-|-\n')
+                              for phase in ('play','blitzStarting'):
+                                  for stab in (0,1):
+                                      f.write(f'B|activation_{i}_{phase}_{stab}|{phase}|{stab}|*|main|0\n')
+          PY
+          java -cp "$jar:$RUNNER_TEMP/d10" DrefsanteActionOracle "$dir/drefsante-action-scenarios.txt" | grep '^ORACLE|' > "$dir/drefsante-action-native.txt"
+          grep -c '^ORACLE|B|' "$dir/drefsante-action-native.txt"
+          # Enable scenario resets in a temporary copy of the existing compiled comparator.
+          python3 - "$RUNNER_TEMP/v4-build/drefsante-action-oracle.test.js" <<'PY'
+          import sys
+          p=sys.argv[1]
+          s=open(p).read()
+          needle='if (f[0] === "P") {'
+          assert needle in s
+          s=s.replace(needle,'if (f[0] === "S") { players.length=0; contexts.clear(); started.clear(); continue; }\n        '+needle,1)
+          open(p,'w').write(s)
+          PY
+          V4_ORACLE_DIR="$dir" node --test --test-name-pattern='native exclusions and local block opportunity oracle' "$RUNNER_TEMP/v4-build/drefsante-action-oracle.test.js"
