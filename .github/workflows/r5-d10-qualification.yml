@@ -40,4 +40,6 @@ jobs:
           javac -cp "$jar" -d "$RUNNER_TEMP/d10" "$tools/DrefsanteActionOracle.java"
           java -cp "$jar:$RUNNER_TEMP/d10" DrefsanteActionOracle "$RUNNER_TEMP/d10/drefsante-action-scenarios.txt" | grep '^ORACLE|' > "$RUNNER_TEMP/d10/drefsante-action-native.txt"
           grep -c '^ORACLE|B|' "$RUNNER_TEMP/d10/drefsante-action-native.txt"
-          V4_ORACLE_DIR="$RUNNER_TEMP/d10" node --experimental-strip-types --experimental-transform-types --test --test-name-pattern='native exclusions and local block opportunity oracle' engines/v4-hybrid/src/drefsante-action-oracle.test.ts
+          npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
+          "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
+          V4_ORACLE_DIR="$RUNNER_TEMP/d10" node --test --test-name-pattern='native exclusions and local block opportunity oracle' "$RUNNER_TEMP/v4-build/drefsante-action-oracle.test.js"
