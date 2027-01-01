@@ -1,0 +1,40 @@
+name: R5 D12 native Blitz qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/r5-d12-qualification.yml'
+      - 'engines/v4-hybrid/tools/DrefsanteOrdinaryDecisionOracle.java'
+      - 'engines/v4-hybrid/src/drefsante-loose-combat*'
+      - 'engines/v4-hybrid/src/drefsante-block-preparation*'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Reproduce existing stationary oracle
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/d12"
+          javac -cp "$jar" -d "$RUNNER_TEMP/d12" "$tools/DrefsanteActionOracle.java" "$tools/DrefsanteTacticalOracle.java" "$tools/DrefsanteOrdinaryDecisionOracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d12" DrefsanteOrdinaryDecisionOracle | tee "$RUNNER_TEMP/d12/stationary.txt"
+          test "$(grep -c '^ORACLE|D|' "$RUNNER_TEMP/d12/stationary.txt")" -eq 48
+      - name: Extract native Blitz decision and preparation contracts
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.DrefsanteAI > "$RUNNER_TEMP/d12/ai.txt"
+          javap -p -classpath "$jar" be.drefsante.bloodbowl.ai.ProbabilityToBlock
+          grep -n -E 'getBestBlockOrBlitzAction|moveFreePlayerToImproveBlock|matchAssisterAndSquare|[Bb]litz' "$RUNNER_TEMP/d12/ai.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d12-native-baseline
+          path: ${{ runner.temp }}/d12/*.txt
