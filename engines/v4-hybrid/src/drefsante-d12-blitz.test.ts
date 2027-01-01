@@ -120,7 +120,7 @@ test("D12 direct native future Blitz Thrall preparation",{skip:!process.env.D12_
   const p=(id:string,side:0|1,x:number,y:number,st:number,skills:string[]):Player=>({id,side,position:{x,y},posture:"standing",ma:6,st,ag:3,av:8,skills,used:false});
   const players:Player[]=[{...p("a",0,8,7,5,["Block","BloodLust"]),rosterTeam:vampire==="true"?"Vampire":"Human"},p("b",1,11,7,3,[]),{...p("h",0,Number(x),Number(y),3,[]),rosterType:vampire==="true"?"Thrall":"Lineman",av:vampire==="true"?7:8}];
   const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],ball:carrier==="true"?{kind:"carried",playerId:"a"}:{kind:"offPitch"},players};
-  const action=chooseNativeThrallPreparation(beginTurn(m),players[0],new DrefsanteDecisionExclusions(),{destination:{x:10,y:7},previous:{x:8,y:7}});
+  const action=chooseNativeThrallPreparation(beginTurn(m),players[0],new DrefsanteDecisionExclusions(),{destination:{x:10,y:7},previous:{x:9,y:7}});
   const actualKind=action?.kind==="move"?"MOVE_AND_FINISH":action?.kind??"-";
   const actualActor=action&&"playerId" in action?action.playerId:"-";
   const actualPath=action?.kind==="move"?[Number(y)*26+Number(x),...action.path.map(e=>e.destination.y*26+e.destination.x)].join(","):"-";
