@@ -144,11 +144,18 @@ jobs:
           oracle="$RUNNER_TEMP/d08"
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.presenter.Lrb6Rules > "$RUNNER_TEMP/d08-physical-bytecode.txt"
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.DialogAI > "$RUNNER_TEMP/d08-dialog-bytecode.txt"
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.model.utilities.Utilities > "$RUNNER_TEMP/d08-push-utilities.txt"
+          python3 - "$RUNNER_TEMP/d08-push-utilities.txt" <<'PY'
+          import re,sys
+          chunks=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read())
+          for chunk in chunks:
+              if re.match(r'^  .* (getDistanceFromBorder|getFarestSquaresFromTD|getOppositeNeighbourPlayers|getDistanceFromTouchDown)\(',chunk): print(chunk)
+          PY
           python3 - "$RUNNER_TEMP/d08-dialog-bytecode.txt" <<'PY'
           import re,sys
           chunks=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read())
           for chunk in chunks:
-              if re.match(r'^  .* (\w*(?:Push|Follow)\w*)\(',chunk,re.I): print(chunk)
+              if re.match(r'^  .* (\w*(?:Push|Follow)\w*|getSquareNextFriendlyStandingUnit|getSquareValueForMovingPlayerNextTeammate)\(',chunk,re.I): print(chunk)
           PY
           python3 - "$RUNNER_TEMP/d08-physical-bytecode.txt" <<'PY'
           import re,sys
@@ -249,5 +256,6 @@ jobs:
             ${{ runner.temp }}/d08-physical-bytecode.txt
             ${{ runner.temp }}/d08-physical-native.txt
             ${{ runner.temp }}/d08-physical-comparison.txt
+            ${{ runner.temp }}/d08-push-utilities.txt
             ${{ runner.temp }}/d08-dialog-bytecode.txt
             ${{ runner.temp }}/d08-combat-comparison.txt
