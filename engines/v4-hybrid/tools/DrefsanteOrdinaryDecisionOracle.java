@@ -27,7 +27,7 @@ public class DrefsanteOrdinaryDecisionOracle extends DrefsanteTacticalOracle {
   var action=result.getAction();
   System.out.println("ORACLE|D|"+n+"|"+aST+"|"+bST+"|"+threshold+"|"+(action==null?"-|-|-":action.getType()+"|"+action.getPlayer().getName()+"|"+(action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(",")))));
  }
- static void blitzScenario(int n,int strength,int defenderStrength,int gap,double threshold)throws Exception{
+ static void blitzScenario(int n,int strength,int defenderStrength,int gap,double threshold,boolean mixed)throws Exception{
   reset();put("a",0,10-gap,7,strength,"Block");put("b",1,11,7,defenderStrength,"-");
   put("c",0,17,7,3,"Block");put("d",1,18,7,3,"-");
   if(n%2==1)put("e",0,8,5,3,"Guard");
@@ -38,9 +38,15 @@ public class DrefsanteOrdinaryDecisionOracle extends DrefsanteTacticalOracle {
   Method m=DrefsanteAI.class.getDeclaredMethod("getBestBlockOrBlitzAction",ActionAndException.class,double.class,double.class,ProbabilityToBlock.class,List.class,List.class,List.class,List.class);
   m.setAccessible(true);
   int count=blitz.size();
-  var result=(ActionAndException)m.invoke(ai,e,threshold,threshold,null,new ArrayList<>(),blitz,new ArrayList<>(),new ArrayList<>());
+  List<ProbabilityToBlock> local=new ArrayList<>();
+  if(mixed){
+   var attacker=player("c");var defender=player("d");
+   var probs=presenter.getUtilities().getProbabilitiesTool().getProbabilityToBlock(attacker,defender,attacker.getSquareId(),false,true,false,false);
+   local.add(new ProbabilityToBlock(attacker,defender,probs,false,false,false));
+  }
+  var result=(ActionAndException)m.invoke(ai,e,threshold,threshold,null,local,blitz,new ArrayList<>(),new ArrayList<>());
   var action=result.getAction();
-  System.out.println("ORACLE|D12B|"+n+"|"+strength+"|"+defenderStrength+"|"+gap+"|"+threshold+"|"+count+"|"+(action==null?"-|-|-":action.getType()+"|"+action.getPlayer().getName()+"|"+(action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(",")))));
+  System.out.println((mixed?"ORACLE|D12M|":"ORACLE|D12B|")+n+"|"+strength+"|"+defenderStrength+"|"+gap+"|"+threshold+"|"+count+"|"+(action==null?"-|-|-":action.getType()+"|"+action.getPlayer().getName()+"|"+(action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(",")))));
  }
- public static void main(String[] args)throws Exception{int n=0;for(int a:new int[]{2,3,5})for(int b:new int[]{3,4})for(double t:new double[]{.80,.95})for(int k=0;k<4;k++)scenario(n++,a,b,t);n=0;for(int a:new int[]{2,3,5})for(int b:new int[]{3,4})for(int gap:new int[]{1,3,5})for(double t:new double[]{.80,.95})blitzScenario(n++,a,b,gap,t);}
+ public static void main(String[] args)throws Exception{int n=0;for(int a:new int[]{2,3,5})for(int b:new int[]{3,4})for(double t:new double[]{.80,.95})for(int k=0;k<4;k++)scenario(n++,a,b,t);n=0;for(int a:new int[]{2,3,5})for(int b:new int[]{3,4})for(int gap:new int[]{1,3,5})for(double t:new double[]{.80,.95})blitzScenario(n++,a,b,gap,t,false);n=0;for(int a:new int[]{2,3,5})for(int b:new int[]{3,4})for(int gap:new int[]{1,3,5})for(double t:new double[]{.80,.95})blitzScenario(n++,a,b,gap,t,true);}
 }
