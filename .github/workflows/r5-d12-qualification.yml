@@ -35,6 +35,14 @@ jobs:
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.DrefsanteAI > "$RUNNER_TEMP/d12/ai.txt"
           javap -p -classpath "$jar" be.drefsante.bloodbowl.ai.ProbabilityToBlock
           grep -n -E 'getBestBlockOrBlitzAction|moveFreePlayerToImproveBlock|matchAssisterAndSquare|[Bb]litz' "$RUNNER_TEMP/d12/ai.txt"
+      - name: Extract specialized preparation contracts
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.UtilitiesAI > "$RUNNER_TEMP/d12/utilities.txt"
+          grep -in -C 12 -E 'thrall|bloodlust|reallystupid|standup' "$RUNNER_TEMP/d12/ai.txt" > "$RUNNER_TEMP/d12/preparation.txt" || true
+          grep -in -C 12 -E 'thrall|bloodlust|reallystupid|standup' "$RUNNER_TEMP/d12/utilities.txt" >> "$RUNNER_TEMP/d12/preparation.txt" || true
+          cat "$RUNNER_TEMP/d12/preparation.txt"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
