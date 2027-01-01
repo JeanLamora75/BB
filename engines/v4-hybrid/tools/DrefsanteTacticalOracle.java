@@ -12,6 +12,7 @@ public class DrefsanteTacticalOracle extends DrefsanteActionOracle {
   p.resetSkillNotUsed();p.setStatus(Player.Status.OK);p.setMoveStatus(Player.Move.NOT_DONE);
   players.put(id,p);(side==0?left:right).add(p);positions.put(p,y*26+x);
  }
+ static String combatPrefix="C";
  static void combat(int stA,int stB,String as,String ds,boolean blitz,boolean gfi,boolean crowd,boolean carry,boolean blizzard,String extra) {
   reset();
   int ax=crowd?1:5, ay=7, dx=crowd?0:6, dy=7;
@@ -26,7 +27,7 @@ public class DrefsanteTacticalOracle extends DrefsanteActionOracle {
   boolean surf=Lrb6Rules.getIsPushingOutOfPitch(a,a.getSquareId(),b,!blitz,u);
   int diff=Lrb6Rules.getAttackerStrengthMinusDefenderStrength(a,a.getSquareId(),b,u,blitz,false);
   double act=u.getProbabilitiesTool().getProbabilityToActivate(a,true,false);
-  System.out.println("ORACLE|C|"+String.join("|",""+stA,""+stB,as,ds,blitz?"1":"0",gfi?"1":"0",crowd?"1":"0",carry?"1":"0",blizzard?"1":"0",extra,""+p.nDices,""+diff,surf?"1":"0",""+act,""+p.getProbabilityToTurnOverWithoutTakingMove(),""+p.getProbabilityToPutKo(),""+p.getProbabilityToPush()));
+  System.out.println("ORACLE|"+combatPrefix+"|"+String.join("|",""+stA,""+stB,as,ds,blitz?"1":"0",gfi?"1":"0",crowd?"1":"0",carry?"1":"0",blizzard?"1":"0",extra,""+p.nDices,""+diff,surf?"1":"0",""+act,""+p.getProbabilityToTurnOverWithoutTakingMove(),""+p.getProbabilityToPutKo(),""+p.getProbabilityToPush()));
  }
  public static void main(String[] args)throws Exception{
   String[] ats={"-","Block","Wrestle","Block,Wrestle","Tackle","Block,Tackle","Juggernaut","Block,Pro","Wrestle,Pro","Sure Feet","Horns","BoneHead","WildAnimal","Dauntless"};
@@ -38,5 +39,7 @@ public class DrefsanteTacticalOracle extends DrefsanteActionOracle {
    combat(s[0],s[1],a,b,true,true,false,true,true,"-");
   }
   for(int[] s:strengths)for(String ex:new String[]{"assist","mark"})combat(s[0],s[1],"Block","Dodge",false,false,false,false,false,ex);
+  combatPrefix="D11";
+  for(int[] s:strengths)for(String a:new String[]{"Dauntless","Dauntless,Horns","Dauntless,Block","Dauntless,Pro"})for(String ex:new String[]{"-","assist","mark"})for(boolean blitz:new boolean[]{false,true})combat(s[0],s[1],a,"Block,Dodge",blitz,blitz,false,false,false,ex);
  }
 }
