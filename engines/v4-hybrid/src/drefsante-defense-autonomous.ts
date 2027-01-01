@@ -21,15 +21,13 @@ export function nativeDefensiveCarrierCanScore(t:TurnState,carrier:Player):boole
  const sprint=carrier.skills.some(s=>s.toLowerCase()==="sprint");
  return nativeCarrierScoringProjection(t.match,{...carrier,used:false},carrier.position,false,0,sprint?3:2).turnsToScore===0;
 }
-/** Native selection is independent of the physical throw resolver. Preparation
- * uses the existing autonomous move macro. A selected throw remains explicit
- * until its physical action type and resolver are qualified. */
+/** Preparation and the actual throw are distinct macro actions. */
 export function createNativeDefenseThrowStage(weather:{sunny?:boolean;blizzard?:boolean}={},cache=new ReachCache()){
  return (t:TurnState,s:NativeDecisionState,carrier:Player,safe:boolean):NativeDecisionState=>{
   if(s.action)return s;
   const selection=selectNativeDefenseThrow(t,carrier,safe,weather,cache);
   if(!selection)return s;
-  if(selection.kind==="throw")throw new Error("D08 teammate throw requires native physical resolver");
+  if(selection.kind==="throw")return {...s,action:{kind:"throwPlayer",playerId:selection.selected.thrower.id,ammoId:selection.selected.ammo.id,target:selection.selected.target,path:nativeThrowMovement(selection.selected,"throw")},exclusions:new DrefsanteDecisionExclusions(s.exclusions.getExceptions())};
   return {...s,action:{kind:"move",playerId:selection.selected.ammo.id,path:nativeThrowMovement(selection.selected,"prepare")},exclusions:new DrefsanteDecisionExclusions(s.exclusions.getExceptions())};
  };
 }

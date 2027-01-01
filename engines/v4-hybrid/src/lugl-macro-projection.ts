@@ -7,6 +7,7 @@ import {replayLuglPass,replayLuglHandoff} from "./lugl-transfer-replay.js";
 import {luglPassBand,type MacroAction} from "./lugl-actions.js";
 import {replayDrefsanteJumpUp} from "./drefsante-jump-up.js";
 import {replayDrefsanteStab,replayDrefsanteFoul} from "./drefsante-special-physical.js";
+import {replayDrefsanteThrowPlayer} from "./drefsante-throw-physical.js";
 import {replayDrefsanteBomb} from "./drefsante-bomb-physical.js";
 import {adjacentThralls,replayBloodLustFeed,settleDrefsanteBloodLustTurnover} from "./drefsante-bloodlust-physical.js";
 import {replayDrefsanteActivationTraits} from "./drefsante-activation-traits.js";
@@ -20,6 +21,7 @@ import type {FollowDecision} from "./block-transition.js";
 export type MacroProjectionOptions=LuglMoveOptions & {sunny?:boolean;surf:boolean;follow:FollowDecision;rushFacts:OrdinaryRerollFacts;jumpUpFacts?:OrdinaryRerollFacts};
 export function projectLuglMacro(t:TurnState,action:MacroAction,options:MacroProjectionOptions,epsilon=0.01,maxOut=512){
  if(action.kind==="throwBomb")return enumerateLugl(draw=>replayDrefsanteBomb(t,action.playerId,action.target,draw,options),epsilon,maxOut);
+ if(action.kind==="throwPlayer")return enumerateLugl(draw=>replayDrefsanteThrowPlayer(t,action,options,draw),epsilon,maxOut);
  if(t.pendingBomb)throw new Error("bomb must be rethrown before any ordinary action");
  const continuation=!!t.activation&&action.kind==="move"&&t.activation.playerId===action.playerId;
  if(action.kind==="endTurn")return enumerateLugl(draw=>settleDrefsanteBloodLustTurnover(t,draw,options.rain),epsilon,maxOut);

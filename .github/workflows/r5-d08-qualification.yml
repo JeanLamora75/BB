@@ -7,6 +7,10 @@ on:
       - 'engines/v4-hybrid/tools/DrefsanteD08Oracle.java'
       - 'engines/v4-hybrid/tools/compare-d08-defense.mjs'
       - 'engines/v4-hybrid/src/drefsante-defense*'
+      - 'engines/v4-hybrid/src/drefsante-throw-physical*'
+      - 'engines/v4-hybrid/src/lugl-macro-projection.ts'
+      - 'engines/v4-hybrid/src/lugl-actions.ts'
+      - 'engines/v4-hybrid/tools/compare-d08-throw-physical.mjs'
 permissions:
   contents: read
 jobs:
@@ -171,7 +175,7 @@ jobs:
                 reset();
                 int x=mode==4?2:10,y=mode==4?1:7,tx=mode==4?0:13,ty=mode==4?0:7;
                 String skills=mode==1?"ThrowTeamMate,AlwaysHungry":mode==5?"ThrowTeamMate,BoneHead":mode==6?"ThrowTeamMate,ReallyStupid":mode==7?"ThrowTeamMate,Pass":"ThrowTeamMate";
-                put("a",0,x,y,5,skills);put("ammo",0,x,y+1,2,"RightStuff");put("e",1,tx,ty,3,"-");
+                put("a",0,x,y,5,skills);put("ammo",0,x,y+1,2,"RightStuff");put("e",1,mode==4?1:tx,ty,3,"-");
                 if(mode==3)put("screen",1,tx+1,ty,3,"-");
                 if(mode==2)put("friend",0,tx+1,ty,3,"-");
                 init();TracePresenter trace=new TracePresenter(board);presenter=trace;
@@ -179,7 +183,7 @@ jobs:
                 board.setBallLocation(ballCarrier.getSquareId());board.setPlayerWithBall(ballCarrier);
                 if(mode==3)player("ammo").setMoveStatus(Player.Move.DONE);
                 select(player("a"));setStock(a,0);setStock(b,0);installAI(a);installAI(b);
-                TraceRandom random=new TraceRandom(seed);generator.set(null,random);
+                TraceRandom random=new TraceRandom(1000003L*seed+17L);generator.set(null,random);
                 try{Lrb6Rules.throwPlayer(player("a"),player("ammo"),tx+26*ty,presenter);}finally{generator.set(null,original);}
                 System.out.println("D08_THROW_PHYSICAL|"+mode+"|"+seed+"|"+trace.turnover+"|"+presenter.getBallLocation()+"|"+physicalState(player("a"))+"|"+physicalState(player("ammo"))+"|"+physicalState(player("e"))+"|"+(mode==2?physicalState(player("friend")):mode==3?physicalState(player("screen")):"-")+"|"+random.draws);
               }
@@ -190,7 +194,20 @@ jobs:
           javac -cp "$jar:$oracle" -d "$oracle" "$RUNNER_TEMP/DrefsanteD08PhysicalOracle.java"
           timeout 90s java -cp "$jar:$oracle" DrefsanteD08PhysicalOracle | tee "$RUNNER_TEMP/d08-physical-native.txt"
           test "$(grep -c '^D08_THROW_PHYSICAL|' "$RUNNER_TEMP/d08-physical-native.txt")" -eq 128
-          grep -q '^D08_THROW_PHYSICAL_COMPLETED|128$' "$RUNNER_TEMP/d08-physical-native.txt"
+          grep -q '^D08_THROW_PHYSICAL_COMPLETED|128
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d08-native-defense
+          path: |
+            ${{ runner.temp }}/d08-native.txt
+            ${{ runner.temp }}/defense-bytecode.txt
+            ${{ runner.temp }}/d08-comparison.txt
+            ${{ runner.temp }}/d08-physical-bytecode.txt
+            ${{ runner.temp }}/d08-physical-native.txt
+            ${{ runner.temp }}/d08-physical-comparison.txt
+ "$RUNNER_TEMP/d08-physical-native.txt"
+          node "$tools/compare-d08-throw-physical.mjs" "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d08-physical-native.txt" | tee "$RUNNER_TEMP/d08-physical-comparison.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -15,7 +15,8 @@ export type MacroAction=
  | Readonly<{kind:"block"|"jumpUpBlock";playerId:string;targetId:string;strike?:"stab"}>
  | Readonly<{kind:"blitz"|"pass"|"handoff";playerId:string;targetId:string;path:MacroPath;strike?:"stab"}>
  | Readonly<{kind:"foul";playerId:string;targetId:string;path:MacroPath}>
- | Readonly<{kind:"throwBomb";playerId:string;target:Position}>;
+ | Readonly<{kind:"throwBomb";playerId:string;target:Position}>
+ | Readonly<{kind:"throwPlayer";playerId:string;ammoId:string;target:Position;path:MacroPath}>;
 export type MacroCandidate=Readonly<{action:MacroAction;pMove:number;pathSource?:"drefsante-short"}>;
 type Reach=ReturnType<ReachCache["lugl"]>;
 const f=Math.fround;

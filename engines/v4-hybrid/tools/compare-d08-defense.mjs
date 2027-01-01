@@ -201,7 +201,7 @@ for(const line of throwRows){
  list.add([kind,actor,path].join("|"));throwRepeats.set(key,list);
 }
 const {createNativeDefenseThrowStage}=await load("drefsante-defense-autonomous");
-const throwStats={cases:0,decisions:0,strictPaths:0,observedPaths:0,nativeDestinationInCandidates:0,reservations:0,ammoMatches:0,integratedPreparations:0,explicitThrows:0,inapplicable:0};
+const throwStats={cases:0,decisions:0,strictPaths:0,observedPaths:0,nativeDestinationInCandidates:0,reservations:0,ammoMatches:0,integratedPreparations:0,integratedThrows:0,inapplicable:0};
 for(const line of throwRows){
  if(!line.startsWith("D08_THROW|"))continue;
  const [,side,k,safe,excluded,kind,actor,path,details,ex]=line.split("|");
@@ -229,9 +229,8 @@ for(const line of throwRows){
  const exclusions=new DrefsanteDecisionExclusions();
  if(excluded==="true")exclusions.addException(players.find(p=>p.id==="thrower"),"fixture");
  const state={context:tacticalContext(t),exclusions};
- let integrated;
- try{integrated=createNativeDefenseThrowStage()(t,state,players[0],safe==="true");}
- catch(e){if(sel?.kind!=="throw"||!String(e).includes("native physical resolver"))throw e;throwStats.explicitThrows++;}
+ const integrated=createNativeDefenseThrowStage()(t,state,players[0],safe==="true");
+ if(sel?.kind==="throw"){assert.equal(integrated.action.kind,"throwPlayer");assert.equal(integrated.action.playerId,aa);assert.equal(integrated.action.ammoId,sel.selected.ammo.id);assert.deepEqual(integrated.action.target,sel.selected.target);assert.deepEqual(integrated.action.path,nativeThrowMovement(sel.selected,"throw"));throwStats.integratedThrows++;}
  if(sel?.kind==="prepare"){assert.equal(integrated.action.kind,"move");assert.equal(integrated.action.playerId,aa);assert.deepEqual(integrated.action.path,nativeThrowMovement(sel.selected,"prepare"));throwStats.integratedPreparations++;}
  if(!sel){assert.equal(integrated,state);throwStats.inapplicable++;}
  const reservation=ids((integrated??state).exclusions.getExceptions())===ex;
