@@ -54,9 +54,7 @@ test("D12 native specialized attack selection",{skip:!process.env.D12_ORACLE},()
   if(helper==="true")players.push(p("h",0,9,3,[]));
   const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],ball:{kind:"offPitch"},players};
   const t=beginTurn(m),ex=new DrefsanteDecisionExclusions(),cache=new ReachCache();
-  // Explicit fixture assumption: a nearby eligible teammate permits feeding.
-  // This tests attack selection, not the native feeding probability itself.
-  const options={blockOptions:()=>skill==="BloodLust"?{bloodLustProbability:helper==="true"?1:5/6}:{}};
+  const options={};
   const candidates=blitz==="true"?collectNativeLooseBlitz(t,ex,options,undefined,cache):collectNativeLocalCombat(t,ex,options,cache);
   const index=(q:{x:number;y:number})=>q.y*26+q.x;
   const decision=chooseNativeOrdinaryCombat(candidates,Number(threshold),Number(threshold),c=>{
