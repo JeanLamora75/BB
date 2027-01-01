@@ -166,7 +166,7 @@ test("generated macro path geometry, reserved blitz cost and receiver eligibilit
   if(a.kind==="blitz")cost++;
   assert.ok(cost<=actor.ma+(actor.skills.includes("Sprint")?3:2));
   if(a.kind==="move")continue;
-  if(a.kind==="foul"||a.kind==="throwBomb")throw new Error("ordinary LUGL generator returned a specialized Drefsante action");
+  if(a.kind==="foul"||a.kind==="throwBomb"||a.kind==="throwPlayer")throw new Error("ordinary LUGL generator returned a specialized Drefsante action");
   const target=players.find(p=>p.id===a.targetId)!;
   assert.equal(target.posture,"standing");
   if(a.kind==="block"||a.kind==="jumpUpBlock"||a.kind==="blitz"){assert.notEqual(target.side,actor.side);assert.equal(distance(pos,target.position!),1);}
