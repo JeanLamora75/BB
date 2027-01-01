@@ -36,3 +36,11 @@ test("throw player macro is projected and consumes the shared pass action",()=>{
  const r=projectLuglMacro(beginTurn(s),action,options,.01,512);
  assert.ok(r.outcomes.length>0);assert.ok(r.outcomes.every(o=>!o.state.turn.resources.pass));
 });
+test("airborne ball is knocked loose when the thrown carrier collides with an opponent",()=>{
+ const r=replayDrefsanteThrowPlayer(beginTurn({...s,ball:{kind:"carried",playerId:"ammo"}}),action,options,script(4,6,1,4,7,4,3,0,4));
+ assert.deepEqual(r.turn.match.players[1]?.position,{x:13,y:6});
+ assert.equal(r.turn.match.players[1]?.posture,"prone");
+ assert.equal(r.turn.match.players[2]?.posture,"stunned");
+ assert.deepEqual(r.turn.match.ball,{kind:"loose",position:{x:14,y:8}});
+ assert.equal(r.boundary?.kind,"continue");
+});

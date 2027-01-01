@@ -169,6 +169,33 @@ jobs:
               for(int i=0;i<26*15;i++)if(presenter.getPion(i)==p){square=i;break;}
               return square+":"+p.getStatus()+":"+p.getMoveStatus();
             }
+            static class CombatRandom extends Random {
+              int i;
+              final int face;
+              final List<Double> draws=new ArrayList<>();
+              CombatRandom(int face){this.face=face;}
+              @Override public double nextDouble(){double d=i++==0?(face-.5)/6:i==2?.55:.1;draws.add(d);return d;}
+            }
+            static void combat(Field generator,Random original)throws Exception{
+              for(int mode=0;mode<6;mode++)for(int face=1;face<=6;face++){
+                reset();
+                String as=mode==1||mode==4?"Block":mode==3?"Tackle":mode==5?"Stab":"-";
+                String es=mode==2||mode==3?"Dodge":mode==4?"Block":"-";
+                put("a",0,10,7,3,as);put("e",1,11,7,3,es);init();
+                TracePresenter trace=new TracePresenter(board);presenter=trace;
+                board.setBallLocation(player("e").getSquareId());board.setPlayerWithBall(player("e"));
+                select(player("a"));setStock(a,0);setStock(b,0);installAI(a);installAI(b);
+                String nativeFace="-";
+                if(mode!=5){
+                  generator.set(null,new CombatRandom(face));
+                  try{nativeFace=be.drefsante.boarding_game.dice.Dice.diceBloodbowl().name();}finally{generator.set(null,original);}
+                }
+                CombatRandom random=new CombatRandom(face);generator.set(null,random);
+                try{Lrb6Rules.playerBlocksPlayer(player("a"),player("e"),presenter,mode==5,false);}finally{generator.set(null,original);}
+                System.out.println("D08_COMBAT_PHYSICAL|"+mode+"|"+face+"|"+nativeFace+"|"+trace.turnover+"|"+presenter.getBallLocation()+"|"+physicalState(player("a"))+"|"+physicalState(player("e"))+"|"+random.draws);
+              }
+              System.out.println("D08_COMBAT_PHYSICAL_COMPLETED|36");
+            }
             public static void main(String[] args)throws Exception{
               Field generator=be.drefsante.boarding_game.dice.Dice.class.getDeclaredField("generator");generator.setAccessible(true);
               Random original=(Random)generator.get(null);
@@ -189,6 +216,7 @@ jobs:
                 System.out.println("D08_THROW_PHYSICAL|"+mode+"|"+seed+"|"+trace.turnover+"|"+presenter.getBallLocation()+"|"+physicalState(player("a"))+"|"+physicalState(player("ammo"))+"|"+physicalState(player("e"))+"|"+(mode==2?physicalState(player("friend")):mode==3?physicalState(player("screen")):"-")+"|"+random.draws);
               }
               System.out.println("D08_THROW_PHYSICAL_COMPLETED|128");
+              combat(generator,original);
             }
           }
           JAVA
@@ -196,6 +224,7 @@ jobs:
           timeout 90s java -cp "$jar:$oracle" DrefsanteD08PhysicalOracle | tee "$RUNNER_TEMP/d08-physical-native.txt"
           test "$(grep -c '^D08_THROW_PHYSICAL|' "$RUNNER_TEMP/d08-physical-native.txt")" -eq 128
           grep -q '^D08_THROW_PHYSICAL_COMPLETED|128$' "$RUNNER_TEMP/d08-physical-native.txt"
+          test "$(grep -c '^D08_COMBAT_PHYSICAL|' "$RUNNER_TEMP/d08-physical-native.txt")" -eq 36
           node "$tools/compare-d08-throw-physical.mjs" "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d08-physical-native.txt" | tee "$RUNNER_TEMP/d08-physical-comparison.txt"
       - uses: actions/upload-artifact@v4
         if: always()

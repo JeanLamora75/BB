@@ -43,7 +43,6 @@ export function replayDrefsanteThrowPlayer(t:TurnState,action:ThrowAction,option
  const ballDraw:SelectiveDraw=pr=>pr.length===8?compassToLugl[draw(eight)]!:draw(pr);
  const bounce=(q:Position,kind:"bounce"|"throwIn"="bounce")=>ball(replayLuglBallArrival(turn.match,q,ballDraw,options.rain,kind));
  const down=(p:Player)=>{
-  if(p.posture!=="standing")return;
   const injury=skill(p,"BallAndChain")||sum(draw)>p.av?nativeSpecialInjury(p,sum(draw)):"prone";
   turn={...turn,match:knock(turn.match,p,injury,ballDraw,options.rain)};
  };
@@ -113,7 +112,14 @@ export function replayDrefsanteThrowPlayer(t:TurnState,action:ThrowAction,option
   pos=next;
   if(n<2)continue;
   const victim=at(turn.match,pos);
-  if(victim){collision=true;down(victim);continue;}
+  if(victim){
+   collision=true;
+   // The native airborne ball shares the collision square. Its occupant
+   // is treated as holding the ball when knocked down; the ammo then
+   // continues its flight without the ball.
+   if(victim.id!==ammo().id&&holds(turn.match,ammo().id))ball({kind:"carried",playerId:victim.id});
+   down(victim);continue;
+  }
   break;
  }
  change(ammo().id,{position:pos});

@@ -8,7 +8,7 @@ const {replayDrefsanteThrowPlayer}=await load("drefsante-throw-physical");
 const facts=()=>({onBall:false,nextBall:false,context:"ordinary",throwTeamMate:true});
 const options={facts,rushFacts:facts(),surf:true,follow:()=>true};
 const state=p=>[p.position?p.position.y*26+p.position.x:-1,p.position?p.posture:p.availability==="ko"?"ko":p.availability==="reserve"?"reserve":"cas",p.used];
-const native=v=>{const [square,posture,used]=v.split(":");return [+square,posture==="OK"?"standing":posture==="KNOCKED_DOWN"?"prone":posture==="STUNNED"?(+square===-1?"reserve":"stunned"):posture==="KO"?"ko":posture==="RESERVE"?"reserve":"cas",used==="DONE"];};
+const native=v=>{const [square,posture,used]=v.split(":");return [+square,posture==="OK"?(+square===-1?"reserve":"standing"):posture==="KNOCKED_DOWN"?"prone":posture==="STUNNED"?(+square===-1?"reserve":"stunned"):posture==="KO"?"ko":posture==="RESERVE"?"reserve":"cas",used==="DONE"];};
 const ball=s=>s.ball.kind==="loose"?s.ball.position.y*26+s.ball.position.x:s.ball.kind==="carried"?state(s.players.find(p=>p.id===s.ball.playerId))[0]:-1;
 let count=0,passed=0;
 for(const line of readFileSync(file,"utf8").split("\n")){
