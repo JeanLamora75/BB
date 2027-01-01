@@ -78,7 +78,6 @@ export function collectNativeLooseBlitz(t:TurnState,exclusions:DrefsanteDecision
      const squares=[...nativeBlockImprovementMap(s,a,b,q,true,false)].map(([index,gain])=>({index,gain,guardOnly:false}));
      const assignments=prepareNativeAssisters(t,a.id,squares,exclusions,{blizzard:options.blizzard,experience:options.experience},cache);
      const gain=nativeAssistGain(assignments);
-     if(a.id==="f"&&b.id==="b"&&s.players.some(p=>p.id==="a"&&skill(p,"BloodLust")))console.log("D12GAIN-V4",JSON.stringify({square:index(s,q),squares,assignments,gain}));
      return gain;
     };
     const path=reconstructReachEdges(n),pathSquares=path.length?[index(s,a.position),...path.slice(0,-1).map(e=>index(s,e.destination))]:[];
