@@ -30,7 +30,8 @@ jobs:
           tools=engines/v4-hybrid/tools
           mkdir -p "$RUNNER_TEMP/d11"
           javac -cp "$jar" -d "$RUNNER_TEMP/d11" "$tools/DrefsanteActionOracle.java" "$tools/DrefsanteTacticalOracle.java"
-          java -cp "$jar:$RUNNER_TEMP/d11" DrefsanteTacticalOracle | grep '^ORACLE|C|' > "$RUNNER_TEMP/d11/native.txt"
+          java -cp "$jar:$RUNNER_TEMP/d11" DrefsanteTacticalOracle > "$RUNNER_TEMP/d11/all.txt"
+          grep '^ORACLE|C|' "$RUNNER_TEMP/d11/all.txt" > "$RUNNER_TEMP/d11/native.txt"
           grep '^ORACLE|C|' "$tools/drefsante-tactical-native.txt" > "$RUNNER_TEMP/d11/retained.txt"
           diff -u "$RUNNER_TEMP/d11/retained.txt" "$RUNNER_TEMP/d11/native.txt"
           test "$(wc -l < "$RUNNER_TEMP/d11/native.txt")" -eq 1040
@@ -38,7 +39,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
           "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
-          node --test "$RUNNER_TEMP/v4-build/drefsante-block-metrics.test.js" "$RUNNER_TEMP/v4-build/drefsante-ordinary-decision.test.js"
+          D11_EXTENDED_ORACLE="$RUNNER_TEMP/d11/all.txt" node --test "$RUNNER_TEMP/v4-build/drefsante-block-metrics.test.js" "$RUNNER_TEMP/v4-build/drefsante-ordinary-decision.test.js"
       - name: Inspect remaining native D11 gates
         run: |
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
