@@ -41,6 +41,11 @@ jobs:
                   if mismatches<=10: print('D09_ORDER_DIFF',k,v,expected)
           print('D09_MEMBERSHIP',len(native),'D09_ORDER_DIFFS',mismatches)
           PY
+      - name: Inspect native threat ordering and mobility
+        run: |
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.UtilitiesAI | sed -n '/ assessSquaresSafety(/,/^  [^ ]/p'
+          javap -p -classpath "$jar" be.drefsante.bloodbowl.model.Player | grep -Ei 'movDone|GoingForIt|setMove'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
