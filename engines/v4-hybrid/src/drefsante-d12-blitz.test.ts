@@ -32,7 +32,10 @@ test("D12 direct native Blitz decision matrix",{skip:!process.env.D12_ORACLE},()
   const actualKind=action?.kind==="blitz"?"BLITZ":action?.kind==="move"?"MOVE_AND_FINISH":action?.kind??"-";
   const actualActor=action&&"playerId" in action?action.playerId:"-";
   const start=players.find(p=>p.id===actualActor)?.position;
-  const actualPath=action&&"path" in action&&start?[index(start),...action.path.map(e=>index(e.destination))].join(","):"-";
+  // Native Blitz paths append the defender square; V4 stores it as targetId.
+  // Compare both the approach and the actual strike target.
+  const target=action?.kind==="blitz"?players.find(p=>p.id===action.targetId)?.position:undefined;
+  const actualPath=action&&"path" in action&&start?[index(start),...action.path.map(e=>index(e.destination)),...(target?[index(target)]:[])].join(","):"-";
   if(actualKind!==kind||actualActor!==actor||actualPath!==path||candidates.length!==Number(count))failures.push(id+": native "+[count,kind,actor,path].join("|")+" V4 "+[candidates.length,actualKind,actualActor,actualPath].join("|"));
  }
  assert.deepEqual(failures,[]);
