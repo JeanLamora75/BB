@@ -105,7 +105,6 @@ export type NativeCombatOptions=Readonly<{blizzard?:boolean;gfi?:boolean;proUsed
 export function estimateNativeCombat(t:TurnState,attacker:Player,defender:Player,from:Position,blitz:boolean,options:NativeCombatOptions={}):NativeBlockOdds&CombatMetrics&{signedDice:number;difference:number;crowd:boolean}{
  if(["Chainsaw","Ball and Chain"].some(name=>skill(attacker,name)))throw new Error("special combat requires its own Drefsante branch");
  const started=t.activation?.playerId===attacker.id&&t.activation.traitRollsDone===true;
- if(!started&&skill(attacker,"Really Stupid")&&options.activationProbability===undefined)throw new Error("native Really Stupid activation context required");
  if(skill(attacker,"Blood Lust")&&!blitz&&options.bloodLustProbability===undefined)throw new Error("native Blood Lust context required");
  const s=t.match,{signedDice,difference}=nativeBlockStrength(s,attacker,defender,from,blitz);
  const crowd=nativeCrowdEstimate(s,attacker,defender,from,blitz);
@@ -114,6 +113,10 @@ export function estimateNativeCombat(t:TurnState,attacker:Player,defender:Player
  let activation=1;
  if(!started){
  if(skill(attacker,"Bone Head"))activation*=5/6;
+ if(skill(attacker,"Really Stupid")){
+  const supported=!!attacker.position&&s.players.some(p=>p.id!==attacker.id&&p.side===attacker.side&&p.position!==null&&p.posture==="standing"&&!skill(p,"Really Stupid")&&distance(p.position,attacker.position!)===1);
+  activation*=supported?5/6:1/2;
+ }
  if(skill(attacker,"Wild Animal"))activation*=.5;
  if(attacker.posture==="prone"){
   if(skill(attacker,"Jump Up"))activation*=Math.max(1,Math.min(5,attacker.ag+2))/6;
