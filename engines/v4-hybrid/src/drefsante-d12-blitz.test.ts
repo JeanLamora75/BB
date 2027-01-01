@@ -160,3 +160,36 @@ test("D12 direct native mixed combat with possession",{skip:!process.env.D12_ORA
  }
  assert.deepEqual(failures,[]);
 });
+
+test("D12 native specialized moving Blitz selection",{skip:!process.env.D12_ORACLE},()=>{
+ const rows=readFileSync(process.env.D12_ORACLE!,"utf8").split(/\r?\n/).filter(l=>l.startsWith("ORACLE|D12W|"));
+ assert.equal(rows.length,32);
+ const failures:string[]=[];
+ for(const row of rows){
+  const [,,id,skill,prone,helper,blitz,threshold,kind,actor,path]=row.split("|");
+  const p=(id:string,side:0|1,x:number,st:number,skills:string[]):Player=>({id,side,position:{x,y:7},posture:"standing",ma:6,st,ag:3,av:8,skills,used:false});
+  const players=[p("a",0,8,5,skill==="-"?["Block"]:["Block",skill]),p("b",1,11,3,[])];
+  if(prone==="true")players[0]={...players[0],posture:"prone"};
+  if(helper==="true")players.push(p("h",0,7,3,[]));
+  const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],ball:{kind:"offPitch"},players};
+  const t=beginTurn(m),ex=new DrefsanteDecisionExclusions(),cache=new ReachCache();
+  // Explicit fixture assumption: no eligible teammate is adjacent to the future strike square.
+  // This tests attack selection, not the native feeding probability itself.
+  const options={blockOptions:()=>skill==="BloodLust"?{bloodLustProbability:5/6}:{}};
+  const candidates=blitz==="true"?collectNativeLooseBlitz(t,ex,options,undefined,cache):collectNativeLocalCombat(t,ex,options,cache);
+  const index=(q:{x:number;y:number})=>q.y*26+q.x;
+  const decision=chooseNativeOrdinaryCombat(candidates,Number(threshold),Number(threshold),c=>{
+   const a=players.find(p=>p.id===c.action.playerId)!,b=players.find(p=>p.id===c.action.targetId)!;
+   const steps=c.action.kind==="blitz"?c.action.path:[];
+   return chooseNativeBlockPreparation(t,a,b,steps.at(-1)?.destination??a.position!,c.action.kind==="blitz",Number(threshold),ex,{blitzPath:new Set([index(a.position!),...steps.map(e=>index(e.destination))])},cache);
+  },()=>undefined);
+  const action=decision?.action;
+  const actualKind=action?.kind==="blitz"?"BLITZ":action?.kind==="block"?"BLOCK":action?.kind==="move"?"MOVE_AND_FINISH":action?.kind??"-";
+  const actualActor=action&&"playerId" in action?action.playerId:"-";
+  const start=players.find(p=>p.id===actualActor)?.position;
+  const target=action?.kind==="blitz"||action?.kind==="block"?players.find(p=>p.id===action.targetId)?.position:undefined;
+  const actualPath=action?.kind==="block"&&target?String(index(target)):action&&"path" in action&&start?[index(start),...action.path.map(e=>index(e.destination)),...(target?[index(target)]:[])].join(","):"-";
+  if(actualKind!==kind||actualActor!==actor||actualPath!==path)failures.push(id+": native "+[kind,actor,path].join("|")+" V4 "+[actualKind,actualActor,actualPath].join("|"));
+ }
+ assert.deepEqual(failures,[]);
+});
