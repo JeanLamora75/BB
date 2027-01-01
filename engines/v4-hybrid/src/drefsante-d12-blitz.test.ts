@@ -256,7 +256,7 @@ test("D12 native combined trait and support Blitz selection",{skip:!process.env.
   const decision=chooseNativeOrdinaryCombat(candidates,Number(threshold),Number(threshold),c=>{
    const a=players.find(p=>p.id===c.action.playerId)!,b=players.find(p=>p.id===c.action.targetId)!;
    const steps=c.action.kind==="blitz"?c.action.path:[];
-   return chooseNativeBlockPreparation(t,a,b,steps.at(-1)?.destination??a.position!,c.action.kind==="blitz",Number(threshold),ex,{blitzPath:new Set([index(a.position!),...steps.map(e=>index(e.destination))])},cache);
+   return chooseNativeBlockPreparation(t,a,b,steps.at(-1)?.destination??a.position!,c.action.kind==="blitz",Number(threshold),ex,{bestBlitzer:[...candidates].sort(compareNativeCombat).find(b=>b.action.playerId!==a.id)?.action.playerId,blitzPath:new Set([index(a.position!),...steps.map(e=>index(e.destination))])},cache);
   },c=>{const a=players.find(p=>p.id===c.action.playerId)!;const path=c.action.kind==="blitz"?c.action.path:[];return chooseNativeReallyStupidPreparation(t,a,ex,{blitzPath:new Set(path.map(e=>index(e.destination)))},cache);});
   const action=decision?.action;
   const actualKind=action?.kind==="blitz"?"BLITZ":action?.kind==="block"?"BLOCK":action?.kind==="move"?"MOVE_AND_FINISH":action?.kind??"-";
