@@ -6,7 +6,7 @@ import type {Player,MatchState} from "./state.js";
 import {DrefsanteDecisionExclusions} from "./drefsante-action-availability.js";
 import {collectNativeLooseBlitz} from "./drefsante-loose-combat.js";
 import {chooseNativeOrdinaryCombat,compareNativeCombat,collectNativeLocalCombat} from "./drefsante-ordinary-decision.js";
-import {chooseNativeBlockPreparation} from "./drefsante-block-preparation.js";
+import {chooseNativeReallyStupidPreparation,chooseNativeBlockPreparation} from "./drefsante-block-preparation.js";
 import {ReachCache} from "./reach-cache.js";
 
 test("D12 direct native Blitz decision matrix",{skip:!process.env.D12_ORACLE},()=>{
@@ -70,6 +70,24 @@ test("D12 native specialized attack selection",{skip:!process.env.D12_ORACLE},()
   const start=players.find(p=>p.id===actualActor)?.position;
   const target=action?.kind==="blitz"||action?.kind==="block"?players.find(p=>p.id===action.targetId)?.position:undefined;
   const actualPath=action?.kind==="block"&&target?String(index(target)):action&&"path" in action&&start?[index(start),...action.path.map(e=>index(e.destination)),...(target?[index(target)]:[])].join(","):"-";
+  if(actualKind!==kind||actualActor!==actor||actualPath!==path)failures.push(id+": native "+[kind,actor,path].join("|")+" V4 "+[actualKind,actualActor,actualPath].join("|"));
+ }
+ assert.deepEqual(failures,[]);
+});
+
+test("D12 direct native Really Stupid preparation",{skip:!process.env.D12_ORACLE},()=>{
+ const rows=readFileSync(process.env.D12_ORACLE!,"utf8").split(/\r?\n/).filter(l=>l.startsWith("ORACLE|D12R|"));
+ assert.equal(rows.length,24);
+ const failures:string[]=[];
+ for(const row of rows){
+  const [,,id,x,y,stupid,kind,actor,path]=row.split("|");
+  const p=(id:string,side:0|1,x:number,y:number,st:number,skills:string[]):Player=>({id,side,position:{x,y},posture:"standing",ma:6,st,ag:3,av:8,skills,used:false});
+  const players=[p("a",0,10,7,5,stupid==="true"?["Block","ReallyStupid"]:["Block"]),p("b",1,11,7,3,[]),p("h",0,Number(x),Number(y),3,[])];
+  const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],ball:{kind:"offPitch"},players};
+  const action=chooseNativeReallyStupidPreparation(beginTurn(m),players[0],new DrefsanteDecisionExclusions());
+  const actualKind=action?.kind==="move"?"MOVE_AND_FINISH":action?.kind??"-";
+  const actualActor=action&&"playerId" in action?action.playerId:"-";
+  const actualPath=action?.kind==="move"?[Number(y)*26+Number(x),...action.path.map(e=>e.destination.y*26+e.destination.x)].join(","):"-";
   if(actualKind!==kind||actualActor!==actor||actualPath!==path)failures.push(id+": native "+[kind,actor,path].join("|")+" V4 "+[actualKind,actualActor,actualPath].join("|"));
  }
  assert.deepEqual(failures,[]);
