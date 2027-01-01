@@ -28,7 +28,7 @@ export function executeBlockAction(t:BlockActionTurn,defenderId:string,seed:numb
 }
 export function executeBlitzBlockWithRush(t:BlockActionTurn,defenderId:string,
  initial:Omit<MoveRollState,"teamRerolls"|"teamRerollUsed">,
- options:BlockOptions & {blizzard?:boolean;nativeDefensePush?:boolean;rushFacts:OrdinaryRerollFacts}){
+ options:BlockOptions & {blizzard?:boolean;rushFacts:OrdinaryRerollFacts}){
  const a=t.activation;
  if(!a||a.kind!=="blitz"||a.blockSpent)throw new Error("blitz block unavailable");
  const p=t.match.players.find(p=>p.id===a.playerId),d=t.match.players.find(p=>p.id===defenderId);
@@ -117,7 +117,7 @@ import {replayLuglPath,type PathStep} from "./lugl-path-replay.js";
 import type {LuglMoveOptions} from "./movement.js";
 import {enumerateLugl,type SelectiveDraw} from "./lugl-enumeration.js";
 type ReplaySkills=Omit<ProjectedMoveState,"teamRerolls"|"teamRerollUsed">;
-type ReplayBlockOptions=BlockOptions & {blizzard?:boolean;rushFacts:OrdinaryRerollFacts};
+type ReplayBlockOptions=BlockOptions & {blizzard?:boolean;nativeDefensePush?:boolean;rushFacts:OrdinaryRerollFacts};
 // Native block effect selection; ordinary hybrid rush policy is retained.
 // Native BB2016 team reroll has no Loner gate; BB2025 is outside this replay.
 export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initial:ReplaySkills,options:ReplayBlockOptions,draw:SelectiveDraw){
