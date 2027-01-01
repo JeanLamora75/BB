@@ -44,8 +44,32 @@ jobs:
       - name: Inspect native threat ordering and mobility
         run: |
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
-          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.UtilitiesAI | sed -n '/ assessSquaresSafety(/,/^  [^ ]/p'
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.ai.UtilitiesAI | awk '/^  (public|private|protected) / {show=($0 ~ / (assessSquaresSafety|getPlayersPossibleMove)\(/)} show'
           javap -p -classpath "$jar" be.drefsante.bloodbowl.model.Player | grep -Ei 'movDone|GoingForIt|setMove'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare native ordering directly with V4
+        run: |
+          set -euo pipefail
+          npx --yes --package typescript@5.9.3 tsc --strict --target ES2022 --module commonjs --outDir "$RUNNER_TEMP/d09-v4" engines/v4-hybrid/src/drefsante-square-safety.ts
+          node - "$RUNNER_TEMP/d09-v4" "$RUNNER_TEMP/d09-ordered.txt" <<'JS'
+          const {assessNativeSquareSafety}=require(process.argv[2]+'/drefsante-square-safety.js');
+          const fs=require('node:fs');
+          const mk=(id,side,x,y,ma=6,skills=[],posture='standing',used=false)=>({id,side,position:{x,y},ma,skills,posture,used,st:3,ag:3,av:8});
+          const maps=[0,1].map(n=>[0,1].map(side=>assessNativeSquareSafety({width:26,height:15,half:1,activeSide:0,turns:[1,1],score:[0,0],rerolls:[0,0],ball:n?{kind:'loose',position:{x:10,y:10}}:{kind:'offPitch'},players:[mk('a',0,5,7),mk('b',0,8,7,6,['Sprint'],'standing',true),mk('c',0,17,10,6,['Jump Up'],'prone'),mk('d',1,12,8,n?4:6),mk('e',1,20,3,6,['Sprint']),mk('f',1,2,2,n?1:6),mk('g',1,7,6,6,['Jump Up'],'prone'),mk('h',1,16,11,6,[],'stunned')]},side)));
+          let count=0,diffs=0;
+          for(const row of fs.readFileSync(process.argv[3],'utf8').split(/\r?\n/)){
+            if(!row.startsWith('ORACLE|S|'))continue;
+            const [,,n,side,idx,...expected]=row.split('|');
+            const q=maps[+n][+side].get(+idx);
+            const actual=[q.security,String(q.distanceFromTouchdown),...[q.contact,q.reach,q.reachOneGfi,q.reachTwoGfi].map(x=>x.join(','))];
+            count++;
+            if(actual.join('|')!==expected.join('|')){diffs++;if(diffs<=5)console.log('D09_V4_ORDER_DIFF',n,side,idx,expected,actual);}
+          }
+          if(count!==1560)throw Error('Missing native rows');
+          console.log('D09_V4_ORDER',count,'DIFFS',diffs);
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
