@@ -11,7 +11,7 @@ const options:MacroProjectionOptions={facts,rushFacts:facts(),surf:false,follow:
 test("D08 native macro chooses the northern central push without changing LUGL default",()=>{
  for(const native of [true,false]){
   const action={kind:"block" as const,playerId:"a",targetId:"e",...(native?{nativeDefensePush:true as const}:{})};
-  const r=projectLuglMacro(beginTurn(s),action,options,0,512);
+  const r=projectLuglMacro(beginTurn(s),action,options,.01,512);
   const displaced=r.outcomes.filter(o=>o.state.turn.match.players[1]?.position?.x===12);
   assert.ok(displaced.length>0);
   assert.ok(displaced.every(o=>o.state.turn.match.players[1]?.position?.y===(native?6:8)));
