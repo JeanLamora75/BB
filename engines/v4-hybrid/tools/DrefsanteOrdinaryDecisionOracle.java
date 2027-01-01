@@ -78,7 +78,14 @@ public class DrefsanteOrdinaryDecisionOracle extends DrefsanteTacticalOracle {
   System.out.println("ORACLE|D12R|"+n+"|"+x+"|"+y+"|"+stupid+"|"+(action==null?"-|-|-":action.getType()+"|"+action.getPlayer().getName()+"|"+(action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(",")))));
  }
  static void thrallPreparation(int n,int x,int y,boolean vampireTeam,boolean carrier)throws Exception{
-  reset();put("a",0,10,7,5,"Block,BloodLust");put("b",1,11,7,3,"-");put("h",0,x,y,3,"-");init();
+  reset();put("a",0,10,7,5,"Block,BloodLust");put("b",1,11,7,3,"-");put("h",0,x,y,3,"-");
+  if(vampireTeam){
+   Player old=player("h");
+   Player thrall=new Player("Vampire","Thrall","h",3,6,3,3,7,"G","ASP",StartingRoster.RosterTeam.VAMPIRE);
+   thrall.resetSkillNotUsed();thrall.setStatus(Player.Status.OK);thrall.setMoveStatus(old.getMoveStatus());
+   positions.remove(old);positions.put(thrall,y*26+x);left.set(left.indexOf(old),thrall);players.put("h",thrall);
+  }
+  init();
   if(vampireTeam){
    a=new Team("A",StartingRoster.RosterTeam.VAMPIRE,new ArrayList<>(left),0,0,0,0,0,false,false,0,new ArrayList<>());
    for(Player p:left)p.setTeam(a);a.setHome(true);board.setLeftTeam(a);board.setSelectedTeam(a);
