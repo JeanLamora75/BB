@@ -16,6 +16,12 @@ export type NativeBlockFacts=Readonly<{
  bloodLustProbability?:number;
 }>;
 export type NativeBlockOdds=Readonly<{turnoverRisk:number;putKo:number;push:number}>;
+export function nativeDauntlessWeightedOdds(failure:NativeBlockOdds,success:NativeBlockOdds,strengthDifference:number):NativeBlockOdds{
+ const p=Math.max(0,6-Math.abs(strengthDifference))/6;
+ if(p<.001)return failure;
+ return {push:p*success.push+(1-p)*failure.push,putKo:p*success.putKo+(1-p)*failure.putKo,turnoverRisk:p*success.turnoverRisk+(1-p)*failure.turnoverRisk};
+}
+
 type Face="down"|"both"|"push"|"stumble"|"skull";
 const probabilities:Record<number,readonly number[]>={
  1:[1/6,1/6,1/6,1/6,1/6,1/6],2:[11/36,9/36,7/36,5/36,3/36,1/36],
