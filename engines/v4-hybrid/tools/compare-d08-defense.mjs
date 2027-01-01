@@ -78,7 +78,7 @@ const {createNativeAutonomousDefenseStage}=await load("drefsante-defense-autonom
 function residualFixture(side,k,turn,excluded){
  const players=[];
  const add=(id,team,x,y,st,skills,posture="standing",used=false)=>players.push({id,side:team,position:{x:side===0?x:25-x,y},ma:6,st,ag:3,av:8,skills,posture,used});
- add("carrier",1-side,k%3===0?16:k%3===1?11:7,7,3,[]);
+ add("carrier",1-side,k>=12?[2,5,8,12][k%4]:k%3===0?16:k%3===1?11:7,k>=12?(k%2===0?1:13):7,3,[]);
  add("a",side,5+k%3,6,3,k%4===0?["Block"]:[],k%4===3?"prone":"standing",k===9);
  add("b",side,9,10,3,k%4===1?["Tackle"]:[]);
  add("receiver",1-side,2+k%5,3,3,k%4===0?["Catch"]:[],k===8?"stunned":"standing");
@@ -105,7 +105,7 @@ for(const line of readFileSync(file,"utf8").split(/\r?\n/)){
  if(decision)c.decisions++;if(dest)c.destinations++;if(route)c.routes++;if(reservation)c.reservations++;
  if(!decision||!route||!reservation)residualDiffs.push({branch,side,layout,turn,excluded,native:[kind,actor,path,ex,exBlock,exReceive],actual:[actualKind,actualActor,actualPath,actualEx,actualBlock,actualReceive]});
 }
-for(const [k,v] of Object.entries(residualStats)){assert.equal(v.cases,96);console.log("D08_RESIDUAL_COMPARISON",k,JSON.stringify(v));}
+for(const [k,v] of Object.entries(residualStats)){assert.equal(v.cases,k==="position"?128:96);console.log("D08_RESIDUAL_COMPARISON",k,JSON.stringify(v));}
 assert.equal(Object.keys(residualStats).length,2);
 console.log("D08_RESIDUAL_DIFFS",residualDiffs.length);
 for(const d of residualDiffs)console.log("D08_RESIDUAL_DIFF",JSON.stringify(d));
