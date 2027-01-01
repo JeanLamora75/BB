@@ -77,7 +77,7 @@ export function collectNativeLooseBlitz(t:TurnState,exclusions:DrefsanteDecision
     const leap=path.find(e=>e.kind==="leap");
     const caseHash=nativeBlitzCaseHash(k,pathSquares,leap?index(s,leap.destination):null,n.probability);
     const blockHash=nativeBlitzBlockHash(k,odds.signedDice,odds.push,odds.putKo,odds.turnoverRisk,caseHash);
-    variants.push({node:n,caseHash,blockHash,action:{kind:"blitz",playerId:a.id,targetId:b.id,path},metrics:{turnSurvival:n.probability*odds.turnSurvival,putKo:n.probability*odds.putKo},pathProbability:n.probability,strengthDifference:odds.difference,carrier:ball.kind==="carried"&&ball.playerId===a.id,prone:a.posture==="prone",supportGain});
+    variants.push({node:n,caseHash,blockHash,action:{kind:"blitz",playerId:a.id,targetId:b.id,path},metrics:{turnSurvival:n.probability*odds.turnSurvival,putKo:n.probability*odds.putKo},pathProbability:n.probability,squarePutKo:odds.putKo,strengthDifference:odds.difference,carrier:ball.kind==="carried"&&ball.playerId===a.id,prone:a.posture==="prone",supportGain});
    }
    // Native builds a HashSet of CaseProbability, then a second HashSet
    // of SquareBlockProbability before its stable comparator. Reproduce
