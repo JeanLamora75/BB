@@ -29,7 +29,7 @@ public class DrefsanteTacticalOracle extends DrefsanteActionOracle {
   double act=u.getProbabilitiesTool().getProbabilityToActivate(a,true,false);
   System.out.println("ORACLE|"+combatPrefix+"|"+String.join("|",""+stA,""+stB,as,ds,blitz?"1":"0",gfi?"1":"0",crowd?"1":"0",carry?"1":"0",blizzard?"1":"0",extra,""+p.nDices,""+diff,surf?"1":"0",""+act,""+p.getProbabilityToTurnOverWithoutTakingMove(),""+p.getProbabilityToPutKo(),""+p.getProbabilityToPush()));
  }
- static void rank(int sa,int sb,String skA,String skB,boolean blitzA,boolean blitzB,int carrier){
+ static void rank(int sa,int sb,String skA,String skB,boolean blitzA,boolean blitzB,int carrier,int chain){
   reset();put("a",0,5,4,sa,skA);put("b",0,15,10,sb,skB);put("x",1,6,4,3,"-");put("y",1,16,10,3,"-");init();
   var u=presenter.getUtilities();var a=player("a");var b=player("b");var x=player("x");var y=player("y");
   if(carrier!=0){var c=carrier==1?a:b;board.setBallLocation(c.getSquareId());board.setPlayerWithBall(c);}
@@ -37,9 +37,9 @@ public class DrefsanteTacticalOracle extends DrefsanteActionOracle {
   var pb=u.getProbabilitiesTool().getProbabilityToBlock(b,y,b.getSquareId(),false,!blitzB,false,false);
   pa.setSquareMoveProbability(new CaseProbability(a.getSquareId(),new Parcours(a.getSquareId())));
   pb.setSquareMoveProbability(new CaseProbability(b.getSquareId(),new Parcours(b.getSquareId())));
-  var ca=new ProbabilityToBlock(a,x,pa,blitzA,false,false);var cb=new ProbabilityToBlock(b,y,pb,blitzB,false,false);
+  var ca=new ProbabilityToBlock(a,x,pa,blitzA,false,(chain&1)!=0);var cb=new ProbabilityToBlock(b,y,pb,blitzB,false,(chain&2)!=0);
   var cmp=ProbabilityToBlock.getChanceToTurnover(u,Collections.emptyList());
-  System.out.println("ORACLE|R11|"+String.join("|",""+sa,""+sb,skA,skB,""+blitzA,""+blitzB,""+(1-pa.getProbabilityToTurnOverWithoutTakingMove()),""+pa.getProbabilityToPutKo(),""+(1-pb.getProbabilityToTurnOverWithoutTakingMove()),""+pb.getProbabilityToPutKo(),""+Integer.signum(cmp.compare(ca,cb)),""+carrier));
+  System.out.println("ORACLE|R11|"+String.join("|",""+sa,""+sb,skA,skB,""+blitzA,""+blitzB,""+(1-pa.getProbabilityToTurnOverWithoutTakingMove()),""+pa.getProbabilityToPutKo(),""+(1-pb.getProbabilityToTurnOverWithoutTakingMove()),""+pb.getProbabilityToPutKo(),""+Integer.signum(cmp.compare(ca,cb)),""+carrier,""+chain));
  }
  public static void main(String[] args)throws Exception{
   String[] ats={"-","Block","Wrestle","Block,Wrestle","Tackle","Block,Tackle","Juggernaut","Block,Pro","Wrestle,Pro","Sure Feet","Horns","BoneHead","WildAnimal","Dauntless"};
@@ -51,7 +51,7 @@ public class DrefsanteTacticalOracle extends DrefsanteActionOracle {
    combat(s[0],s[1],a,b,true,true,false,true,true,"-");
   }
   for(int[] s:strengths)for(String ex:new String[]{"assist","mark"})combat(s[0],s[1],"Block","Dodge",false,false,false,false,false,ex);
-  for(int sa:new int[]{2,3,4})for(int sb:new int[]{2,3,4})for(String skA:new String[]{"-","Block"})for(String skB:new String[]{"-","Block"})for(boolean ba:new boolean[]{false,true})for(boolean bb:new boolean[]{false,true})for(int carrier:new int[]{0,1,2})rank(sa,sb,skA,skB,ba,bb,carrier);
+  for(int sa:new int[]{2,3,4})for(int sb:new int[]{2,3,4})for(String skA:new String[]{"-","Block"})for(String skB:new String[]{"-","Block"})for(boolean ba:new boolean[]{false,true})for(boolean bb:new boolean[]{false,true})for(int carrier:new int[]{0,1,2})for(int chain:new int[]{0,1,2,3})rank(sa,sb,skA,skB,ba,bb,carrier,chain);
   combatPrefix="D11";
   for(int[] s:strengths)for(String a:new String[]{"Dauntless","Dauntless,Horns","Dauntless,Block","Dauntless,Pro"})for(String ex:new String[]{"-","assist","mark"})for(boolean blitz:new boolean[]{false,true})combat(s[0],s[1],a,"Block,Dodge",blitz,blitz,false,false,false,ex);
  }
