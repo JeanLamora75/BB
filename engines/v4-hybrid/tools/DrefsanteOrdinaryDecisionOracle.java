@@ -179,21 +179,6 @@ static void multiSupport(int n,int strength,int defenderStrength,int gap,double 
   Method m=DrefsanteAI.class.getDeclaredMethod("getBestBlockOrBlitzAction",ActionAndException.class,double.class,double.class,ProbabilityToBlock.class,List.class,List.class,List.class,List.class);
   m.setAccessible(true);
   var result=(ActionAndException)m.invoke(ai,e,threshold,threshold,null,local,blitzes,new ArrayList<>(),new ArrayList<>());
-  if(n==13||n==15){
-   try {
-    var u=presenter.getUtilities();
-    var bu=u.getBlockUtilities();
-    Method match=Arrays.stream(UtilitiesAI.class.getDeclaredMethods()).filter(x->x.getName().equals("matchAssisterAndSquare")&&x.getParameterCount()==5).findFirst().orElseThrow();
-    Method gain=Arrays.stream(UtilitiesAI.class.getDeclaredMethods()).filter(x->x.getName().equals("getNumberOfPossibleAssisterGain")&&x.getParameterCount()==1).findFirst().orElseThrow();
-    match.setAccessible(true);gain.setAccessible(true);
-    for(int q:new int[]{166,167,168,192,194,218,219,220}){
-     var map=bu.getPositionsThatImproveBlock(player("f"),q,defender,true);
-     var assigned=match.invoke(null,map,player("f"),u,e.getExceptions(),null);
-     System.out.println("D12GAIN|"+n+"|"+q+"|"+map+"|"+gain.invoke(null,assigned));
-    }
-   }catch(Exception ex){System.out.println("D12GAINERROR|"+ex); }
-  }
-  if(n==13){for(var candidate:blitzes)System.out.println("D12TRACE|"+candidate.getAttacker().getName()+"|"+candidate.getProbabilityToNotTurnOver()+"|"+candidate.getSquareBlockProbability().getSquareMoveProbability().getPathWithDestination());}
   var action=result.getAction();
   System.out.println("ORACLE|D12C|"+n+"|"+skill+"|"+prone+"|"+helper+"|"+blitz+"|"+threshold+"|"+(action==null?"-|-|-":action.getType()+"|"+action.getPlayer().getName()+"|"+(action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(",")))));
  }
