@@ -70,8 +70,8 @@ export function collectNativeLooseBlitz(t:TurnState,exclusions:DrefsanteDecision
     if(!n||n.steps>=limit||n.probability<=0)continue;
     const odds=estimateNativeCombat(t,a,b,q,true,{blizzard:options.blizzard,gfi:spent+n.steps>=a.ma,sureFeetUsed:spent+n.steps>a.ma,...options.blockOptions?.(a.id,b.id)});
     // Moving Blood Lust gate is separate from the D11 square block odds.
-    // Explicit override retained until the native feeding eligibility is qualified.
-    const feeding=n.steps>0&&skill(a,"BloodLust")?(options.blockOptions?.(a.id,b.id).bloodLustProbability??(s.players.some(p=>p.id!==a.id&&p.side===a.side&&p.position&&distance(p.position,q)===1&&!skill(p,"BloodLust"))?1:5/6)):1;
+    // Native ProbabilitiesTool.lambda$0 accepts only Thralls without the ball.
+    const feeding=n.steps>0&&skill(a,"BloodLust")?(options.blockOptions?.(a.id,b.id).bloodLustProbability??(s.players.some(p=>p.id!==a.id&&p.side===a.side&&p.position&&distance(p.position,q)===1&&p.rosterType==="Thrall"&&!(ball.kind==="carried"&&ball.playerId===p.id))?1:5/6)):1;
     const approachProbability=n.probability*feeding;
     const supportGain=()=>{
      const squares=[...nativeBlockImprovementMap(s,a,b,q,true,false)].map(([index,gain])=>({index,gain,guardOnly:false}));
