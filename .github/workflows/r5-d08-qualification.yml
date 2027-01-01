@@ -126,6 +126,81 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
           "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
           node engines/v4-hybrid/tools/compare-d08-defense.mjs "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d08-native.txt" | tee "$RUNNER_TEMP/d08-comparison.txt"
+      - name: Audit physical teammate throw and capture native seeded states
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          oracle="$RUNNER_TEMP/d08"
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.presenter.Lrb6Rules > "$RUNNER_TEMP/d08-physical-bytecode.txt"
+          python3 - "$RUNNER_TEMP/d08-physical-bytecode.txt" <<'PY'
+          import re,sys
+          chunks=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read())
+          names={'throwPlayer','rollPass','bouncePlayer','rollLanding','checkAlwaysHungry','checkAvoidBeeingEated','rollAgility','setKnockDown','tryPickingUpBall','tryStandUp','tryActivationRoll'}
+          for chunk in chunks:
+              m=re.search(r'^  \S[^\n]*? (\w+)\(',chunk)
+              if m and m.group(1) in names: print(chunk)
+          PY
+          javac -cp "$jar:$oracle" -d "$oracle" "$tools/DrefsanteLooseBallOracle.java" "$tools/DrefsanteD07FinalOracle.java" "$tools/DrefsanteD07SpecialOracle.java" "$tools/DrefsanteD07ClosureOracle.java" "$tools/DrefsanteD07PhysicalOracle.java"
+          cat > "$RUNNER_TEMP/DrefsanteD08PhysicalOracle.java" <<'JAVA'
+          import java.lang.reflect.*;
+          import java.util.*;
+          import be.drefsante.bloodbowl.model.*;
+          import be.drefsante.bloodbowl.presenter.*;
+          public class DrefsanteD08PhysicalOracle extends DrefsanteD07PhysicalOracle {
+            static class TracePresenter extends FullBoardPresenter {
+              boolean turnover;
+              TracePresenter(FullBoardModel b){super(b,false,0);}
+              @Override public void setTurnOver(){turnover=true;super.setTurnOver();}
+            }
+            static class TraceRandom extends Random {
+              final List<Double> draws=new ArrayList<>();
+              TraceRandom(long seed){super(seed);}
+              @Override public double nextDouble(){double d=super.nextDouble();draws.add(d);return d;}
+            }
+            static String physicalState(Player p){
+              int square=-1;
+              for(int i=0;i<26*15;i++)if(presenter.getPion(i)==p){square=i;break;}
+              return square+":"+p.getStatus()+":"+p.getMoveStatus();
+            }
+            public static void main(String[] args)throws Exception{
+              Field generator=be.drefsante.boarding_game.dice.Dice.class.getDeclaredField("generator");generator.setAccessible(true);
+              Random original=(Random)generator.get(null);
+              for(int mode=0;mode<8;mode++)for(int seed=0;seed<16;seed++){
+                reset();
+                int x=mode==4?2:10,y=mode==4?1:7,tx=mode==4?0:13,ty=mode==4?0:7;
+                String skills=mode==1?"ThrowTeamMate,AlwaysHungry":mode==5?"ThrowTeamMate,BoneHead":mode==6?"ThrowTeamMate,ReallyStupid":mode==7?"ThrowTeamMate,Pass":"ThrowTeamMate";
+                put("a",0,x,y,5,skills);put("ammo",0,x,y+1,2,"RightStuff");put("e",1,tx,ty,3,"-");
+                if(mode==3)put("screen",1,tx+1,ty,3,"-");
+                if(mode==2)put("friend",0,tx+1,ty,3,"-");
+                init();TracePresenter trace=new TracePresenter(board);presenter=trace;
+                Player ballCarrier=player(mode==2?"ammo":"e");
+                board.setBallLocation(ballCarrier.getSquareId());board.setPlayerWithBall(ballCarrier);
+                if(mode==3)player("ammo").setMoveStatus(Player.Move.DONE);
+                select(player("a"));setStock(a,0);setStock(b,0);installAI(a);installAI(b);
+                TraceRandom random=new TraceRandom(seed);generator.set(null,random);
+                try{Lrb6Rules.throwPlayer(player("a"),player("ammo"),tx+26*ty,presenter);}finally{generator.set(null,original);}
+                System.out.println("D08_THROW_PHYSICAL|"+mode+"|"+seed+"|"+trace.turnover+"|"+presenter.getBallLocation()+"|"+physicalState(player("a"))+"|"+physicalState(player("ammo"))+"|"+physicalState(player("e"))+"|"+(mode==2?physicalState(player("friend")):mode==3?physicalState(player("screen")):"-")+"|"+random.draws);
+              }
+              System.out.println("D08_THROW_PHYSICAL_COMPLETED|128");
+            }
+          }
+          JAVA
+          javac -cp "$jar:$oracle" -d "$oracle" "$RUNNER_TEMP/DrefsanteD08PhysicalOracle.java"
+          timeout 90s java -cp "$jar:$oracle" DrefsanteD08PhysicalOracle | tee "$RUNNER_TEMP/d08-physical-native.txt"
+          test "$(grep -c '^D08_THROW_PHYSICAL|' "$RUNNER_TEMP/d08-physical-native.txt")" -eq 128
+          grep -q '^D08_THROW_PHYSICAL_COMPLETED|128
+        if: always()
+        with:
+          name: d08-native-defense
+          path: |
+            ${{ runner.temp }}/d08-native.txt
+            ${{ runner.temp }}/defense-bytecode.txt
+            ${{ runner.temp }}/d08-comparison.txt
+            ${{ runner.temp }}/d08-physical-bytecode.txt
+            ${{ runner.temp }}/d08-physical-native.txt
+ "$RUNNER_TEMP/d08-physical-native.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
