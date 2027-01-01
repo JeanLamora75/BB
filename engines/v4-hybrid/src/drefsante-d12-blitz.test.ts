@@ -251,7 +251,6 @@ test("D12 native combined trait and support Blitz selection",{skip:!process.env.
   const t=beginTurn(m),ex=new DrefsanteDecisionExclusions(),cache=new ReachCache();
   const options={};
   const candidates=blitz==="true"?collectNativeLooseBlitz(t,ex,options,undefined,cache):collectNativeLocalCombat(t,ex,options,cache);
-  if(id==="13")console.log("D12TRACE-V4",JSON.stringify(candidates.map(c=>({action:c.action,candidate:c}))));
   const index=(q:{x:number;y:number})=>q.y*26+q.x;
   const decision=chooseNativeOrdinaryCombat(candidates,Number(threshold),Number(threshold),c=>{
    const a=players.find(p=>p.id===c.action.playerId)!,b=players.find(p=>p.id===c.action.targetId)!;
