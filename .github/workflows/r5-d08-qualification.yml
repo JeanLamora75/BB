@@ -202,7 +202,9 @@ jobs:
                 put("a",side,side==0?10:15,y,3,as);put("e",1-side,side==0?11:14,y,3,es);init();board.setSelectedTeam(side==0?a:b);
                 TracePresenter trace=new TracePresenter(board);presenter=trace;
                 board.setBallLocation(player("e").getSquareId());board.setPlayerWithBall(player("e"));
-                select(player("a"));setStock(a,0);setStock(b,0);installAI(a);installAI(b);
+                select(player("a"));setStock(a,0);setStock(b,0);
+                // Install the active team last: the native presenter may share its AI dialog field.
+                installAI(side==0?b:a);installAI(side==0?a:b);
                 String nativeFace="-";
                 if(mode!=5){
                   generator.set(null,new CombatRandom(face));

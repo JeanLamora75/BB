@@ -1,7 +1,7 @@
 import {assertState,type MatchState,type Player,type Position} from "./state.js";
 import {blockDice,type BlockEffect} from "./block.js";
 import {planPush} from "./push.js";
-import {chooseNativeDefenseCarrierPush} from "./drefsante-defense-push.js";
+import {nativeDefenseCarrierPush} from "./drefsante-defense-push.js";
 import {resolveBounce,resolveThrowIn,projectBallArrival} from "./ball-resolution.js";
 import {resolveInjury,projectInjury,twoD6,classifyInjury,type Injury} from "./injury.js";
 import {tackleZones} from "./move-checks.js";
@@ -215,7 +215,7 @@ export function replayLuglBlockEffect(s:MatchState,attackerId:string,defenderId:
   blockDice(match,att,def);
   if(att.side!==match.activeSide)throw new Error("inactive attacker");
   if(effect.push){
-    const steps=planPush(match,att.position!,defenderId,nativeDefensePush?chooseNativeDefenseCarrierPush:undefined);
+    const steps=planPush(match,att.position!,defenderId,nativeDefensePush?nativeDefenseCarrierPush(draw):undefined);
     for(const step of steps){
       if(step.crowd){
         const had=holds(step.playerId);

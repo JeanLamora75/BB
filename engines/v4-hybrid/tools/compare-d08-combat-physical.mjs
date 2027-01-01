@@ -36,6 +36,8 @@ for(const line of readFileSync(file,"utf8").split("\n")){
   const index=dist.findIndex(d=>JSON.stringify(d.effect)===JSON.stringify(wanted));
   assert.ok(index>=0,"native block face unavailable");return index;
  }
+ // Native tied central carrier push consumes the second uniform draw (0.55).
+ if(n===1&&+y===7&&mode!==5&&["PUSHED","DEFENDER_STUMBLES","DEFENDER_DOWN"].includes(nativeFace)&&pr.length===2)return 1;
  // Native fixture has low subsequent armour/injury rolls; D8 face 1
  // maps to north (LUGL row-major index 1).
  return pr.length===8?1:0;};
