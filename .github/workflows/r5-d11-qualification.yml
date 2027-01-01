@@ -44,3 +44,15 @@ jobs:
             javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/d11/$(basename "$entry").txt"
           done
           grep -n -A 85 -E 'getBestProbability\(|getProbabilityToActivate\(' "$RUNNER_TEMP"/d11/*.class.txt | head -250 || true
+      - name: Inspect exact native selection and block gates
+        run: |
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          jar tf "$jar" | grep -E 'ProbabilityToBlock[^/]*\.class$|ProbabilitiesTool\.class$|UtilitiesAI\.class$' | while read -r entry; do
+            cls=$(echo "$entry" | sed 's/\.class$//;s|/|.|g')
+            javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/d11/$(basename "$entry").txt"
+          done
+          grep -n -A 150 'getBestProbability(' "$RUNNER_TEMP"/d11/*.class.txt || true
+          for f in "$RUNNER_TEMP"/d11/ProbabilityToBlock*.class.txt; do
+            if [ -f "$f" ]; then cat "$f"; fi
+          done
+          grep -n -A 100 'getProbabilityToBlock(' "$RUNNER_TEMP/d11/ProbabilitiesTool.class.txt" || true
