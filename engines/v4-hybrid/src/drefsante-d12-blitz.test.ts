@@ -173,9 +173,7 @@ test("D12 native specialized moving Blitz selection",{skip:!process.env.D12_ORAC
   if(helper==="true")players.push(p("h",0,7,3,[]));
   const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],ball:{kind:"offPitch"},players};
   const t=beginTurn(m),ex=new DrefsanteDecisionExclusions(),cache=new ReachCache();
-  // Explicit fixture assumption: no eligible teammate is adjacent to the future strike square.
-  // This tests attack selection, not the native feeding probability itself.
-  const options={blockOptions:()=>skill==="BloodLust"?{bloodLustProbability:5/6}:{}};
+  const options={};
   const candidates=blitz==="true"?collectNativeLooseBlitz(t,ex,options,undefined,cache):collectNativeLocalCombat(t,ex,options,cache);
   const index=(q:{x:number;y:number})=>q.y*26+q.x;
   const decision=chooseNativeOrdinaryCombat(candidates,Number(threshold),Number(threshold),c=>{
