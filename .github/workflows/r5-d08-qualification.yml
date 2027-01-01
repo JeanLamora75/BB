@@ -190,7 +190,8 @@ jobs:
           javac -cp "$jar:$oracle" -d "$oracle" "$RUNNER_TEMP/DrefsanteD08PhysicalOracle.java"
           timeout 90s java -cp "$jar:$oracle" DrefsanteD08PhysicalOracle | tee "$RUNNER_TEMP/d08-physical-native.txt"
           test "$(grep -c '^D08_THROW_PHYSICAL|' "$RUNNER_TEMP/d08-physical-native.txt")" -eq 128
-          grep -q '^D08_THROW_PHYSICAL_COMPLETED|128
+          grep -q '^D08_THROW_PHYSICAL_COMPLETED|128$' "$RUNNER_TEMP/d08-physical-native.txt"
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: d08-native-defense
@@ -200,12 +201,3 @@ jobs:
             ${{ runner.temp }}/d08-comparison.txt
             ${{ runner.temp }}/d08-physical-bytecode.txt
             ${{ runner.temp }}/d08-physical-native.txt
- "$RUNNER_TEMP/d08-physical-native.txt"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: d08-native-defense
-          path: |
-            ${{ runner.temp }}/d08-native.txt
-            ${{ runner.temp }}/defense-bytecode.txt
-            ${{ runner.temp }}/d08-comparison.txt
