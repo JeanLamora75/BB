@@ -51,24 +51,7 @@ jobs:
           grep -n -A 45 -E "lambda\$|lambda\\\$" "$RUNNER_TEMP/d12/probabilities.txt" | tail -180 || true
           sed -n '2051,2185p;9340,9485p' "$RUNNER_TEMP/d12/ai.txt"
           grep -n -A 240 ' matchAssisterAndSquare(' "$RUNNER_TEMP/d12/utilities.txt" || true
-          grep -n -A 30 ' lambda\
-          grep -n -A 85 ' getBestBlitzer(' "$RUNNER_TEMP/d12/ai.txt" || true
-          grep -n -A 220 ' moveFreePlayerToImproveBlock(' "$RUNNER_TEMP/d12/ai.txt" || true
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Compare native Blitz decisions with V4
-        run: |
-          set -euo pipefail
-          npm install --prefix "$RUNNER_TEMP/v4-tools" typescript@5.9.3 @types/node@22
-          "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
-          D12_ORACLE="$RUNNER_TEMP/d12/stationary.txt" node --test "$RUNNER_TEMP/v4-build/drefsante-d12-blitz.test.js"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: d12-native-baseline
-          path: ${{ runner.temp }}/d12/*.txt
- "$RUNNER_TEMP/d12/utilities.txt" | tail -n 900 || true
+          grep -n -A 30 ' lambda' "$RUNNER_TEMP/d12/utilities.txt" | tail -n 900 || true
           grep -n -A 85 ' getBestBlitzer(' "$RUNNER_TEMP/d12/ai.txt" || true
           grep -n -A 220 ' moveFreePlayerToImproveBlock(' "$RUNNER_TEMP/d12/ai.txt" || true
       - uses: actions/setup-node@v4
