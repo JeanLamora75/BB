@@ -69,6 +69,10 @@ export function collectNativeLooseBlitz(t:TurnState,exclusions:DrefsanteDecision
     const n=distance(a.position,q)===0?{position:q,steps:0,probability:1,previous:null}:selectDrefsanteBlitzPath(reach.bestPaths.get(k),reach.alternatives.get(k)??[],limit);
     if(!n||n.steps>=limit||n.probability<=0)continue;
     const odds=estimateNativeCombat(t,a,b,q,true,{blizzard:options.blizzard,gfi:spent+n.steps>=a.ma,sureFeetUsed:spent+n.steps>a.ma,...options.blockOptions?.(a.id,b.id)});
+    // Moving Blood Lust gate is separate from the D11 square block odds.
+    // Explicit override retained until the native feeding eligibility is qualified.
+    const feeding=n.steps>0&&skill(a,"BloodLust")?(options.blockOptions?.(a.id,b.id).bloodLustProbability??(s.players.some(p=>p.id!==a.id&&p.side===a.side&&p.position&&distance(p.position,q)===1&&!skill(p,"BloodLust"))?1:5/6)):1;
+    const approachProbability=n.probability*feeding;
     const supportGain=()=>{
      const squares=[...nativeBlockImprovementMap(s,a,b,q,true,false)].map(([index,gain])=>({index,gain,guardOnly:false}));
      return nativeAssistGain(prepareNativeAssisters(t,a.id,squares,exclusions,{blizzard:options.blizzard,experience:options.experience},cache));
@@ -77,7 +81,7 @@ export function collectNativeLooseBlitz(t:TurnState,exclusions:DrefsanteDecision
     const leap=path.find(e=>e.kind==="leap");
     const caseHash=nativeBlitzCaseHash(k,pathSquares,leap?index(s,leap.destination):null,n.probability);
     const blockHash=nativeBlitzBlockHash(k,odds.signedDice,odds.push,odds.putKo,odds.turnoverRisk,caseHash);
-    variants.push({node:n,caseHash,blockHash,action:{kind:"blitz",playerId:a.id,targetId:b.id,path},metrics:{turnSurvival:n.probability*odds.turnSurvival,putKo:n.probability*odds.putKo},pathProbability:n.probability,squarePutKo:odds.putKo,strengthDifference:odds.difference,carrier:ball.kind==="carried"&&ball.playerId===a.id,prone:a.posture==="prone",supportGain});
+    variants.push({node:n,caseHash,blockHash,action:{kind:"blitz",playerId:a.id,targetId:b.id,path},metrics:{turnSurvival:approachProbability*odds.turnSurvival,putKo:approachProbability*odds.putKo},pathProbability:approachProbability,squarePutKo:odds.putKo,strengthDifference:odds.difference,carrier:ball.kind==="carried"&&ball.playerId===a.id,prone:a.posture==="prone",supportGain});
    }
    // Native builds a HashSet of CaseProbability, then a second HashSet
    // of SquareBlockProbability before its stable comparator. Reproduce
