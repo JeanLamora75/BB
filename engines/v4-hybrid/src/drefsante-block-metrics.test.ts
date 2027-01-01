@@ -95,12 +95,12 @@ test("D11 direct native comparator matrix",{skip:!process.env.D11_EXTENDED_ORACL
 
 test("D11 native epsilon and posture boundaries",{skip:!process.env.D11_EXTENDED_ORACLE},()=>{
  const rows=readFileSync(process.env.D11_EXTENDED_ORACLE!,"utf8").split(/\r?\n/).filter(s=>s.startsWith("ORACLE|B11|"));
- assert.equal(rows.length,56);
+ assert.equal(rows.length,59);
  const failures:string[]=[];
  for(const row of rows){
-  const [,,sa,ka,sb,kb,prone,expected]=row.split("|");
-  const rank=(s:string,k:string,p:boolean):NativeCombatRank=>({turnSurvival:Number(s),squarePutKo:Number(k),carrier:false,blitz:false,ballAndChain:false,strengthDifference:0,supportGain:0,prone:p});
-  const actual=compareNativeCombatRank(rank(sa!,ka!,(Number(prone)&1)!==0),rank(sb!,kb!,(Number(prone)&2)!==0));
+  const [,,sa,ka,sb,kb,prone,expected,support]=row.split("|");
+  const rank=(s:string,k:string,p:boolean,gain:number):NativeCombatRank=>({turnSurvival:Number(s),squarePutKo:Number(k),carrier:false,blitz:false,ballAndChain:false,strengthDifference:0,supportGain:gain,prone:p});
+  const actual=compareNativeCombatRank(rank(sa!,ka!,(Number(prone)&1)!==0,Number(support)&1),rank(sb!,kb!,(Number(prone)&2)!==0,(Number(support)&2)>>1));
   if(actual!==Number(expected))failures.push(row+" => "+actual);
  }
  assert.equal(failures.length,0,failures.join("\n"));
