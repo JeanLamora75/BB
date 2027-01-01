@@ -113,7 +113,7 @@ public class DrefsanteOrdinaryDecisionOracle extends DrefsanteTacticalOracle {
   var attacker=player("a");if(carrier){board.setBallLocation(attacker.getSquareId());board.setPlayerWithBall(attacker);}
   var ai=new DrefsanteAI(a);ai.setPresenter(presenter);
   Method m=DrefsanteAI.class.getDeclaredMethod("moveThrallNextFuturVampirePosition",ActionAndException.class,Player.class,List.class);m.setAccessible(true);
-  var result=(ActionAndException)m.invoke(ai,new ActionAndException(),attacker,approach==0?new ArrayList<Integer>():new ArrayList<Integer>(List.of(7*26+10-approach,7*26+10,7*26+11)));var action=result.getAction();
+  var result=(ActionAndException)m.invoke(ai,new ActionAndException(),attacker,approach==0?new ArrayList<Integer>():new ArrayList<Integer>(List.of(7*26+10-approach,7*26+9,7*26+10,7*26+11)));var action=result.getAction();
   System.out.println((approach==0?"ORACLE|D12T|":"ORACLE|D12U|")+n+"|"+x+"|"+y+"|"+vampireTeam+"|"+carrier+"|"+(action==null?"-|-|-":action.getType()+"|"+action.getPlayer().getName()+"|"+(action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(",")))));
  }
  static void possessionScenario(int n,int strength,int carrier,double threshold)throws Exception{
