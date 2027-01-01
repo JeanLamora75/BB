@@ -50,3 +50,16 @@ test("D11 native comparator precedence, tolerance and terminal ties",()=>{
  }
  assert.equal(compareNativeCombatRank({...base,carrier:true},{...base,carrier:true}),1);
 });
+
+test("D11 completed activation does not repeat trait gates",()=>{
+ for(const skills of [["Bone Head"],["Wild Animal"],["Really Stupid"],["Bone Head","Wild Animal"]]){
+  const a=p("a",0,5,7,3,skills),b=p("b",1,6,7,3,[]);
+  const m:MatchState={width:26,height:15,half:1,activeSide:0,turns:[0,0],score:[0,0],rerolls:[0,0],players:[a,b],ball:{kind:"offPitch"}};
+  const t=beginTurn(m);
+  const started={...t,activation:{playerId:"a",kind:"blitz" as const,movementSpent:1,traitRollsDone:true}};
+  const expected=estimateNativeCombat(t,a,b,a.position!,true,{activationProbability:1});
+  assert.deepEqual(estimateNativeCombat(started,a,b,a.position!,true),expected);
+  const pending={...started,activation:{...started.activation,traitRollsDone:false}};
+  assert.deepEqual(estimateNativeCombat(pending,a,b,a.position!,true,{activationProbability:.5}),estimateNativeCombat(t,a,b,a.position!,true,{activationProbability:.5}));
+ }
+});
