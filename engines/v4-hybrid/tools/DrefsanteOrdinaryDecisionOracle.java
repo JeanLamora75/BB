@@ -68,5 +68,14 @@ public class DrefsanteOrdinaryDecisionOracle extends DrefsanteTacticalOracle {
   var action=result.getAction();
   System.out.println("ORACLE|D12P|"+n+"|"+skill+"|"+prone+"|"+helper+"|"+blitz+"|"+threshold+"|"+(action==null?"-|-|-":action.getType()+"|"+action.getPlayer().getName()+"|"+(action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(",")))));
  }
- public static void main(String[] args)throws Exception{int n=0;for(int a:new int[]{2,3,5})for(int b:new int[]{3,4})for(double t:new double[]{.80,.95})for(int k=0;k<4;k++)scenario(n++,a,b,t);n=0;for(int a:new int[]{2,3,5})for(int b:new int[]{3,4})for(int gap:new int[]{1,3,5})for(double t:new double[]{.80,.95})blitzScenario(n++,a,b,gap,t,false);n=0;for(int a:new int[]{2,3,5})for(int b:new int[]{3,4})for(int gap:new int[]{1,3,5})for(double t:new double[]{.80,.95})blitzScenario(n++,a,b,gap,t,true);n=0;for(String skill:new String[]{"ReallyStupid","BloodLust","JumpUp","-"})for(boolean helper:new boolean[]{false,true})for(double t:new double[]{.80,.95}){preAction(n++,skill,false,helper,false,t);preAction(n++,skill,true,helper,true,t);}}
+ static void stupidPreparation(int n,int x,int y,boolean stupid)throws Exception{
+  reset();put("a",0,10,7,5,stupid?"Block,ReallyStupid":"Block");put("b",1,11,7,3,"-");put("h",0,x,y,3,"-");init();
+  var attacker=player("a");var defender=player("b");var ai=new DrefsanteAI(a);ai.setPresenter(presenter);
+  var probs=presenter.getUtilities().getProbabilitiesTool().getProbabilityToBlock(attacker,defender,attacker.getSquareId(),false,true,false,false);
+  var candidate=new ProbabilityToBlock(attacker,defender,probs,false,false,false);
+  Method m=DrefsanteAI.class.getDeclaredMethod("moveToImproveReallyStupidRoll",Player.class,ProbabilityToBlock.class,ActionAndException.class);m.setAccessible(true);
+  var result=(ActionAndException)m.invoke(ai,attacker,candidate,new ActionAndException());var action=result.getAction();
+  System.out.println("ORACLE|D12R|"+n+"|"+x+"|"+y+"|"+stupid+"|"+(action==null?"-|-|-":action.getType()+"|"+action.getPlayer().getName()+"|"+(action.getPath()==null?"-":action.getPath().stream().map(Object::toString).collect(Collectors.joining(",")))));
+ }
+ public static void main(String[] args)throws Exception{int n=0;for(int a:new int[]{2,3,5})for(int b:new int[]{3,4})for(double t:new double[]{.80,.95})for(int k=0;k<4;k++)scenario(n++,a,b,t);n=0;for(int a:new int[]{2,3,5})for(int b:new int[]{3,4})for(int gap:new int[]{1,3,5})for(double t:new double[]{.80,.95})blitzScenario(n++,a,b,gap,t,false);n=0;for(int a:new int[]{2,3,5})for(int b:new int[]{3,4})for(int gap:new int[]{1,3,5})for(double t:new double[]{.80,.95})blitzScenario(n++,a,b,gap,t,true);n=0;for(String skill:new String[]{"ReallyStupid","BloodLust","JumpUp","-"})for(boolean helper:new boolean[]{false,true})for(double t:new double[]{.80,.95}){preAction(n++,skill,false,helper,false,t);preAction(n++,skill,true,helper,true,t);}n=0;for(int x:new int[]{5,7,9,10})for(int y:new int[]{4,6,8})for(boolean stupid:new boolean[]{false,true})stupidPreparation(n++,x,y,stupid);}
 }
