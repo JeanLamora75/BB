@@ -34,7 +34,7 @@ export function chooseNativeBlockPreparation(t:TurnState,a:Player,b:Player,from:
  const nextBall=(p:Position)=>!!ball&&distance(p,ball)===1;
  const enemyZones=(p:Position)=>s.players.filter(o=>o.side!==a.side&&hasNativeTackleZone(o)&&distance(o.position!,p)===1).length;
  const eligible=new Set(s.players.filter(p=>{
-  if(p.side!==a.side||!p.position||p.id===a.id||p.used||p.posture==="stunned"||(stateBall.kind==="carried"&&stateBall.playerId===p.id))return false;
+  if(p.side!==a.side||!p.position||p.id===a.id||p.used||p.posture==="stunned"||skill(p,"BloodLust")||(stateBall.kind==="carried"&&stateBall.playerId===p.id))return false;
   if(!exclusions.allows(p.id,"move")&&!(nextBall(b.position!)&&nextBall(p.position)))return false;
   const z=enemyZones(p.position);
   return z===0||(p.posture==="prone"&&distance(p.position,b.position!)===1&&(skill(p,"Guard")||z<=1));
