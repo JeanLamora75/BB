@@ -25,3 +25,28 @@ test("D11 native combat odds on the JAR-generated 1040-case matrix",()=>{
  }
  assert.equal(failures.length,0,failures.slice(0,30).join("\n"));
 });
+
+import {compareNativeCombatRank,type NativeCombatRank} from "./drefsante-tactical-context.js";
+test("D11 native comparator precedence, tolerance and terminal ties",()=>{
+ const base:NativeCombatRank={turnSurvival:.75,squarePutKo:.5,carrier:false,blitz:false,ballAndChain:false,strengthDifference:0,supportGain:0,prone:false};
+ const cases:readonly [Partial<NativeCombatRank>,Partial<NativeCombatRank>,number][]=[
+ [{turnSurvival:.8,carrier:true},{squarePutKo:.9},-1],
+ [{turnSurvival:.750005,squarePutKo:.4},{},1],
+ [{turnSurvival:.75002,squarePutKo:.4},{},-1],
+ [{squarePutKo:.500005,carrier:true},{},1],
+ [{squarePutKo:.50002,carrier:true},{},-1],
+ [{carrier:true},{blitz:true},1],
+ [{blitz:true,ballAndChain:true},{},1],
+ [{ballAndChain:true},{strengthDifference:9},-1],
+ [{ballAndChain:true,strengthDifference:9},{ballAndChain:true},0],
+ [{strengthDifference:1},{supportGain:9},-1],
+ [{supportGain:1},{prone:true},-1],
+ [{prone:true},{},-1],
+ [{},{},0]
+ ];
+ for(const [a,b,expected] of cases){
+  assert.equal(compareNativeCombatRank({...base,...a},{...base,...b}),expected);
+  assert.equal(compareNativeCombatRank({...base,...b},{...base,...a}),-expected||0);
+ }
+ assert.equal(compareNativeCombatRank({...base,carrier:true},{...base,carrier:true}),1);
+});
