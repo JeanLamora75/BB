@@ -10,7 +10,7 @@ import {estimateNativeCombat,hasNativeTackleZone,type NativeCombatOptions} from 
 import {chooseNativeOrdinaryCombat,collectNativeLocalCombat,compareNativeCombat,type NativeRankedCombat,type NativeCombatPreparation} from "./drefsante-ordinary-decision.js";
 import {nativeBlockImprovementMap} from "./drefsante-assist-geometry.js";
 import {nativeAssistGain,prepareNativeAssisters} from "./drefsante-assist-matching.js";
-import {chooseNativeBlockPreparation} from "./drefsante-block-preparation.js";
+import {chooseNativeReallyStupidPreparation,chooseNativeBlockPreparation} from "./drefsante-block-preparation.js";
 import type {NativeDecisionState} from "./drefsante-dispatch.js";
 
 const skill=(p:Player,n:string)=>p.skills.some(x=>x.replace(/ /g,"").toLowerCase()===n.toLowerCase());
@@ -105,7 +105,13 @@ export function createNativeLooseCombatStage(targeted:boolean,options:NativeLoos
    const path=c.action.kind==="blitz"?c.action.path:[],from=path.at(-1)?.destination??a.position!;
    const bestBlitzer=[...blitz].sort(compareNativeCombat).find(b=>b.action.playerId!==a.id)?.action.playerId;
    return chooseNativeBlockPreparation(t,a,b,from,c.action.kind==="blitz",min,s.exclusions,{...options,bestBlitzer,blitzPath:new Set([index(t.match,a.position!),...path.map(e=>index(t.match,e.destination))])},cache);
-  },options.prepareStrike??(()=>undefined));
+  },c=>{
+   const prior=options.prepareStrike?.(c);
+   if(prior)return prior;
+   const a=t.match.players.find(p=>p.id===c.action.playerId)!;
+   const path=c.action.kind==="blitz"?c.action.path:[];
+   return chooseNativeReallyStupidPreparation(t,a,s.exclusions,{blizzard:options.blizzard,blitzPath:new Set(path.map(e=>index(t.match,e.destination)))},cache);
+  });
   return decision?{...s,action:decision.action,exclusions:new DrefsanteDecisionExclusions(s.exclusions.getExceptions())}:s;
  };
 }
