@@ -18,7 +18,7 @@ public class DrefsanteSafetyOracle extends DrefsanteTacticalOracle {
   player("c").setStatus(Player.Status.KNOCKED_DOWN);player("h").setStatus(Player.Status.STUNNED);
   player("g").setStatus(Player.Status.KNOCKED_DOWN);player("b").setMoveStatus(Player.Move.DONE);
   if(n==1){player("f").setMove(1);player("d").setMove(4);}
-  init();if(n==2){player("a").moveOneSquareGoingForIt();player("e").moveOneSquareGoingForIt();player("e").moveOneSquareGoingForIt();}if(n==1)board.setBallLocation(10*26+10);
+  init();if(n==2){for(Field field:Player.class.getDeclaredFields()){if(field.getType()==int.class&&field.getName().toLowerCase(Locale.ROOT).contains("movdone")){field.setAccessible(true);field.setInt(player("a"),3);field.setInt(player("d"),6);}}if(player("a").getMovDone()!=3||player("d").getMovDone()!=6)throw new IllegalStateException("Native movement counters not set");player("a").moveOneSquareGoingForIt();player("e").moveOneSquareGoingForIt();player("e").moveOneSquareGoingForIt();}if(n==1)board.setBallLocation(10*26+10);
   var u=presenter.getUtilities();
   for(Player p:players.values())System.out.println("ORACLE|M|"+n+"|"+id(p)+"|"+p.getMove()+"|"+p.getMovDone()+"|"+p.getNbrGoingForIt());
   for(int side=0;side<2;side++){
