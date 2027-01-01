@@ -116,6 +116,18 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
  }
  static void throwFixture(int side,int k){
   reset();
+  if(k>=12){
+   actor("carrier",1-side,4,7,3,"-",side);
+   actor("thrower",side,7,7,5,"ThrowTeamMate",side);
+   actor("ammo",side,7,8,2,"RightStuff",side);
+   actor("ammo2",side,7,6,2,"RightStuff",side);
+   if(k==13||k==14)player("ammo").setMoveStatus(Player.Move.DONE);
+   if(k==12||k==14)player("ammo2").setMoveStatus(Player.Move.DONE);
+   init();board.setSelectedTeam(side==0?a:b);
+   board.setLeftTurn(4);board.setRightTurn(4);
+   Player carrier=player("carrier");board.setBallLocation(carrier.getSquareId());board.setPlayerWithBall(carrier);
+   return;
+  }
   actor("carrier",1-side,k%3==2?7:4,7,3,"-",side);
   actor("thrower",side,8+k%3,7,5,k==10?"-":k%4==1?"ThrowTeamMate,StrongArm":k%4==2?"ThrowTeamMate,AlwaysHungry":"ThrowTeamMate",side);
   actor("ammo",side,8+k%3+(k%2==0?0:3),8,2,k==11?"-":"RightStuff",side);
@@ -189,11 +201,11 @@ public class DrefsanteD08Oracle extends DrefsanteTacticalOracle {
    residual("receiver",side,layout,turn,excluded);
    residual("position",side,layout,turn,excluded);
   }
-  for(int side=0;side<2;side++)for(int k=0;k<12;k++)for(boolean safe:new boolean[]{false,true})for(boolean excluded:new boolean[]{false,true})throwProbe(side,k,safe,excluded);
+  for(int side=0;side<2;side++)for(int k=0;k<16;k++)for(boolean safe:new boolean[]{false,true})for(boolean excluded:new boolean[]{false,true})throwProbe(side,k,safe,excluded);
   for(int side=0;side<2;side++)for(int k=0;k<12;k++)throwProbabilityProbe(side,k,false,false);
   for(int side=0;side<2;side++)for(int k=0;k<32;k++)for(boolean sunny:new boolean[]{false,true})throwProbabilityProbe(side,k,true,sunny);
   repeating=true;
-  for(int side=0;side<2;side++)for(int k:new int[]{0,1,3,4,6,7})for(boolean safe:new boolean[]{false,true})for(int rep=0;rep<12;rep++)throwProbe(side,k,safe,false);
+  for(int side=0;side<2;side++)for(int k:new int[]{0,1,3,4,6,7,12,13,14,15})for(boolean safe:new boolean[]{false,true})for(int rep=0;rep<12;rep++)throwProbe(side,k,safe,false);
   for(int side=0;side<2;side++)for(int layout=0;layout<12;layout++)for(boolean excluded:new boolean[]{false,true})for(int rep=0;rep<24;rep++)residual("receiver",side,layout,4,excluded);
  }
 }

@@ -200,16 +200,23 @@ for(const line of throwRows){
  const key=[side,k,safe].join("|"),list=throwRepeats.get(key)??new Set();
  list.add([kind,actor,path].join("|"));throwRepeats.set(key,list);
 }
-const throwStats={cases:0,decisions:0,strictPaths:0,observedPaths:0,nativeDestinationInCandidates:0,reservations:0};
+const {createNativeDefenseThrowStage}=await load("drefsante-defense-autonomous");
+const throwStats={cases:0,decisions:0,strictPaths:0,observedPaths:0,nativeDestinationInCandidates:0,reservations:0,ammoMatches:0,integratedPreparations:0,explicitThrows:0,inapplicable:0};
 for(const line of throwRows){
  if(!line.startsWith("D08_THROW|"))continue;
  const [,side,k,safe,excluded,kind,actor,path,details,ex]=line.split("|");
  const sideN=Number(side),kN=Number(k),players=[];
  const add=(id,team,x,y,st,skills,posture="standing",used=false)=>players.push({id,side:team,position:{x:sideN===0?x:25-x,y},ma:6,st,ag:3,av:8,skills,posture,used});
+ if(kN>=12){
+  add("carrier",1-sideN,4,7,3,[]);add("thrower",sideN,7,7,5,["ThrowTeamMate"]);
+  add("ammo",sideN,7,8,2,["RightStuff"],"standing",kN===13||kN===14);
+  add("ammo2",sideN,7,6,2,["RightStuff"],"standing",kN===12||kN===14);
+ }else{
  add("carrier",1-sideN,kN%3===2?7:4,7,3,[]);
  add("thrower",sideN,8+kN%3,7,5,kN===10?[]:kN%4===1?["ThrowTeamMate","StrongArm"]:kN%4===2?["ThrowTeamMate","AlwaysHungry"]:["ThrowTeamMate"],"standing",kN===9);
  add("ammo",sideN,8+kN%3+(kN%2===0?0:3),8,2,kN===11?[]:["RightStuff"],kN===8?"prone":"standing");
  if(kN%4===3)add("screen",1-sideN,9,6,3,[]);
+ }
  const match={width:26,height:15,half:1,activeSide:sideN,turns:[4,4],score:[0,0],rerolls:[0,0],players,ball:{kind:"carried",playerId:"carrier"}};
  const t={...beginTurn({...match,turns:[3,3]}),match};
  const sel=selectNativeDefenseThrow(t,players[0],safe==="true");
@@ -219,11 +226,24 @@ for(const line of throwRows){
  const dec=ak===kind&&aa===actor,strict=dec&&ap===path,observed=strict||(throwRepeats.get([side,k,safe].join("|"))?.has([ak,aa,ap].join("|"))??false);
  const dest=kind==="THROW_PLAYER"?path.split(",").at(-2):path.split(",").at(-1);
  const candidateDest=dec&&(!sel||sel.alternatives.some(c=>String(sq(sel.kind==="throw"?c.origin:c.ammoPath.position))===dest));
- const reservation=(excluded==="true"?"thrower":"")===ex;
+ const exclusions=new DrefsanteDecisionExclusions();
+ if(excluded==="true")exclusions.addException(players.find(p=>p.id==="thrower"),"fixture");
+ const state={context:tacticalContext(t),exclusions};
+ let integrated;
+ try{integrated=createNativeDefenseThrowStage()(t,state,players[0],safe==="true");}
+ catch(e){if(sel?.kind!=="throw"||!String(e).includes("native physical resolver"))throw e;throwStats.explicitThrows++;}
+ if(sel?.kind==="prepare"){assert.equal(integrated.action.kind,"move");assert.equal(integrated.action.playerId,aa);assert.deepEqual(integrated.action.path,nativeThrowMovement(sel.selected,"prepare"));throwStats.integratedPreparations++;}
+ if(!sel){assert.equal(integrated,state);throwStats.inapplicable++;}
+ const reservation=ids((integrated??state).exclusions.getExceptions())===ex;
+ const ammoMatch=kind!=="THROW_PLAYER"||details.includes("getDefender="+sel?.selected.ammo.id+",");
+ if(ammoMatch)throwStats.ammoMatches++;
  throwStats.cases++;if(dec)throwStats.decisions++;if(strict)throwStats.strictPaths++;if(observed)throwStats.observedPaths++;if(candidateDest)throwStats.nativeDestinationInCandidates++;if(reservation)throwStats.reservations++;
- if(!observed||!candidateDest||!reservation)console.log("D08_THROW_SELECTOR_DIFF",JSON.stringify({side,k,safe,excluded,native:[kind,actor,path,ex],actual:[ak,aa,ap],candidateDest,alts:sel?.alternatives.map(c=>[enc(c,sel.kind),c.probability]).slice(0,20)}));
+ if(!observed||!candidateDest||!reservation||!ammoMatch)console.log("D08_THROW_SELECTOR_DIFF",JSON.stringify({side,k,safe,excluded,native:[kind,actor,path,ex],actual:[ak,aa,ap],candidateDest,ammoMatch,alts:sel?.alternatives.map(c=>[enc(c,sel.kind),c.probability]).slice(0,20)}));
 }
-assert.equal(throwStats.cases,96);
+assert.equal(throwStats.cases,128);
 console.log("D08_THROW_SELECTOR_COMPARISON",JSON.stringify(throwStats));
-// Actor/action mismatches are diagnostic until exact native path comparator
-// and preparation iteration order are established; do not claim qualification.
+assert.equal(throwStats.decisions,throwStats.cases,"Native throw decision mismatch");
+assert.equal(throwStats.ammoMatches,throwStats.cases,"Native throw payload mismatch");
+assert.equal(throwStats.reservations,throwStats.cases,"Native throw reservation mismatch");
+assert.equal(throwStats.nativeDestinationInCandidates,throwStats.cases,"Native throw destination outside retained candidates");
+assert.equal(throwStats.observedPaths,throwStats.cases,"Native throw route not observed");

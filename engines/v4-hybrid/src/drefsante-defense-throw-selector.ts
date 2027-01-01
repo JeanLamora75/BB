@@ -67,9 +67,9 @@ export function selectNativeDefenseThrow(t:TurnState,carrier:Player,safe:boolean
   }
  }
  if(direct.length){
-  // Stable shortest approach is a provisional tie policy; native comparator
-  // is independently audited and exact tie qualification is separate.
-  const sorted=[...direct].sort((a,b)=>(a.throwPath?.steps??0)-(b.throwPath?.steps??0));
+  // Native lambda$9: priority to already finished ammo, retaining insertion
+  // order for equal status. It does not sort on movement length.
+  const sorted=[...direct].sort((a,b)=>Number(b.ammo.used)-Number(a.ammo.used));
   return {kind:"throw",selected:sorted[0]!,alternatives:sorted};
  }
  const prepared:NativeThrowCandidate[]=[];
