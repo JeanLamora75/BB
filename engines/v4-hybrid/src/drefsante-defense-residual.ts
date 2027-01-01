@@ -60,7 +60,7 @@ export function createNativeMarkReceiverStage(blizzard?:boolean,cache=new ReachC
  };
 }
 export function nativeDefensiveSquares(s:MatchState,c:Player,radius:number):Position[]{
- if(!c.position||radius>c.ma)return [];
+ if(!Number.isInteger(radius)||radius<1||!c.position||radius>c.ma)return [];
  const {x,y}=c.position,sign=s.activeSide===0?-1:1,qs:Position[]=[];
  const add=(q:Position)=>{if(onPitch(s,q))qs.push(q);};
  add({x:x+sign*radius,y});
