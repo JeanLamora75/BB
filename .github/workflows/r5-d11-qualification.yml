@@ -1,0 +1,46 @@
+name: R5 D11 native combat qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/r5-d11-qualification.yml'
+      - 'engines/v4-hybrid/src/drefsante-block-metrics*'
+      - 'engines/v4-hybrid/tools/DrefsanteTacticalOracle.java'
+permissions:
+  contents: read
+jobs:
+  combat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reproduce native combat matrix
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/d11"
+          javac -cp "$jar" -d "$RUNNER_TEMP/d11" "$tools/DrefsanteActionOracle.java" "$tools/DrefsanteTacticalOracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d11" DrefsanteTacticalOracle | grep '^ORACLE|C|' > "$RUNNER_TEMP/d11/native.txt"
+          grep '^ORACLE|C|' "$tools/drefsante-tactical-native.txt" > "$RUNNER_TEMP/d11/retained.txt"
+          diff -u "$RUNNER_TEMP/d11/retained.txt" "$RUNNER_TEMP/d11/native.txt"
+          test "$(wc -l < "$RUNNER_TEMP/d11/native.txt")" -eq 1040
+      - name: Compile and compare V4 combat metrics
+        run: |
+          npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
+          "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
+          node --test "$RUNNER_TEMP/v4-build/drefsante-block-metrics.test.js"
+      - name: Inspect native probability selection and activation contracts
+        run: |
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          jar tf "$jar" | grep -E '(ProbabilityToBlock|ProbabilitiesTool|UtilitiesAI)\.class$|ProbabilityToBlock\$2\.class$' | while read -r entry; do
+            cls=$(echo "$entry" | sed 's/\.class$//;s|/|.|g')
+            javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/d11/$(basename "$entry").txt"
+          done
+          grep -n -A 85 -E 'getBestProbability\(|getProbabilityToActivate\(' "$RUNNER_TEMP"/d11/*.class.txt | head -250 || true
