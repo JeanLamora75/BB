@@ -33,13 +33,13 @@ export function nativeBlitzBlockHash(square:number,dice:number,push:number,ko:nu
  return javaComposite([square,dice,nativeDoubleHash(push),nativeDoubleHash(ko),nativeDoubleHash(turnover),caseHash]);
 }
 /** SquareBlockComparator uses .001 (not the actor comparator's .00001)
- * and then strength, shortest approach and matching gain. */
+ * and then strength, matching gain and shortest approach. */
 export function compareNativeBlitzSquares(a:BlitzCandidate,b:BlitzCandidate):number{
- for(const k of ["turnSurvival","putKo"] as const){
-  if(a.metrics[k]+.001<b.metrics[k])return 1;
-  if(a.metrics[k]>b.metrics[k]+.001)return -1;
+ for(const [x,y] of [[a.metrics.turnSurvival,b.metrics.turnSurvival],[a.squarePutKo,b.squarePutKo]]){
+  if(x+.001<y)return 1;
+  if(x>y+.001)return -1;
  }
- return b.strengthDifference-a.strengthDifference||a.node.steps-b.node.steps||b.supportGain()-a.supportGain();
+ return b.strengthDifference-a.strengthDifference||b.supportGain()-a.supportGain()||a.node.steps-b.node.steps;
 }
 export function nativeBallNeighbourTargets(t:TurnState):ReadonlySet<string>{
  const s=t.match,ball=s.ball;
