@@ -1,0 +1,43 @@
+name: R5 D10 native block availability qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/r5-d10-qualification.yml'
+      - 'engines/v4-hybrid/src/drefsante-action-availability.ts'
+      - 'engines/v4-hybrid/src/drefsante-action-oracle.test.ts'
+permissions:
+  contents: read
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Extend native availability matrix and compare
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/d10"
+          cp "$tools"/drefsante-*.txt "$RUNNER_TEMP/d10/"
+          python3 - "$RUNNER_TEMP/d10/drefsante-action-scenarios.txt" <<'PY'
+          import sys
+          p=sys.argv[1]
+          with open(p,'a') as f:
+              for phase in ('play','blitzStarting','setup','other'):
+                  for side in (0,1):
+                      for stab in (0,1):
+                          for target in ('*','-','a,j,s','e1,e2,e3,e4,e5,e6,e7'):
+                              f.write(f'\nB|matrix_{phase}_{side}_{stab}_{target}|{phase}|{stab}|{target}|main|{side}')
+          PY
+          javac -cp "$jar" -d "$RUNNER_TEMP/d10" "$tools/DrefsanteActionOracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d10" DrefsanteActionOracle "$RUNNER_TEMP/d10/drefsante-action-scenarios.txt" | grep '^ORACLE|' > "$RUNNER_TEMP/d10/drefsante-action-native.txt"
+          grep -c '^ORACLE|B|' "$RUNNER_TEMP/d10/drefsante-action-native.txt"
+          V4_ORACLE_DIR="$RUNNER_TEMP/d10" node --experimental-strip-types --experimental-transform-types --test --test-name-pattern='native exclusions and local block opportunity oracle' engines/v4-hybrid/src/drefsante-action-oracle.test.ts
