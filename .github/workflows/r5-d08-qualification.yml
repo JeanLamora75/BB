@@ -10,6 +10,7 @@ on:
       - 'engines/v4-hybrid/src/drefsante-throw-physical*'
       - 'engines/v4-hybrid/src/lugl-macro-projection.ts'
       - 'engines/v4-hybrid/src/lugl-actions.ts'
+      - 'engines/v4-hybrid/src/lugl-actions.test.ts'
       - 'engines/v4-hybrid/tools/compare-d08-throw-physical.mjs'
 permissions:
   contents: read
@@ -141,7 +142,7 @@ jobs:
           python3 - "$RUNNER_TEMP/d08-physical-bytecode.txt" <<'PY'
           import re,sys
           chunks=re.split(r'(?m)(?=^  \S[^\n]*\([^\n]*\)[^\n]*;$)',open(sys.argv[1]).read())
-          names={'throwPlayer','rollPass','bouncePlayer','rollLanding','checkAlwaysHungry','checkAvoidBeeingEated','rollAgility','setKnockDown','tryPickingUpBall','tryStandUp','tryActivationRoll'}
+          names={'throwPlayer','rollPass','bouncePlayer','rollLanding','checkAlwaysHungry','checkAvoidBeeingEated','rollAgility','setKnockDown','tryPickingUpBall','tryStandUp','tryActivationRoll','movePlayerOutOfPitch','bounceBall','checkIfBallBouncesIfPlayerHadBall','rollBlock','block','blitz','pushPlayer','followUp','rollBlockDice'}
           for chunk in chunks:
               m=re.search(r'^  \S[^\n]*? (\w+)\(',chunk)
               if m and m.group(1) in names: print(chunk)
