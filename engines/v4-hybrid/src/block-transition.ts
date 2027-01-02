@@ -59,7 +59,8 @@ export function followStateFacts(c:Parameters<FollowDecision>[0]){
   const {before,match,attacker,defender,destination,effect}=c;
   const from=attacker.position!;
   const carrier=before.ball.kind==="carried"?before.ball.playerId:null;
-  const border=(p:Position)=>p.x===0||p.y===0||p.x===match.width-1||p.y===match.height-1;
+  const teammate=(x:number,y:number)=>match.players.some(p=>p.side===attacker.side&&p.position?.x===x&&p.position?.y===y);
+  const border=(p:Position)=>!attacker.skills.includes("Stand Firm")&&!attacker.skills.includes("Side Step")&&(p.x===0&&!teammate(1,p.y)||p.x===match.width-1&&!teammate(match.width-2,p.y)||p.y===0&&!teammate(p.x,1)||p.y===match.height-1&&!teammate(p.x,match.height-2));
   const ball=before.ball.kind==="loose"?before.ball.position:before.players.find(p=>p.id===carrier)?.position;
   const nextBall=(p:Position)=>!!ball&&Math.max(Math.abs(p.x-ball.x),Math.abs(p.y-ball.y))===1;
   return {
@@ -69,7 +70,7 @@ export function followStateFacts(c:Parameters<FollowDecision>[0]){
     lastTeamToPlay:before.turns[attacker.side===0?1:0]===8,
     defenderHasZone:defender.posture==="standing"&&!defender.distracted&&!defender.boneHeadActive&&!defender.reallyStupidActive,
     defenderZones:defender.position?tackleZones(match,defender.side,defender.position):0,
-    fromTouchdownArea:(attacker.side===0?match.width-1-from.x:from.x)<=attacker.ma+(attacker.skills.includes("Sprint")?3:2),
+    fromTouchdownArea:(attacker.side===0?match.width-1-from.x:from.x)<=attacker.ma,
     defenderCarrier:carrier===defender.id,attackerCarrier:carrier===attacker.id,
     fromZones:tackleZones(match,attacker.side,from),
     toZones:tackleZones(match,attacker.side,destination),
