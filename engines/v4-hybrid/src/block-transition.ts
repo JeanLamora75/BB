@@ -67,7 +67,9 @@ export function followStateFacts(c:Parameters<FollowDecision>[0]){
   const defenderNeighbours=before.players.filter(p=>p.id!==defender.id&&p.side===defender.side&&p.position&&originalDefender?.position&&Math.max(Math.abs(p.position.x-originalDefender.position.x),Math.abs(p.position.y-originalDefender.position.y))===1);
   const adjacent=(a:Position,b:Position)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))===1;
   const threats=before.players.filter(p=>p.side!==attacker.side&&p.position&&adjacent(p.position,destination)&&p.posture!=="stunned"&&!(effect.defenderDown&&p.id===defender.id)&&tackleZones(before,p.side,p.position)===0);
+  const usefulAssist=before.players.some(enemy=>enemy.id!==defender.id&&enemy.side!==attacker.side&&enemy.position&&enemy.posture==="standing"&&adjacent(enemy.position,from)&&before.players.some(friend=>friend.id!==attacker.id&&friend.side===attacker.side&&!friend.used&&friend.position&&adjacent(friend.position,from)&&adjacent(friend.position,enemy.position!)&&attacker.posture==="standing"&&(attacker.skills.includes("Guard")||!before.players.some(o=>o.side!==attacker.side&&o.id!==enemy.id&&o.position&&adjacent(o.position,from)&&o.posture==="standing"))));
   return {
+    preservesUsefulAssist:usefulAssist,
     bloodLustWithoutEligibleNeighbour:!!attacker.bloodLustActive&&!before.players.some(p=>p.side===attacker.side&&p.rosterType==="Thrall"&&p.id!==carrier&&p.position&&adjacent(p.position,from)),
     enemyStrengths:threats.map(p=>p.st),enemyHasBlock:threats.some(p=>p.skills.includes("Block")),enemyHasTackle:threats.some(p=>p.skills.includes("Tackle")),
     otherOpponentPreventsMarking:!!originalDefender?.position&&before.players.some(p=>p.id!==attacker.id&&p.side!==defender.side&&p.position&&adjacent(p.position,originalDefender.position!)&&tackleZones(before,p.side,p.position)===0),
