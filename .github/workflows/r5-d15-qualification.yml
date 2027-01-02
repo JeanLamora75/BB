@@ -9,6 +9,7 @@ on:
       - 'engines/v4-hybrid/src/reach*.ts'
       - 'engines/v4-hybrid/src/drefsante-path-*.ts'
       - 'engines/v4-hybrid/src/drefsante-leap-policy.ts'
+      - 'engines/v4-hybrid/src/drefsante-action-availability.ts'
 permissions:
   contents: read
 jobs:
@@ -30,7 +31,7 @@ jobs:
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.model.utilities.PathsToGoToASquare > "$RUNNER_TEMP/paths.txt"
           python3 - "$RUNNER_TEMP/utilities.txt" "$RUNNER_TEMP/paths.txt" <<'PY'
           import re,sys
-          names={'evaluateNeighbour','isPotentiallyBestParcoursOfThisSize','getShortestPath','getPathOfSize','addParcours','getBestParcours'}
+          names={'evaluateNeighbour','isPotentiallyBestParcoursOfThisSize','getShortestPath','getPathOfSize','addParcours','getBestParcours','getPossibleParcoursToPlayer'}
           for filename in sys.argv[1:]:
               active=False
               for line in open(filename):
@@ -46,8 +47,8 @@ jobs:
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
           t=engines/v4-hybrid/tools
           mkdir -p "$RUNNER_TEMP/d15"
-          javac -cp "$jar" -d "$RUNNER_TEMP/d15" "$t/DrefsanteActionOracle.java" "$t/DrefsanteD15Oracle.java"
-          java -cp "$jar:$RUNNER_TEMP/d15" DrefsanteD15Oracle | grep -E '^(BOARD|SQUARE|END)' > "$RUNNER_TEMP/d15/native.txt"
+          javac -cp "$jar" -d "$RUNNER_TEMP/d15" "$t/DrefsanteActionOracle.java" "$t/DrefsanteD15Oracle.java" "$t/ReachOracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d15" DrefsanteD15Oracle | grep -E '^(BOARD|SQUARE|END|BLITZ|PRED)' > "$RUNNER_TEMP/d15/native.txt"
           npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
           "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
           node "$t/compare-d15-reach.mjs" "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d15/native.txt"
