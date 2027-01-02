@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { blockDice, blockDistribution, blockDistributionWithReroll, blockEffect, sampleBlock, sampleBlockWithReroll, selectBlockFace, type BlockPolicy } from "./block.js";
-import type { MatchState, Player } from "./state.js";
+import { blockDice, blockDistribution, blockDistributionWithReroll, blockEffect, sampleBlock, sampleBlockWithReroll, resolveDrefsanteBlockReroll, selectBlockFace, type BlockPolicy } from "./block.js";
+import { rollD6,type MatchState,type Player } from "./state.js";
 
 const player=(id:string,side:0|1,x:number,st:number,skills:readonly string[]=[]):Player=>({
   id,side,position:{x,y:7},posture:"standing",ma:6,st,ag:3,av:8,skills,used:false
@@ -118,5 +118,37 @@ test("reroll projection supports both choosers and unavailable resources",()=>{
     }
    }
   }
+ }
+});
+
+test("D17 negative dice use attacker preference for retry and defender preference for result",()=>{
+ const {s,att,def}=fixture(3,4),t=beginActivation(beginTurn(s),"a","block");
+ let seed=1;
+ for(;seed<100000;seed++){const a=rollD6(seed),b=rollD6(a.seed);if(a.value===1&&b.value===6)break;}
+ assert.ok(seed<100000);
+ const result=sampleBlockWithReroll(t,att.id,def.id,seed,false);
+ assert.equal(result.rerolled,false);
+ assert.equal(result.result.effect.attackerDown,true);
+ assert.equal(result.turn,t);
+ const dist=blockDistributionWithReroll(t,att,def,false);
+ // Only a double skull is worth retrying with the attacker's Block skill.
+ assert.equal(dist.filter(x=>x.rerolled).reduce((sum,x)=>sum+x.probability,0),1/36);
+});
+test("D17 Pro and Loner preserve resource use in simulation and projection",()=>{
+ for(const skills of [["Pro"],["Loner"],["Pro","Loner"]]){
+  const {s,def}=fixture(3,3),att=player("a",0,5,3,skills);
+  const t=beginActivation(beginTurn({...s,players:[att,def],ball:{kind:"carried",playerId:"d"}}),"a","block");
+  const dist=blockDistributionWithReroll(t,att,def,false);
+  assert.ok(Math.abs(dist.reduce((sum,e)=>sum+e.probability,0)-1)<1e-12);
+  for(let seed=1;seed<=256;seed++){
+   const r=sampleBlockWithReroll(t,"a","d",seed,false);
+   assert.ok(dist.some(e=>e.rerolled===r.rerolled&&JSON.stringify(e.effect)===JSON.stringify(r.result.effect)&&JSON.stringify(e.turn)===JSON.stringify(r.turn)));
+  }
+  assert.ok(dist.some(e=>!e.rerolled&&e.turn.match.rerolls[0]===1));
+  if(skills.includes("Pro"))assert.ok(dist.some(e=>e.rerolled&&e.turn.match.rerolls[0]===2&&e.turn.match.players[0]?.usedSkills?.includes("Pro")));
+  const unavailable={...t,resources:{...t.resources,teamReroll:false}};
+  const noTeam=resolveDrefsanteBlockReroll(unavailable,att,def,[1],false,()=>true);
+  assert.equal(noTeam.retry,skills.includes("Pro"));
+  assert.deepEqual(noTeam.turn.match.rerolls,[2,2]);
  }
 });

@@ -90,23 +90,25 @@ export function blockDistributionWithReroll(t:TurnState,att:Player,def:Player,su
   const policy:BlockPolicy={kind:"drefsante",surf};
   const dice=blockDice(t.match,att,def,ap),total=6**dice.count;
   const second=blockDistribution(t.match,att,def,ap,policy);
-  const counts=new Map<string,{effect:BlockEffect;rerolled:boolean;probability:number;turn:TurnState}>();
-  const add=(effect:BlockEffect,rerolled:boolean,probability:number,turn:TurnState)=>{
-    const key=JSON.stringify({effect,rerolled,turn}),old=counts.get(key);
-    counts.set(key,{effect,rerolled,turn,probability:(old?.probability??0)+probability});
+  const counts=new Map<string,{effect:BlockEffect;rerolled:boolean;count:number;turn:TurnState}>();
+  const pro=has(att,"Pro")&&!t.match.players.find(p=>p.id===att.id)?.usedSkills?.includes("Pro");
+  const prefixes=pro?(has(att,"Loner")?8:4):has(att,"Loner")?2:1;
+  const actor={...att,position:ap};
+  const add=(effect:BlockEffect,rerolled:boolean,count:number,turn:TurnState)=>{
+    const key=JSON.stringify([effect,rerolled,turn.match.rerolls,turn.resources.teamReroll,turn.match.players.find(p=>p.id===att.id)?.usedSkills]),old=counts.get(key);
+    counts.set(key,{effect,rerolled,turn,count:(old?.count??0)+count});
   };
   // At most three independent 4+ tests: initial Pro, Loner, retried Pro.
-  // Enumerate all eight prefixes, including duplicates of shorter chains.
+  // Enumerate the applicable prefixes, including duplicates of shorter chains.
   for(let n=0;n<total;n++){
     const faces=Array.from({length:dice.count},(_,i)=>Math.floor(n/6**i)%6+1);
     const selected=selectBlockFace(faces,att,def,dice.attackerChooses,policy);
-    for(let bits=0;bits<8;bits++){
+    for(let bits=0;bits<prefixes;bits++){
       let i=0;
-      const decision=resolveDrefsanteBlockReroll(t,att,def,faces,surf,()=>Boolean(bits&(1<<i++)));
-      const mass=1/(8*total);
-      if(decision.retry)for(const r of second)add(r.effect,true,mass*r.probability,decision.turn);
-      else add(blockEffect(selected,att,def),false,mass,decision.turn);
+      const decision=resolveDrefsanteBlockReroll(t,actor,def,faces,surf,()=>Boolean(bits&(1<<i++)));
+      if(decision.retry)for(const r of second)add(r.effect,true,Math.round(r.probability*total),decision.turn);
+      else add(blockEffect(selected,att,def),false,total,decision.turn);
     }
   }
-  return [...counts.values()];
+  return [...counts.values()].map(({count,...r})=>({...r,probability:count/(prefixes*total*total)}));
 }
