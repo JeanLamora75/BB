@@ -6,7 +6,7 @@ import {resolveBounce,resolveThrowIn,projectBallArrival} from "./ball-resolution
 import {resolveInjury,projectInjury,twoD6,classifyInjury,type Injury} from "./injury.js";
 import {tackleZones} from "./move-checks.js";
 import {chooseFollow,type FollowContext} from "./reactions.js";
-export type FollowDecision = (context:{before:MatchState;match:MatchState;attacker:Player;defender:Player;destination:Position;effect:BlockEffect})=>boolean;
+export type FollowDecision = (context:{before:MatchState;match:MatchState;attacker:Player;defender:Player;destination:Position;effect:BlockEffect;blitz?:boolean})=>boolean;
 export function drefsanteFollow(buildContext:(context:Parameters<FollowDecision>[0])=>FollowContext):FollowDecision {
   return context=>chooseFollow(buildContext(context));
 }
