@@ -12,7 +12,7 @@ function check(kind,a,b,where){
  if(failures.length<20)failures.push({kind,where,actual:a,expected:b});
 }
 const ids=["a","c","b"],round=p=>Math.round(Number(p)*1e9)/1e9;
-let initial,match,cache,origin,target,oldB,movedB,warmFlags,warmBuffers,stage,initialPath,initialOther,rawPath,label;
+let initial,proneState,match,cache,origin,target,oldB,movedB,warmFlags,warmBuffers,stage,initialPath,initialOther,rawPath,label;
 const replace=(s,id,patch)=>({...s,players:s.players.map(p=>p.id===id?{...p,...patch}:p)});
 const map=(cache,s,id)=>cache.getPossibleMoves(s,id).map(c=>[c.caseId,c.cost,round(c.probability)]);
 const fromNative=s=>s?s.split(",").map(row=>{const [id,c,p]=row.split(":");return [Number(id),Number(c),round(p)];}):[];
@@ -46,17 +46,20 @@ for(const line of readFileSync(process.argv[3],"utf8").split(/\r?\n/)){
   if(tag==="warm"){warmFlags=flags;warmBuffers=buffers;check("warm",flags,[true,true,true],label);}
   if(tag==="geometry"){check("geometry scope",flags,warmFlags,label);check("geometry buffers",buffers,warmBuffers,label);}
   if(tag==="player"){check("player scope",flags,[false,true,true],label);check("player buffers",buffers,warmBuffers,label);}
+  if(tag==="used"){check("used scope",flags,[false,true,true],label);check("used buffers",buffers,warmBuffers,label);}
   if(tag==="move"){check("move scope",flags,[false,false,true],label);}
   if(tag==="neighbors"){check("neighbor scope",flags,[false,false,true],label);check("neighbor buffers",buffers,[0,0],label);}
  }else if(line.startsWith("GEOM|")){
   const [,tag,raw]=line.split("|");
   if(tag!==stage){
-   if(tag==="prone")match=replace(match,"a",{posture:"prone"});
+   if(tag==="prone"){match=replace(match,"a",{posture:"prone"});proneState=match;}
    if(tag==="standing")match=replace(match,"a",{posture:"standing"});
+   if(tag==="used")match=replace(match,"a",{used:true});
+   if(tag==="usedRestored")match=replace(match,"a",{used:false});
    if(tag==="moved")match=replace(match,"b",{position:movedB});
    if(tag==="ball")match={...match,ball:{kind:"loose",position:oldB}};
    if(tag==="fresh"||tag==="ballFresh")match={...match};
-   if(["prone","standing","moved","ball","fresh","ballFresh"].includes(tag)){
+   if(["prone","standing","used","usedRestored","moved","ball","fresh","ballFresh"].includes(tag)){
     for(const id of ids)assert.equal(cache.isNativeReachCalculated(match,id),false);
     assert.equal(cache.isNativeReachCalculated(initial,"a"),true);
    }
@@ -72,8 +75,8 @@ for(const line of readFileSync(process.argv[3],"utf8").split(/\r?\n/)){
   check("fresh paths",map(new ReachCache(),{...match},id),expected,label+" "+tag+" "+id);
   counts.destinations+=expected.length;counts.freshMaps++;
  }else if(line.startsWith("STALEPATH|")){
-  const [,id,raw]=line.split("|");
-  check("retained native predecessor",map(cache,initial,id),fromNative(raw),label);
+  const [,tag,id,raw]=line.split("|");
+  check("retained native predecessor",map(cache,tag==="initial"?initial:proneState,id),fromNative(raw),label+" "+tag);
   counts.staleMaps++;
  }else if(line.startsWith("NEIGHALL|")){
   const [,tag,side,id,expected]=line.split("|"),key=Number(id);
@@ -95,6 +98,6 @@ for(const line of readFileSync(process.argv[3],"utf8").split(/\r?\n/)){
 }
 console.log("D16 matrix",JSON.stringify(counts),"divergences",JSON.stringify(errors));
 for(const f of failures)console.error(JSON.stringify(f));
-assert.equal(counts.boards,9);assert.equal(counts.scope,45);assert.equal(counts.freshMaps,216);
-assert.equal(counts.staleMaps,9);assert.equal(counts.neighborEntries,9*3*2*390);
+assert.equal(counts.boards,9);assert.equal(counts.scope,54);assert.equal(counts.freshMaps,270);
+assert.equal(counts.staleMaps,18);assert.equal(counts.neighborEntries,9*3*2*390);
 assert.deepEqual(errors,{});

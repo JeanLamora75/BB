@@ -60,11 +60,18 @@ public class DrefsanteD16Oracle extends DrefsanteActionOracle {
   emit(u,"geometry",from,to);
   update(player("a"),true,false);
   System.out.println("SCOPE|player|"+flags()+"|"+buffers(u));
-  System.out.println("STALEPATH|b|"+paths(u,player("b")));
+  System.out.println("STALEPATH|initial|b|"+paths(u,player("b")));
   // The proxy only dirties a. Recompute the dependent opponents before comparing the new state.
   update(player("b"),false,false);update(player("c"),false,false);
   emit(u,"prone",from,to);neighborMatrix(u,"prone");
-  update(player("a"),false,false);emit(u,"standing",from,to);
+  update(player("a"),false,false);
+  System.out.println("STALEPATH|prone|b|"+paths(u,player("b")));
+  update(player("b"),false,false);update(player("c"),false,false);
+  emit(u,"standing",from,to);
+  update(player("a"),false,true);
+  System.out.println("SCOPE|used|"+flags()+"|"+buffers(u));
+  emit(u,"used",from,to);
+  update(player("a"),false,false);emit(u,"usedRestored",from,to);
   warm(u);
   presenter.movePawn(player("b"),(y+dy)*26+x+3*dx);
   System.out.println("SCOPE|move|"+flags()+"|"+buffers(u));
