@@ -4,7 +4,7 @@ import {assessNativeTackleOrLeap} from "./drefsante-tackle-probability.js";
 import {nativeMovementProbabilityChecks,type NativeMovementProbabilityStep} from "./drefsante-probability-checks.js";
 import {nativePathProbability} from "./drefsante-path-probability.js";
 import {excludesNativeSource} from "./drefsante-exclusion-policy.js";
-import {nativeDistanceCache} from "./drefsante-distance.js";
+import {nativeDistanceCache,nativePlayerMovementBudget,type NativeMovementContext} from "./drefsante-distance.js";
 import {beginNativeWorklistPass} from "./drefsante-worklist.js";
 import {redundantLeapExtension} from "./drefsante-leap-policy.js";
 import {NativeHashSet} from "./drefsante-hash-order.js";
@@ -63,12 +63,22 @@ export function reconstructReachPath(node:ReachNode):readonly Position[]{
 
 /** Source-ordered Drefsante-style propagation with Leap availability.
  * Qualified on documented reference scenarios; not a universal equivalence claim. */
-export type DrefsanteReachOptions={spent?:number;blizzard?:boolean;leapUsed?:boolean;excludedDestinations?:readonly Position[];dodgeUsed?:boolean;sureFeetUsed?:boolean;proUsed?:boolean;dodgeAttempted?:boolean};
+export type DrefsanteReachOptions={spent?:number;blizzard?:boolean;leapUsed?:boolean;excludedDestinations?:readonly Position[];dodgeUsed?:boolean;sureFeetUsed?:boolean;proUsed?:boolean;dodgeAttempted?:boolean;nativeMovement?:NativeMovementContext};
 export function calculateReachAlternatives(match:MatchState,player:Player,options:DrefsanteReachOptions={}){
+ const context=options.nativeMovement;
+ if(!player.position)throw new Error("reach actor outside pitch");
+ const origin:ReachNode={position:{...player.position},steps:0,probability:1,previous:null};
+ const budget=context?nativePlayerMovementBudget(player,context):undefined;
+ if(context&&player.skills.some(s=>s.replace(/ /g,"")==="BallAndChain"||s.replace(/ /g,"")==="BloodLust"))
+  throw new Error("special native reach requires dedicated calculation");
+ const rise=context&&player.posture==="prone"&&!player.skills.some(s=>s.replace(/ /g,"")==="JumpUp")?3:0;
+ const spent=context?context.movementSpent+rise:options.spent??0;
+ const limit=budget===undefined?player.ma+(player.skills.includes("Sprint")?3:2):spent+budget;
+ const stationary=budget===undefined||budget!==0&&!player.used;
+ if(context&&budget!<=0)return {origin,alternatives:new Map<number,ReachNode[]>(),bestPaths:new Map<number,ReachNode>(),stationary};
+ if(context)player={...player,posture:"standing"};
  const grid=prepareReachGrid(match,player,options.blizzard);
- const spent=options.spent??0,limit=player.ma+(player.skills.includes("Sprint")?3:2);
  if(!Number.isInteger(spent)||spent<0||spent>limit)throw new Error("invalid movement spent");
- const origin:ReachNode={position:{...player.position!},steps:0,probability:1,previous:null};
  type Entry={node:ReachNode;facts:NativeStoredPath};
  const stored=new Map<number,NativeHashSet<Entry>>();
  // Native first addition aliases the stored object; later best replacements
@@ -83,7 +93,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  nativeExcluded.add(originKey);
  const occupied=(q:Position)=>grid.occupied[grid.index(q)]!==0;
  const distances=nativeDistanceCache(match);
- const canLeap=player.skills.includes("Leap")&&!options.leapUsed&&limit-spent>=2;
+ const canLeap=context?.phase!=="quickSnap"&&player.skills.includes("Leap")&&!options.leapUsed&&limit-spent>=2;
  for(let y=0;y<match.height;y++)for(let x=0;x<match.width;x++){
   const q={x,y};if(occupied(q)||!distances.canReach(origin.position,q,limit-spent,false,canLeap))nativeExcluded.add(grid.index(q));
  }
@@ -224,7 +234,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   const best=remembered.get(key)?.entry;
   if(best?.facts.acceptable)bestPaths.set(key,best.node);
  }
- return {origin,alternatives,bestPaths};
+ return {origin,alternatives,bestPaths,stationary};
 }
 export type ReachDestinationPaths=Readonly<{
  best:ReachNode;
