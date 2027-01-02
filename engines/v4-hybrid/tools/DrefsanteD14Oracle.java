@@ -29,6 +29,8 @@ public class DrefsanteD14Oracle extends DrefsanteActionOracle {
   if(a.isCheminsMisAJour||b.isCheminsMisAJour)throw new AssertionError("eager native map");
   int target=by*26+bx,origin=y*26+x;
   if(done){u.getPossibleMoves(a);if(a.isCheminsMisAJour)throw new AssertionError("done eagerly calculated");}
+  var invalid=u.getPathsToGoToSquare(a,-1);
+  if(invalid.size()!=0||invalid==u.getPathsToGoToSquare(a,-1)||!a.isCheminsMisAJour||b.isCheminsMisAJour)throw new AssertionError("invalid native query lifecycle");
   var first=u.getPathsToGoToSquare(a,target);
   boolean own=a.isCheminsMisAJour,other=b.isCheminsMisAJour;
   var second=u.getPathsToGoToSquare(a,target);

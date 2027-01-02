@@ -20,6 +20,10 @@ for(const line of readFileSync(process.argv[3],"utf8").trim().split("\n")){
  assert.equal(cache.isNativeReachCalculated(match,"a",options),false,line);
  assert.equal(cache.isNativeReachCalculated(match,"b"),false,line);
  if(done==="true"){assert.deepEqual(cache.getPossibleMoves(match,"a",options),[]);assert.equal(cache.isNativeReachCalculated(match,"a",options),false);}
+ const invalid=cache.getPathsToGoToSquare(match,"a",{x:-1,y:0},options);
+ assert.equal(invalid.paths.length,0,line);
+ assert.notEqual(cache.getPathsToGoToSquare(match,"a",{x:-1,y:0},options),invalid,line);
+ assert.equal(cache.isNativeReachCalculated(match,"a",options),true,line);
  const first=cache.getPathsToGoToSquare(match,"a",target,options);
  assert.equal(cache.isNativeReachCalculated(match,"a",options),own==="true",line);
  assert.equal(cache.isNativeReachCalculated(match,"b"),other==="true",line);

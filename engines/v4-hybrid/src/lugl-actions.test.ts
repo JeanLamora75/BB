@@ -137,7 +137,7 @@ test("Drefsante shorter approach only called when native path reaches target adj
  class FixtureCache extends ReachCache{
   calls=0;
   override lugl(){return {origin,destinations:new Map([[5*26+5,long]])};}
-  override drefsante(){this.calls++;return {origin,alternatives:new Map([[5*26+5,[short,long]]]),bestPaths:new Map([[5*26+5,long]])};}
+  override drefsante(){this.calls++;return {origin,alternatives:new Map([[5*26+5,[short,long]]]),bestPaths:new Map([[5*26+5,long]]),stationary:true};}
  }
  const cache=new FixtureCache(),policy={allows:()=>true,shortBlitzAlternatives:true};
  assert.equal(byKind(generateLuglCandidates(t,{},cache),"blitz").length,0);

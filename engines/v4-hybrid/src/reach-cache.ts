@@ -43,9 +43,9 @@ export class ReachCache{
  /** The first query calculates the entire map, including a failed destination.
   * Each square has a stable result object for this actor and snapshot. */
  getPathsToGoToSquare(match:MatchState,playerId:string,destination:Position,options:DrefsanteOptions={}):NativeSquarePaths{
-  if(!onPitch(match,destination))throw new Error("invalid native reach destination");
   const actual=this.nativeOptions(options),{player,entry}=this.drefsanteEntry(match,playerId,actual);
   const map=entry.drefsante??=calculateReachAlternatives(match,player,actual);
+  if(!onPitch(match,destination))return {paths:[]};
   const key=destination.y*match.width+destination.x;
   const squares=entry.squares??=new Map();
   let result=squares.get(key);
