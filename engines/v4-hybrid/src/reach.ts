@@ -72,7 +72,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  const skill=(name:string)=>player.skills.some(s=>s.replace(/ /g,"").toLowerCase()===name.toLowerCase());
  const chain=!!context&&skill("BallAndChain");
  const bloodLust=!!context&&skill("BloodLust")&&!options.bloodLustRollDone&&!player.bloodLustActive;
- const bloodLustFactor=(position:Position)=>!bloodLust||match.players.some(q=>q.id!==player.id&&q.side===player.side&&q.position&&q.rosterType==="Thrall"&&distance(q.position,position)===1)?1:5/6;
+ const bloodLustFactor=(position:Position)=>!bloodLust||match.players.some(q=>q.id!==player.id&&q.side===player.side&&q.position&&q.rosterType==="Thrall"&&!(match.ball.kind==="carried"&&match.ball.playerId===q.id)&&distance(q.position,position)===1)?1:5/6;
  const rise=context&&player.posture==="prone"&&!player.skills.some(s=>s.replace(/ /g,"")==="JumpUp")?3:0;
  const spent=context?context.movementSpent+rise:options.spent??0;
  const limit=budget===undefined?player.ma+(player.skills.includes("Sprint")?3:2):spent+budget;

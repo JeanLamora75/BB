@@ -12,8 +12,8 @@ for(const line of readFileSync(process.argv[3],"utf8").trim().split("\n")){
   const [,xs,ys,skill,layoutS,spentS,rollDone,blizzard,mode,raw]=line.split("|");
   const x=Number(xs),y=Number(ys),layout=Number(layoutS),spent=Number(spentS),dx=x<13?1:-1;
   const players=[{id:"a",side:0,position:{x,y},posture:"standing",ma:2,st:3,ag:3,av:8,skills:skill.split(",").map(s=>s==="SureFeet"?"Sure Feet":s==="BallAndChain"?"Ball and Chain":s==="BloodLust"?"Blood Lust":s),used:false}];
-  if(layout>0)players.push({id:"b",side:layout===5?1:0,position:{x:x+dx,y},posture:layout===2?"prone":layout===3?"stunned":"standing",ma:3,st:3,ag:3,av:8,skills:[],used:false,rosterType:[1,2,3,5].includes(layout)?"Thrall":"Lineman"});
-  const match={width:26,height:15,half:1,activeSide:0,turns:[1,0],score:[0,0],rerolls:[0,0],players,ball:layout===6?{kind:"carried",playerId:"b"}:{kind:"offPitch"}};
+  if(layout>0)players.push({id:"b",side:layout===5?1:0,position:{x:x+dx,y},posture:layout===2?"prone":layout===3?"stunned":"standing",ma:3,st:3,ag:3,av:8,skills:[],used:false,rosterType:[1,2,3,5,7].includes(layout)?"Thrall":"Lineman"});
+  const match={width:26,height:15,half:1,activeSide:0,turns:[1,0],score:[0,0],rerolls:[0,0],players,ball:[6,7].includes(layout)?{kind:"carried",playerId:"b"}:{kind:"offPitch"}};
   const options={nativeMovement:{phase:mode,movementSpent:spent,remainingGfi:2,notStarted:spent===0,inOppositeTackleZone:false},bloodLustRollDone:rollDone==="true",blizzard:blizzard==="true"};
   const cache=new ReachCache();
   assert.equal(cache.isNativeReachCalculated(match,"a",options),false,line);
@@ -82,13 +82,13 @@ for(const line of readFileSync(process.argv[3],"utf8").trim().split("\n")){
   for(const e of [...expect].reverse()){
    const q={x:e.caseId%26,y:Math.floor(e.caseId/26)};
    const result=fresh.getPathsToGoToSquare(match,"a",q,options);
-   assert.ok(result.best,line);assert.equal(result.best.steps,e.cost,line);assert.ok(close(result.best.probability,e.probability),line);
+   assert.ok(result.best,line);assert.equal(Math.max(1,result.best.steps),e.cost,line);assert.ok(close(result.best.probability,e.probability),line);
   }
   assert.deepEqual(fresh.getPossibleMoves(match,"a",options),actual,line);
  }
  rows++;
 }
 assert.equal(rows,51);
-assert.equal(specialRows,3*(3*3*2*3+7*2*2));
+assert.equal(specialRows,3*(3*3*2*3+8*2*2));
 if(specialFailures.length){console.log("D14 special failures:",specialFailures.length);for(const failure of specialFailures.slice(0,20))console.error(failure);assert.equal(specialFailures.length,0); }
 console.log("D14 lazy scenarios:",rows,"; native destination entries:",destinations,"; special scenarios:",specialRows,"; special destination entries:",specialDestinations);

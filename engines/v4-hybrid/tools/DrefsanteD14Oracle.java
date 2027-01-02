@@ -52,7 +52,7 @@ public class DrefsanteD14Oracle extends DrefsanteActionOracle {
   add(new String[]{"P","a","0",""+x,""+y,"2","3","standing","NOT_DONE",skill,"0"});
   if(layout>0){
    int side=layout==5?1:0;
-   String type=layout==1||layout==2||layout==3||layout==5?"Thrall":"Lineman";
+   String type=layout==1||layout==2||layout==3||layout==5||layout==7?"Thrall":"Lineman";
    Player p=new Player("Vampire",type,"b",2,3,3,3,8,"G","ASP",RACE);
    p.resetSkillNotUsed();
    p.setStatus(layout==2?Player.Status.KNOCKED_DOWN:layout==3?Player.Status.STUNNED:Player.Status.OK);
@@ -62,7 +62,7 @@ public class DrefsanteD14Oracle extends DrefsanteActionOracle {
   init();var a=player("a");a.isBloodLustRollDone=rollDone;
   if(blizzard)board.setWeather(be.drefsante.bloodbowl.presenter.Lrb6Rules.Weather.BLIZZARD);
   if(mode.equals("quickSnap"))board.setMode(FullBoardModel.Mode.QUICK_SNAP);
-  if(layout==6){var b=player("b");board.setBallLocation(b.getSquareId());board.setPlayerWithBall(b);}
+  if(layout==6||layout==7){var b=player("b");board.setBallLocation(b.getSquareId());board.setPlayerWithBall(b);}
   if(spent>0){
    boolean found=false;
    for(var field:Player.class.getDeclaredFields()){
@@ -94,7 +94,7 @@ public class DrefsanteD14Oracle extends DrefsanteActionOracle {
    scenario(p[0],p[1],1,0,"prone","play",false,false,0,0);
    for(String skill:new String[]{"BallAndChain","BallAndChain,SureFeet","BallAndChain,Pro"})for(int layout:new int[]{0,1,5})for(boolean blizzard:new boolean[]{false,true})for(int spent:new int[]{0,2,4})
     special(p[0],p[1],skill,layout,spent,false,blizzard,"play");
-   for(int layout=0;layout<=6;layout++)for(boolean rollDone:new boolean[]{false,true})for(String mode:new String[]{"play","quickSnap"})
+   for(int layout=0;layout<=7;layout++)for(boolean rollDone:new boolean[]{false,true})for(String mode:new String[]{"play","quickSnap"})
     special(p[0],p[1],"BloodLust",layout,0,rollDone,false,mode);
   }
  }
