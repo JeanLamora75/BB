@@ -17,7 +17,11 @@ export const nativeDefenseCarrierPush=(draw:SelectiveDraw):PushChoice=>(s,p,choi
   if(!adjacent.length)return -edge(q);
   return adjacent.reduce((n,a)=>n+(!a.used&&hasNativeTackleZone(a)?100:a.used&&hasNativeTackleZone(a)?1:0),0);
  };
- const border=candidates.filter(q=>edge(q)===0);
+ const skills=p.skills.map(x=>x.replace(/ /g,"").toLowerCase());
+ const teammate=(x:number,y:number)=>s.players.some(a=>a.side===p.side&&a.position?.x===x&&a.position?.y===y);
+ const border=candidates.filter(q=>!skills.includes("standfirm")&&!skills.includes("sidestep")&&(
+  q.x===0&&!teammate(1,q.y)||q.x===s.width-1&&!teammate(s.width-2,q.y)||
+  q.y===0&&!teammate(q.x,1)||q.y===s.height-1&&!teammate(q.x,s.height-2)));
  if(border.length===1)return border[0];
  const bestSupport=Math.max(...candidates.map(support)),supported=candidates.filter(q=>support(q)===bestSupport);
  const bestGoal=Math.max(...supported.map(q=>goal(q.x))),best=supported.filter(q=>goal(q.x)===bestGoal).sort((a,b)=>a.y-b.y||a.x-b.x);
