@@ -65,4 +65,4 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
           "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
           node "$t/compare-d16-cache.mjs" "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d16/native.txt"
-          node --test "$RUNNER_TEMP/v4-build/reach.test.js" "$RUNNER_TEMP/v4-build/drefsante-distance.test.js"
+          node --test "$RUNNER_TEMP/v4-build/reach.test.js" "$RUNNER_TEMP/v4-build/drefsante-distance.test.js" "$RUNNER_TEMP/v4-build/reach-cache-d16.test.js"

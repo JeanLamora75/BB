@@ -4,7 +4,7 @@ import {pathToFileURL} from "node:url";
 const root=process.argv[2],{ReachCache}=await import(pathToFileURL(root+"/reach-cache.js"));
 const {nativeDistanceCache}=await import(pathToFileURL(root+"/drefsante-distance.js"));
 const {nativeNeighbourCache}=await import(pathToFileURL(root+"/drefsante-neighbour-cache.js"));
-const counts={boards:0,scope:0,geometry:0,destinations:0,neighbors:0,freshMaps:0};
+const counts={boards:0,scope:0,geometry:0,destinations:0,neighbors:0,neighborEntries:0,staleMaps:0,freshMaps:0};
 const errors={},failures=[];
 function check(kind,a,b,where){
  if(JSON.stringify(a)===JSON.stringify(b))return;
@@ -17,7 +17,7 @@ const replace=(s,id,patch)=>({...s,players:s.players.map(p=>p.id===id?{...p,...p
 const map=(cache,s,id)=>cache.getPossibleMoves(s,id).map(c=>[c.caseId,c.cost,round(c.probability)]);
 const fromNative=s=>s?s.split(",").map(row=>{const [id,c,p]=row.split(":");return [Number(id),Number(c),round(p)];}):[];
 const geom=s=>{const d=nativeDistanceCache(s),a=[];for(const ball of [false,true])for(const diag of [false,true])a.push(d.distance(origin,target,ball,diag));return a;};
-const nids=(s,side,pos)=>nativeNeighbourCache(s).opposite(side,pos).map(p=>p.id).sort().join(",");
+const nids=(s,side,pos)=>nativeNeighbourCache(s).opposite(side,pos).map(p=>p.id).join(",");
 for(const line of readFileSync(process.argv[3],"utf8").split(/\r?\n/)){
  if(line.startsWith("BOARD|")){
   const [,xs,ys,mas]=line.split("|"),[x,y,ma]=[xs,ys,mas].map(Number),dx=x<13?1:-1,dy=y<7?1:-1;
@@ -71,6 +71,15 @@ for(const line of readFileSync(process.argv[3],"utf8").split(/\r?\n/)){
   check("moves",actual,expected,label+" "+tag+" "+id);
   check("fresh paths",map(new ReachCache(),{...match},id),expected,label+" "+tag+" "+id);
   counts.destinations+=expected.length;counts.freshMaps++;
+ }else if(line.startsWith("STALEPATH|")){
+  const [,id,raw]=line.split("|");
+  check("retained native predecessor",map(cache,initial,id),fromNative(raw),label);
+  counts.staleMaps++;
+ }else if(line.startsWith("NEIGHALL|")){
+  const [,tag,side,id,expected]=line.split("|"),key=Number(id);
+  const state=tag==="initial"?initial:tag==="prone"?replace(initial,"a",{posture:"prone"}):replace(initial,"b",{position:movedB});
+  check("neighbor ordered",nids(state,Number(side),{x:key%26,y:Math.floor(key/26)}),expected,label+" "+tag+" "+side+" "+id);
+  counts.neighborEntries++;
  }else if(line.startsWith("NEIGH|")){
   const moved=replace(initial,"b",{position:movedB});
   const [,,left,right]=line.split("|");
@@ -87,4 +96,5 @@ for(const line of readFileSync(process.argv[3],"utf8").split(/\r?\n/)){
 console.log("D16 matrix",JSON.stringify(counts),"divergences",JSON.stringify(errors));
 for(const f of failures)console.error(JSON.stringify(f));
 assert.equal(counts.boards,9);assert.equal(counts.scope,45);assert.equal(counts.freshMaps,216);
+assert.equal(counts.staleMaps,9);assert.equal(counts.neighborEntries,9*3*2*390);
 assert.deepEqual(errors,{});

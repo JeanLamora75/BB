@@ -14,7 +14,11 @@ public class DrefsanteD16Oracle extends DrefsanteActionOracle {
  static Field field(Class<?> cls,String name)throws Exception{var f=cls.getDeclaredField(name);f.setAccessible(true);return f;}
  static int buffer(Utilities u,String name)throws Exception{return ((Map<?,?>)field(Utilities.class,name).get(u)).size();}
  static String buffers(Utilities u)throws Exception{return buffer(u,"oppositeNeighbourPlayersBufferForSelectedTeam")+"|"+buffer(u,"oppositeNeighbourPlayersBufferForUnSelectedTeam");}
- static String neighbors(Utilities u,Player p,int q){return ids(u.getOppositeNeighbourPlayersBuffer(p,q));}
+ static String neighbors(Utilities u,Player p,int q){return u.getOppositeNeighbourPlayersBuffer(p,q).stream().map(DrefsanteActionOracle::id).collect(java.util.stream.Collectors.joining(","));}
+ static void neighborMatrix(Utilities u,String tag){
+  for(int side=0;side<2;side++)for(int q=0;q<390;q++)
+   System.out.println("NEIGHALL|"+tag+"|"+side+"|"+q+"|"+neighbors(u,player(side==0?"a":"b"),q));
+ }
  static void warm(Utilities u)throws Exception{
   for(String id:new String[]{"a","c","b"})u.getPathsToGoToSquare(player(id),player(id).getSquareId());
   neighbors(u,player("a"),player("a").getSquareId());
@@ -49,14 +53,17 @@ public class DrefsanteD16Oracle extends DrefsanteActionOracle {
   init();var u=presenter.getUtilities();int from=y*26+x,to=(y+2*dy)*26+x+2*dx;
   int oldB=player("b").getSquareId();
   System.out.println("BOARD|"+x+"|"+y+"|"+ma);
-  warm(u);emit(u,"initial",from,to);
+  warm(u);emit(u,"initial",from,to);neighborMatrix(u,"initial");
   System.out.println("SCOPE|warm|"+flags()+"|"+buffers(u));
   u.cleanCached();
   System.out.println("SCOPE|geometry|"+flags()+"|"+buffers(u));
   emit(u,"geometry",from,to);
   update(player("a"),true,false);
   System.out.println("SCOPE|player|"+flags()+"|"+buffers(u));
-  emit(u,"prone",from,to);
+  System.out.println("STALEPATH|b|"+paths(u,player("b")));
+  // The proxy only dirties a. Recompute the dependent opponents before comparing the new state.
+  update(player("b"),false,false);update(player("c"),false,false);
+  emit(u,"prone",from,to);neighborMatrix(u,"prone");
   update(player("a"),false,false);emit(u,"standing",from,to);
   warm(u);
   presenter.movePawn(player("b"),(y+dy)*26+x+3*dx);
@@ -66,7 +73,7 @@ public class DrefsanteD16Oracle extends DrefsanteActionOracle {
   System.out.println("SCOPE|neighbors|"+flags()+"|"+buffers(u));
   System.out.println("NEIGH|moved|"+neighbors(u,player("a"),from)+"|"+neighbors(u,player("b"),oldB));
   u.cleanCached();update(player("b"),false,false);
-  emit(u,"moved",from,to);
+  emit(u,"moved",from,to);neighborMatrix(u,"moved");
   // Recalculate all three paths from scratch, with a different Utilities object.
   for(String id:new String[]{"a","c","b"})player(id).isCheminsMisAJour=false;
   var fresh=new Utilities(board);emit(fresh,"fresh",from,to);

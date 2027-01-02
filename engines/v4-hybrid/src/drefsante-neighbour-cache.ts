@@ -11,7 +11,8 @@ export class NativeNeighbourCache{
   const buffer=this.buffers[side],key=position.y*this.match.width+position.x;
   let players=buffer.get(key);
   if(!players){
-   players=this.match.players.filter(p=>p.side!==side&&p.position!==null&&distance(p.position,position)===1);
+   players=this.match.players.filter(p=>p.side!==side&&p.position!==null&&distance(p.position,position)===1)
+    .sort((a,b)=>(a.position!.y*this.match.width+a.position!.x)-(b.position!.y*this.match.width+b.position!.x));
    buffer.set(key,players);
   }
   return players;
