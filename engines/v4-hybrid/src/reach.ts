@@ -63,21 +63,36 @@ export function reconstructReachPath(node:ReachNode):readonly Position[]{
 
 /** Source-ordered Drefsante-style propagation with Leap availability.
  * Qualified on documented reference scenarios; not a universal equivalence claim. */
-export type DrefsanteReachOptions={spent?:number;blizzard?:boolean;leapUsed?:boolean;excludedDestinations?:readonly Position[];dodgeUsed?:boolean;sureFeetUsed?:boolean;proUsed?:boolean;dodgeAttempted?:boolean;nativeMovement?:NativeMovementContext};
+export type DrefsanteReachOptions={spent?:number;blizzard?:boolean;leapUsed?:boolean;excludedDestinations?:readonly Position[];dodgeUsed?:boolean;sureFeetUsed?:boolean;proUsed?:boolean;dodgeAttempted?:boolean;nativeMovement?:NativeMovementContext;bloodLustRollDone?:boolean};
 export function calculateReachAlternatives(match:MatchState,player:Player,options:DrefsanteReachOptions={}){
  const context=options.nativeMovement;
  if(!player.position)throw new Error("reach actor outside pitch");
- const origin:ReachNode={position:{...player.position},steps:0,probability:1,previous:null};
+ let origin:ReachNode={position:{...player.position},steps:0,probability:1,previous:null};
  const budget=context?nativePlayerMovementBudget(player,context):undefined;
- if(context&&player.skills.some(s=>s.replace(/ /g,"")==="BallAndChain"||s.replace(/ /g,"")==="BloodLust"))
-  throw new Error("special native reach requires dedicated calculation");
+ const skill=(name:string)=>player.skills.some(s=>s.replace(/ /g,"")===name);
+ const chain=!!context&&skill("BallAndChain");
+ const bloodLust=!!context&&skill("BloodLust")&&!options.bloodLustRollDone&&!player.bloodLustActive;
+ const bloodLustFactor=(position:Position)=>!bloodLust||match.players.some(q=>q.id!==player.id&&q.side===player.side&&q.position&&q.rosterType==="Thrall"&&distance(q.position,position)===1)?1:5/6;
  const rise=context&&player.posture==="prone"&&!player.skills.some(s=>s.replace(/ /g,"")==="JumpUp")?3:0;
  const spent=context?context.movementSpent+rise:options.spent??0;
  const limit=budget===undefined?player.ma+(player.skills.includes("Sprint")?3:2):spent+budget;
- const stationary=budget===undefined||budget!==0&&!player.used;
- if(context&&budget!<=0)return {origin,alternatives:new Map<number,ReachNode[]>(),bestPaths:new Map<number,ReachNode>(),stationary};
+ const stationary=!chain&&(budget===undefined||budget!==0&&!player.used);
+ if(context&&budget!<=0&&!chain||chain&&budget===0)return {origin,alternatives:new Map<number,ReachNode[]>(),bestPaths:new Map<number,ReachNode>(),stationary};
  if(context)player={...player,posture:"standing"};
  const grid=prepareReachGrid(match,player,options.blizzard);
+ if(chain){
+  const alternatives=new Map<number,ReachNode[]>(),bestPaths=new Map<number,ReachNode>();
+  const excluded=new Set((options.excludedDestinations??[]).map(q=>grid.index(q)));
+  for(const [dx,dy] of [[0,-1],[-1,0],[1,0],[0,1]]){
+   const position={x:origin.position.x+dx!,y:origin.position.y+dy!};
+   if(!onPitch(match,position)||excluded.has(grid.index(position)))continue;
+   const checks=spent>=player.ma?[{value:grid.rush,hasSkillReroll:skill("SureFeet")&&!options.sureFeetUsed}]:[];
+   const probability=context?.phase==="quickSnap"?1:nativePathProbability(checks,skill("Pro")&&!options.proUsed).probability;
+   const node:ReachNode={position,steps:1,probability,previous:origin,edge:"move",containsLeap:false};
+   alternatives.set(grid.index(position),[node]);bestPaths.set(grid.index(position),node);
+  }
+  return {origin,alternatives,bestPaths,stationary};
+ }
  if(!Number.isInteger(spent)||spent<0||spent>limit)throw new Error("invalid movement spent");
  type Entry={node:ReachNode;facts:NativeStoredPath};
  const stored=new Map<number,NativeHashSet<Entry>>();
@@ -158,7 +173,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   const stepFacts=nativeStep(node,position,edge);
   const stepsForProbability=[...(probabilitySteps.get(node)??[]),stepFacts];
   const checks=nativeMovementProbabilityChecks(stepsForProbability,{dodge:player.skills.includes("Dodge")&&!options.dodgeUsed,sureFeet:player.skills.includes("Sure Feet")&&!options.sureFeetUsed});
-  const probability=nativePathProbability(checks,player.skills.includes("Pro")&&!options.proUsed).probability;
+  const probability=context?.phase==="quickSnap"?1:nativePathProbability(checks,player.skills.includes("Pro")&&!options.proUsed).probability;
   const candidate:ReachNode={position,steps,probability,previous:node,edge,containsLeap};
   probabilitySteps.set(candidate,stepsForProbability);
   if(dodgeAttempted.has(node)||stepFacts.attemptsDodge)dodgeAttempted.add(candidate);
@@ -233,6 +248,17 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
   if(nodes.length)alternatives.set(key,nodes);
   const best=remembered.get(key)?.entry;
   if(best?.facts.acceptable)bestPaths.set(key,best.node);
+ }
+ if(bloodLust){
+  if(stationary)origin={...origin,probability:origin.probability*bloodLustFactor(origin.position)};
+  for(const [key,best] of bestPaths){
+   const factor=bloodLustFactor(best.position);
+   if(factor===1)continue;
+   const adjusted={...best,probability:best.probability*factor};
+   bestPaths.set(key,adjusted);
+   const paths=alternatives.get(key);
+   if(paths?.includes(best))alternatives.set(key,paths.map(p=>p===best?adjusted:p));
+  }
  }
  return {origin,alternatives,bestPaths,stationary};
 }

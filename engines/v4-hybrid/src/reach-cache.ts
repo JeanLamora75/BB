@@ -17,7 +17,7 @@ export class ReachCache{
   if(!player)throw new Error("unknown reach player");
   let entries=this.snapshots.get(match);
   if(!entries){entries=new Map();this.snapshots.set(match,entries);}
-  const key=JSON.stringify([playerId,options.spent??0,options.blizzard??false,options.leapUsed??false,excluded,options.dodgeUsed??false,options.sureFeetUsed??false,options.proUsed??false,options.dodgeAttempted??false,options.nativeMovement?[options.nativeMovement.phase,options.nativeMovement.movementSpent,options.nativeMovement.remainingGfi,options.nativeMovement.notStarted,options.nativeMovement.inOppositeTackleZone]:null]);
+  const key=JSON.stringify([playerId,options.spent??0,options.blizzard??false,options.leapUsed??false,excluded,options.dodgeUsed??false,options.sureFeetUsed??false,options.proUsed??false,options.dodgeAttempted??false,options.bloodLustRollDone??false,options.nativeMovement?[options.nativeMovement.phase,options.nativeMovement.movementSpent,options.nativeMovement.remainingGfi,options.nativeMovement.notStarted,options.nativeMovement.inOppositeTackleZone]:null]);
   let entry=entries.get(key);
   if(!entry){entry={};entries.set(key,entry);}
   return {player,entry};
