@@ -2,6 +2,7 @@ import java.lang.reflect.*;
 import java.util.*;
 import be.drefsante.bloodbowl.model.*;
 import be.drefsante.bloodbowl.presenter.*;
+import be.drefsante.boarding_game.dice.Dice.BloodbowlDice;
 
 public class DrefsanteD17Oracle extends DrefsanteActionOracle {
  static class TurnBoard extends FullBoardModel {
@@ -51,7 +52,38 @@ public class DrefsanteD17Oracle extends DrefsanteActionOracle {
   Object ai=dialog(team);Method m=ai.getClass().getMethod("askForReroll",Player.class);
   System.out.println("ORD|"+side+"|"+turn+"|"+stock+"|"+mode+"|"+thrower+"|"+ball+"|"+m.invoke(ai,player("a")));
  }
+ static String skills(int mask,String... names){
+  List<String> s=new ArrayList<>();for(int i=0;i<names.length;i++)if((mask&(1<<i))!=0)s.add(names[i]);return s.isEmpty()?"-":String.join(",",s);
+ }
+ static String names(List<?> faces){return String.join(",",faces.stream().map(f->((Enum<?>)f).name()).toList());}
+ static void block(int am,int dm,boolean same,boolean carrier,int layout)throws Exception{
+  reset();boolean blitz=layout%2==1,edge=layout>=2;
+  add(new String[]{"P","a","0","10",edge?"1":"7","4","3","standing",blitz?"BLITZ":"BLOCK",skills(am,"Block","Wrestle","Tackle"),"0"});
+  add(new String[]{"P","d",same?"0":"1",edge?"10":"11",edge?"0":"7","4","3","standing","NOT_DONE",skills(dm,"Block","Wrestle","Dodge"),"0"});
+  add(new String[]{"P","e","1","20","7","4","3","standing","NOT_DONE","-","0"});
+  initTurn(4);Player att=player("a"),def=player("d");
+  if(carrier){board.setBallLocation(def.getSquareId());board.setPlayerWithBall(def);}
+  boolean surf=Lrb6Rules.getIsPushingOutOfPitch(att,att.getSquareId(),def,!blitz,presenter.getUtilities());
+  Object ai=dialog(a);Class<?> type=ai.getClass();
+  Method priorities=type.getDeclaredMethod("getBestPrioritiesAttacker",Player.class,Player.class);priorities.setAccessible(true);
+  Method choose=type.getDeclaredMethod("askWhichDice",List.class,Player.class,Player.class,boolean.class);choose.setAccessible(true);
+  Method reroll=type.getMethod("askRerollForBlock",List.class,Player.class,Player.class,boolean.class);
+  System.out.println("BLOCK|"+am+"|"+dm+"|"+same+"|"+carrier+"|"+layout+"|"+surf+"|"+names((List<?>)priorities.invoke(ai,att,def)));
+  BloodbowlDice[] faces={BloodbowlDice.ATTACKER_DOWN,BloodbowlDice.BOTH_DOWN,BloodbowlDice.PUSHED,BloodbowlDice.DEFENDER_STUMBLES,BloodbowlDice.DEFENDER_DOWN};
+  List<List<BloodbowlDice>> sets=new ArrayList<>();
+  for(var x:faces){sets.add(List.of(x));for(var y:faces)sets.add(List.of(x,y));}
+  for(int i=0;i<faces.length;i++)sets.add(List.of(faces[i],faces[(i+2)%5],faces[i]));
+  for(boolean chooser:new boolean[]{false,true}){
+   Object d=dialog(chooser?a:b);
+   for(List<BloodbowlDice> set:sets){
+    int selected=(Integer)choose.invoke(d,set,att,def,chooser);
+    boolean r=(Boolean)reroll.invoke(d,set,att,def,chooser);
+    System.out.println("DICE|"+chooser+"|"+names(set)+"|"+selected+"|"+r);
+   }
+  }
+ }
  public static void main(String[] args)throws Exception{
   for(int side=0;side<2;side++)for(int turn:new int[]{1,4,7,8})for(int stock:new int[]{0,1,2,4,7})for(int mode=0;mode<4;mode++)for(boolean thrower:new boolean[]{false,true})for(int ball=0;ball<8;ball++)ordinary(side,turn,stock,mode,thrower,ball);
+  for(int am=0;am<8;am++)for(int dm=0;dm<8;dm++)for(boolean same:new boolean[]{false,true})for(boolean carrier:new boolean[]{false,true})for(int layout=0;layout<4;layout++)block(am,dm,same,carrier,layout);
  }
 }
