@@ -21,15 +21,15 @@ jobs:
           set -euo pipefail
           jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
           sha256sum "$jar"
-          for name in DialogAI FullBoardPresenter DialogPresenter UtilitiesAI Utilities 'DialogAI$1'; do
+          for name in DialogAI FullBoardPresenter DialogPresenter UtilitiesAI Utilities Player 'DialogAI$1'; do
             cls=$(jar tf "$jar" | grep -F "/${name}.class" | head -n 1 | sed 's@/@.@g;s/\.class$//')
             javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/$name.txt"
           done
           python3 - "$RUNNER_TEMP" <<'PY'
           import pathlib,re,sys
           root=pathlib.Path(sys.argv[1])
-          pattern=re.compile(r'push|follow|bribe|intercept|skill|SquareNextFriendly|NumberOfOpposite|Border|FarestSquares|ClosestSquares|TDArea|DistanceFromTouchDown|isNextBall|compare|hasBall',re.I)
-          for name in ('DialogAI','UtilitiesAI','Utilities','DialogAI$1'):
+          pattern=re.compile(r'push|follow|bribe|intercept|skill|SquareNextFriendly|NumberOfOpposite|Border|FarestSquares|ClosestSquares|TDArea|DistanceFromTouchDown|isNextBall|compare|hasBall|lambda\$|isAtLeastTwoSquareFromBoard|isCloserToBall|isLastTurn|isLastTeamToPlay|hasFinishedToMove|hasTacklingZone|isCanReachTheBall',re.I)
+          for name in ('DialogAI','UtilitiesAI','Utilities','Player','DialogAI$1'):
               print('CLASS',name)
               active=False
               for line in (root/(name+'.txt')).read_text().splitlines():
