@@ -82,8 +82,49 @@ public class DrefsanteD17Oracle extends DrefsanteActionOracle {
    }
   }
  }
+ static void install(Team team)throws Exception{
+  Object ai=dialog(team),dp=presenter.getDialogPresenter();
+  Method get=dp.getClass().getDeclaredMethod("getDialoger",Team.class);get.setAccessible(true);
+  for(Field q:dp.getClass().getDeclaredFields()){
+   if(Modifier.isStatic(q.getModifiers()))continue;q.setAccessible(true);
+   if(q.getType()!=Object.class&&q.getType().isInstance(ai))q.set(dp,ai);
+   else if(Map.class.isAssignableFrom(q.getType())&&q.get(dp) instanceof Map map&&q.getGenericType().getTypeName().contains("Dialog"))map.put(team,ai);
+  }
+  if(get.invoke(dp,team)!=ai)throw new IllegalStateException("native DialogAI not installed");
+ }
+ static void selectActor(Player p)throws Exception{
+  for(Class<?> c=FullBoardPresenter.class;c!=null;c=c.getSuperclass()){
+   for(Field q:c.getDeclaredFields())if(q.getName().equals("pawnSelected")&&q.getType()==Player.class){q.setAccessible(true);q.set(presenter,p);return;}
+   for(Method m:c.getDeclaredMethods())if(m.getName().equals("setPawnSelected")&&Arrays.equals(m.getParameterTypes(),new Class<?>[]{Player.class})){m.setAccessible(true);m.invoke(presenter,p);return;}
+  }
+  throw new IllegalStateException("selected pawn property absent");
+ }
+ static void seed(int... faces)throws Exception{
+  Field field=be.drefsante.boarding_game.dice.Dice.class.getDeclaredField("generator");field.setAccessible(true);
+  Random nativeRandom=(Random)field.get(null),probe=new Random();
+  for(long s=0;s<5000000;s++){probe.setSeed(s);boolean match=true;for(int f:faces)if((int)(probe.nextDouble()*6+1)!=f){match=false;break;}if(match){nativeRandom.setSeed(s);return;}}
+  throw new IllegalStateException("no seed for requested dice prefix");
+ }
+ static void chain(int mode,int stock,boolean chooser,boolean carrier,int set,int d,int e,int h)throws Exception{
+  reset();
+  add(new String[]{"P","a","0","10","7","4","3","standing","BLOCK",skills(mode,"Pro","Loner"),"0"});
+  add(new String[]{"P","d","1","11","7","4","3","standing","NOT_DONE","-","0"});
+  initTurn(4);Player att=player("a"),def=player("d");selectActor(att);stock(a,stock);install(a);
+  if(carrier){board.setBallLocation(def.getSquareId());board.setPlayerWithBall(def);}
+  List<BloodbowlDice> faces=switch(set){
+   case 0->List.of(BloodbowlDice.ATTACKER_DOWN);
+   case 1->List.of(BloodbowlDice.PUSHED);
+   case 2->List.of(BloodbowlDice.ATTACKER_DOWN,BloodbowlDice.DEFENDER_DOWN);
+   case 3->List.of(BloodbowlDice.BOTH_DOWN,BloodbowlDice.PUSHED);
+   default->throw new AssertionError();
+  };
+  seed(d,e,h);
+  boolean retry=presenter.askRerollForBlock(faces,chooser,att,def);
+  System.out.println("CHAIN|"+mode+"|"+stock+"|"+chooser+"|"+carrier+"|"+set+"|"+d+"|"+e+"|"+h+"|"+retry+"|"+a.getReroll()+"|"+((mode&1)!=0&&!att.hasSkillNotUsed(Skills.Skill.Pro)));
+ }
  public static void main(String[] args)throws Exception{
   for(int side=0;side<2;side++)for(int turn:new int[]{1,4,7,8})for(int stock:new int[]{0,1,2,4,7})for(int mode=0;mode<4;mode++)for(boolean thrower:new boolean[]{false,true})for(int ball=0;ball<8;ball++)ordinary(side,turn,stock,mode,thrower,ball);
   for(int am=0;am<8;am++)for(int dm=0;dm<8;dm++)for(boolean same:new boolean[]{false,true})for(boolean carrier:new boolean[]{false,true})for(int layout=0;layout<4;layout++)block(am,dm,same,carrier,layout);
+  for(int mode=0;mode<4;mode++)for(int stock=0;stock<2;stock++)for(boolean chooser:new boolean[]{false,true})for(boolean carrier:new boolean[]{false,true})for(int set=0;set<4;set++)for(int d:new int[]{1,6})for(int e:new int[]{1,6})for(int h:new int[]{1,6})chain(mode,stock,chooser,carrier,set,d,e,h);
  }
 }
