@@ -65,7 +65,11 @@ export function followStateFacts(c:Parameters<FollowDecision>[0]){
   const nextBall=(p:Position)=>!!ball&&Math.max(Math.abs(p.x-ball.x),Math.abs(p.y-ball.y))===1;
   const originalDefender=before.players.find(p=>p.id===defender.id);
   const defenderNeighbours=before.players.filter(p=>p.id!==defender.id&&p.side===defender.side&&p.position&&originalDefender?.position&&Math.max(Math.abs(p.position.x-originalDefender.position.x),Math.abs(p.position.y-originalDefender.position.y))===1);
+  const adjacent=(a:Position,b:Position)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))===1;
+  const threats=before.players.filter(p=>p.side!==attacker.side&&p.position&&adjacent(p.position,destination)&&p.posture!=="stunned"&&!(effect.defenderDown&&p.id===defender.id)&&tackleZones(before,p.side,p.position)===0);
   return {
+    bloodLustWithoutEligibleNeighbour:!!attacker.bloodLustActive&&!before.players.some(p=>p.side===attacker.side&&p.rosterType==="Thrall"&&p.id!==carrier&&p.position&&adjacent(p.position,from)),
+    enemyStrengths:threats.map(p=>p.st),enemyHasBlock:threats.some(p=>p.skills.includes("Block")),enemyHasTackle:threats.some(p=>p.skills.includes("Tackle")),
     allDefenderNeighboursFinished:defenderNeighbours.every(p=>p.used),
     fromBorder:border(from),toBorder:border(destination),
     fromNextBall:nextBall(from),toNextBall:nextBall(destination),fromIsNextBall:nextBall(from),
