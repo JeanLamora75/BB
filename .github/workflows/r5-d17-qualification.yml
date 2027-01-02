@@ -8,6 +8,8 @@ on:
       - 'engines/v4-hybrid/tools/compare-d17-dialog.mjs'
       - 'engines/v4-hybrid/src/reactions.ts'
       - 'engines/v4-hybrid/src/ordinary-reroll-policy.ts'
+      - 'engines/v4-hybrid/src/drefsante-block-metrics.ts'
+      - 'engines/v4-hybrid/src/activation.ts'
       - 'engines/v4-hybrid/src/block*.ts'
       - 'engines/v4-hybrid/src/move-resolution.ts'
 permissions:

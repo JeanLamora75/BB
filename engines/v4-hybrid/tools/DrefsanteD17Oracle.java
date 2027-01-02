@@ -71,8 +71,7 @@ public class DrefsanteD17Oracle extends DrefsanteActionOracle {
   System.out.println("BLOCK|"+am+"|"+dm+"|"+same+"|"+carrier+"|"+layout+"|"+surf+"|"+names((List<?>)priorities.invoke(ai,att,def)));
   BloodbowlDice[] faces={BloodbowlDice.ATTACKER_DOWN,BloodbowlDice.BOTH_DOWN,BloodbowlDice.PUSHED,BloodbowlDice.DEFENDER_STUMBLES,BloodbowlDice.DEFENDER_DOWN};
   List<List<BloodbowlDice>> sets=new ArrayList<>();
-  for(var x:faces){sets.add(List.of(x));for(var y:faces)sets.add(List.of(x,y));}
-  for(int i=0;i<faces.length;i++)sets.add(List.of(faces[i],faces[(i+2)%5],faces[i]));
+  for(var x:faces){sets.add(List.of(x));for(var y:faces){sets.add(List.of(x,y));for(var z:faces)sets.add(List.of(x,y,z));}}
   for(boolean chooser:new boolean[]{false,true}){
    Object d=dialog(chooser?a:b);
    for(List<BloodbowlDice> set:sets){
@@ -105,11 +104,11 @@ public class DrefsanteD17Oracle extends DrefsanteActionOracle {
   for(long s=0;s<5000000;s++){probe.setSeed(s);boolean match=true;for(int f:faces)if((int)(probe.nextDouble()*6+1)!=f){match=false;break;}if(match){nativeRandom.setSeed(s);return;}}
   throw new IllegalStateException("no seed for requested dice prefix");
  }
- static void chain(int mode,int stock,boolean chooser,boolean carrier,int set,int d,int e,int h)throws Exception{
+ static void chain(int mode,int stock,boolean spent,boolean chooser,boolean carrier,int set,int d,int e,int h)throws Exception{
   reset();
   add(new String[]{"P","a","0","10","7","4","3","standing","BLOCK",skills(mode,"Pro","Loner"),"0"});
   add(new String[]{"P","d","1","11","7","4","3","standing","NOT_DONE","-","0"});
-  initTurn(4);Player att=player("a"),def=player("d");selectActor(att);stock(a,stock);install(a);
+  initTurn(4);Player att=player("a"),def=player("d");selectActor(att);stock(a,stock+(spent?1:0));if(spent)a.useReRoll();if(a.getReroll()!=stock)throw new AssertionError("stock fixture");if(spent&&a.canReroll(a))throw new AssertionError("spent reroll fixture");if((mode&4)!=0)att.usesSkill(Skills.Skill.Pro);install(a);
   if(carrier){board.setBallLocation(def.getSquareId());board.setPlayerWithBall(def);}
   List<BloodbowlDice> faces=switch(set){
    case 0->List.of(BloodbowlDice.ATTACKER_DOWN);
@@ -120,11 +119,11 @@ public class DrefsanteD17Oracle extends DrefsanteActionOracle {
   };
   seed(d,e,h);
   boolean retry=presenter.askRerollForBlock(faces,chooser,att,def);
-  System.out.println("CHAIN|"+mode+"|"+stock+"|"+chooser+"|"+carrier+"|"+set+"|"+d+"|"+e+"|"+h+"|"+retry+"|"+a.getReroll()+"|"+((mode&1)!=0&&!att.hasSkillNotUsed(Skills.Skill.Pro)));
+  System.out.println("CHAIN|"+mode+"|"+stock+"|"+spent+"|"+chooser+"|"+carrier+"|"+set+"|"+d+"|"+e+"|"+h+"|"+retry+"|"+a.getReroll()+"|"+((mode&1)!=0&&!att.hasSkillNotUsed(Skills.Skill.Pro))+"|"+a.canReroll(a));
  }
  public static void main(String[] args)throws Exception{
   for(int side=0;side<2;side++)for(int turn=1;turn<=8;turn++)for(int stock=0;stock<=8;stock++)for(int mode=0;mode<4;mode++)for(boolean thrower:new boolean[]{false,true})for(int ball=0;ball<8;ball++)ordinary(side,turn,stock,mode,thrower,ball);
   for(int am=0;am<8;am++)for(int dm=0;dm<8;dm++)for(boolean same:new boolean[]{false,true})for(boolean carrier:new boolean[]{false,true})for(int layout=0;layout<4;layout++)block(am,dm,same,carrier,layout);
-  for(int mode=0;mode<4;mode++)for(int stock:new int[]{0,1,4})for(boolean chooser:new boolean[]{false,true})for(boolean carrier:new boolean[]{false,true})for(int set=0;set<4;set++)for(int d:new int[]{1,6})for(int e:new int[]{1,6})for(int h:new int[]{1,6})chain(mode,stock,chooser,carrier,set,d,e,h);
+  for(int mode:new int[]{0,1,2,3,5,7})for(int stock:new int[]{0,1,4})for(boolean spent:new boolean[]{false,true})for(boolean chooser:new boolean[]{false,true})for(boolean carrier:new boolean[]{false,true})for(int set=0;set<4;set++)for(int d:new int[]{1,6})for(int e:new int[]{1,6})for(int h:new int[]{1,6})chain(mode,stock,spent,chooser,carrier,set,d,e,h);
  }
 }
