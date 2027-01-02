@@ -6,7 +6,7 @@ import {hasNativeTackleZone} from "./drefsante-block-metrics.js";
  * Equally ranked destinations use a uniform draw in native square order.
  * Includes opposing non-carriers and same-team destinations.
  */
-export const nativeDefenseCarrierPush=(draw:SelectiveDraw):PushChoice=>(s,p,choices)=>{
+export const nativeDefenseCarrierPush=(draw:SelectiveDraw,attackerId?:string,frenzyContext=false):PushChoice=>(s,p,choices)=>{
  if(!choices.length)return undefined;
  const ball=s.ball.kind==="loose"?s.ball.position:s.ball.kind==="carried"?s.players.find(a=>s.ball.kind==="carried"&&a.id===s.ball.playerId)?.position:undefined;
  const carrier=!!ball&&ball.x===p.position?.x&&ball.y===p.position?.y;
@@ -41,7 +41,8 @@ export const nativeDefenseCarrierPush=(draw:SelectiveDraw):PushChoice=>(s,p,choi
  const border=candidates.filter(isBorder);
  if(border.length===1)return border[0];
  if(border.length>1){const straight=border.find(q=>ballDistance(q)!==1&&(q.x===p.position?.x||q.y===p.position?.y));if(straight)return straight;}
- if(!carrier&&p.position&&goal(p.position.x)>p.ma+(skills.includes("sprint")?3:2)){
+ const frenzy=frenzyContext&&s.players.some(a=>a.id===attackerId&&a.skills.includes("Frenzy"));
+ if(!carrier&&!frenzy&&p.position&&goal(p.position.x)>p.ma+(skills.includes("sprint")?3:2)){
   const far=Math.max(...candidates.map(ballDistance));let best=candidates.filter(q=>ballDistance(q)===far);
   if(edge(p.position)<8-s.turns[s.activeSide]){const nearest=Math.min(...best.map(edge));best=best.filter(q=>edge(q)===nearest);}
   best=best.slice().sort((a,b)=>a.y-b.y||a.x-b.x);return best.length===1?best[0]:best[draw(best.map(()=>1/best.length))];
