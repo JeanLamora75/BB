@@ -63,7 +63,10 @@ export function followStateFacts(c:Parameters<FollowDecision>[0]){
   const border=(p:Position)=>!attacker.skills.includes("Stand Firm")&&!attacker.skills.includes("Side Step")&&(p.x===0&&!teammate(1,p.y)||p.x===match.width-1&&!teammate(match.width-2,p.y)||p.y===0&&!teammate(p.x,1)||p.y===match.height-1&&!teammate(p.x,match.height-2));
   const ball=before.ball.kind==="loose"?before.ball.position:before.players.find(p=>p.id===carrier)?.position;
   const nextBall=(p:Position)=>!!ball&&Math.max(Math.abs(p.x-ball.x),Math.abs(p.y-ball.y))===1;
+  const originalDefender=before.players.find(p=>p.id===defender.id);
+  const defenderNeighbours=before.players.filter(p=>p.id!==defender.id&&p.side===defender.side&&p.position&&originalDefender?.position&&Math.max(Math.abs(p.position.x-originalDefender.position.x),Math.abs(p.position.y-originalDefender.position.y))===1);
   return {
+    allDefenderNeighboursFinished:defenderNeighbours.every(p=>p.used),
     fromBorder:border(from),toBorder:border(destination),
     fromNextBall:nextBall(from),toNextBall:nextBall(destination),fromIsNextBall:nextBall(from),
     lastTurn:before.turns[attacker.side]===8,
