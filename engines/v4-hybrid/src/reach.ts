@@ -4,7 +4,7 @@ import {assessNativeTackleOrLeap} from "./drefsante-tackle-probability.js";
 import {nativeMovementProbabilityChecks,type NativeMovementProbabilityStep} from "./drefsante-probability-checks.js";
 import {nativePathProbability} from "./drefsante-path-probability.js";
 import {excludesNativeSource} from "./drefsante-exclusion-policy.js";
-import {nativeMinMovement} from "./drefsante-distance.js";
+import {nativeDistanceCache} from "./drefsante-distance.js";
 import {beginNativeWorklistPass} from "./drefsante-worklist.js";
 import {redundantLeapExtension} from "./drefsante-leap-policy.js";
 import {NativeHashSet} from "./drefsante-hash-order.js";
@@ -82,9 +82,10 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  const nativeExcluded=new Set<number>(excluded);
  nativeExcluded.add(originKey);
  const occupied=(q:Position)=>grid.occupied[grid.index(q)]!==0;
+ const distances=nativeDistanceCache(match);
  const canLeap=player.skills.includes("Leap")&&!options.leapUsed&&limit-spent>=2;
  for(let y=0;y<match.height;y++)for(let x=0;x<match.width;x++){
-  const q={x,y};if(occupied(q)||nativeMinMovement(origin.position,q,occupied,!canLeap)>limit-spent)nativeExcluded.add(grid.index(q));
+  const q={x,y};if(occupied(q)||!distances.canReach(origin.position,q,limit-spent,false,canLeap))nativeExcluded.add(grid.index(q));
  }
  const initial=new Map<number,Position>();
  let schedule:(position:Position)=>void=(position)=>initial.set(grid.index(position),position);
@@ -170,7 +171,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
    for(const [i,e] of ordered.entries())e.facts=result.paths[i]!;
    const entry={node:candidate,facts:result.accepted?result.paths[ordered.length]!:{...facts,acceptable:false,best:false}};entries.add(entry);
    if(result.replace)remembered.set(key,{entry:current?{node:candidate,facts:{...entry.facts}}:entry,linked:!current});
-   if(excludesNativeSource(facts,referenceProbability,nativeMinMovement(origin.position,position,occupied,!containsLeap)))
+   if(excludesNativeSource(facts,referenceProbability,distances.distance(origin.position,position,false,!containsLeap)))
     nativeExcluded.add(grid.index(node.position));
   }
   stored.set(key,entries);

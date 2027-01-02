@@ -1,7 +1,8 @@
 import {readFileSync} from "node:fs";
 import {strict as assert} from "node:assert";
 import {pathToFileURL} from "node:url";
-const {nativeDistanceCache}=await import(pathToFileURL(process.argv[2]+"/drefsante-distance.js"));
+const {nativeDistanceCache,nativePlayerMovementBudget,nativeCanPlayerReach}=await import(pathToFileURL(process.argv[2]+"/drefsante-distance.js"));
+const {calculateReachAlternatives}=await import(pathToFileURL(process.argv[2]+"/reach.js"));
 const boards=new Map();
 function board(x,y,layout){
  const key=[x,y,layout].join(":");
@@ -21,8 +22,17 @@ function board(x,y,layout){
  boards.set(key,{match,cache});
  return boards.get(key);
 }
-let n=0;
+let n=0,m=0;
 for(const line of readFileSync(process.argv[3],"utf8").trim().split("\n")){
+ if(line.startsWith("MOBILITY|")){
+  const [,posture,move,skill,rooted,ma,spent,gfi,phase,marked,d,budget,expected]=line.split("|");
+  const player={id:"a",side:0,position:{x:12,y:7},posture,ma:Number(ma),st:3,ag:3,av:8,skills:skill==="-"?[]:[skill],used:move==="DONE",rooted:rooted==="true"};
+  const match={width:26,height:15,half:1,activeSide:0,turns:[1,0],score:[0,0],rerolls:[0,0],players:[player],ball:{kind:"offPitch"}};
+  const context={phase,movementSpent:Number(spent),remainingGfi:Number(gfi),notStarted:move==="NOT_DONE",inOppositeTackleZone:marked==="true"};
+  assert.equal(nativePlayerMovementBudget(player,context),Number(budget),line);
+  assert.equal(nativeCanPlayerReach(match,player,{x:12-Number(d),y:7},false,context),expected==="true",line);
+  m++;continue;
+ }
  if(!line.startsWith("ORACLE|"))continue;
  const [,xs,ys,ls,txs,tys,bs,ds,dist,reverse,budget,reach,ordinary,pb,pr]=line.split("|");
  const [x,y,layout,tx,ty]=[xs,ys,ls,txs,tys].map(Number),ball=bs==="true",diagonal=ds==="true";
@@ -40,8 +50,10 @@ for(const {match,cache} of boards.values()){
  const from=match.players[0].position;
  const to={x:from.x<13?from.x+2:from.x-2,y:from.y};
  assert.equal(cache.canReach(from,to,6,false),true);
+ assert.equal(calculateReachAlternatives(match,match.players[0]).alternatives.has(to.y*26+to.x),false);
  // Blocked destinations and an enclosing wall are geometric false positives.
  assert.equal(cache.canPlayerReach(from,from,0,false),false);
  assert.equal(cache.canReach(from,from,0,false),true);
 }
-console.log("D13 native rows:",n,"; five comparisons per row");
+assert.equal(m,3*3*3*2*3*2*2*10);
+console.log("D13 native rows:",n,"; five comparisons per row; mobility rows:",m,"; two comparisons per row");

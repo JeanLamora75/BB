@@ -36,7 +36,33 @@ public class DrefsanteD13Oracle extends DrefsanteActionOracle {
    }
   }
  }
+ static void mobility(String posture,String move,String skill,boolean rooted,int ma,int spent,int gfi,String phase,boolean marked)throws Exception{
+  reset();
+  add(new String[]{"P","a","0","12","7",""+ma,"3",posture,move,skill,"0"});
+  if(marked)add(new String[]{"P","b","1","13","7","6","3","standing","NOT_DONE","-","0"});
+  init();
+  var p=player("a");p.isTakeRootActive=rooted;
+  if(spent>0){
+   boolean found=false;
+   for(var field:Player.class.getDeclaredFields()){
+    if(field.getType()!=int.class)continue;
+    field.setAccessible(true);int old=field.getInt(p);field.setInt(p,spent);
+    if(p.getMovDone()==spent){found=true;break;}field.setInt(p,old);
+   }
+   if(!found)throw new AssertionError("movement counter");
+  }
+  for(int i=0;i<2-gfi;i++)p.moveOneSquareGoingForIt();
+  if(p.getMovDone()!=spent||p.getNbrGoingForIt()!=gfi||p.getMove()!=ma)throw new AssertionError("fixture counters");
+  board.setMode(switch(phase){case "quickSnap"->FullBoardModel.Mode.QUICK_SNAP;case "blitzStarting"->FullBoardModel.Mode.BLITZ_STARTING_PHASE;default->FullBoardModel.Mode.PLAY;});
+  var u=presenter.getUtilities();
+  int budget=Lrb6Rules.getNbrPossibleMove(p,board.getMode(),u);
+  for(int d=0;d<=9;d++){
+   boolean result=u.isSquareCanBeReached(false,p,7*26+12-d);
+   System.out.println("MOBILITY|"+posture+"|"+move+"|"+skill+"|"+rooted+"|"+ma+"|"+spent+"|"+gfi+"|"+phase+"|"+marked+"|"+d+"|"+budget+"|"+result);
+  }
+ }
  public static void main(String[] args)throws Exception{
   for(int[] p:new int[][]{{0,0},{12,7},{25,14}})for(int layout=0;layout<5;layout++)scenario(p[0],p[1],layout);
+  for(String posture:new String[]{"standing","prone","stunned"})for(String move:new String[]{"NOT_DONE","DONE","MOVING"})for(String skill:new String[]{"-","JumpUp","Sprint"})for(boolean rooted:new boolean[]{false,true})for(String phase:new String[]{"play","quickSnap","blitzStarting"})for(boolean marked:new boolean[]{false,true})for(int gfi:new int[]{0,2})mobility(posture,move,skill,rooted,6,gfi==0?4:0,gfi,phase,marked);
  }
 }

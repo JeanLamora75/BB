@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import {strict as assert} from "node:assert";
-import {nativeMinMovement,sortNativeWorklist} from "./drefsante-distance.js";
+import {nativeMinMovement,sortNativeWorklist,nativeDistanceCache} from "./drefsante-distance.js";
 import type {Position} from "./state.js";
 const origin={x:4,y:4};
 const free=()=>false;
@@ -32,4 +32,18 @@ test("worklist sorts by adjusted distance and preserves input order on ties",()=
  const sorted=sortNativeWorklist(items,e=>e.p,origin,p=>p.x===5&&p.y===5);
  assert.deepEqual(sorted.map(e=>e.id),["near","diagonal","first","second"]);
  assert.equal(items[0]!.id,"diagonal");
+});
+
+test("snapshot cache shares reverse pairs but separates flags and changed boards",()=>{
+ const match:import("./state.js").MatchState={width:26,height:15,half:1,activeSide:0,turns:[1,0],score:[0,0],rerolls:[0,0],players:[],ball:{kind:"loose",position:{x:5,y:5}}};
+ const cache=nativeDistanceCache(match),to={x:7,y:7};
+ assert.equal(cache.distance(origin,to,true),4);
+ assert.equal(cache.distance(to,origin,true),4);
+ assert.equal(cache.cachedPairCount,1);
+ assert.equal(cache.distance(origin,to,false),3);
+ assert.equal(cache.distance(origin,to,true,false),3);
+ assert.equal(cache.cachedPairCount,3);
+ const moved={...match,ball:{kind:"offPitch" as const}};
+ assert.equal(nativeDistanceCache(moved).distance(origin,to,true),3);
+ assert.equal(cache.distance(origin,to,true),4);
 });

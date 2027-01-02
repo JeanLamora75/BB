@@ -35,7 +35,8 @@ export class NativeDistanceCache {
  distance(from:Position,to:Position,ballObstacle:boolean,checkDiagonal=true):number{
   if(!this.valid(from)||!this.valid(to))throw new Error("invalid distance square");
   if(from.x===to.x&&from.y===to.y)return 0;
-  const key=JSON.stringify([this.index(from),this.index(to),ballObstacle,checkDiagonal]);
+  const a=this.index(from),b=this.index(to);
+  const key=JSON.stringify([Math.min(a,b),Math.max(a,b),ballObstacle,checkDiagonal]);
   let value=this.distances.get(key);
   if(value===undefined){
    value=nativeMinMovement(from,to,p=>this.occupied.has(this.index(p)),checkDiagonal,ballObstacle?this.ball:undefined);
@@ -43,6 +44,7 @@ export class NativeDistanceCache {
   }
   return value;
  }
+ get cachedPairCount():number{return this.distances.size;}
  canReach(from:Position,to:Position,budget:number,ballObstacle:boolean,allowLeap=false):boolean{
   return this.valid(from)&&this.valid(to)&&this.distance(from,to,ballObstacle,!allowLeap)<=budget;
  }
@@ -55,4 +57,25 @@ export function nativeDistanceCache(match:import("./state.js").MatchState):Nativ
  let cache=snapshotDistanceCaches.get(match);
  if(!cache){cache=new NativeDistanceCache(match);snapshotDistanceCaches.set(match,cache);}
  return cache;
+}
+
+export type NativeMovementContext=Readonly<{
+ phase:"play"|"quickSnap"|"blitzStarting"|"setup";
+ movementSpent:number;
+ remainingGfi:number;
+ notStarted:boolean;
+ inOppositeTackleZone:boolean;
+}>;
+/** Native Lrb6Rules.getNbrPossibleMove uses actual movement counters, not a
+ * theoretical Sprint allowance. Callers supply the counters and phase. */
+export function nativePlayerMovementBudget(player:import("./state.js").Player,context:NativeMovementContext):number{
+ if(player.used)return 0;
+ if(context.phase==="quickSnap")return 1;
+ if(context.phase==="blitzStarting"&&context.notStarted&&context.inOppositeTackleZone)return 0;
+ if(player.posture==="stunned"||(player.rooted&&player.posture!=="prone"))return 0;
+ const jumpUp=player.skills.some(s=>s.replace(/ /g,"")==="JumpUp");
+ return player.ma+context.remainingGfi-context.movementSpent-(player.posture==="prone"&&!jumpUp?3:0);
+}
+export function nativeCanPlayerReach(match:import("./state.js").MatchState,player:import("./state.js").Player,to:Position,ballObstacle:boolean,context:NativeMovementContext):boolean{
+ return player.position!==null&&nativeDistanceCache(match).canPlayerReach(player.position,to,nativePlayerMovementBudget(player,context),ballObstacle);
 }
