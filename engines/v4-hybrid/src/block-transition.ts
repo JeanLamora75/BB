@@ -202,7 +202,7 @@ import {replayLuglBallArrival} from "./ball-resolution.js";
 import {replayLuglInjury,luglP2d6Ge} from "./lugl-injury-replay.js";
 import {luglBlockDistribution} from "./lugl-block-distribution.js";
 // Physical A1 push geometry with native categorical draws; native action parity remains to qualify.
-export function replayLuglBlockEffect(s:MatchState,attackerId:string,defenderId:string,effect:BlockEffect,draw:SelectiveDraw,rain=false,follow:FollowDecision=()=>true,nativeDefensePush=false){
+export function replayLuglBlockEffect(s:MatchState,attackerId:string,defenderId:string,effect:BlockEffect,draw:SelectiveDraw,rain=false,follow:FollowDecision=()=>true,nativeDefensePush=false,frenzyContext=false){
   let match=s,turnover=false;const events:string[]=[];
   const player=(id:string)=>{const p=match.players.find(p=>p.id===id);if(!p)throw new Error("unknown player");return p;};
   const patch=(id:string,changes:Partial<Player>)=>{match=patchBlockPlayer(match,id,changes);};
@@ -215,7 +215,7 @@ export function replayLuglBlockEffect(s:MatchState,attackerId:string,defenderId:
   blockDice(match,att,def);
   if(att.side!==match.activeSide)throw new Error("inactive attacker");
   if(effect.push){
-    const steps=planPush(match,att.position!,defenderId,nativeDefensePush?nativeDefenseCarrierPush(draw):undefined);
+    const steps=planPush(match,att.position!,defenderId,nativeDefensePush?nativeDefenseCarrierPush(draw,attackerId,frenzyContext):undefined);
     for(const step of steps){
       if(step.crowd){
         const had=holds(step.playerId);
