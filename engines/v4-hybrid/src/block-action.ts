@@ -117,7 +117,7 @@ import {replayLuglPath,type PathStep} from "./lugl-path-replay.js";
 import type {LuglMoveOptions} from "./movement.js";
 import {enumerateLugl,type SelectiveDraw} from "./lugl-enumeration.js";
 type ReplaySkills=Omit<ProjectedMoveState,"teamRerolls"|"teamRerollUsed">;
-type ReplayBlockOptions=BlockOptions & {blizzard?:boolean;nativeDefensePush?:boolean;rushFacts:OrdinaryRerollFacts};
+type ReplayBlockOptions=BlockOptions & {blizzard?:boolean;nativeDefensePush?:boolean;frenzyContext?:boolean;rushFacts:OrdinaryRerollFacts};
 // Native block effect selection; ordinary hybrid rush policy is retained.
 // Native BB2016 team reroll has no Loner gate; BB2025 is outside this replay.
 export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initial:ReplaySkills,options:ReplayBlockOptions,draw:SelectiveDraw){
@@ -133,7 +133,7 @@ export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initia
   if(rush.state.teamRerolls<t.match.rerolls[t.match.activeSide])turn=consumeTeamReroll(t);
   const {dodge,sureFeet,sureHands}=rush.state;skills={dodge,sureFeet,sureHands};
   if(rush.failure){
-   const physical=replayLuglBlockEffect(turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},draw,options.rain,options.follow,options.nativeDefensePush);
+   const physical=replayLuglBlockEffect(turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},draw,options.rain,options.follow,options.nativeDefensePush,options.frenzyContext);
    const boundary=resolveActionBoundary({...turn,match:physical.match},true);
    return {turn:boundary.turn,boundary,skills,blockExecuted:false};
   }
@@ -145,7 +145,7 @@ export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initia
   turn=consumeTeamReroll(turn);
   effect=pick();
  }
- const physical=replayLuglBlockEffect(turn.match,p.id,d.id,effect,draw,options.rain,options.follow,options.nativeDefensePush);
+ const physical=replayLuglBlockEffect(turn.match,p.id,d.id,effect,draw,options.rain,options.follow,options.nativeDefensePush,options.frenzyContext);
  const boundary=finishBlockBoundary(turn,physical.match,physical.turnover);
  return {turn:boundary.turn,boundary,skills,blockExecuted:true};
 }
