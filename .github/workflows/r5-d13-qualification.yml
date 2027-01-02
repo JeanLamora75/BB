@@ -1,0 +1,39 @@
+name: R5 D13 native reachability qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/r5-d13-qualification.yml'
+      - 'engines/v4-hybrid/src/drefsante-distance*.ts'
+      - 'engines/v4-hybrid/tools/DrefsanteD13Oracle.java'
+permissions:
+  contents: read
+jobs:
+  distance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Audit native distance and reachability
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          sha256sum "$jar"
+          klass=$(jar tf "$jar" | grep '/Utilities.class$' | sed 's|/|.|g;s|\.class$||')
+          javap -p -c -classpath "$jar" "$klass" > "$RUNNER_TEMP/d13-utilities.txt"
+          python3 - "$RUNNER_TEMP/d13-utilities.txt" <<'PY'
+          import re,sys
+          names = {'getMinMovementToGoToCase','hasAPlayerInTheDiagonal','isSquareCanBeReached'}
+          found = set()
+          active = False
+          for line in open(sys.argv[1]):
+              if re.match(r'^  \S.*;\s*$',line):
+                  active = any(re.search(r'\b'+n+r'\(',line) for n in names)
+                  if active:
+                      found.update(n for n in names if re.search(r'\b'+n+r'\(',line))
+              if active: print(line,end='')
+          assert found == names, found
+          PY
