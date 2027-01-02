@@ -1,5 +1,6 @@
 import {luglNativeRush,luglNativeDodge,luglNativeStep,luglNativeImproves} from "./lugl-native-probability.js";
 import {distance} from "./move-checks.js";
+import {nativeNeighbourCache} from "./drefsante-neighbour-cache.js";
 import {assessNativeTackleOrLeap} from "./drefsante-tackle-probability.js";
 import {nativeMovementProbabilityChecks,type NativeMovementProbabilityStep} from "./drefsante-probability-checks.js";
 import {nativePathProbability} from "./drefsante-path-probability.js";
@@ -107,7 +108,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  const nativeExcluded=new Set<number>(excluded);
  nativeExcluded.add(originKey);
  const occupied=(q:Position)=>grid.occupied[grid.index(q)]!==0;
- const distances=nativeDistanceCache(match);
+ const distances=nativeDistanceCache(match),neighboursCache=nativeNeighbourCache(match);
  const canLeap=context?.phase!=="quickSnap"&&player.skills.includes("Leap")&&!options.leapUsed&&limit-spent>=2;
  for(let y=0;y<match.height;y++)for(let x=0;x<match.width;x++){
   const q={x,y};if(occupied(q)||!distances.canReach(origin.position,q,limit-spent,false,canLeap))nativeExcluded.add(grid.index(q));
@@ -121,7 +122,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  const dodgeAttempted=new WeakSet<ReachNode>();
  if(options.dodgeAttempted)dodgeAttempted.add(origin);
  const nativeStep=(node:ReachNode,position:Position,edge:"move"|"leap")=>{
-  const opponents=match.players.filter(p=>p.side!==player.side&&p.posture==="standing"&&p.position&&distance(p.position,node.position)===1)
+  const opponents=neighboursCache.opposite(player.side,node.position).filter(p=>p.posture==="standing")
    .map(p=>({strength:p.st,skills:p.skills,adjacentToDestination:distance(p.position!,position)===1}));
   const facts=assessNativeTackleOrLeap(player,grid.zones[grid.index(node.position)]!,grid.zones[grid.index(position)]!,opponents,edge==="leap",dodgeAttempted.has(node));
   const attemptsDodge=edge==="move"&&facts.dodgeOrLeap<1&&grid.index(position)!==originKey;

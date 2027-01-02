@@ -1,3 +1,5 @@
+import {cleanNativeDistanceCache} from "./drefsante-distance.js";
+import {clearNativeNeighbourBuffers} from "./drefsante-neighbour-cache.js";
 import {exportNativeReach} from "./drefsante-reach-export.js";
 import {onPitch,type MatchState,type Position} from "./state.js";
 import {calculateReach,calculateReachAlternatives,type DrefsanteReachOptions} from "./reach.js";
@@ -74,6 +76,21 @@ export class ReachCache{
   const map=this.drefsante(match,playerId,this.nativeOptions(options));
   return exportNativeReach(map,match.width);
  }
- invalidate(match:MatchState):void{this.snapshots.delete(match);}
+ /** Utilities.cleanCached: do not invalidate paths or neighbour buffers. */
+ cleanCached(match:MatchState):void{cleanNativeDistanceCache(match);}
+ /** FFAIProxy.updatePlayer resets only the updated player's native path flag.
+  * The caller supplies a new immutable snapshot for any actual state change. */
+ invalidateNativePlayer(match:MatchState,playerId:string):void{
+  const entries=this.snapshots.get(match);
+  if(!entries)return;
+  for(const [key,entry] of entries){
+   if(JSON.parse(key)[0]!==playerId)continue;
+   if(entry.lugl){delete entry.drefsante;delete entry.squares;delete entry.movementSquares;}
+   else entries.delete(key);
+  }
+ }
+ /** Utilities.clearBuffersBecauseOnePlayerHasMoved: both opposing sides only. */
+ clearBuffersBecauseOnePlayerHasMoved(match:MatchState):void{clearNativeNeighbourBuffers(match);}
+ invalidate(match:MatchState):void{this.snapshots.delete(match);this.cleanCached(match);this.clearBuffersBecauseOnePlayerHasMoved(match);}
  clear():void{this.snapshots=new WeakMap();}
 }

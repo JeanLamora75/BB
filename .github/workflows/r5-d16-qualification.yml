@@ -6,6 +6,8 @@ on:
       - '.github/workflows/r5-d16-qualification.yml'
       - 'engines/v4-hybrid/src/reach-cache*.ts'
       - 'engines/v4-hybrid/src/drefsante-distance*.ts'
+      - 'engines/v4-hybrid/src/drefsante-neighbour-cache*.ts'
+      - 'engines/v4-hybrid/src/reach.ts'
       - 'engines/v4-hybrid/tools/DrefsanteD16Oracle.java'
       - 'engines/v4-hybrid/tools/compare-d16-cache.mjs'
 permissions:
@@ -34,7 +36,7 @@ jobs:
           import pathlib,re,sys
           root=pathlib.Path(sys.argv[1])
           contracts={'cleanCached','updatePlayer','clearBuffersBecauseOnePlayerHasMoved'}
-          methods=contracts|{'clearPathsToGoToEachSquare','getMinMovementToGoToCase','addPawn','removePawn','movePawn','setBallLocation','setPlayerWithBall'}
+          methods=contracts|{'clearPathsToGoToEachSquare','getMinMovementToGoToCase','addPawn','removePawn','movePawn','setBallLocation','setPlayerWithBall','getOppositeNeighbourPlayersBuffer','getOppositeNeighbourPlayers'}
           seen=set()
           for f in [root/(name+'.txt') for name in ('Utilities','FFAIProxy','FullBoardModel','Player','FullBoardPresenter')]:
               print('CLASS',f.name)
@@ -52,9 +54,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Baseline snapshot isolation tests
+      - name: Native cache scope and fresh recalculation oracle
         run: |
           set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          t=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/d16"
+          javac -cp "$jar" -d "$RUNNER_TEMP/d16" "$t/DrefsanteActionOracle.java" "$t/DrefsanteD16Oracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d16" DrefsanteD16Oracle | grep -E '^(BOARD|SCOPE|MOVES|GEOM|NEIGH|STALE|END)' > "$RUNNER_TEMP/d16/native.txt"
           npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
           "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
+          node "$t/compare-d16-cache.mjs" "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d16/native.txt"
           node --test "$RUNNER_TEMP/v4-build/reach.test.js" "$RUNNER_TEMP/v4-build/drefsante-distance.test.js"

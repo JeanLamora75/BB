@@ -45,6 +45,7 @@ export class NativeDistanceCache {
   return value;
  }
  get cachedPairCount():number{return this.distances.size;}
+ clear():void{this.distances.clear();}
  canReach(from:Position,to:Position,budget:number,ballObstacle:boolean,allowLeap=false):boolean{
   return this.valid(from)&&this.valid(to)&&this.distance(from,to,ballObstacle,!allowLeap)<=budget;
  }
@@ -59,6 +60,10 @@ export function nativeDistanceCache(match:import("./state.js").MatchState):Nativ
  return cache;
 }
 
+/** Utilities.cleanCached affects only geometric distance entries. */
+export function cleanNativeDistanceCache(match:import("./state.js").MatchState):void{
+ snapshotDistanceCaches.get(match)?.clear();
+}
 export type NativeMovementContext=Readonly<{
  phase:"play"|"quickSnap"|"blitzStarting"|"setup";
  movementSpent:number;
