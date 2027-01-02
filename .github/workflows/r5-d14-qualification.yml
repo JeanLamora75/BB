@@ -1,0 +1,39 @@
+name: R5 D14 native lazy reach qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/r5-d14-qualification.yml'
+      - 'engines/v4-hybrid/src/reach-cache*.ts'
+      - 'engines/v4-hybrid/tools/DrefsanteD14Oracle.java'
+      - 'engines/v4-hybrid/tools/compare-d14-reach.mjs'
+permissions:
+  contents: read
+jobs:
+  lazy-reach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Audit native lazy calculation
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          sha256sum "$jar"
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.model.utilities.Utilities > "$RUNNER_TEMP/d14.txt"
+          python3 - "$RUNNER_TEMP/d14.txt" <<'PY'
+          import re,sys
+          names={'getPathsToGoToSquare','calculatePossibleMoves','getPossibleMoves'}
+          required={'getPathsToGoToSquare','calculatePossibleMoves'}
+          found=set()
+          active=False
+          for line in open(sys.argv[1]):
+              if re.match(r'^  \S.*;\s*$',line):
+                  active=any(re.search(r'\b'+n+r'\(',line) for n in names)
+                  if active: found.update(n for n in names if re.search(r'\b'+n+r'\(',line))
+              if active: print(line,end='')
+          assert required <= found,found
+          PY
