@@ -1,0 +1,59 @@
+name: R5 D17 native reroll and block dice qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/r5-d17-qualification.yml'
+      - 'engines/v4-hybrid/tools/DrefsanteD17Oracle.java'
+      - 'engines/v4-hybrid/tools/compare-d17-dialog.mjs'
+      - 'engines/v4-hybrid/src/reactions.ts'
+      - 'engines/v4-hybrid/src/ordinary-reroll-policy.ts'
+      - 'engines/v4-hybrid/src/block*.ts'
+      - 'engines/v4-hybrid/src/move-resolution.ts'
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Audit native dialogue and predicates
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          sha256sum "$jar"
+          for name in DialogAI UtilitiesAI Utilities FullBoardPresenter; do
+            cls=$(jar tf "$jar" | grep -E "/${name}\.class$" | head -n 1 | sed 's@/@.@g;s/\.class$//')
+            javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/$name.txt"
+          done
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import pathlib,re,sys
+          root=pathlib.Path(sys.argv[1])
+          names={'askForReroll','askRerollForBlock','askWhichDice','getBestPrioritiesAttacker','isNextBall','isNextToBall','hasBall','askReroll','getContext'}
+          for name in ('DialogAI','UtilitiesAI','Utilities','FullBoardPresenter'):
+              print('CLASS',name)
+              active=False
+              for line in (root/(name+'.txt')).read_text().splitlines():
+                  if re.match(r'^  \S.*;\s*$',line):active=any(re.search(r'\b'+n+r'\(',line) for n in names)
+                  if active:print(line)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Native ordinary reroll comparisons
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          t=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/d17"
+          javac -cp "$jar" -d "$RUNNER_TEMP/d17" "$t/DrefsanteActionOracle.java" "$t/DrefsanteD17Oracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d17" DrefsanteD17Oracle | grep -E '^ORD\|' > "$RUNNER_TEMP/d17/native.txt"
+          npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
+          "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
+          node "$t/compare-d17-dialog.mjs" "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d17/native.txt"
+          node --test "$RUNNER_TEMP/v4-build/block.test.js" "$RUNNER_TEMP/v4-build/block-action.test.js"
