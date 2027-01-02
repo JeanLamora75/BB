@@ -4,8 +4,11 @@ import {pathToFileURL} from "node:url";
 const {ReachCache}=await import(pathToFileURL(process.argv[2]+"/reach-cache.js"));
 let rows=0,destinations=0,specialRows=0,specialDestinations=0;
 const close=(a,b)=>Math.abs(a-b)<1e-8;
+const specialFailures=[];
 for(const line of readFileSync(process.argv[3],"utf8").trim().split("\n")){
  if(line.startsWith("SPECIAL|")){
+  specialRows++;
+  try {
   const [,xs,ys,skill,layoutS,spentS,rollDone,blizzard,mode,raw]=line.split("|");
   const x=Number(xs),y=Number(ys),layout=Number(layoutS),spent=Number(spentS),dx=x<13?1:-1;
   const players=[{id:"a",side:0,position:{x,y},posture:"standing",ma:2,st:3,ag:3,av:8,skills:skill.split(",").map(s=>s==="SureFeet"?"Sure Feet":s==="BallAndChain"?"Ball and Chain":s==="BloodLust"?"Blood Lust":s),used:false}];
@@ -26,7 +29,8 @@ for(const line of readFileSync(process.argv[3],"utf8").trim().split("\n")){
    assert.ok(cache.getPathsToGoToSquare(match,"a",q,options).best,line);
    specialDestinations++;
   }
-  specialRows++;continue;
+  }catch(e){specialFailures.push(String(e.message));}
+  continue;
  }
  if(!line.startsWith("D14|"))continue;
  const [,xs,ys,maS,layoutS,posture,mode,rooted,done,gfi,spent,own,other,same,stationary,bReady,raw]=line.split("|");
@@ -72,4 +76,5 @@ for(const line of readFileSync(process.argv[3],"utf8").trim().split("\n")){
 }
 assert.equal(rows,39);
 assert.equal(specialRows,3*(3*3*2*3+7*2*2));
+if(specialFailures.length){console.log("D14 special failures:",specialFailures.length);for(const failure of specialFailures.slice(0,20))console.error(failure);assert.equal(specialFailures.length,0); }
 console.log("D14 lazy scenarios:",rows,"; native destination entries:",destinations,"; special scenarios:",specialRows,"; special destination entries:",specialDestinations);

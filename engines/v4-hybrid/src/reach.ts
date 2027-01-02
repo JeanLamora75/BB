@@ -69,7 +69,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
  if(!player.position)throw new Error("reach actor outside pitch");
  let origin:ReachNode={position:{...player.position},steps:0,probability:1,previous:null};
  const budget=context?nativePlayerMovementBudget(player,context):undefined;
- const skill=(name:string)=>player.skills.some(s=>s.replace(/ /g,"")===name);
+ const skill=(name:string)=>player.skills.some(s=>s.replace(/ /g,"").toLowerCase()===name.toLowerCase());
  const chain=!!context&&skill("BallAndChain");
  const bloodLust=!!context&&skill("BloodLust")&&!options.bloodLustRollDone&&!player.bloodLustActive;
  const bloodLustFactor=(position:Position)=>!bloodLust||match.players.some(q=>q.id!==player.id&&q.side===player.side&&q.position&&q.rosterType==="Thrall"&&distance(q.position,position)===1)?1:5/6;

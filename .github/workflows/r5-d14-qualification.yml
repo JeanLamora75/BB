@@ -60,11 +60,11 @@ jobs:
           javap -p -c -classpath "$jar" be.drefsante.bloodbowl.model.utilities.Parcours > "$RUNNER_TEMP/parcours.txt"
           python3 - "$RUNNER_TEMP/prob.txt" "$RUNNER_TEMP/paths.txt" "$RUNNER_TEMP/parcours.txt" <<'PY'
           import re,sys
-          names={'getProbabilityToSuccessBloodLust','evaluateParcours','updateBestParcoursWithBloodLust','updateWithBloodLust','evaluateMoveOneSquare','lambda$0'}
+          names={'getProbabilityToSuccessBloodLust','evaluateParcours','updateBestParcoursWithBloodLust','updateWithBloodLust','evaluateMoveOneSquare'}
           for filename in sys.argv[1:]:
               active=False
               for line in open(filename):
-                  if re.match(r'^  \S.*;\s*$',line): active=any(re.search(r'\b'+n+r'\(',line) for n in names)
+                  if re.match(r'^  \S.*;\s*$',line): active='lambda$' in line or any(re.search(r'\b'+n+r'\(',line) for n in names)
                   if active: print(line,end='')
           PY
       - uses: actions/setup-node@v4
