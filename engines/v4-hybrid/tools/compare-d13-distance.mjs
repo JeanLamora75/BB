@@ -22,8 +22,15 @@ function board(x,y,layout){
  boards.set(key,{match,cache});
  return boards.get(key);
 }
-let n=0,m=0;
+let n=0,m=0,falsePos=0;
 for(const line of readFileSync(process.argv[3],"utf8").trim().split("\n")){
+ if(line.startsWith("FALSEPOS|")){
+  const [,xs,ys,txs,tys,geometry,legal]=line.split("|");
+  const [x,y,tx,ty]=[xs,ys,txs,tys].map(Number),{match,cache}=board(x,y,4);
+  assert.equal(cache.canReach({x,y},{x:tx,y:ty},6,false),geometry==="true",line);
+  assert.equal(calculateReachAlternatives(match,match.players[0]).alternatives.has(ty*26+tx),legal==="true",line);
+  falsePos++;continue;
+ }
  if(line.startsWith("MOBILITY|")){
   const [,posture,move,skill,rooted,ma,spent,gfi,phase,marked,d,budget,expected]=line.split("|");
   const player={id:"a",side:0,position:{x:12,y:7},posture,ma:Number(ma),st:3,ag:3,av:8,skills:skill==="-"?[]:[skill],used:move==="DONE",rooted:rooted==="true"};
@@ -55,5 +62,6 @@ for(const {match,cache} of boards.values()){
  assert.equal(cache.canPlayerReach(from,from,0,false),false);
  assert.equal(cache.canReach(from,from,0,false),true);
 }
-assert.equal(m,3*3*3*2*3*2*2*10);
-console.log("D13 native rows:",n,"; five comparisons per row; mobility rows:",m,"; two comparisons per row");
+assert.equal(m,3*3*3*2*3*2*2*10+3*2*2*3*10);
+assert.equal(falsePos,3);
+console.log("D13 native rows:",n,"; five comparisons per row; mobility rows:",m,"; two comparisons per row; native false positives:",falsePos);

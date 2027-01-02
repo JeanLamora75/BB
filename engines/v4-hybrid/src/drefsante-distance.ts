@@ -15,8 +15,8 @@ export function nativeMinMovement(from:Position,to:Position,occupied:(p:Position
  return Math.max(ax,ay);
 }
 /** Utilities$1.compare compares only the integer distance. Stable ties retain input order. */
-export function sortNativeWorklist<T>(items:readonly T[],position:(item:T)=>Position,origin:Position,occupied:(p:Position)=>boolean):T[]{
- return items.map(item=>({item,distance:nativeMinMovement(origin,position(item),occupied)}))
+export function sortNativeWorklist<T>(items:readonly T[],position:(item:T)=>Position,origin:Position,occupied:(p:Position)=>boolean,distanceTo?:(p:Position)=>number):T[]{
+ return items.map(item=>({item,distance:distanceTo?distanceTo(position(item)):nativeMinMovement(origin,position(item),occupied)}))
   .sort((a,b)=>a.distance-b.distance).map(e=>e.item);
 }
 

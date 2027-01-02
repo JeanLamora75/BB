@@ -211,7 +211,7 @@ export function calculateReachAlternatives(match:MatchState,player:Player,option
     if(entry.facts.acceptable&&entry.node.steps<limit-spent)expand(entry.node);
    }
   }
-  const next=pass.finish(nativeExcluded,origin.position,occupied);
+  const next=pass.finish(nativeExcluded,origin.position,occupied,p=>distances.distance(origin.position,p,false));
   if(!next.continuePasses)break;
   current=next.destinations;
  }

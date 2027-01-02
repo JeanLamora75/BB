@@ -15,9 +15,9 @@ export function beginNativeWorklistPass(current:readonly Position[],index:(p:Pos
    for(const p of neighbours)add(p);
   },
   markChanged(){changed=true;},
-  finish(excluded:ReadonlySet<number>,origin:Position,occupied:(p:Position)=>boolean){
+  finish(excluded:ReadonlySet<number>,origin:Position,occupied:(p:Position)=>boolean,distanceTo?:(p:Position)=>number){
    const remaining=next.values().filter(p=>!excluded.has(index(p)));
-   return {destinations:sortNativeWorklist(remaining,p=>p,origin,occupied),continuePasses:changed};
+   return {destinations:sortNativeWorklist(remaining,p=>p,origin,occupied,distanceTo),continuePasses:changed};
   }
  };
 }

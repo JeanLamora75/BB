@@ -8,6 +8,7 @@ on:
       - 'engines/v4-hybrid/tools/DrefsanteD13Oracle.java'
       - 'engines/v4-hybrid/tools/compare-d13-distance.mjs'
       - 'engines/v4-hybrid/src/reach.ts'
+      - 'engines/v4-hybrid/src/drefsante-worklist.ts'
       - 'engines/v4-hybrid/src/drefsante-square-safety.ts'
 permissions:
   contents: read
@@ -62,7 +63,7 @@ jobs:
           tools=engines/v4-hybrid/tools
           mkdir -p "$RUNNER_TEMP/d13"
           javac -cp "$jar" -d "$RUNNER_TEMP/d13" "$tools/DrefsanteActionOracle.java" "$tools/DrefsanteD13Oracle.java"
-          java -cp "$jar:$RUNNER_TEMP/d13" DrefsanteD13Oracle | grep -E '^(ORACLE|MOBILITY)\|' > "$RUNNER_TEMP/d13/native.txt"
+          java -cp "$jar:$RUNNER_TEMP/d13" DrefsanteD13Oracle | grep -E '^(ORACLE|MOBILITY|FALSEPOS)\|' > "$RUNNER_TEMP/d13/native.txt"
           npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
           "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
           node "$tools/compare-d13-distance.mjs" "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d13/native.txt"

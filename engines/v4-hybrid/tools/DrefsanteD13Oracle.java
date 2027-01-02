@@ -20,6 +20,13 @@ public class DrefsanteD13Oracle extends DrefsanteActionOracle {
   if(layout==2||layout==3)board.setBallLocation((y+2*dy)*26+x+2*dx);
   var u=presenter.getUtilities();
   int from=y*26+x;
+  if(layout==4){
+   int to=y*26+x+2*dx;
+   boolean reachable=u.isSquareCanBeReached(false,6,from,to);
+   boolean legal=u.getPossibleMoves(player("a")).stream().anyMatch(c->c.caseId==to);
+   System.out.println("FALSEPOS|"+x+"|"+y+"|"+(x+2*dx)+"|"+y+"|"+reachable+"|"+legal);
+   if(!reachable||legal)throw new AssertionError("enclosed board must give false positive");
+  }
   for(int tx=0;tx<26;tx++)for(int ty=0;ty<15;ty++){
    int to=ty*26+tx;
    for(boolean ball:new boolean[]{false,true})for(boolean diagonal:new boolean[]{false,true}){
@@ -64,5 +71,6 @@ public class DrefsanteD13Oracle extends DrefsanteActionOracle {
  public static void main(String[] args)throws Exception{
   for(int[] p:new int[][]{{0,0},{12,7},{25,14}})for(int layout=0;layout<5;layout++)scenario(p[0],p[1],layout);
   for(String posture:new String[]{"standing","prone","stunned"})for(String move:new String[]{"NOT_DONE","DONE","MOVING"})for(String skill:new String[]{"-","JumpUp","Sprint"})for(boolean rooted:new boolean[]{false,true})for(String phase:new String[]{"play","quickSnap","blitzStarting"})for(boolean marked:new boolean[]{false,true})for(int gfi:new int[]{0,2})mobility(posture,move,skill,rooted,6,gfi==0?4:0,gfi,phase,marked);
+  for(int ma:new int[]{1,3,9})for(String posture:new String[]{"standing","prone"})for(int spent:new int[]{0,3})for(int gfi:new int[]{0,1,2})mobility(posture,"NOT_DONE","-",false,ma,spent,gfi,"play",false);
  }
 }
