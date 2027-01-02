@@ -13,7 +13,7 @@ function executeBlockActionCore(t:BlockActionTurn,defenderId:string,seed:number,
   if(!p)throw new Error("unknown attacker");
   if(a.kind==="blitz"&&a.movementSpent>=p.ma&&!rushPaid)throw new Error("blitz block requires rush resolver");
   const rolled=sampleBlockWithReroll(t,a.playerId,defenderId,seed,options.surf);
-  const physical=applyBlock(rolled.turn.match,a.playerId,defenderId,rolled.result.effect,rolled.result.seed,options.rain??false,options.follow);
+  const physical=applyBlock(rolled.turn.match,a.playerId,defenderId,rolled.result.effect,rolled.result.seed,options.rain??false,context=>options.follow({...context,blitz:a.kind==="blitz"}));
   const boundary=finishBlockBoundary(rolled.turn,physical.match,physical.turnover);
   return {turn:boundary.turn,boundary,seed:physical.seed,turnover:physical.turnover,events:physical.events,rerolled:rolled.rerolled};
 }
@@ -42,7 +42,7 @@ export function executeBlitzBlockWithRush(t:BlockActionTurn,defenderId:string,
   return {...block,rush,blockExecuted:true};
  }
  // A failed rush knocks down only the active player; no block dice are rolled.
- const physical=applyBlock(rush.turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},rush.state.seed,options.rain??false,options.follow);
+ const physical=applyBlock(rush.turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},rush.state.seed,options.rain??false,context=>options.follow({...context,blitz:a.kind==="blitz"}));
  const boundary=resolveActionBoundary({...rush.turn,match:physical.match},true);
  return {turn:boundary.turn,boundary,seed:physical.seed,turnover:true,events:physical.events,rerolled:false,rush,blockExecuted:false};
 }
@@ -68,7 +68,7 @@ function projectBlockActionCore(t:BlockActionTurn,defenderId:string,options:Bloc
  const branches:Array<{turn:TurnState;boundary:ReturnType<typeof finishBlockBoundary>;probability:number;turnover:boolean;rerolled:boolean}>=[];
  let unresolvedProbability=0;
  for(const roll of blockDistributionWithReroll(t,p,d,options.surf)){
-  const physical=projectBlock(roll.turn.match,p.id,d.id,roll.effect,options.rain??false,options.follow);
+  const physical=projectBlock(roll.turn.match,p.id,d.id,roll.effect,options.rain??false,context=>options.follow({...context,blitz:a.kind==="blitz"}));
   unresolvedProbability+=roll.probability*physical.unresolvedProbability;
   for(const b of physical.branches){
    const boundary=finishBlockBoundary(roll.turn,b.match,b.turnover);
@@ -96,7 +96,7 @@ export function projectBlitzBlockWithRush(t:BlockActionTurn,defenderId:string,
    unresolvedProbability+=rush.probability*block.unresolvedProbability;
    for(const b of block.branches)branches.push({...b,probability:rush.probability*b.probability,blockExecuted:true,rushState:rush.state});
   }else{
-   const physical=projectBlock(rush.turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},options.rain??false,options.follow);
+   const physical=projectBlock(rush.turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},options.rain??false,context=>options.follow({...context,blitz:a.kind==="blitz"}));
    unresolvedProbability+=rush.probability*physical.unresolvedProbability;
    for(const b of physical.branches){
     const boundary=resolveActionBoundary({...rush.turn,match:b.match},true);
@@ -133,7 +133,7 @@ export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initia
   if(rush.state.teamRerolls<t.match.rerolls[t.match.activeSide])turn=consumeTeamReroll(t);
   const {dodge,sureFeet,sureHands}=rush.state;skills={dodge,sureFeet,sureHands};
   if(rush.failure){
-   const physical=replayLuglBlockEffect(turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},draw,options.rain,options.follow,options.nativeDefensePush,options.frenzyContext);
+   const physical=replayLuglBlockEffect(turn.match,p.id,d.id,{attackerDown:true,defenderDown:false,push:false},draw,options.rain,(context=>options.follow({...context,blitz:a.kind==="blitz"})),options.nativeDefensePush,options.frenzyContext);
    const boundary=resolveActionBoundary({...turn,match:physical.match},true);
    return {turn:boundary.turn,boundary,skills,blockExecuted:false};
   }
@@ -145,7 +145,7 @@ export function replayLuglBlockAction(t:BlockActionTurn,defenderId:string,initia
   turn=consumeTeamReroll(turn);
   effect=pick();
  }
- const physical=replayLuglBlockEffect(turn.match,p.id,d.id,effect,draw,options.rain,options.follow,options.nativeDefensePush,options.frenzyContext);
+ const physical=replayLuglBlockEffect(turn.match,p.id,d.id,effect,draw,options.rain,(context=>options.follow({...context,blitz:a.kind==="blitz"})),options.nativeDefensePush,options.frenzyContext);
  const boundary=finishBlockBoundary(turn,physical.match,physical.turnover);
  return {turn:boundary.turn,boundary,skills,blockExecuted:true};
 }
