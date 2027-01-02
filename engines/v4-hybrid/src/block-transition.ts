@@ -60,8 +60,12 @@ export function followStateFacts(c:Parameters<FollowDecision>[0]){
   const from=attacker.position!;
   const carrier=before.ball.kind==="carried"?before.ball.playerId:null;
   const border=(p:Position)=>p.x===0||p.y===0||p.x===match.width-1||p.y===match.height-1;
+  const ball=before.ball.kind==="loose"?before.ball.position:before.players.find(p=>p.id===carrier)?.position;
+  const nextBall=(p:Position)=>!!ball&&Math.max(Math.abs(p.x-ball.x),Math.abs(p.y-ball.y))===1;
   return {
     fromBorder:border(from),toBorder:border(destination),
+    fromNextBall:nextBall(from),toNextBall:nextBall(destination),fromIsNextBall:nextBall(from),
+    lastTurn:before.turns[attacker.side]===8,
     defenderCarrier:carrier===defender.id,attackerCarrier:carrier===attacker.id,
     fromZones:tackleZones(match,attacker.side,from),
     toZones:tackleZones(match,attacker.side,destination),
