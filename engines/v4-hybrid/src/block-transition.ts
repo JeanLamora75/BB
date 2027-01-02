@@ -70,6 +70,7 @@ export function followStateFacts(c:Parameters<FollowDecision>[0]){
   return {
     bloodLustWithoutEligibleNeighbour:!!attacker.bloodLustActive&&!before.players.some(p=>p.side===attacker.side&&p.rosterType==="Thrall"&&p.id!==carrier&&p.position&&adjacent(p.position,from)),
     enemyStrengths:threats.map(p=>p.st),enemyHasBlock:threats.some(p=>p.skills.includes("Block")),enemyHasTackle:threats.some(p=>p.skills.includes("Tackle")),
+    otherOpponentPreventsMarking:!!originalDefender?.position&&before.players.some(p=>p.id!==attacker.id&&p.side!==defender.side&&p.position&&adjacent(p.position,originalDefender.position!)&&tackleZones(before,p.side,p.position)===0),
     allDefenderNeighboursFinished:defenderNeighbours.every(p=>p.used),
     fromBorder:border(from),toBorder:border(destination),
     fromNextBall:nextBall(from),toNextBall:nextBall(destination),fromIsNextBall:nextBall(from),
