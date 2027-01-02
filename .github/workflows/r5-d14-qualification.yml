@@ -7,6 +7,10 @@ on:
       - 'engines/v4-hybrid/src/reach-cache*.ts'
       - 'engines/v4-hybrid/src/reach.ts'
       - 'engines/v4-hybrid/src/drefsante-reach-export.ts'
+      - 'engines/v4-hybrid/src/drefsante-defense-pressure.ts'
+      - 'engines/v4-hybrid/src/drefsante-block-preparation.ts'
+      - 'engines/v4-hybrid/src/drefsante-loose-special.ts'
+      - 'engines/v4-hybrid/src/drefsante-assist-matching.ts'
       - 'engines/v4-hybrid/tools/DrefsanteD14Oracle.java'
       - 'engines/v4-hybrid/tools/compare-d14-reach.mjs'
 permissions:
@@ -14,6 +18,7 @@ permissions:
 jobs:
   lazy-reach:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

@@ -1,6 +1,6 @@
 import type {TurnState} from "./activation.js";
 import type {NativeDecisionStage,NativeDecisionState} from "./drefsante-dispatch.js";
-import {onPitch,type MatchState,type Player,type Position} from "./state.js";
+import {onPitch,type Player,type Position} from "./state.js";
 import {distance} from "./move-checks.js";
 import {ReachCache} from "./reach-cache.js";
 import {reconstructReachEdges,type ReachNode} from "./reach.js";
@@ -63,13 +63,11 @@ export function createNativePressureStage(options:PressureOptions,cache=new Reac
    if(best&&Math.abs(best.node.probability-1)<=.001)continue;
    if(t.activation&&t.activation.playerId!==p.id)continue;
    const activation=t.activation?.playerId===p.id?t.activation:undefined;
-   const spent=(activation?.movementSpent??0)+(p.posture==="prone"&&!skill(p,"JumpUp")?3:0);
-   const snapshot:MatchState=p.posture==="prone"?{...board,players:board.players.map(q=>q.id===p.id?{...q,posture:"standing" as const}:q)}:board;
-   const reach=cache.drefsante(snapshot,p.id,{spent,blizzard:options.blizzard,leapUsed:activation?.leapUsed});
+   const reachOptions={spent:activation?.movementSpent??0,blizzard:options.blizzard,leapUsed:activation?.leapUsed,bloodLustRollDone:activation?.bloodLustRollDone};
    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
     const q:Position={x:position.x+dx,y:position.y+dy};
     if(!(dx||dy)||!onPitch(board,q)||nativeCarrierInBorder(board,p,q)||board.players.some(x=>x.position&&distance(x.position,q)===0))continue;
-    const node=reach.bestPaths.get(q.y*board.width+q.x);
+    const node=cache.getPathsToGoToSquare(board,p.id,q,reachOptions).best;
     if(!node||node.probability<min)continue;
     const nearby=board.players.filter(x=>x.id!==p.id&&x.position&&distance(x.position,q)===1);
     const c:Candidate={player:p,node,enemies:nearby.filter(x=>x.side!==p.side).length,friends:nearby.filter(x=>x.side===p.side).length,scoreDistance:carrier.side===0?board.width-1-q.x:q.x,ballDistance:Math.abs(q.x-position.x)+Math.abs(q.y-position.y)};

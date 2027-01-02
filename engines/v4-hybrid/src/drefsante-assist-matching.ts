@@ -62,7 +62,7 @@ export function prepareNativeAssisters(t:TurnState,attackerId:string,squares:rea
  const s=t.match;
  const actorList=s.players.filter(p=>p.side===s.activeSide&&p.position!==null&&!p.used&&p.posture!=="stunned"&&p.id!==attackerId&&(!options.eligiblePlayerIds||options.eligiblePlayerIds.has(p.id))&&exclusions.allows(p.id,"move")&&(!options.excludeCarrier||s.ball.kind!=="carried"||s.ball.playerId!==p.id));
  const snapshots=new Map(actorList.map(p=>[p.id,p.posture==="prone"?{...s,players:s.players.map(q=>q.id===p.id?{...q,posture:"standing" as const}:q)}:s]));
- const path=(p:Player,square:number)=>cache.drefsante(snapshots.get(p.id)!,p.id,{...(options.blizzard===undefined?{}:{blizzard:options.blizzard}),spent:p.posture==="prone"&&!skill(p,"JumpUp")?3:0}).bestPaths.get(square);
+ const path=(p:Player,square:number)=>cache.getMovementPathsToSquare(snapshots.get(p.id)!,p.id,{x:square%s.width,y:Math.floor(square/s.width)},{...(options.blizzard===undefined?{}:{blizzard:options.blizzard}),spent:p.posture==="prone"&&!skill(p,"JumpUp")?3:0}).best;
  const assignments=matchNativeAssisters(s,squares,actorList.map(player=>{const experience=options.experience?.get(player.id);return experience===undefined?{player}:{player,experience};}),(p,q)=>(path(p,q)?.probability??0)*(skill(p,"BloodLust")?5/6:1),options.bestBlitzer);
  return assignments.map(a=>{
   const p=actorList.find(p=>p.id===a.playerId)!,node=path(p,a.square);

@@ -42,6 +42,10 @@ for(const line of readFileSync(process.argv[3],"utf8").trim().split("\n")){
  if(layout===2)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
   if((i||j)&&x+i>=0&&x+i<26&&y+j>=0&&y+j<15)add("c"+players.length,x+i,y+j,3);
  }
+ if(layout===3)for(let i=1;i<=3;i++)for(let j=-2;j<=2;j++){
+  if(j===0&&i!==2)continue;const xx=x+i*dx,yy=y+j;
+  if(xx>=0&&xx<26&&yy>=0&&yy<15)add("d"+players.length,xx,yy,3);
+ }
  const match={width:26,height:15,half:1,activeSide:0,turns:[1,0],score:[0,0],rerolls:[0,0],players,ball:{kind:"offPitch"}};
  const options={nativeMovement:{phase:mode,movementSpent:Number(spent),remainingGfi:Number(gfi),notStarted:true,inOppositeTackleZone:false}};
  const cache=new ReachCache(),origin={x,y},target={x:bx,y:by};
@@ -72,9 +76,19 @@ for(const line of readFileSync(process.argv[3],"utf8").trim().split("\n")){
  cache.getPathsToGoToSquare(match,"b",origin);
  assert.equal(cache.isNativeReachCalculated(match,"b"),bReady==="true",line);
  assert.equal(cache.getPathsToGoToSquare(match,"a",target,options),first,line);
+ // A fresh cache queried in reverse order must reach the same fixed point.
+ if(layout===3){
+  const fresh=new ReachCache();
+  for(const e of [...expect].reverse()){
+   const q={x:e.caseId%26,y:Math.floor(e.caseId/26)};
+   const result=fresh.getPathsToGoToSquare(match,"a",q,options);
+   assert.ok(result.best,line);assert.equal(result.best.steps,e.cost,line);assert.ok(close(result.best.probability,e.probability),line);
+  }
+  assert.deepEqual(fresh.getPossibleMoves(match,"a",options),actual,line);
+ }
  rows++;
 }
-assert.equal(rows,39);
+assert.equal(rows,51);
 assert.equal(specialRows,3*(3*3*2*3+7*2*2));
 if(specialFailures.length){console.log("D14 special failures:",specialFailures.length);for(const failure of specialFailures.slice(0,20))console.error(failure);assert.equal(specialFailures.length,0); }
 console.log("D14 lazy scenarios:",rows,"; native destination entries:",destinations,"; special scenarios:",specialRows,"; special destination entries:",specialDestinations);

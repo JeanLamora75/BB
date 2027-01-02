@@ -6,7 +6,7 @@ type DrefsanteOptions=DrefsanteReachOptions;
 type LuglMap=ReturnType<typeof calculateReach>;
 type DrefsanteMap=ReturnType<typeof calculateReachAlternatives>;
 type NativeSquarePaths=Readonly<{best?:import("./reach.js").ReachNode;paths:readonly import("./reach.js").ReachNode[]}>;
-type Entry={lugl?:LuglMap;drefsante?:DrefsanteMap;squares?:Map<number,NativeSquarePaths>};
+type Entry={lugl?:LuglMap;drefsante?:DrefsanteMap;squares?:Map<number,NativeSquarePaths>;movementSquares?:Map<number,NativeSquarePaths>};
 /** Cache scope is an immutable match snapshot, not a mutable global board.
  * Distinct snapshots are isolated; callers must not mutate cached results.
  */
@@ -43,14 +43,22 @@ export class ReachCache{
  /** The first query calculates the entire map, including a failed destination.
   * Each square has a stable result object for this actor and snapshot. */
  getPathsToGoToSquare(match:MatchState,playerId:string,destination:Position,options:DrefsanteOptions={}):NativeSquarePaths{
-  const actual=this.nativeOptions(options),{player,entry}=this.drefsanteEntry(match,playerId,actual);
-  const map=entry.drefsante??=calculateReachAlternatives(match,player,actual);
+  return this.squarePaths(match,playerId,destination,this.nativeOptions(options),true);
+ }
+ /** Raw movement estimates for callers that apply their own qualified tactical
+  * probability policy (notably D12 support). No second propagation per square. */
+ getMovementPathsToSquare(match:MatchState,playerId:string,destination:Position,options:DrefsanteOptions={}):NativeSquarePaths{
+  return this.squarePaths(match,playerId,destination,options,false);
+ }
+ private squarePaths(match:MatchState,playerId:string,destination:Position,options:DrefsanteOptions,native:boolean):NativeSquarePaths{
+  const {entry}=this.drefsanteEntry(match,playerId,options);
+  const map=this.drefsante(match,playerId,options);
   if(!onPitch(match,destination))return {paths:[]};
   const key=destination.y*match.width+destination.x;
-  const squares=entry.squares??=new Map();
+  const squares=native?(entry.squares??=new Map()):(entry.movementSquares??=new Map());
   let result=squares.get(key);
   if(!result){
-   const origin=map.origin.position,stationary=map.stationary&&origin.x===destination.x&&origin.y===destination.y;
+   const origin=map.origin.position,stationary=native&&map.stationary&&origin.x===destination.x&&origin.y===destination.y;
    const best=stationary?map.origin:map.bestPaths.get(key);
    result={best,paths:stationary?[map.origin]:map.alternatives.get(key)??[]};
    squares.set(key,result);

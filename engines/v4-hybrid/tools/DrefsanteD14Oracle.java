@@ -13,6 +13,10 @@ public class DrefsanteD14Oracle extends DrefsanteActionOracle {
    if(i==0&&j==0)continue;int xx=x+i,yy=y+j;
    if(xx>=0&&xx<26&&yy>=0&&yy<15)add(new String[]{"P","c"+(++id),"0",""+xx,""+yy,"3","3","standing","NOT_DONE","-","0"});
   }}
+  if(layout==3){int id=0;for(int i=1;i<=3;i++)for(int j=-2;j<=2;j++){
+   if(j==0&&i!=2)continue;int xx=x+i*dx,yy=y+j;
+   if(xx>=0&&xx<26&&yy>=0&&yy<15)add(new String[]{"P","d"+(++id),"0",""+xx,""+yy,"3","3","standing","NOT_DONE","-","0"});
+  }}
   init();var a=player("a");var b=player("b");a.isTakeRootActive=rooted;
   board.setMode(mode.equals("quickSnap")?FullBoardModel.Mode.QUICK_SNAP:FullBoardModel.Mode.PLAY);
   if(spent>0){
@@ -80,6 +84,7 @@ public class DrefsanteD14Oracle extends DrefsanteActionOracle {
  public static void main(String[] args)throws Exception{
   for(int[] p:new int[][]{{0,0},{12,7},{25,14}}){
    for(int ma:new int[]{1,3})for(int layout=0;layout<3;layout++)scenario(p[0],p[1],ma,layout,"standing","play",false,false,2,0);
+   for(int ma:new int[]{5,8}){scenario(p[0],p[1],ma,3,"standing","play",false,false,2,0);scenario(p[0],p[1],ma,3,"standing","play",false,false,1,2);}
    scenario(p[0],p[1],3,0,"standing","play",false,true,2,0);
    scenario(p[0],p[1],3,0,"standing","play",true,false,2,0);
    scenario(p[0],p[1],3,0,"stunned","play",false,false,2,0);

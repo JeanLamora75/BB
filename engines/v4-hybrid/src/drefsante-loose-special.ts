@@ -203,7 +203,7 @@ export function selectNativeLooseBloodLust(t:TurnState,p:Player,options:NativeLo
  const board=t.match,a=t.activation;if(!p.position||!a||a.playerId!==p.id||!a.bloodLustActive)return undefined;
  const carrier=board.ball.kind==="carried"?board.ball.playerId:undefined;
  const roster=board.players.filter(q=>q.id!==p.id&&q.side===p.side&&q.position&&(q.rosterType==="Thrall"||q.id===carrier));
- const reach=cache.drefsante(board,p.id,{spent:a.movementSpent,leapUsed:a.leapUsed,blizzard:options.blizzard});
+ const reachOptions={spent:a.movementSpent,leapUsed:a.leapUsed,blizzard:options.blizzard,bloodLustRollDone:true};
  type Choice={thrall:Player;node:ReachNode};
  const rank=(c:Choice)=>{
   const q=c.node.position,h=c.thrall;
@@ -219,7 +219,7 @@ export function selectNativeLooseBloodLust(t:TurnState,p:Player,options:NativeLo
   if(distance(p.position,thrall.position!)===1)return {thrall,node:{position:p.position,steps:0,probability:1,previous:null}};
   for(const q of neighbours(board,thrall.position!)){
    if(board.players.some(o=>o.position&&distance(o.position,q)===0))continue;
-   const node=reach.bestPaths.get(index(board,q));if(!node||node.probability<=0)continue;
+   const node=cache.getPathsToGoToSquare(board,p.id,q,reachOptions).best;if(!node||node.probability<=0)continue;
    const c={thrall,node};if(!best||better(c,best))best=c;
   }
  }
