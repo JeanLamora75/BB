@@ -44,6 +44,8 @@ public class DrefsanteD15Oracle extends DrefsanteActionOracle {
     for(String skill:new String[]{"-","Leap","Leap,Dodge","Dodge"})scenario(p[0],p[1],ma,layout,skill);
   for(int n:new int[]{2,3,4})for(double prob:new double[]{.7998,.79995,.799995,.8,.800005,.9})for(boolean leap:new boolean[]{false,true})for(boolean oldLeap:new boolean[]{false,true})for(boolean oldAcceptable:new boolean[]{false,true}){
    var paths=new PathsToGoToASquare();var old=ReachOracle.path(3,.8,oldLeap,10);old.setAcceptable(oldAcceptable);paths.addParcours(old);
+   // addParcours stores a defensive copy; observe the actual mutable stored path.
+   old=paths.iterator().next();
    boolean accepted=paths.isPotentiallyBestParcoursOfThisSize(ReachOracle.path(n,prob,leap,20));
    System.out.println("PRED|"+n+"|"+prob+"|"+leap+"|"+oldLeap+"|"+oldAcceptable+"|"+accepted+"|"+old.isAcceptable()+"|"+old.isBest());
   }
