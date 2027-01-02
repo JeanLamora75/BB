@@ -1,0 +1,54 @@
+name: R5 D15 native path variants qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/r5-d15-qualification.yml'
+      - 'engines/v4-hybrid/tools/DrefsanteD15Oracle.java'
+      - 'engines/v4-hybrid/tools/compare-d15-reach.mjs'
+      - 'engines/v4-hybrid/src/reach*.ts'
+      - 'engines/v4-hybrid/src/drefsante-path-*.ts'
+      - 'engines/v4-hybrid/src/drefsante-leap-policy.ts'
+permissions:
+  contents: read
+jobs:
+  variants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Audit native neighbour and path storage
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          sha256sum "$jar"
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.model.utilities.Utilities > "$RUNNER_TEMP/utilities.txt"
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.model.utilities.PathsToGoToASquare > "$RUNNER_TEMP/paths.txt"
+          python3 - "$RUNNER_TEMP/utilities.txt" "$RUNNER_TEMP/paths.txt" <<'PY'
+          import re,sys
+          names={'evaluateNeighbour','isPotentiallyBestParcoursOfThisSize','getShortestPath','getPathOfSize','addParcours','getBestParcours'}
+          for filename in sys.argv[1:]:
+              active=False
+              for line in open(filename):
+                  if re.match(r'^  \S.*;\s*$',line): active=any(re.search(r'\b'+n+r'\(',line) for n in names)
+                  if active: print(line,end='')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare retained and best paths, shortest and exact cost
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          t=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/d15"
+          javac -cp "$jar" -d "$RUNNER_TEMP/d15" "$t/DrefsanteActionOracle.java" "$t/DrefsanteD15Oracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d15" DrefsanteD15Oracle | grep -E '^(BOARD|SQUARE|END)' > "$RUNNER_TEMP/d15/native.txt"
+          npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
+          "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
+          node "$t/compare-d15-reach.mjs" "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d15/native.txt"
+          node --test "$RUNNER_TEMP/v4-build/reach.test.js" "$RUNNER_TEMP/v4-build/drefsante-path-policy.test.js" "$RUNNER_TEMP/v4-build/drefsante-leap-policy.test.js"
