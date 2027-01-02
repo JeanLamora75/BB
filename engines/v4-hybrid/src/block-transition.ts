@@ -73,6 +73,7 @@ export function followStateFacts(c:Parameters<FollowDecision>[0]){
     otherOpponentPreventsMarking:!!originalDefender?.position&&before.players.some(p=>p.id!==attacker.id&&p.side!==defender.side&&p.position&&adjacent(p.position,originalDefender.position!)&&tackleZones(before,p.side,p.position)===0),
     allDefenderNeighboursFinished:defenderNeighbours.every(p=>p.used),
     fromBorder:border(from),toBorder:border(destination),
+    closerPredicate:!!ball&&Math.max(Math.abs(destination.x-ball.x),Math.abs(destination.y-ball.y))<Math.max(Math.abs(from.x-ball.x),Math.abs(from.y-ball.y)),
     fromNextBall:nextBall(from),toNextBall:nextBall(destination),fromIsNextBall:nextBall(from),
     lastTurn:before.turns[attacker.side]===8,
     lastTeamToPlay:before.turns[attacker.side]===8&&before.turns[attacker.side===0?1:0]===8,
