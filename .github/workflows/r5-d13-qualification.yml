@@ -37,3 +37,30 @@ jobs:
               if active: print(line,end='')
           assert found == names, found
           PY
+      - name: Audit native cache and mobility
+        run: |
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.model.utilities.CachedMinMovementToGoToCase
+          javap -p -c -classpath "$jar" be.drefsante.bloodbowl.presenter.Lrb6Rules > "$RUNNER_TEMP/rules.txt"
+          python3 - "$RUNNER_TEMP/rules.txt" <<'PY'
+          import re,sys
+          active=False
+          for line in open(sys.argv[1]):
+              if re.match(r'^  \S.*;\s*$',line): active=' getNbrPossibleMove(' in line
+              if active: print(line,end='')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare native geometric distance and reachability
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          tools=engines/v4-hybrid/tools
+          mkdir -p "$RUNNER_TEMP/d13"
+          javac -cp "$jar" -d "$RUNNER_TEMP/d13" "$tools/DrefsanteActionOracle.java" "$tools/DrefsanteD13Oracle.java"
+          java -cp "$jar:$RUNNER_TEMP/d13" DrefsanteD13Oracle | grep '^ORACLE|' > "$RUNNER_TEMP/d13/native.txt"
+          npm install --prefix "$RUNNER_TEMP/v4-tools" --no-audit --no-fund typescript@5.9.3 @types/node@22
+          "$RUNNER_TEMP/v4-tools/node_modules/.bin/tsc" --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --typeRoots "$RUNNER_TEMP/v4-tools/node_modules/@types" --outDir "$RUNNER_TEMP/v4-build" engines/v4-hybrid/src/*.ts
+          node "$tools/compare-d13-distance.mjs" "$RUNNER_TEMP/v4-build" "$RUNNER_TEMP/d13/native.txt"
+          node --test "$RUNNER_TEMP/v4-build/drefsante-distance.test.js" "$RUNNER_TEMP/v4-build/drefsante-square-safety.test.js"

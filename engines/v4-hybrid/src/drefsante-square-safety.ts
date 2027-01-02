@@ -1,4 +1,4 @@
-import {nativeMinMovement} from "./drefsante-distance.js";
+import {nativeDistanceCache} from "./drefsante-distance.js";
 import {distance} from "./move-checks.js";
 import type {MatchState,Player,Position,Side} from "./state.js";
 
@@ -27,14 +27,13 @@ function budget(p:Player,override?:NativeMobility):number{
  */
 export function assessNativeSquareSafety(s:MatchState,side:Side,mobility:ReadonlyMap<string,NativeMobility>=new Map()):ReadonlyMap<number,NativeSquareSafety>{
  const index=(p:Position)=>p.y*s.width+p.x,opponents=s.players.filter(p=>p.side!==side&&p.position!==null);
- const occupied=new Set(s.players.flatMap(p=>p.position?[index(p.position)]:[]));
- const b=s.ball,ball=b.kind==="loose"?b.position:b.kind==="carried"?s.players.find(p=>p.id===b.playerId)?.position??undefined:undefined;
+ const distances=nativeDistanceCache(s);
  const ranges=opponents.map(p=>({p,range:budget(p,mobility.get(p.id))}));
  const result=new Map<number,NativeSquareSafety>();
  for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){
   const square={x,y},contact:string[]=[],reach:string[]=[],reachOneGfi:string[]=[],reachTwoGfi:string[]=[];
   for(const {p,range} of ranges){
-   const d=nativeMinMovement(p.position!,square,q=>occupied.has(index(q)),true,ball);
+   const d=distances.distance(p.position!,square,true);
    if(distance(p.position!,square)===1)contact.push(p.id);
    if(d<=range-2)reach.push(p.id);
    if(d<=range-1)reachOneGfi.push(p.id);
