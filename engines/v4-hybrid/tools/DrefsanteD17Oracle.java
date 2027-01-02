@@ -123,8 +123,8 @@ public class DrefsanteD17Oracle extends DrefsanteActionOracle {
   System.out.println("CHAIN|"+mode+"|"+stock+"|"+chooser+"|"+carrier+"|"+set+"|"+d+"|"+e+"|"+h+"|"+retry+"|"+a.getReroll()+"|"+((mode&1)!=0&&!att.hasSkillNotUsed(Skills.Skill.Pro)));
  }
  public static void main(String[] args)throws Exception{
-  for(int side=0;side<2;side++)for(int turn:new int[]{1,4,7,8})for(int stock:new int[]{0,1,2,4,7})for(int mode=0;mode<4;mode++)for(boolean thrower:new boolean[]{false,true})for(int ball=0;ball<8;ball++)ordinary(side,turn,stock,mode,thrower,ball);
+  for(int side=0;side<2;side++)for(int turn=1;turn<=8;turn++)for(int stock=0;stock<=8;stock++)for(int mode=0;mode<4;mode++)for(boolean thrower:new boolean[]{false,true})for(int ball=0;ball<8;ball++)ordinary(side,turn,stock,mode,thrower,ball);
   for(int am=0;am<8;am++)for(int dm=0;dm<8;dm++)for(boolean same:new boolean[]{false,true})for(boolean carrier:new boolean[]{false,true})for(int layout=0;layout<4;layout++)block(am,dm,same,carrier,layout);
-  for(int mode=0;mode<4;mode++)for(int stock=0;stock<2;stock++)for(boolean chooser:new boolean[]{false,true})for(boolean carrier:new boolean[]{false,true})for(int set=0;set<4;set++)for(int d:new int[]{1,6})for(int e:new int[]{1,6})for(int h:new int[]{1,6})chain(mode,stock,chooser,carrier,set,d,e,h);
+  for(int mode=0;mode<4;mode++)for(int stock:new int[]{0,1,4})for(boolean chooser:new boolean[]{false,true})for(boolean carrier:new boolean[]{false,true})for(int set=0;set<4;set++)for(int d:new int[]{1,6})for(int e:new int[]{1,6})for(int h:new int[]{1,6})chain(mode,stock,chooser,carrier,set,d,e,h);
  }
 }

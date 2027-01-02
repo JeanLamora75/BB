@@ -2,7 +2,7 @@ import {readFileSync} from "node:fs";
 import {strict as assert} from "node:assert";
 import {pathToFileURL} from "node:url";
 const {ordinaryReroll,blockPriorities,chooseBlockFace,blockReroll}=await import(pathToFileURL(process.argv[2]+"/reactions.js"));
-const {selectBlockFace}=await import(pathToFileURL(process.argv[2]+"/block.js"));
+const {selectBlockFace,resolveDrefsanteBlockReroll}=await import(pathToFileURL(process.argv[2]+"/block.js"));
 const faceNames={ATTACKER_DOWN:"attackerDown",BOTH_DOWN:"bothDown",PUSHED:"push",DEFENDER_STUMBLES:"stumbles",DEFENDER_DOWN:"defenderDown"};
 const facesOf=s=>s.split(",").map(f=>{assert.ok(faceNames[f],f);return faceNames[f]});
 const skills=(mask,names)=>names.filter((_,i)=>Number(mask)&(1<<i));
@@ -30,14 +30,20 @@ for(const line of readFileSync(process.argv[3],"utf8").split(/\r?\n/)){
   counts.dice++;
  }else if(line.startsWith("CHAIN|")){
   counts.chain++;
-  // Integration observations are retained in the log pending comparison.
-  console.log(line);
+  const [,mode,stock,chooser,carrier,set,d,e,h,expected,finalStock,pro]=line.split("|");
+  const att={id:"a",side:0,position:{x:10,y:7},skills:skills(mode,["Pro","Loner"])},def={id:"d",side:1,position:{x:11,y:7},skills:[]};
+  const t={match:{players:[att,def],activeSide:0,turns:[4,0],rerolls:[Number(stock),0],ball:carrier==="true"?{kind:"carried",playerId:"d"}:{kind:"offPitch"}},resources:{teamReroll:true},activation:{playerId:"a",kind:"block"}};
+  const faces=[[1],[3],[1,6],[2,3]][Number(set)],dice=[d,e,h].map(Number);let cursor=0;
+  const actual=resolveDrefsanteBlockReroll(t,att,def,faces,false,()=>{assert.ok(cursor<dice.length);return dice[cursor++]>=4;});
+  check("chainRetry",actual.retry,expected==="true",line);
+  check("chainStock",actual.turn.match.rerolls[0],Number(finalStock),line);
+  check("chainPro",actual.turn.match.players[0].usedSkills?.includes("Pro")??false,pro==="true",line);
  }
 }
 console.log("D17 matrix",JSON.stringify(counts),"divergences",JSON.stringify(errors));
 for(const f of failures)console.error(JSON.stringify(f));
-assert.equal(counts.ordinary,2560);
+assert.equal(counts.ordinary,9216);
 assert.equal(counts.block,1024);
 assert.equal(counts.dice,71680);
-assert.equal(counts.chain,1024);
+assert.equal(counts.chain,1536);
 assert.deepEqual(errors,{});

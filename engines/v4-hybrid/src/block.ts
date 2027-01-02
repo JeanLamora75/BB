@@ -1,6 +1,7 @@
 import {canUseTeamReroll,consumeTeamReroll,type TurnState} from "./activation.js";
 import {type MatchState,type Player,type Position,rollD6} from "./state.js";
 import {chooseBlockFace,blockReroll,type BlockFace} from "./reactions.js";
+import {ordinaryRerollFacts,wantsOrdinaryTeamReroll} from "./ordinary-reroll-policy.js";
 export type BlockPolicy={kind:"existing"}|{kind:"drefsante";surf:boolean};
 export type BlockEffect={attackerDown:boolean;defenderDown:boolean;push:boolean};
 const near=(a:Position,b:Position)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))===1;
@@ -53,37 +54,59 @@ export function sampleBlockWithReroll(t:TurnState,attackerId:string,defenderId:s
   if(!att||!def||att.side!==t.match.activeSide)throw new Error("invalid block actors");
   const policy:BlockPolicy={kind:"drefsante",surf};
   const first=sampleBlock(t.match,att,def,seed,policy);
-  const selected=selectBlockFace(first.faces,att,def,first.dice.attackerChooses,policy);
-  const wants=wantsBlockReroll(t.match,att,def,selected,surf);
-  if(!wants||!canUseTeamReroll(t))return {turn:t,result:first,first,rerolled:false};
-  const turn=consumeTeamReroll(t);
-  const result=sampleBlock(turn.match,att,def,first.seed,policy);
-  return {turn,result,first,rerolled:true};
+  let cursor=first.seed;
+  const decision=resolveDrefsanteBlockReroll(t,att,def,first.faces,surf,()=>{const r=rollD6(cursor);cursor=r.seed;return r.value>=4;});
+  if(!decision.retry)return {turn:decision.turn,result:{...first,seed:cursor},first,rerolled:false};
+  const result=sampleBlock(decision.turn.match,att,def,cursor,policy);
+  return {turn:decision.turn,result,first,rerolled:true};
 }
 
-function wantsBlockReroll(s:MatchState,att:Player,def:Player,selected:number,surf:boolean):boolean{
-  return blockReroll({face:faceNames[selected-1]!,defenderCarrier:s.ball.kind==="carried"&&s.ball.playerId===def.id,sameTeam:att.side===def.side,surf,attackerSkills:att.skills,defenderSkills:def.skills});
+// DialogPresenter asks the attacker's AI whether to reroll, regardless of
+// which team will actually choose the block die. Pro and team rerolls are
+// independent resources; a failed Loner test still spends the team stock.
+export function resolveDrefsanteBlockReroll(t:TurnState,att:Player,def:Player,faces:readonly number[],surf:boolean,success4Plus:()=>boolean){
+  let turn=t;
+  const selected=selectBlockFace(faces,att,def,true,{kind:"drefsante",surf});
+  const wants=blockReroll({face:faceNames[selected-1]!,defenderCarrier:t.match.ball.kind==="carried"&&t.match.ball.playerId===def.id,sameTeam:att.side===def.side,surf,attackerSkills:att.skills,defenderSkills:def.skills});
+  if(!wants)return {turn,retry:false};
+  const team=(ordinary:boolean)=>{
+    if(att.side!==turn.match.activeSide||!canUseTeamReroll(turn))return false;
+    if(ordinary&&!wantsOrdinaryTeamReroll(turn,ordinaryRerollFacts(turn.match,att)))return false;
+    turn=consumeTeamReroll(turn);
+    return !has(att,"Loner")||success4Plus();
+  };
+  const actual=turn.match.players.find(p=>p.id===att.id)??att;
+  if(has(actual,"Pro")&&!actual.usedSkills?.includes("Pro")){
+    turn={...turn,match:{...turn.match,players:turn.match.players.map(p=>p.id===att.id?{...p,usedSkills:[...(p.usedSkills??[]),"Pro"]}:p)}};
+    if(success4Plus())return {turn,retry:true};
+    // A failed Pro roll can itself be retried under the ordinary policy.
+    const retry=team(true)&&success4Plus();
+    return {turn,retry};
+  }
+  const retry=team(false);
+  return {turn,retry};
 }
 export function blockDistributionWithReroll(t:TurnState,att:Player,def:Player,surf:boolean,ap=att.position){
   const policy:BlockPolicy={kind:"drefsante",surf};
   const dice=blockDice(t.match,att,def,ap),total=6**dice.count;
-  const available=canUseTeamReroll(t);
-  const counts=new Map<string,{effect:BlockEffect;rerolled:boolean;count:number}>();
-  const add=(effect:BlockEffect,rerolled:boolean,count:number)=>{
-    const key=JSON.stringify({effect,rerolled}),old=counts.get(key);
-    counts.set(key,{effect,rerolled,count:(old?.count??0)+count});
+  const second=blockDistribution(t.match,att,def,ap,policy);
+  const counts=new Map<string,{effect:BlockEffect;rerolled:boolean;probability:number;turn:TurnState}>();
+  const add=(effect:BlockEffect,rerolled:boolean,probability:number,turn:TurnState)=>{
+    const key=JSON.stringify({effect,rerolled,turn}),old=counts.get(key);
+    counts.set(key,{effect,rerolled,turn,probability:(old?.probability??0)+probability});
   };
-  let retries=0;
+  // At most three independent 4+ tests: initial Pro, Loner, retried Pro.
+  // Enumerate all eight prefixes, including duplicates of shorter chains.
   for(let n=0;n<total;n++){
     const faces=Array.from({length:dice.count},(_,i)=>Math.floor(n/6**i)%6+1);
     const selected=selectBlockFace(faces,att,def,dice.attackerChooses,policy);
-    if(available&&wantsBlockReroll(t.match,att,def,selected,surf))retries++;
-    else add(blockEffect(selected,att,def),false,total);
+    for(let bits=0;bits<8;bits++){
+      let i=0;
+      const decision=resolveDrefsanteBlockReroll(t,att,def,faces,surf,()=>Boolean(bits&(1<<i++)));
+      const mass=1/(8*total);
+      if(decision.retry)for(const r of second)add(r.effect,true,mass*r.probability,decision.turn);
+      else add(blockEffect(selected,att,def),false,mass,decision.turn);
+    }
   }
-  if(retries)for(let n=0;n<total;n++){
-    const faces=Array.from({length:dice.count},(_,i)=>Math.floor(n/6**i)%6+1);
-    const selected=selectBlockFace(faces,att,def,dice.attackerChooses,policy);
-    add(blockEffect(selected,att,def),true,retries);
-  }
-  return [...counts.values()].map(({effect,rerolled,count})=>({effect,rerolled,probability:count/(total*total),turn:rerolled?consumeTeamReroll(t):t}));
+  return [...counts.values()];
 }

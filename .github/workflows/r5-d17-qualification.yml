@@ -34,7 +34,7 @@ jobs:
           python3 - "$RUNNER_TEMP" <<'PY'
           import pathlib,re,sys
           root=pathlib.Path(sys.argv[1])
-          names={'askForReroll','askRerollForBlock','askWhichDice','getBestPrioritiesAttacker','isNextBall','isNextToBall','hasBall','askReroll','getContext','processRerollAnswer','askProIsSuccessfull','askProIsSuccessfullForBlock','testLoner','askUseProForBlock','askForProForBlock','askProForBlock'}
+          names={'askForReroll','askRerollForBlock','askWhichDice','getBestPrioritiesAttacker','isNextBall','isNextToBall','hasBall','askReroll','getContext','processRerollAnswer','askProIsSuccessfull','askProIsSuccessfullForBlock','testLoner','askUseProForBlock','askForProForBlock','askProForBlock','askProSkillUsedForBlock','checkProResult'}
           for name in ('DialogAI','UtilitiesAI','Utilities','FullBoardPresenter','DialogPresenter'):
               print('CLASS',name)
               active=False
