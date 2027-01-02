@@ -1,0 +1,39 @@
+name: R5 D18 native reaction qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/r5-d18-qualification.yml'
+permissions:
+  contents: read
+jobs:
+  native-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Extract native reaction contracts
+        run: |
+          set -euo pipefail
+          jar=references/Drefsante_AI-0.8/bloodbowl-0.8.jar
+          sha256sum "$jar"
+          for name in DialogAI FullBoardPresenter DialogPresenter; do
+            cls=$(jar tf "$jar" | grep -E "/${name}\.class$" | head -n 1 | sed 's@/@.@g;s/\.class$//')
+            javap -p -c -classpath "$jar" "$cls" > "$RUNNER_TEMP/$name.txt"
+          done
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import pathlib,re,sys
+          root=pathlib.Path(sys.argv[1])
+          pattern=re.compile(r'push|follow|bribe|intercept|skill',re.I)
+          for name in ('DialogAI','FullBoardPresenter','DialogPresenter'):
+              print('CLASS',name)
+              active=False
+              for line in (root/(name+'.txt')).read_text().splitlines():
+                  if re.match(r'^  \S.*;\s*$',line):
+                      active=bool(pattern.search(line.split('(')[0])) and '(' in line
+                  if active:print(line)
+          PY
