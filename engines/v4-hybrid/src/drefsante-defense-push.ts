@@ -4,10 +4,10 @@ import {hasNativeTackleZone} from "./drefsante-block-metrics.js";
 /** Native opposing carrier push: avoid the carrier's TD, prefer the border,
  * then fresh friendly support and distance from the carrier's TD.
  * Equally ranked destinations use a uniform draw in native square order.
- * Non-carriers and same-team chain pushes retain the common resolver.
+ * Includes opposing non-carriers and same-team destinations.
  */
 export const nativeDefenseCarrierPush=(draw:SelectiveDraw):PushChoice=>(s,p,choices)=>{
- if(!choices.length||p.side===s.activeSide)return undefined;
+ if(!choices.length)return undefined;
  const ball=s.ball.kind==="loose"?s.ball.position:s.ball.kind==="carried"?s.players.find(a=>s.ball.kind==="carried"&&a.id===s.ball.playerId)?.position:undefined;
  const carrier=!!ball&&ball.x===p.position?.x&&ball.y===p.position?.y;
  const ballDistance=(q:{x:number;y:number})=>ball?Math.max(Math.abs(q.x-ball.x),Math.abs(q.y-ball.y)):0;
@@ -23,9 +23,22 @@ export const nativeDefenseCarrierPush=(draw:SelectiveDraw):PushChoice=>(s,p,choi
  };
  const skills=p.skills.map(x=>x.replace(/ /g,"").toLowerCase());
  const teammate=(x:number,y:number)=>s.players.some(a=>a.side===p.side&&a.position?.x===x&&a.position?.y===y);
- const border=candidates.filter(q=>!skills.includes("standfirm")&&!skills.includes("sidestep")&&(
+ const isBorder=(q:{x:number;y:number})=>!skills.includes("standfirm")&&!skills.includes("sidestep")&&(
   q.x===0&&!teammate(1,q.y)||q.x===s.width-1&&!teammate(s.width-2,q.y)||
-  q.y===0&&!teammate(q.x,1)||q.y===s.height-1&&!teammate(q.x,s.height-2)));
+  q.y===0&&!teammate(q.x,1)||q.y===s.height-1&&!teammate(q.x,s.height-2));
+ if(p.side===s.activeSide){
+  if(carrier){const td=choices.find(q=>goal(q.x)===0);if(td)return td;}
+  const borders=choices.filter(isBorder);
+  const hasBall=s.ball.kind==="carried"&&s.ball.playerId===p.id;
+  let pool=choices.slice();
+  if(!hasBall&&pool.some(q=>ballDistance(q)===1))pool=pool.filter(q=>ballDistance(q)===1);
+  if(borders.length===1)pool=pool.filter(q=>q!==borders[0]);
+  else if(borders.length>1)pool=pool.filter(q=>!borders.includes(q)||(q.x!==p.position?.x&&q.y!==p.position?.y));
+  const threats=(q:{x:number;y:number})=>s.players.filter(a=>a.side!==p.side&&!a.used&&hasNativeTackleZone(a)&&a.position&&Math.max(Math.abs(a.position.x-q.x),Math.abs(a.position.y-q.y))===1).length;
+  if(pool.length){const min=Math.min(...pool.map(threats));pool=pool.filter(q=>threats(q)===min);}
+  return (pool.length?pool:choices.slice()).sort((a,b)=>ballDistance(a)-ballDistance(b))[0];
+ }
+ const border=candidates.filter(isBorder);
  if(border.length===1)return border[0];
  if(border.length>1){const straight=border.find(q=>ballDistance(q)!==1&&(q.x===p.position?.x||q.y===p.position?.y));if(straight)return straight;}
  if(!carrier&&p.position&&goal(p.position.x)>p.ma+(skills.includes("sprint")?3:2)){
